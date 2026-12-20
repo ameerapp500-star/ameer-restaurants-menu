@@ -48,9 +48,9 @@
     .status { font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 8px; min-height: 20px; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 90; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 95; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18,16,14,0.62); backdrop-filter: blur(4px); z-index: 95; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px; padding: 18px; border: 1px solid var(--border); display: grid; gap: 10px; }
+    .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: grid; gap: 10px; }
   </style>
 </head>
 <body>

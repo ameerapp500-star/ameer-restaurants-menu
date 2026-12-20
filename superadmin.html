@@ -42,6 +42,10 @@
     .link-line { display: flex; flex-direction: column; gap: 4px; }
     .link-lbl { font-size: 11.5px; font-weight: 900; color: var(--ink); }
     .link-url { font-size: 11.5px; color: var(--muted); word-break: break-all; background: #fff; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); }
+    .created-box { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); display: none; gap: 10px; }
+    .created-box.show { display: grid; }
+    .created-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .created-row input { flex: 1; min-width: 220px; background: #fff; }
     .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
     .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
@@ -110,6 +114,24 @@
           <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 7 أيام تجريبي</button>
         </div>
         <div class="status" id="createdLinksBox"></div>
+        <div class="created-box" id="createdLinksCard">
+          <div style="font-size:13px;font-weight:900" id="createdTitle">الروابط الجاهزة:</div>
+          <div class="created-row">
+            <span class="link-lbl" style="min-width:125px">موقع الزبائن:</span>
+            <input id="outCustomerUrl" type="text" readonly />
+            <button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button>
+            <a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a>
+          </div>
+          <div class="created-row">
+            <span class="link-lbl" style="min-width:125px">موقع إدارة المنيو:</span>
+            <input id="outAdminUrl" type="text" readonly />
+            <button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button>
+            <a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a>
+          </div>
+          <div class="actions">
+            <button class="btn accent" type="button" onclick="copyBothCreatedLinks()">نسخ الرابطين معاً</button>
+          </div>
+        </div>
       </div>
 
       <div class="cards" id="cardsGrid"></div>
@@ -160,6 +182,32 @@
       navigator.clipboard?.writeText(txt);
       toast(label);
     };
+
+    window.copyField = (id, label = "تم النسخ") => {
+      const el = $(id);
+      if (!el?.value) return;
+      navigator.clipboard?.writeText(el.value);
+      toast(label);
+    };
+
+    window.copyBothCreatedLinks = () => {
+      const c = $("outCustomerUrl")?.value || "";
+      const a = $("outAdminUrl")?.value || "";
+      if (!c && !a) return;
+      navigator.clipboard?.writeText(`موقع الزبائن: ${c}\nموقع إدارة المنيو: ${a}`);
+      toast("تم نسخ الرابطين معاً");
+    };
+
+    function showCreatedLinksCard(name, slug) {
+      const cUrl = customerUrl(slug);
+      const aUrl = adminUrl(slug);
+      $("createdTitle").textContent = `تم إنشاء (${name}) — الروابط الجاهزة:`;
+      $("outCustomerUrl").value = cUrl;
+      $("outAdminUrl").value = aUrl;
+      $("openCustomerUrl").href = cUrl;
+      $("openAdminUrl").href = aUrl;
+      $("createdLinksCard").classList.add("show");
+    }
 
     function approxImageKb(menuData) {
       if (!menuData) return 0;
@@ -311,7 +359,8 @@
         }, { onConflict: "restaurant_id" })
       ]);
 
-      $("createdLinksBox").innerHTML = `تم إنشاء (${name}) بتجربة 7 أيام — الزبائن: ${customerUrl(slug)} | الإدارة: ${adminUrl(slug)}`;
+      $("createdLinksBox").textContent = `تم إنشاء (${name}) وتفعيل 7 أيام تجريبي`;
+      showCreatedLinksCard(name, slug);
       $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
       toast("تم إنشاء المطعم وتفعيل 7 أيام تجريبي");
       await loadAll();

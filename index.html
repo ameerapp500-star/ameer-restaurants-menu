@@ -262,9 +262,11 @@
     const params = new URLSearchParams(location.search);
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim();
     const EDIT_ORDER_CODE = (params.get("edit_order") || "").trim();
+    const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
     const ORDER_SEQ_KEY = "ameer_order_seq_" + RESTAURANT_SLUG;
     const DRAFT_ORDER_PREFIX = "ameer_order_draft_" + RESTAURANT_SLUG + "_";
+    const CLEARED_DRAFT_PREFIX = "ameer_order_cleared_" + RESTAURANT_SLUG + "_";
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -299,6 +301,22 @@
     const selectedVariantIdx = {};
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
 
+    function saveCartToStorage() {
+      try {
+        localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      } catch {}
+    }
+    function loadCartFromStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+        Object.keys(cart).forEach(k => delete cart[k]);
+        if (raw && typeof raw === "object") {
+          Object.entries(raw).forEach(([k, q]) => {
+            if (Number(q) > 0) cart[k] = Number(q);
+          });
+        }
+      } catch {}
+    }
     function showToast(msg) {
       const t = $("toast");
       if (!t) return;
@@ -471,11 +489,34 @@
       const item = state.items.find(i => i.id === Number(id)); if (!item) return;
       const info = getItemPriceAndLabel(item, selectedVariantIdx[item.id] || 0);
       const key = `${item.id}::${info.label}`;
-      cart[key] = (cart[key] || 0) + 1; updateCart();
+      cart[key] = (cart[key] || 0) + 1;
+      if (EDIT_ORDER_CODE) localStorage.removeItem(CLEARED_DRAFT_PREFIX + EDIT_ORDER_CODE);
+      updateCart();
       showToast(info.label ? `أُضيفت ${item.name} (${info.label})` : "أُضيفت إلى سلتك");
     };
-    window.changeQty = (key, d) => { cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; updateCart(); renderCartModal(); };
-    window.clearCart = async () => { if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return; Object.keys(cart).forEach(k => delete cart[k]); updateCart(); renderCartModal(); showToast("تم تفريغ السلة"); };
+    window.changeQty = (key, d) => {
+      cart[key] = (cart[key] || 0) + d;
+      if (cart[key] <= 0) delete cart[key];
+      if (EDIT_ORDER_CODE && Object.keys(cart).length) localStorage.removeItem(CLEARED_DRAFT_PREFIX + EDIT_ORDER_CODE);
+      updateCart();
+      renderCartModal();
+    };
+    window.clearCart = async () => {
+      if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return;
+      Object.keys(cart).forEach(k => delete cart[k]);
+      localStorage.removeItem(CART_KEY);
+      localStorage.removeItem(LAST_ORDER_KEY);
+      if (EDIT_ORDER_CODE) {
+        localStorage.removeItem(DRAFT_ORDER_PREFIX + EDIT_ORDER_CODE);
+        localStorage.setItem(CLEARED_DRAFT_PREFIX + EDIT_ORDER_CODE, "1");
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete("edit_order");
+        history.replaceState({}, "", cleanUrl.toString());
+      }
+      updateCart();
+      renderCartModal();
+      showToast("تم تفريغ السلة");
+    };
     window.openCartModal = () => {
       if (!menuActive) return;
       const nextNum = EDIT_ORDER_CODE || (Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1);
@@ -491,7 +532,9 @@
         const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
         const entries = Object.entries(last);
         if (!entries.length) { showToast("لا يوجد طلب سابق محفوظ"); return; }
-        entries.forEach(([key, qty]) => { cart[key] = qty; }); updateCart(); openCartModal();
+        Object.keys(cart).forEach(k => delete cart[k]);
+        entries.forEach(([key, qty]) => { if (Number(qty) > 0) cart[key] = Number(qty); });
+        updateCart(); openCartModal();
       } catch { showToast("تعذر تكرار الطلب"); }
     };
     function resolveCartEntry(key) {
@@ -520,6 +563,7 @@
         const resolved = resolveCartEntry(key);
         if (resolved) { count += qty; total += resolved.unitPrice * qty; }
       }
+      saveCartToStorage();
       $("dockTotal").textContent = fmt(total);
       $("dockCount").textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
       $("topCartCount").textContent = count;
@@ -543,6 +587,7 @@
     }
     async function restoreDraftOrderIfPresent() {
       if (!EDIT_ORDER_CODE) return;
+      if (localStorage.getItem(CLEARED_DRAFT_PREFIX + EDIT_ORDER_CODE) === "1") return;
       try {
         const raw = localStorage.getItem(DRAFT_ORDER_PREFIX + EDIT_ORDER_CODE);
         if (raw) {
@@ -637,6 +682,7 @@
           if (oErr) {
             console.warn("order insert warning:", oErr.message);
           } else {
+            localStorage.removeItem(CLEARED_DRAFT_PREFIX + orderCode);
             localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({
               cart, mode: orderMode, phoneTab, customer_name: custName, customer_phone: custPhoneFormatted, customer_address: custAddress, notes: note
             }));
@@ -677,6 +723,7 @@
       return new Date(sub.expires_at).getTime() > Date.now();
     }
     async function init() {
+      loadCartFromStorage();
       try {
         const { data: rest, error: rErr } = await supabase
           .from("restaurants")

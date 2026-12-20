@@ -42,10 +42,9 @@
     .link-line { display: flex; flex-direction: column; gap: 4px; }
     .link-lbl { font-size: 11.5px; font-weight: 900; color: var(--ink); }
     .link-url { font-size: 11.5px; color: var(--muted); word-break: break-all; background: #fff; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); }
-    .created-box { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); display: none; gap: 10px; }
-    .created-box.show { display: grid; }
+    .created-box { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); display: grid; gap: 10px; }
     .created-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .created-row input { flex: 1; min-width: 220px; background: #fff; }
+    .created-row input { flex: 1; min-width: 220px; background: #fff; font-weight: 700; }
     .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
     .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
@@ -107,23 +106,23 @@
       <div class="panel">
         <h3 style="margin-bottom:8px">إنشاء مطعم جديد (مع توليد روابط الزبائن والإدارة مباشرة)</h3>
         <div class="form-grid">
-          <input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" />
-          <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" />
+          <input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" />
+          <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" />
           <input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" />
           <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
           <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 7 أيام تجريبي</button>
         </div>
         <div class="status" id="createdLinksBox"></div>
         <div class="created-box" id="createdLinksCard">
-          <div style="font-size:13px;font-weight:900" id="createdTitle">الروابط الجاهزة:</div>
+          <div style="font-size:13px;font-weight:900" id="createdTitle">تبويب الروابط الجاهزة (يتحدث تلقائياً حسب الرابط):</div>
           <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">موقع الزبائن:</span>
+            <span class="link-lbl" style="min-width:125px">1. موقع الزبائن:</span>
             <input id="outCustomerUrl" type="text" readonly />
             <button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button>
             <a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a>
           </div>
           <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">موقع إدارة المنيو:</span>
+            <span class="link-lbl" style="min-width:125px">2. إدارة المنيو:</span>
             <input id="outAdminUrl" type="text" readonly />
             <button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button>
             <a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a>
@@ -178,6 +177,22 @@
     function customerUrl(slug) { return `${BASE_URL}?r=${encodeURIComponent(slug)}`; }
     function adminUrl(slug) { return `${BASE_URL}admin.html?r=${encodeURIComponent(slug)}`; }
 
+    function normalizeSlug(raw) {
+      return String(raw || "").trim().toLowerCase().replace(/\s+/g, "-");
+    }
+
+    window.syncPreviewLinks = (prefixTitle = "") => {
+      const name = ($("newName")?.value || "").trim() || "مطعم جديد";
+      const slug = normalizeSlug($("newSlug")?.value || "slug");
+      const cUrl = customerUrl(slug);
+      const aUrl = adminUrl(slug);
+      $("createdTitle").textContent = prefixTitle || `تبويب الروابط الجاهزة — ${name}:`;
+      $("outCustomerUrl").value = cUrl;
+      $("outAdminUrl").value = aUrl;
+      $("openCustomerUrl").href = cUrl;
+      $("openAdminUrl").href = aUrl;
+    };
+
     window.copyText = (txt, label = "تم النسخ") => {
       navigator.clipboard?.writeText(txt);
       toast(label);
@@ -197,17 +212,6 @@
       navigator.clipboard?.writeText(`موقع الزبائن: ${c}\nموقع إدارة المنيو: ${a}`);
       toast("تم نسخ الرابطين معاً");
     };
-
-    function showCreatedLinksCard(name, slug) {
-      const cUrl = customerUrl(slug);
-      const aUrl = adminUrl(slug);
-      $("createdTitle").textContent = `تم إنشاء (${name}) — الروابط الجاهزة:`;
-      $("outCustomerUrl").value = cUrl;
-      $("outAdminUrl").value = aUrl;
-      $("openCustomerUrl").href = cUrl;
-      $("openAdminUrl").href = aUrl;
-      $("createdLinksCard").classList.add("show");
-    }
 
     function approxImageKb(menuData) {
       if (!menuData) return 0;
@@ -235,6 +239,7 @@
       clearAuthInputs();
       $("authPanel").style.display = "none";
       $("superApp").style.display = "block";
+      syncPreviewLinks();
       await loadAll();
     };
 
@@ -265,14 +270,8 @@
 
       rows = (rests || []).map((r, idx) => {
         const sub = subMap[r.id] || {
-          plan_type: "trial",
-          status: "inactive",
-          expires_at: null,
-          trial_started_at: null,
-          trial_ends_at: null,
-          payment_status: "pending",
-          payment_method: "cash",
-          payment_note: ""
+          plan_type: "trial", status: "inactive", expires_at: null, trial_started_at: null, trial_ends_at: null,
+          payment_status: "pending", payment_method: "cash", payment_note: ""
         };
         const st = statMap[r.id] || { visits_count: 0, orders_count: 0 };
         const menuData = menuMap[r.id] || null;
@@ -285,24 +284,12 @@
         const isActive = !isSuspended && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0;
 
         return {
-          ...r,
-          num: idx + 1,
-          phone,
-          plan_type: sub.plan_type || "trial",
-          status: sub.status,
-          expires_at: sub.expires_at,
-          trial_started_at: sub.trial_started_at,
-          trial_ends_at: sub.trial_ends_at,
-          isTrial,
-          daysLeft,
-          isSuspended,
-          isActive,
-          payment_status: sub.payment_status || "pending",
-          payment_method: sub.payment_method || "cash",
-          payment_note: sub.payment_note || "",
-          visits_count: Number(st.visits_count || 0),
-          orders_count: Number(st.orders_count || 0),
-          sizeKb: approxImageKb(menuData)
+          ...r, num: idx + 1, phone,
+          plan_type: sub.plan_type || "trial", status: sub.status, expires_at: sub.expires_at,
+          trial_started_at: sub.trial_started_at, trial_ends_at: sub.trial_ends_at,
+          isTrial, daysLeft, isSuspended, isActive,
+          payment_status: sub.payment_status || "pending", payment_method: sub.payment_method || "cash", payment_note: sub.payment_note || "",
+          visits_count: Number(st.visits_count || 0), orders_count: Number(st.orders_count || 0), sizeKb: approxImageKb(menuData)
         };
       });
 
@@ -320,7 +307,7 @@
 
     window.createRestaurant = async () => {
       const name = $("newName").value.trim();
-      const slug = $("newSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const slug = normalizeSlug($("newSlug").value);
       const phone = $("newPhone").value.trim();
       const ownerId = $("newOwnerId").value.trim();
       if (!name || !slug) { toast("أدخل اسم المطعم والـ slug"); return; }
@@ -338,29 +325,23 @@
 
       await Promise.all([
         supabase.from("subscriptions").upsert({
-          restaurant_id: rest.id,
-          plan_type: "trial",
-          status: "trialing",
-          trial_started_at: nowIso,
-          trial_ends_at: trialEndIso,
-          expires_at: trialEndIso,
-          payment_status: "pending",
-          payment_method: "cash",
+          restaurant_id: rest.id, plan_type: "trial", status: "trialing",
+          trial_started_at: nowIso, trial_ends_at: trialEndIso, expires_at: trialEndIso,
+          payment_status: "pending", payment_method: "cash",
           payment_note: phone ? `تجربة 7 أيام | هاتف: ${phone}` : "تجربة 7 أيام"
         }, { onConflict: "restaurant_id" }),
         supabase.from("restaurant_menus").upsert({
           restaurant_id: rest.id,
           data: {
             restaurant: { name, subtitle: "تجربة مذاق عصرية", phone, whatsapp: phone.replace(/\D/g, "") || ADMIN_WA, currency: "د.ع", hours: "09:00 - 23:59", orderingEnabled: true },
-            categories: [],
-            items: []
+            categories: [], items: []
           },
           updated_at: nowIso
         }, { onConflict: "restaurant_id" })
       ]);
 
       $("createdLinksBox").textContent = `تم إنشاء (${name}) وتفعيل 7 أيام تجريبي`;
-      showCreatedLinksCard(name, slug);
+      syncPreviewLinks(`تم إنشاء (${name}) — الروابط الجاهزة:`);
       $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
       toast("تم إنشاء المطعم وتفعيل 7 أيام تجريبي");
       await loadAll();
@@ -374,13 +355,8 @@
       const note = method === "master" ? `تحويل ماستر ${MASTER_ACCOUNT}` : "تحصيل نقدي باليد";
 
       const { error } = await supabase.from("subscriptions").upsert({
-        restaurant_id: restaurantId,
-        plan_type: planType,
-        status: "active",
-        expires_at: nextExp,
-        payment_status: "paid",
-        payment_method: method,
-        payment_note: note
+        restaurant_id: restaurantId, plan_type: planType, status: "active", expires_at: nextExp,
+        payment_status: "paid", payment_method: method, payment_note: note
       }, { onConflict: "restaurant_id" });
 
       if (error) { toast("خطأ التفعيل: " + error.message); return; }
@@ -389,10 +365,7 @@
     };
 
     window.suspendRestaurant = async (restaurantId) => {
-      const { error } = await supabase
-        .from("subscriptions")
-        .update({ status: "suspended" })
-        .eq("restaurant_id", restaurantId);
+      const { error } = await supabase.from("subscriptions").update({ status: "suspended" }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الإيقاف: " + error.message); return; }
       toast("تم إيقاف المطعم مؤقتاً");
       await loadAll();
@@ -403,28 +376,17 @@
       const isTrial = current?.plan_type === "trial";
       const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current?.expires_at;
       const hasValidFuture = targetDate && new Date(targetDate).getTime() > Date.now();
-      const nextExp = hasValidFuture
-        ? targetDate
-        : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
-
-      const payload = isTrial
-        ? { status: "trialing", trial_ends_at: nextExp, expires_at: nextExp }
-        : { status: "active", expires_at: nextExp };
-
-      const { error } = await supabase
-        .from("subscriptions")
-        .update(payload)
-        .eq("restaurant_id", restaurantId);
+      const nextExp = hasValidFuture ? targetDate : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
+      const payload = isTrial ? { status: "trialing", trial_ends_at: nextExp, expires_at: nextExp } : { status: "active", expires_at: nextExp };
+      const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
       toast("تم إلغاء الإيقاف وإعادة التفعيل");
       await loadAll();
     };
 
     window.closeDeleteModal = () => {
-      pendingDeleteId = null;
-      $("deleteModal").classList.remove("open");
-      $("deleteModalError").textContent = "";
-      $("deleteConfirmInput").value = "";
+      pendingDeleteId = null; $("deleteModal").classList.remove("open");
+      $("deleteModalError").textContent = ""; $("deleteConfirmInput").value = "";
     };
 
     window.deleteRestaurant = (restaurantId) => {
@@ -432,8 +394,7 @@
       if (!target) return;
       pendingDeleteId = restaurantId;
       $("deleteModalDesc").textContent = `سيتم حذف (${target.name}) وكل طلباته ومنيوه. اكتب "${target.slug}" للتأكيد:`;
-      $("deleteConfirmInput").value = "";
-      $("deleteModalError").textContent = "";
+      $("deleteConfirmInput").value = ""; $("deleteModalError").textContent = "";
       $("deleteModal").classList.add("open");
       setTimeout(() => $("deleteConfirmInput")?.focus(), 80);
     };
@@ -445,42 +406,23 @@
         $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
         return;
       }
-
       await Promise.all([
         supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_menus").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_stats").delete().eq("restaurant_id", target.id),
         supabase.from("subscriptions").delete().eq("restaurant_id", target.id)
       ]);
-
-      const { data, error } = await supabase
-        .from("restaurants")
-        .delete()
-        .eq("id", target.id)
-        .select("id");
-
-      if (error) {
-        $("deleteModalError").textContent = "خطأ الحذف: " + error.message;
-        return;
-      }
-      if (!data || !data.length) {
-        $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS.";
-        return;
-      }
-
+      const { data, error } = await supabase.from("restaurants").delete().eq("id", target.id).select("id");
+      if (error) { $("deleteModalError").textContent = "خطأ الحذف: " + error.message; return; }
+      if (!data || !data.length) { $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS."; return; }
       closeDeleteModal();
       toast(`تم حذف المطعم (${target.name}) نهائياً`);
       await loadAll();
     };
 
     window.savePaymentNote = async (restaurantId) => {
-      const method = $(`pm_${restaurantId}`).value;
-      const status = $(`ps_${restaurantId}`).value;
-      const note = $(`pn_${restaurantId}`).value.trim();
-      const { error } = await supabase
-        .from("subscriptions")
-        .update({ payment_method: method, payment_status: status, payment_note: note })
-        .eq("restaurant_id", restaurantId);
+      const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
+      const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الحفظ: " + error.message); return; }
       toast("تم حفظ حالة الدفع");
       await loadAll();
@@ -514,65 +456,27 @@
       $("cardsGrid").innerHTML = filtered.map(r => {
         const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 7 ? "warn" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
-        const badgeText = r.isSuspended
-          ? "موقوف مؤقتاً"
-          : (!r.isActive
-              ? "منتهي"
-              : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`));
-        const cUrl = customerUrl(r.slug);
-        const aUrl = adminUrl(r.slug);
-        const toggleBtn = !r.isActive
-          ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>`
-          : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
-
+        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`));
+        const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
+        const toggleBtn = !r.isActive ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
         return `
           <div class="card">
             <div class="card-top">
-              <div>
-                <h3>#${r.num} — ${r.name}</h3>
-                <div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div>
-              </div>
+              <div><h3>#${r.num} — ${r.name}</h3><div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div></div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
-
             <div class="links-box">
-              <div class="link-line">
-                <span class="link-lbl">موقع الزبائن:</span>
-                <div class="link-url">${cUrl}</div>
-                <div class="actions">
-                  <button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button>
-                  <a class="btn ghost" href="${cUrl}" target="_blank" rel="noopener">فتح المنيو</a>
-                </div>
-              </div>
-              <div class="link-line">
-                <span class="link-lbl">إدارة المنيو:</span>
-                <div class="link-url">${aUrl}</div>
-                <div class="actions">
-                  <button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button>
-                  <a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a>
-                  <button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button>
-                </div>
-              </div>
+              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${cUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${cUrl}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
+              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${aUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button></div></div>
             </div>
-
             <div class="meta">
               <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
             </div>
-            <div class="stats-row">
-              <div><strong>${r.visits_count}</strong>زيارات</div>
-              <div><strong>${r.orders_count}</strong>طلبات</div>
-              <div><strong>${r.sizeKb} KB</strong>حجم المنيو</div>
-            </div>
+            <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
             <div class="form-grid" style="margin-top:0">
-              <select id="pm_${r.id}">
-                <option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option>
-                <option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option>
-              </select>
-              <select id="ps_${r.id}">
-                <option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option>
-                <option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option>
-              </select>
+              <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
+              <select id="ps_${r.id}"><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option><option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option></select>
               <input id="pn_${r.id}" value="${r.payment_note.replace(/"/g, "&quot;")}" placeholder="ملاحظة / حوالة" />
             </div>
             <div class="actions">
@@ -592,6 +496,7 @@
       clearAuthInputs();
       $("authPanel").style.display = "none";
       $("superApp").style.display = "block";
+      syncPreviewLinks();
       await loadAll();
     }
   </script>

@@ -37,9 +37,7 @@
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .variant-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 10px; }
-    .variant-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; margin: 4px 0 0 6px; }
-    .variant-chip button { border: 0; background: transparent; color: var(--danger); font-weight: 900; cursor: pointer; }
+    .hint { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
@@ -177,7 +175,8 @@
           <div class="form-grid">
             <select id="itemCat"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: بيتزا ببروني)">
-            <input id="itemPrice" type="number" placeholder="السعر الأساسي (أو سعر أصغر حجم)">
+            <input id="itemPrice" type="number" placeholder="السعر (إذا سعر واحد)">
+            <input id="itemSizes" placeholder="الأحجام (مثال: صغير 7000, وسط 10000, كبير 13000)">
             <select id="itemTag">
               <option value="">بدون وسم</option>
               <option value="الأكثر طلباً">الأكثر طلباً</option>
@@ -190,24 +189,7 @@
             </div>
             <input id="itemDesc" placeholder="وصف مختصر">
           </div>
-
-          <div class="variant-box">
-            <div class="sec-head" style="margin-bottom:6px">
-              <strong style="font-size:13px">أحجام / خيارات الوجبة (صغير، وسط، كبير، عائلي...)</strong>
-              <div class="actions">
-                <button type="button" class="btn ghost" data-lock="1" onclick="applySizePreset('pizza')">قالب بيتزا</button>
-                <button type="button" class="btn ghost" data-lock="1" onclick="applySizePreset('grill')">قالب مشاوي</button>
-                <button type="button" class="btn ghost" data-lock="1" onclick="clearDraftVariants()">مسح</button>
-              </div>
-            </div>
-            <div class="form-grid" style="margin-top:0">
-              <input id="varLabel" placeholder="اسم الحجم (مثال: وسط)">
-              <input id="varPrice" type="number" placeholder="سعر هذا الحجم">
-              <button type="button" class="btn ghost" data-lock="1" onclick="addDraftVariant()">+ إضافة حجم</button>
-            </div>
-            <div id="draftVariantsList"></div>
-          </div>
-
+          <div class="hint">للسعر الواحد اكتب «السعر» فقط. للأحجام اكتبهم بفاصلة: صغير 7000, وسط 10000, كبير 13000, عائلي 17000</div>
           <div class="actions" style="margin-top:12px">
             <button class="btn accent" data-lock="1" onclick="addItem()">إضافة وجبة</button>
           </div>
@@ -284,7 +266,7 @@
     };
 
     const PLAN_LABELS = { trial: "تجريبي", monthly: "شهري", yearly: "سنوي" };
-    let state = structuredClone(DEFAULT_DATA), draftVariants = [], pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
+    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
 
     const urlSlug = new URLSearchParams(location.search).get("r");
     if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
@@ -310,48 +292,23 @@
     function getSlug() { return (($("rSlug")?.value) || "ameer-demo").trim(); }
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
 
+    function parseSizesText(raw) {
+      return String(raw || "")
+        .split(/[،,\n]+/)
+        .map(part => {
+          const cleaned = part.trim();
+          if (!cleaned) return null;
+          const m = cleaned.match(/^(.+?)[\s:\-]+(\d[\d,]*)$/);
+          if (m) return { label: m[1].trim(), price: Number(m[2].replace(/,/g, "")) };
+          return { label: cleaned, price: 0 };
+        })
+        .filter(Boolean);
+    }
+
     function normalizeVariants(v) {
       if (!Array.isArray(v)) return [];
       return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label);
     }
-
-    function renderDraftVariants() {
-      $("draftVariantsList").innerHTML = draftVariants.map((v, idx) =>
-        `<span class="variant-chip">${v.label}: ${fmt(v.price)} <button type="button" onclick="removeDraftVariant(${idx})">×</button></span>`
-      ).join("");
-    }
-
-    window.addDraftVariant = () => {
-      const label = $("varLabel").value.trim();
-      const price = Number($("varPrice").value || 0);
-      if (!label) { showToast("اكتب اسم الحجم"); return; }
-      draftVariants.push({ label, price });
-      $("varLabel").value = ""; $("varPrice").value = "";
-      renderDraftVariants();
-    };
-
-    window.removeDraftVariant = (idx) => { draftVariants.splice(idx, 1); renderDraftVariants(); };
-    window.clearDraftVariants = () => { draftVariants = []; renderDraftVariants(); };
-
-    window.applySizePreset = (kind) => {
-      const base = Number($("itemPrice").value || 0);
-      if (kind === "pizza") {
-        draftVariants = [
-          { label: "صغير", price: base || 7000 },
-          { label: "وسط", price: base ? Math.round(base * 1.3) : 10000 },
-          { label: "كبير", price: base ? Math.round(base * 1.65) : 13000 },
-          { label: "عائلي", price: base ? Math.round(base * 2.1) : 17000 }
-        ];
-      } else if (kind === "grill") {
-        draftVariants = [
-          { label: "نفر", price: base || 12000 },
-          { label: "نص نفر", price: base ? Math.round(base * 0.6) : 7500 },
-          { label: "كيلو", price: base ? Math.round(base * 3.5) : 42000 }
-        ];
-      }
-      renderDraftVariants();
-      showToast("تم تطبيق قالب الأحجام");
-    };
 
     async function resolveRestaurantAndSubscription() {
       const slug = getSlug();
@@ -449,7 +406,7 @@
         } else {
           setStatus("لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن");
         }
-        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderDraftVariants(); renderAdmin();
+        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
       } finally {
         if ($("reloadBtn")) $("reloadBtn").disabled = false;
       }
@@ -558,8 +515,9 @@
 
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
-      const variants = normalizeVariants(draftVariants);
-      const basePrice = variants.length ? Number($("itemPrice").value || variants[0].price || 0) : Number($("itemPrice").value || 0);
+      const variants = parseSizesText($("itemSizes").value);
+      const rawPrice = Number($("itemPrice").value || 0);
+      const basePrice = rawPrice || (variants[0]?.price ?? 0);
       state.items.push({
         id: Date.now(),
         categoryId: $("itemCat").value,
@@ -571,8 +529,8 @@
         desc: $("itemDesc").value.trim(),
         available: true
       });
-      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
-      draftVariants = []; renderDraftVariants(); renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemSizes").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
+      renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
     };
 
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
@@ -585,19 +543,16 @@
 
     window.editItem = (id) => {
       const it = state.items.find(x => x.id === id); if (!it) return;
-      const varText = normalizeVariants(it.variants).map(v => `${v.label}:${v.price}`).join(", ");
-      openEditModal("تعديل الوجبة والأحجام", [
+      const sizeText = normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join(", ");
+      openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر الأساسي", type: "number", value: it.price },
-        { id: "variants", label: "الأحجام (مثال: صغير:7000, وسط:10000, كبير:13000, عائلي:17000)", value: varText },
+        { id: "price", label: "السعر", type: "number", value: it.price },
+        { id: "sizes", label: "الأحجام (مثال: صغير 7000, وسط 10000)", value: sizeText },
         { id: "desc", label: "الوصف", value: it.desc || "" }
       ], vals => {
         it.name = vals.name.trim() || it.name;
-        it.price = Number(vals.price ?? it.price);
-        it.variants = String(vals.variants || "").split(",").map(part => {
-          const [label, price] = part.split(":");
-          return { label: (label || "").trim(), price: Number((price || "").trim() || 0) };
-        }).filter(v => v.label);
+        it.variants = parseSizesText(vals.sizes);
+        it.price = Number(vals.price ?? it.price) || (it.variants[0]?.price ?? 0);
         it.desc = vals.desc.trim();
         renderAdmin();
       });
@@ -617,8 +572,8 @@
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => {
         const vars = normalizeVariants(i.variants);
-        const varSummary = vars.length ? ` [${vars.map(v => `${v.label} ${fmt(v.price)}`).join(" | ")}]` : "";
-        return `<div class="row"><span><strong>${i.name}</strong> (${catNames[i.categoryId] || "قسم"}) — ${fmt(i.price)}${varSummary} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`;
+        const varSummary = vars.length ? ` — ${vars.map(v => `${v.label} ${fmt(v.price)}`).join(" | ")}` : ` — ${fmt(i.price)}`;
+        return `<div class="row"><span><strong>${i.name}</strong> (${catNames[i.categoryId] || "قسم"})${varSummary} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`;
       }).join("");
       applyLockUi();
     }

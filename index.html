@@ -524,25 +524,75 @@
       $("dockCount").textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
       $("topCartCount").textContent = count;
     }
-    function restoreDraftOrderIfPresent() {
+    function applyOrderDraftObject(draft) {
+      if (!draft) return false;
+      let restored = false;
+      if (draft.cart && typeof draft.cart === "object") {
+        Object.keys(cart).forEach(k => delete cart[k]);
+        Object.entries(draft.cart).forEach(([k, q]) => {
+          if (Number(q) > 0) { cart[k] = Number(q); restored = true; }
+        });
+      }
+      if (draft.mode) setOrderMode(draft.mode);
+      if (draft.phoneTab) setPhoneTab(draft.phoneTab);
+      if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name;
+      if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone;
+      if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address;
+      if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes;
+      return restored;
+    }
+    async function restoreDraftOrderIfPresent() {
       if (!EDIT_ORDER_CODE) return;
       try {
         const raw = localStorage.getItem(DRAFT_ORDER_PREFIX + EDIT_ORDER_CODE);
-        if (!raw) return;
-        const draft = JSON.parse(raw);
-        if (draft.cart && typeof draft.cart === "object") {
-          Object.keys(cart).forEach(k => delete cart[k]);
-          Object.entries(draft.cart).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
+        if (raw) {
+          const draft = JSON.parse(raw);
+          if (applyOrderDraftObject(draft)) {
+            updateCart();
+            showToast(`تم تحميل طلب رقم ${EDIT_ORDER_CODE} للتعديل`);
+            openCartModal();
+            return;
+          }
         }
-        if (draft.mode) setOrderMode(draft.mode);
-        if (draft.phoneTab) setPhoneTab(draft.phoneTab);
-        if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name;
-        if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone;
-        if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address;
-        if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes;
-        updateCart();
-        showToast(`تم تحميل طلب رقم ${EDIT_ORDER_CODE} للتعديل`);
-        openCartModal();
+      } catch {}
+
+      if (!currentRestaurantId) return;
+      try {
+        const { data: ord } = await supabase
+          .from("restaurant_orders")
+          .select("customer_name, customer_phone, customer_address, notes, items")
+          .eq("restaurant_id", currentRestaurantId)
+          .eq("order_code", EDIT_ORDER_CODE)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (!ord || !Array.isArray(ord.items) || !ord.items.length) return;
+        const rebuiltCart = {};
+        ord.items.forEach(it => {
+          const matched = state.items.find(x => String(x.id) === String(it.id)) || state.items.find(x => x.name === it.name);
+          const itemId = matched ? matched.id : (it.id || Date.now());
+          const variantLabel = String(it.variant || "").trim();
+          const key = `${itemId}::${variantLabel}`;
+          rebuiltCart[key] = (rebuiltCart[key] || 0) + Math.max(1, Number(it.qty || 1));
+        });
+
+        const notesRaw = String(ord.notes || "");
+        const modeMatch = notesRaw.match(/نوع الطلب:\s*(توصيل|استلام|طاولة)/);
+        const draft = {
+          cart: rebuiltCart,
+          mode: modeMatch ? modeMatch[1] : "توصيل",
+          customer_name: ord.customer_name || "",
+          customer_phone: ord.customer_phone || "",
+          customer_address: ord.customer_address || "",
+          notes: notesRaw.replace(/نوع الطلب:\s*(توصيل|استلام|طاولة)\s*\|?\s*/g, "").replace(/تعديل على طلب رقم\s*\S+\s*\|?\s*/g, "").trim()
+        };
+        if (applyOrderDraftObject(draft)) {
+          localStorage.setItem(DRAFT_ORDER_PREFIX + EDIT_ORDER_CODE, JSON.stringify(draft));
+          updateCart();
+          showToast(`تم استرجاع طلب رقم ${EDIT_ORDER_CODE} من السحابة`);
+          openCartModal();
+        }
       } catch {}
     }
     window.sendWhatsApp = async () => {
@@ -685,7 +735,7 @@
         state.restaurant.name = RESTAURANT_SLUG;
       }
       applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
-      restoreDraftOrderIfPresent();
+      await restoreDraftOrderIfPresent();
     }
     init();
   </script>

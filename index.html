@@ -272,7 +272,7 @@
 
     const DEFAULT_DATA = {
       restaurant: {
-        name: "اسم المطعم", subtitle: "تجربة مذاق عصرية", phone: "07700000000", whatsapp: "9647700000000",
+        name: "اسم المطعم", subtitle: "تجربة مذاق عصرية", phone: "07800492739", whatsapp: "9647800492739",
         mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59",
         paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
@@ -283,9 +283,9 @@
     };
 
     let state = structuredClone(DEFAULT_DATA);
-    const cart = {}; // key: `${itemId}::${variantLabel}` -> qty
-    const selectedVariantIdx = {}; // itemId -> idx
-    let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", confirmResolver = null, menuActive = true, toastTimer = null;
+    const cart = {};
+    const selectedVariantIdx = {};
+    let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
 
     function showToast(msg) {
       const t = $("toast");
@@ -301,12 +301,10 @@
       for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
       return dp[m][n];
     }
-
     function normalizeVariants(v) {
       if (!Array.isArray(v)) return [];
       return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label);
     }
-
     function getItemPriceAndLabel(item, idx = 0) {
       const vars = normalizeVariants(item.variants);
       if (vars.length) {
@@ -315,7 +313,6 @@
       }
       return { price: Number(item.price || 0), label: "", hasVariants: false, variants: [] };
     }
-
     function updateHoursStatus() {
       const raw = (state.restaurant.hours || "").trim(), parts = raw.split("-");
       if (parts.length !== 2) { $("openStatus").textContent = "مفتوح الآن"; return; }
@@ -325,7 +322,6 @@
       const isOpen = end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
       $("openStatus").textContent = isOpen ? `مفتوح الآن (${raw})` : `مغلق حالياً (${raw})`;
     }
-
     function applyPalette() {
       const r = state.restaurant, pal = PALETTES.find(p => p.id === r.paletteId) || PALETTES[0], root = document.documentElement.style;
       root.setProperty("--bg", pal.bg); root.setProperty("--surface", pal.surface); root.setProperty("--ink", pal.ink);
@@ -339,7 +335,6 @@
       $("repeatLastBtn").style.display = enabled ? "inline-block" : "none";
       updateHoursStatus();
     }
-
     function setSocial(el, url) { if (!el) return; el.classList.toggle("show", Boolean(url)); if (url) el.href = url; }
     function renderRestaurant() {
       const r = state.restaurant;
@@ -353,7 +348,6 @@
       setSocial($("igLink"), r.instagram); setSocial($("ttLink"), r.tiktok); setSocial($("fbLink"), r.facebook);
       $("logoFrame").innerHTML = r.logoImage ? `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">` : (r.name || "م").trim().slice(0, 1);
     }
-
     function renderChipStrip() {
       const avail = state.categories.filter(c => !c.comingSoon);
       $("chipStrip").innerHTML = [
@@ -362,8 +356,6 @@
         ...avail.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${c.id}', false)">${c.name}</button>`)
       ].join("");
     }
-
-    let lastRenderedRows = [];
     window.showCategories = () => {
       activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip();
       $("sectionTitle").textContent = "الأقسام";
@@ -374,9 +366,7 @@
         return `<div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})"><img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span><div class="cat-label">0${idx + 1} · ${c.name}</div></div>`;
       }).join("") : `<p style="color:var(--muted)">${menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف حالياً."}</p>`;
     };
-
     window.showPopular = () => { activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => i.tag === "الأكثر طلباً")); };
-
     window.openCategory = (catId, comingSoon) => {
       if (comingSoon) { showToast("هذا القسم قريباً"); return; }
       activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip();
@@ -385,7 +375,6 @@
       $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
       renderItems(state.items.filter(i => i.categoryId === catId));
     };
-
     window.handleSearch = (q) => {
       const norm = normalizeAr(q);
       if (!norm) { showCategories(); return; }
@@ -408,12 +397,7 @@
       } else $("suggestionBar").classList.remove("show");
       renderItems(matches);
     };
-
-    window.pickVariant = (itemId, idx) => {
-      selectedVariantIdx[itemId] = idx;
-      renderItems(lastRenderedRows);
-    };
-
+    window.pickVariant = (itemId, idx) => { selectedVariantIdx[itemId] = idx; renderItems(lastRenderedRows); };
     function renderItems(rows) {
       lastRenderedRows = rows;
       const canOrder = menuActive && state.restaurant.orderingEnabled !== false;
@@ -436,7 +420,6 @@
         `;
       }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
     }
-
     function askConfirm(title, msg) {
       return new Promise(resolve => {
         confirmResolver = resolve; $("confirmTitle").textContent = title; $("confirmMsg").textContent = msg;
@@ -444,30 +427,20 @@
       });
     }
     window.closeConfirmModal = (ok) => { $("confirmModal").classList.remove("open"); if (confirmResolver) { confirmResolver(ok); confirmResolver = null; } };
-
-    window.setOrderMode = (m) => {
-      orderMode = m;
-      document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
-      $("deliveryBox").style.display = m === "توصيل" ? "block" : "none";
-    };
-
+    window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); $("deliveryBox").style.display = m === "توصيل" ? "block" : "none"; };
     window.addToCart = (id) => {
       if (!menuActive) return;
-      const item = state.items.find(i => i.id === Number(id));
-      if (!item) return;
+      const item = state.items.find(i => i.id === Number(id)); if (!item) return;
       const info = getItemPriceAndLabel(item, selectedVariantIdx[item.id] || 0);
       const key = `${item.id}::${info.label}`;
-      cart[key] = (cart[key] || 0) + 1;
-      updateCart();
+      cart[key] = (cart[key] || 0) + 1; updateCart();
       showToast(info.label ? `أُضيفت ${item.name} (${info.label})` : "أُضيفت إلى سلتك");
     };
-
     window.changeQty = (key, d) => { cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; updateCart(); renderCartModal(); };
     window.clearCart = async () => { if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return; Object.keys(cart).forEach(k => delete cart[k]); updateCart(); renderCartModal(); showToast("تم تفريغ السلة"); };
     window.openCartModal = () => { if (!menuActive) return; $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none"; renderCartModal(); $("cartModal").classList.add("open"); };
     window.closeCartModal = () => { $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
-
     window.repeatLastOrder = () => {
       try {
         const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
@@ -476,7 +449,6 @@
         entries.forEach(([key, qty]) => { cart[key] = qty; }); updateCart(); openCartModal();
       } catch { showToast("تعذر تكرار الطلب"); }
     };
-
     function resolveCartEntry(key) {
       const [idStr, ...rest] = String(key).split("::");
       const label = rest.join("::");
@@ -487,7 +459,6 @@
       const unitPrice = found ? Number(found.price) : Number(item.price || 0);
       return { item, label, unitPrice };
     }
-
     function renderCartModal() {
       const entries = Object.entries(cart);
       $("upsellBox").style.display = entries.length ? "flex" : "none";
@@ -498,7 +469,6 @@
         return `<div class="row"><div><strong>${title}</strong><div style="font-size:12px;color:var(--muted)">${fmt(unitPrice * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty('${key.replace(/'/g, "\\'")}', -1)">-</button><strong>${qty}</strong><button class="btn" onclick="changeQty('${key.replace(/'/g, "\\'")}', 1)">+</button></div></div>`;
       }).join("") : `<p style="color:var(--muted)">السلة فارغة.</p>`;
     }
-
     function updateCart() {
       let count = 0, total = 0;
       for (const [key, qty] of Object.entries(cart)) {
@@ -509,7 +479,6 @@
       $("dockCount").textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
       $("topCartCount").textContent = count;
     }
-
     window.sendWhatsApp = () => {
       const entries = Object.entries(cart);
       if (!entries.length) { showToast("اختر وجبة واحدة على الأقل"); return; }
@@ -523,7 +492,7 @@
         return `• ${title} × ${qty} = ${fmt(unitPrice * qty)}`;
       }).filter(Boolean);
       if (currentRestaurantId) {
-        supabase.rpc("increment_order", { p_restaurant_id: currentRestaurantId }).catch(() => {});
+        Promise.resolve(supabase.rpc("increment_order", { p_restaurant_id: currentRestaurantId })).catch(() => {});
       }
       const custName = ($("custName")?.value || "").trim();
       const custPhone = ($("custPhone")?.value || "").trim();
@@ -535,7 +504,6 @@
       const msg = `طلب (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}`;
       window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
     };
-
     function showNotice(msg) {
       menuActive = false;
       const box = $("noticeBox");
@@ -543,44 +511,47 @@
       state.categories = [];
       state.items = [];
     }
-
     async function init() {
-      const { data: rest, error: rErr } = await supabase
-        .from("restaurants")
-        .select("id, name, slug")
-        .eq("slug", RESTAURANT_SLUG)
-        .maybeSingle();
+      try {
+        const { data: rest, error: rErr } = await supabase
+          .from("restaurants")
+          .select("id, name, slug")
+          .eq("slug", RESTAURANT_SLUG)
+          .maybeSingle();
 
-      if (rErr || !rest) {
-        showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
+        if (rErr || !rest) {
+          showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
+          state.restaurant.name = RESTAURANT_SLUG;
+          applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
+          return;
+        }
+
+        currentRestaurantId = rest.id;
+        Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
+
+        const { data: menuRow, error: mErr } = await supabase
+          .from("restaurant_menus")
+          .select("data")
+          .eq("restaurant_id", rest.id)
+          .maybeSingle();
+
+        if (mErr || !menuRow?.data) {
+          showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
+          state.restaurant.name = rest.name;
+          applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
+          return;
+        }
+
+        const d = menuRow.data;
+        state = {
+          restaurant: { ...DEFAULT_DATA.restaurant, ...(d.restaurant || {}), name: (d.restaurant?.name || rest.name) },
+          categories: Array.isArray(d.categories) ? d.categories : [],
+          items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : []
+        };
+      } catch (err) {
+        showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة.");
         state.restaurant.name = RESTAURANT_SLUG;
-        applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
-        return;
       }
-
-      currentRestaurantId = rest.id;
-      supabase.rpc("increment_visit", { p_restaurant_id: rest.id }).catch(() => {});
-
-      const { data: menuRow, error: mErr } = await supabase
-        .from("restaurant_menus")
-        .select("data")
-        .eq("restaurant_id", rest.id)
-        .maybeSingle();
-
-      if (mErr || !menuRow?.data) {
-        showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
-        state.restaurant.name = rest.name;
-        applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
-        return;
-      }
-
-      const d = menuRow.data;
-      state = {
-        restaurant: { ...DEFAULT_DATA.restaurant, ...(d.restaurant || {}), name: (d.restaurant?.name || rest.name) },
-        categories: Array.isArray(d.categories) ? d.categories : [],
-        items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : []
-      };
-
       applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
     }
     init();

@@ -228,7 +228,7 @@
         <button class="btn accent" onclick="addUpsell()">+ إضافة</button>
       </div>
       <div class="actions" style="margin-top:12px">
-        <button class="btn accent" style="flex:1" onclick="sendWhatsApp()">إرسال / تحديث الطلب عبر واتساب</button>
+        <button class="btn accent" id="sendOrderBtn" style="flex:1" onclick="sendWhatsApp()">إرسال / تحديث الطلب عبر واتساب</button>
         <button class="btn danger" onclick="clearCart()">تفريغ</button>
       </div>
     </div>
@@ -252,7 +252,9 @@
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const params = new URLSearchParams(location.search);
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim();
+    const EDIT_ORDER_CODE = (params.get("edit_order") || "").trim();
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
+    const DRAFT_ORDER_PREFIX = "ameer_order_draft_" + RESTAURANT_SLUG + "_";
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -291,7 +293,7 @@
       const t = $("toast");
       if (!t) return;
       t.textContent = msg; t.classList.add("show");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
     }
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`; }
     function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
@@ -486,31 +488,86 @@
       $("dockCount").textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
       $("topCartCount").textContent = count;
     }
-    window.sendWhatsApp = () => {
+    function restoreDraftOrderIfPresent() {
+      if (!EDIT_ORDER_CODE) return;
+      try {
+        const raw = localStorage.getItem(DRAFT_ORDER_PREFIX + EDIT_ORDER_CODE);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (draft.cart && typeof draft.cart === "object") {
+          Object.keys(cart).forEach(k => delete cart[k]);
+          Object.entries(draft.cart).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
+        }
+        if (draft.mode) setOrderMode(draft.mode);
+        if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name;
+        if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone;
+        if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address;
+        if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes;
+        updateCart();
+        showToast(`تم تحميل الطلب #${EDIT_ORDER_CODE} للتعديل`);
+        openCartModal();
+      } catch {}
+    }
+    window.sendWhatsApp = async () => {
       if (!menuActive) return;
       const entries = Object.entries(cart);
       if (!entries.length) { showToast("اختر وجبة واحدة على الأقل"); return; }
-      localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
-      let total = 0;
-      const lines = entries.map(([key, qty]) => {
-        const resolved = resolveCartEntry(key); if (!resolved) return "";
-        const { item, label, unitPrice } = resolved;
-        total += unitPrice * qty;
-        const title = label ? `${item.name} (${label})` : item.name;
-        return `• ${title} × ${qty} = ${fmt(unitPrice * qty)}`;
-      }).filter(Boolean);
-      if (currentRestaurantId) {
-        Promise.resolve(supabase.rpc("increment_order", { p_restaurant_id: currentRestaurantId })).catch(() => {});
+      const btn = $("sendOrderBtn");
+      if (btn) btn.disabled = true;
+      try {
+        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
+        let total = 0;
+        const orderItems = [];
+        const lines = entries.map(([key, qty]) => {
+          const resolved = resolveCartEntry(key); if (!resolved) return "";
+          const { item, label, unitPrice } = resolved;
+          total += unitPrice * qty;
+          orderItems.push({ id: item.id, name: item.name, variant: label || "", qty: Number(qty), price: Number(unitPrice) });
+          const title = label ? `${item.name} (${label})` : item.name;
+          return `• ${title} × ${qty} = ${fmt(unitPrice * qty)}`;
+        }).filter(Boolean);
+
+        const custName = ($("custName")?.value || "").trim() || "زبون";
+        const custPhone = ($("custPhone")?.value || "").trim();
+        const custAddress = ($("custAddress")?.value || "").trim();
+        const note = ($("orderNote")?.value || "").trim();
+        const orderCode = EDIT_ORDER_CODE || String(Math.floor(100000 + Math.random() * 900000));
+
+        if (currentRestaurantId) {
+          Promise.resolve(supabase.rpc("increment_order", { p_restaurant_id: currentRestaurantId })).catch(() => {});
+          const { error: oErr } = await supabase.from("restaurant_orders").insert({
+            restaurant_id: currentRestaurantId,
+            order_code: orderCode,
+            customer_name: custName,
+            customer_phone: custPhone,
+            customer_address: custAddress,
+            notes: [orderMode !== "توصيل" ? `نوع الطلب: ${orderMode}` : "", EDIT_ORDER_CODE ? `تعديل على الطلب #${EDIT_ORDER_CODE}` : "", note].filter(Boolean).join(" | "),
+            items: orderItems,
+            total,
+            status: "pending"
+          });
+          if (oErr) {
+            console.warn("order insert warning:", oErr.message);
+          } else {
+            localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({
+              cart, mode: orderMode, customer_name: custName, customer_phone: custPhone, customer_address: custAddress, notes: note
+            }));
+          }
+        }
+
+        const editUrl = new URL(location.href);
+        editUrl.searchParams.set("r", RESTAURANT_SLUG);
+        editUrl.searchParams.set("edit_order", orderCode);
+
+        const deliveryLines = orderMode === "توصيل"
+          ? [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n")
+          : [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`].filter(Boolean).join("\n");
+        const msg = `طلب #${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط تعديل الطلب: ${editUrl.toString()}`;
+        window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
+        showToast(`تم تسجيل الطلب #${orderCode}`);
+      } finally {
+        if (btn) btn.disabled = false;
       }
-      const custName = ($("custName")?.value || "").trim();
-      const custPhone = ($("custPhone")?.value || "").trim();
-      const custAddress = ($("custAddress")?.value || "").trim();
-      const note = ($("orderNote")?.value || "").trim();
-      const deliveryLines = orderMode === "توصيل"
-        ? [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n")
-        : "";
-      const msg = `طلب (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}`;
-      window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
     };
     function showNotice(msg) {
       menuActive = false;
@@ -584,6 +641,7 @@
         state.restaurant.name = RESTAURANT_SLUG;
       }
       applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
+      restoreDraftOrderIfPresent();
     }
     init();
   </script>

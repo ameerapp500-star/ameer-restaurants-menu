@@ -7,6 +7,9 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>منيو إلكتروني | AMEER RESTAURANTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f6f3ee;
@@ -16,183 +19,90 @@
       --accent: #b47b2b;
       --accent-soft: rgba(180, 123, 43, 0.14);
       --dark: #12100e;
-      --border: rgba(23, 20, 18, 0.09);
+      --border: rgba(23, 20, 18, 0.08);
       --danger: #b91c1c;
       --radius: 22px;
       --shadow: 0 18px 40px rgba(18, 16, 14, 0.07);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--ink); padding-bottom: 112px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 116px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 
-    /* غلاف عصري بعمق ناعم */
-    .hero {
-      position: relative;
-      height: 230px;
-      background: var(--dark);
-      overflow: hidden;
-    }
-    .hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.88; transform: scale(1.02); }
+    /* هيرو عصري بانسيابية كاملة */
+    .hero { position: relative; height: 240px; background: var(--dark); overflow: hidden; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transform: scale(1.03); }
     .hero::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, rgba(12,10,8,0.45) 0%, rgba(12,10,8,0.12) 45%, var(--bg) 100%);
+      background: linear-gradient(to bottom, rgba(12,10,8,0.48) 0%, rgba(12,10,8,0.12) 48%, var(--bg) 100%);
     }
-    .top-bar {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 5;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 5; display: flex; justify-content: space-between; gap: 8px; }
     .pill-btn {
-      height: 38px;
-      padding: 0 15px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(18,16,14,0.62);
-      backdrop-filter: blur(12px);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      height: 38px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.62);
+      backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
     .wrap { max-width: 780px; margin: 0 auto; padding: 0 16px; }
 
-    /* هوية عصرية بدون صندوق أبيض ثقيل */
-    .brand-head {
-      margin-top: -54px;
-      position: relative;
-      z-index: 4;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 4px 2px 12px;
-    }
+    /* هوية عصرية بدون صندوق ثقيل */
+    .brand-head { margin-top: -58px; position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
     .logo-ring {
-      width: 76px;
-      height: 76px;
-      border-radius: 24px;
-      background: var(--surface);
-      border: 3px solid var(--surface);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--accent);
+      width: 78px; height: 78px; border-radius: 24px; background: var(--surface);
+      border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden;
+      flex-shrink: 0; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: var(--accent);
     }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; }
     .brand-meta h1 { font-size: 23px; font-weight: 900; letter-spacing: -0.02em; }
     .brand-meta p { font-size: 13px; color: var(--muted); }
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-      background: var(--accent-soft);
-      color: var(--accent);
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+      padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: var(--accent-soft); color: var(--accent);
     }
 
-    /* أزرار تواصل خفيفة وعصرية */
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 4px;
-    }
+    /* أزرار تواصل أنيقة */
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
     .quick-actions a {
-      text-decoration: none;
-      text-align: center;
-      padding: 11px 8px;
-      border-radius: 16px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 800;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+      text-decoration: none; text-align: center; padding: 11px 8px; border-radius: 16px;
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800;
+      border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
+    .quick-actions a:active { transform: scale(0.98); border-color: var(--accent); }
     .social-row { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
     .social-chip {
-      text-decoration: none;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid var(--border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      display: none;
+      text-decoration: none; font-size: 11.5px; font-weight: 700; color: var(--muted);
+      border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; display: none;
     }
     .social-chip.show { display: inline-block; }
 
-    /* بحث مدمج وشريط أقسام يملأ الفراغ بأناقة */
+    /* بحث وشريط أقسام */
     .search-wrap { margin-top: 14px; }
     input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13.5px;
-      outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    .chip-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 0 4px;
-      scrollbar-width: none;
-    }
+    .chip-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
     .chip-strip::-webkit-scrollbar { display: none; }
     .chip {
-      white-space: nowrap;
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
+      white-space: nowrap; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
     .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 18px 0 12px;
-      gap: 8px;
-    }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 12px; gap: 8px; }
     .sec-head h2 { font-size: 18px; font-weight: 900; }
-    .sec-sub { font-size: 12px; color: var(--muted); font-weight: 700; }
 
     .btn {
-      background: var(--dark);
-      color: #fff;
-      border: 0;
-      padding: 9px 14px;
-      border-radius: 13px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--dark); color: #fff; border: 0; padding: 9px 14px;
+      border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+    .btn:active { transform: scale(0.97); }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
@@ -206,51 +116,24 @@
     .cats-grid[data-cat-tpl="list"] { grid-template-columns: 1fr; gap: 8px; }
 
     .cat-tile {
-      position: relative;
-      height: 162px;
-      border-radius: var(--radius);
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--dark);
-      box-shadow: var(--shadow);
+      position: relative; height: 164px; border-radius: var(--radius); overflow: hidden;
+      cursor: pointer; background: var(--dark); box-shadow: var(--shadow);
     }
-    .cat-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.82; transition: transform 0.35s ease; }
+    .cat-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.84; transition: transform 0.35s ease; }
     .cat-tile:active img { transform: scale(1.04); }
-    .cat-tile::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.08));
-    }
+    .cat-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.86), rgba(0,0,0,0.08)); }
     .cat-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 2;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.92);
-      color: #171412;
+      position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 10px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #171412;
     }
     .cat-badge.soon { background: var(--accent); color: #fff; }
-    .cat-label {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 2;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 900;
-    }
-    .cats-grid[data-cat-tpl="double"] .cat-tile::before { content: ""; position: absolute; inset: 8px; z-index: 2; border: 1.5px solid rgba(255,255,255,0.6); border-radius: 16px; pointer-events: none; }
+    .cat-label { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 2; color: #fff; font-size: 16px; font-weight: 900; }
+    .cats-grid[data-cat-tpl="double"] .cat-tile::before { content: ""; position: absolute; inset: 8px; z-index: 2; border: 1.5px solid rgba(255,255,255,0.62); border-radius: 16px; pointer-events: none; }
     .cats-grid[data-cat-tpl="bottom"] .cat-tile { height: auto; background: var(--surface); }
     .cats-grid[data-cat-tpl="bottom"] .cat-tile::after { display: none; }
-    .cats-grid[data-cat-tpl="bottom"] .cat-tile img { height: 126px; opacity: 1; }
+    .cats-grid[data-cat-tpl="bottom"] .cat-tile img { height: 128px; opacity: 1; }
     .cats-grid[data-cat-tpl="bottom"] .cat-label { position: static; color: var(--ink); padding: 10px 12px; }
-    .cats-grid[data-cat-tpl="cinema"] .cat-tile { height: 118px; }
+    .cats-grid[data-cat-tpl="cinema"] .cat-tile { height: 120px; }
     .cats-grid[data-cat-tpl="soft"] .cat-tile { border-radius: 30px; }
     .cats-grid[data-cat-tpl="sharp"] .cat-tile { border-radius: 6px; box-shadow: none; }
     .cats-grid[data-cat-tpl="list"] .cat-tile { height: 76px; display: flex; align-items: center; background: var(--surface); }
@@ -259,36 +142,22 @@
     .cats-grid[data-cat-tpl="list"] .cat-label { position: static; color: var(--ink); padding: 0 12px; }
     .cats-grid[data-cat-tpl="list"] .cat-badge { position: static; margin-left: 10px; }
 
-    /* الوجبات */
+    /* كروت وجبات عصرية متناسقة */
     .items-grid { display: grid; gap: 10px; }
     .dish-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 10px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.03);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 10px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,0.03);
     }
-    .dish-card img { width: 88px; height: 88px; border-radius: 15px; object-fit: cover; background: var(--bg); flex-shrink: 0; }
-    .dish-info { flex: 1; }
+    .dish-card img { width: 90px; height: 90px; border-radius: 16px; object-fit: cover; background: var(--bg); flex-shrink: 0; }
+    .dish-info { flex: 1; min-width: 0; }
     .dish-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
-    .dish-desc { font-size: 12px; color: var(--muted); margin: 3px 0 8px; }
+    .dish-desc { font-size: 12px; color: var(--muted); margin: 3px 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .dish-foot { display: flex; justify-content: space-between; align-items: center; }
     .price { font-weight: 900; color: var(--accent); font-size: 14.5px; }
 
     /* لوحة الإدارة بـ 6 خانات */
-    .panel {
-      display: none;
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
+    .panel { display: none; margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .panel.open { display: block; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .tab-btn { padding: 9px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
@@ -317,30 +186,17 @@
     .dock { position: fixed; bottom: 12px; left: 14px; right: 14px; z-index: 25; }
     .dock.hidden { display: none; }
     .dock-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--dark);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 20px;
-      box-shadow: 0 14px 30px rgba(0,0,0,0.22);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      max-width: 780px; margin: 0 auto; background: var(--dark); color: #fff;
+      padding: 12px 16px; border-radius: 22px; box-shadow: 0 16px 34px rgba(0,0,0,0.24);
+      display: flex; justify-content: space-between; align-items: center;
     }
+    .dock-inner.pulse { transform: scale(1.015); transition: transform 0.16s ease; }
 
     /* الفوتر الحصري */
     .brand-footer {
-      margin: 30px auto 14px;
-      padding: 16px 20px;
-      background: #fcfbf9;
-      border: 1px solid rgba(59, 38, 24, 0.12);
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      direction: rtl;
+      margin: 32px auto 14px; padding: 16px 20px; background: #fcfbf9;
+      border: 1px solid rgba(59, 38, 24, 0.12); border-radius: 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; direction: rtl;
     }
     .brand-right { display: flex; align-items: center; gap: 10px; direction: ltr; }
     .brand-mark { font-size: 28px; font-weight: 900; color: #1a1816; line-height: 1; }
@@ -385,7 +241,6 @@
       <input id="searchInput" placeholder="ابحث عن وجبة أو قسم..." oninput="handleSearch(this.value)">
     </div>
 
-    <!-- شريط أقسام سريع يملأ المساحة بأناقة -->
     <div class="chip-strip" id="chipStrip"></div>
 
     <section class="panel" id="adminPanel">
@@ -411,7 +266,7 @@
           <input id="cfgWa" placeholder="واتساب دولي (96477...)">
           <input id="cfgMap" placeholder="رابط الخريطة">
           <input id="cfgCurrency" placeholder="العملة (د.ع / $)">
-          <input id="cfgHours" placeholder="ساعات العمل (مثال: 10:00 - 23:00)">
+          <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)">
           <input id="cfgPin" placeholder="رمز PIN للإدارة (اختياري)">
           <select id="cfgOrdering">
             <option value="true">تفعيل السلة والطلب</option>
@@ -554,7 +409,7 @@
   </div>
 
   <div class="dock" id="cartDock">
-    <div class="dock-inner">
+    <div class="dock-inner" id="dockInner">
       <div>
         <strong id="dockTotal">0 د.ع</strong>
         <div id="dockCount" style="font-size:12px;color:#e7cfa0">السلة فارغة</div>
@@ -564,7 +419,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "2026.12.20.6";
+    const BUILD_VERSION = "2026.12.20.7";
     const STORAGE_KEY = "ameer_restaurants_turnkey_" + BUILD_VERSION;
     const LAST_ORDER_KEY = "ameer_last_order_" + BUILD_VERSION;
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
@@ -583,37 +438,19 @@
     ];
 
     const CAT_TEMPLATES = [
-      { id: "grid2", name: "شبكة 2 عمود" },
-      { id: "single", name: "عمود عريض" },
-      { id: "grid3", name: "شبكة 3 عمود" },
-      { id: "double", name: "إطار مزدوج فاخر" },
-      { id: "bottom", name: "بطاقة سفلية مفصولة" },
-      { id: "cinema", name: "أفقي سينمائي" },
-      { id: "soft", name: "زوايا دائرية ناعمة" },
-      { id: "sharp", name: "حواف حادة مودرن" },
-      { id: "scroll", name: "شريط تمرير أفقي" },
+      { id: "grid2", name: "شبكة 2 عمود" }, { id: "single", name: "عمود عريض" }, { id: "grid3", name: "شبكة 3 عمود" },
+      { id: "double", name: "إطار مزدوج فاخر" }, { id: "bottom", name: "بطاقة سفلية مفصولة" }, { id: "cinema", name: "أفقي سينمائي" },
+      { id: "soft", name: "زوايا دائرية ناعمة" }, { id: "sharp", name: "حواف حادة مودرن" }, { id: "scroll", name: "شريط تمرير أفقي" },
       { id: "list", name: "قائمة أيقونات مختصرة" }
     ];
 
     const DEFAULT_DATA = {
       restaurant: {
-        name: "اسم المطعم",
-        subtitle: "تجربة مذاق عصرية",
-        phone: "07700000000",
-        whatsapp: "9647700000000",
-        mapUrl: "https://maps.google.com",
-        currency: "د.ع",
-        hours: "09:00 - 23:59",
-        pin: "",
-        paletteId: "royal-gold",
-        catTemplate: "grid2",
-        accent: "#b47b2b",
-        orderingEnabled: true,
-        instagram: "",
-        tiktok: "",
-        facebook: "",
-        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80",
-        logoImage: ""
+        name: "اسم المطعم", subtitle: "تجربة مذاق عصرية", phone: "07700000000", whatsapp: "9647700000000",
+        mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59", pin: "",
+        paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
+        instagram: "", tiktok: "", facebook: "",
+        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: ""
       },
       categories: [
         { id: "grills", name: "المشاوي", image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80", comingSoon: false },
@@ -648,16 +485,12 @@
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         return { ...structuredClone(DEFAULT_DATA), ...parsed, restaurant: { ...DEFAULT_DATA.restaurant, ...(parsed.restaurant || {}) } };
-      } catch {
-        return structuredClone(DEFAULT_DATA);
-      }
+      } catch { return structuredClone(DEFAULT_DATA); }
     }
 
     let state = loadData();
     const cart = {};
-    let pickerTarget = null;
-    let activeCatId = null;
-    let orderMode = "توصيل";
+    let pickerTarget = null, activeCatId = null, orderMode = "توصيل";
 
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`; }
 
@@ -666,8 +499,7 @@
       const parts = raw.split("-");
       if (parts.length !== 2) { openStatus.textContent = "مفتوح الآن"; return; }
       const toMin = s => { const [h, m] = s.trim().split(":").map(Number); return (h || 0) * 60 + (m || 0); };
-      const now = new Date();
-      const cur = now.getHours() * 60 + now.getMinutes();
+      const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
       const start = toMin(parts[0]), end = toMin(parts[1]);
       const isOpen = end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
       openStatus.textContent = isOpen ? `مفتوح الآن (${raw})` : `مغلق حالياً (${raw})`;
@@ -677,14 +509,11 @@
       const r = state.restaurant;
       const pal = PALETTES.find(p => p.id === r.paletteId) || PALETTES[0];
       const root = document.documentElement.style;
-      root.setProperty("--bg", pal.bg);
-      root.setProperty("--surface", pal.surface);
-      root.setProperty("--ink", pal.ink);
-      root.setProperty("--dark", pal.dark);
+      root.setProperty("--bg", pal.bg); root.setProperty("--surface", pal.surface);
+      root.setProperty("--ink", pal.ink); root.setProperty("--dark", pal.dark);
       root.setProperty("--accent", r.accent || pal.accent);
       root.setProperty("--accent-soft", `${r.accent || pal.accent}22`);
-      root.setProperty("--border", pal.bg === "#121316" ? "rgba(255,255,255,0.12)" : "rgba(23,20,18,0.09)");
-
+      root.setProperty("--border", pal.bg === "#121316" ? "rgba(255,255,255,0.12)" : "rgba(23,20,18,0.08)");
       catsGrid.setAttribute("data-cat-tpl", r.catTemplate || "grid2");
       const enabled = r.orderingEnabled !== false;
       cartDock.classList.toggle("hidden", !enabled);
@@ -696,8 +525,7 @@
     function renderPalettes() {
       paletteGrid.innerHTML = PALETTES.map(p => `
         <button type="button" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')">
-          <span class="dot" style="background:${p.accent}"></span>
-          <span>${p.name}</span>
+          <span class="dot" style="background:${p.accent}"></span><span>${p.name}</span>
         </button>
       `).join("");
     }
@@ -705,35 +533,19 @@
     function selectPalette(id) {
       const p = PALETTES.find(x => x.id === id);
       if (!p) return;
-      state.restaurant.paletteId = p.id;
-      state.restaurant.accent = p.accent;
-      cfgColor.value = p.accent;
+      state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; cfgColor.value = p.accent;
       saveState();
     }
 
     function applyCustomColor(hex) { state.restaurant.accent = hex; saveState(); }
-
-    function renderCatTemplates() {
-      catTplGrid.innerHTML = CAT_TEMPLATES.map(t => `
-        <button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')">
-          <span>${t.name}</span>
-        </button>
-      `).join("");
-    }
-
+    function renderCatTemplates() { catTplGrid.innerHTML = CAT_TEMPLATES.map(t => `<button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); }
     function selectCatTemplate(id) { state.restaurant.catTemplate = id; saveState(); }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      applyPalette();
-      renderPalettes();
-      renderCatTemplates();
-      renderRestaurant();
-      renderChipStrip();
-      if (activeCatId) openCategory(activeCatId, false);
-      else showCategories();
-      renderAdmin();
-      updateCart();
+      applyPalette(); renderPalettes(); renderCatTemplates(); renderRestaurant(); renderChipStrip();
+      if (activeCatId) openCategory(activeCatId, false); else showCategories();
+      renderAdmin(); updateCart();
     }
 
     function switchTab(tabId) {
@@ -744,10 +556,7 @@
     function openAdminWithPin() {
       if (adminPanel.classList.contains("open")) { toggleAdmin(false); return; }
       const pin = (state.restaurant.pin || "").trim();
-      if (pin) {
-        const entered = prompt("أدخل رمز PIN للإدارة:");
-        if (entered !== pin) { alert("الرمز غير صحيح."); return; }
-      }
+      if (pin && prompt("أدخل رمز PIN للإدارة:") !== pin) { alert("الرمز غير صحيح."); return; }
       toggleAdmin(true);
     }
 
@@ -766,11 +575,9 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = pickerTarget === "logo" ? 320 : 720;
-          const scale = Math.min(1, maxW / img.width);
+          const maxW = pickerTarget === "logo" ? 320 : 720, scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.68);
           if (pickerTarget === "hero") cfgHero.value = compressed;
@@ -789,63 +596,36 @@
     function renderRestaurant() {
       const r = state.restaurant;
       document.title = `${r.name} | AMEER RESTAURANTS`;
-      rName.textContent = r.name || "اسم المطعم";
-      rSub.textContent = r.subtitle || "";
-      coverImg.src = withV(r.heroImage);
-      callLink.href = `tel:${r.phone || ""}`;
-      waLink.href = `https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}`;
-      mapLink.href = r.mapUrl || "https://maps.google.com";
-      setSocial(igLink, r.instagram);
-      setSocial(ttLink, r.tiktok);
-      setSocial(fbLink, r.facebook);
-      logoFrame.innerHTML = r.logoImage
-        ? `<img src="${withV(r.logoImage)}" alt="شعار" onerror="this.parentElement.textContent='م'">`
-        : (r.name || "م").trim().slice(0, 1);
+      rName.textContent = r.name || "اسم المطعم"; rSub.textContent = r.subtitle || "";
+      coverImg.src = withV(r.heroImage); callLink.href = `tel:${r.phone || ""}`;
+      waLink.href = `https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}`; mapLink.href = r.mapUrl || "https://maps.google.com";
+      setSocial(igLink, r.instagram); setSocial(ttLink, r.tiktok); setSocial(fbLink, r.facebook);
+      logoFrame.innerHTML = r.logoImage ? `<img src="${withV(r.logoImage)}" alt="شعار" onerror="this.parentElement.textContent='م'">` : (r.name || "م").trim().slice(0, 1);
     }
 
     function fillConfigForm() {
       const r = state.restaurant;
       cfgName.value = r.name || ""; cfgSub.value = r.subtitle || ""; cfgPhone.value = r.phone || "";
       cfgWa.value = r.whatsapp || ""; cfgMap.value = r.mapUrl || ""; cfgCurrency.value = r.currency || "د.ع";
-      cfgHours.value = r.hours || ""; cfgPin.value = r.pin || "";
-      cfgOrdering.value = String(r.orderingEnabled !== false);
+      cfgHours.value = r.hours || ""; cfgPin.value = r.pin || ""; cfgOrdering.value = String(r.orderingEnabled !== false);
       cfgHero.value = r.heroImage || ""; cfgLogo.value = r.logoImage || "";
-      cfgIg.value = r.instagram || ""; cfgTt.value = r.tiktok || ""; cfgFb.value = r.facebook || "";
-      cfgColor.value = r.accent || "#b47b2b";
+      cfgIg.value = r.instagram || ""; cfgTt.value = r.tiktok || ""; cfgFb.value = r.facebook || ""; cfgColor.value = r.accent || "#b47b2b";
     }
 
     function saveConfig() {
       state.restaurant = {
-        ...state.restaurant,
-        name: cfgName.value.trim() || state.restaurant.name,
-        subtitle: cfgSub.value.trim(),
-        phone: cfgPhone.value.trim(),
-        whatsapp: cfgWa.value.trim(),
-        mapUrl: cfgMap.value.trim(),
-        currency: cfgCurrency.value.trim() || "د.ع",
-        hours: cfgHours.value.trim(),
-        pin: cfgPin.value.trim(),
-        orderingEnabled: cfgOrdering.value === "true",
-        instagram: cfgIg.value.trim(),
-        tiktok: cfgTt.value.trim(),
-        facebook: cfgFb.value.trim(),
-        heroImage: cfgHero.value.trim() || state.restaurant.heroImage,
-        logoImage: cfgLogo.value.trim(),
-        accent: cfgColor.value || state.restaurant.accent
+        ...state.restaurant, name: cfgName.value.trim() || state.restaurant.name, subtitle: cfgSub.value.trim(),
+        phone: cfgPhone.value.trim(), whatsapp: cfgWa.value.trim(), mapUrl: cfgMap.value.trim(),
+        currency: cfgCurrency.value.trim() || "د.ع", hours: cfgHours.value.trim(), pin: cfgPin.value.trim(),
+        orderingEnabled: cfgOrdering.value === "true", instagram: cfgIg.value.trim(), tiktok: cfgTt.value.trim(),
+        facebook: cfgFb.value.trim(), heroImage: cfgHero.value.trim() || state.restaurant.heroImage,
+        logoImage: cfgLogo.value.trim(), accent: cfgColor.value || state.restaurant.accent
       };
-      saveState();
-      alert("تم الحفظ.");
+      saveState(); alert("تم الحفظ.");
     }
 
-    function copyMenuLink() {
-      navigator.clipboard?.writeText(window.location.href);
-      alert("تم نسخ رابط المنيو.");
-    }
-
-    function showQrModal() {
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(window.location.href)}`;
-      window.open(qrUrl, "_blank");
-    }
+    function copyMenuLink() { navigator.clipboard?.writeText(window.location.href); alert("تم نسخ رابط المنيو."); }
+    function showQrModal() { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(window.location.href)}`, "_blank"); }
 
     function renderChipStrip() {
       const avail = state.categories.filter(c => !c.comingSoon);
@@ -857,53 +637,31 @@
     }
 
     function showCategories() {
-      activeCatId = null;
-      renderChipStrip();
-      sectionTitle.textContent = "الأقسام";
-      backBtn.style.display = "none";
-      itemsGrid.style.display = "none";
+      activeCatId = null; renderChipStrip(); sectionTitle.textContent = "الأقسام";
+      backBtn.style.display = "none"; itemsGrid.style.display = "none";
       catsGrid.style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid";
-      catsGrid.innerHTML = state.categories.map(c => {
+      catsGrid.innerHTML = state.categories.map((c, idx) => {
         const count = state.items.filter(i => i.categoryId === c.id).length;
-        return `
-          <div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})">
-            <img src="${withV(c.image)}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'">
-            <span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>
-            <div class="cat-label">${c.name}</div>
-          </div>
-        `;
+        return `<div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})"><img src="${withV(c.image)}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span><div class="cat-label">0${idx + 1} · ${c.name}</div></div>`;
       }).join("");
     }
 
-    function showPopular() {
-      activeCatId = null;
-      sectionTitle.textContent = "الأكثر طلباً";
-      backBtn.style.display = "inline-block";
-      catsGrid.style.display = "none";
-      itemsGrid.style.display = "grid";
-      renderItems(state.items.filter(i => i.tag === "الأكثر طلباً"));
-    }
+    function showPopular() { activeCatId = null; sectionTitle.textContent = "الأكثر طلباً"; backBtn.style.display = "inline-block"; catsGrid.style.display = "none"; itemsGrid.style.display = "grid"; renderItems(state.items.filter(i => i.tag === "الأكثر طلباً")); }
 
     function openCategory(catId, comingSoon) {
       if (comingSoon) { alert("هذا القسم قريباً."); return; }
-      activeCatId = catId;
-      renderChipStrip();
+      activeCatId = catId; renderChipStrip();
       const cat = state.categories.find(c => c.id === catId);
-      sectionTitle.textContent = cat ? cat.name : "الأصناف";
-      backBtn.style.display = "inline-block";
-      catsGrid.style.display = "none";
-      itemsGrid.style.display = "grid";
+      sectionTitle.textContent = cat ? cat.name : "الأصناف"; backBtn.style.display = "inline-block";
+      catsGrid.style.display = "none"; itemsGrid.style.display = "grid";
       renderItems(state.items.filter(i => i.categoryId === catId));
     }
 
     function handleSearch(q) {
       const term = q.trim().toLowerCase();
       if (!term) { showCategories(); return; }
-      activeCatId = null;
-      sectionTitle.textContent = `نتائج البحث: ${q}`;
-      backBtn.style.display = "inline-block";
-      catsGrid.style.display = "none";
-      itemsGrid.style.display = "grid";
+      activeCatId = null; sectionTitle.textContent = `نتائج البحث: ${q}`; backBtn.style.display = "inline-block";
+      catsGrid.style.display = "none"; itemsGrid.style.display = "grid";
       renderItems(state.items.filter(i => i.name.toLowerCase().includes(term) || (i.desc || "").toLowerCase().includes(term)));
     }
 
@@ -913,153 +671,47 @@
         <div class="dish-card">
           <img src="${withV(item.image)}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
           <div class="dish-info">
-            <div class="dish-name">
-              <span>${item.name}</span>
-              ${item.tag ? `<span class="tag">${item.tag}</span>` : ""}
-              ${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}
-            </div>
+            <div class="dish-name"><span>${item.name}</span>${item.tag ? `<span class="tag">${item.tag}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div>
             <div class="dish-desc">${item.desc || ""}</div>
-            <div class="dish-foot">
-              <span class="price">${fmt(item.price)}</span>
-              ${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${item.id})">+ أضف</button>` : ""}
-            </div>
+            <div class="dish-foot"><span class="price">${fmt(item.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${item.id})">+ أضف</button>` : ""}</div>
           </div>
         </div>
       `).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
     }
 
-    function adjustPrices(pct) {
-      if (!confirm(`تطبيق تغيير ${pct}% على جميع الأسعار؟`)) return;
-      state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))) }));
-      saveState();
-    }
-
-    function addCategory() {
-      const name = catName.value.trim();
-      if (!name) return;
-      state.categories.push({ id: "cat_" + Date.now(), name, image: catImg.value.trim(), comingSoon: catSoon.value === "true" });
-      catName.value = ""; catImg.value = "";
-      saveState();
-    }
-
-    function moveCategory(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= state.categories.length) return;
-      [state.categories[idx], state.categories[target]] = [state.categories[target], state.categories[idx]];
-      saveState();
-    }
-
-    function editCategory(id) {
-      const cat = state.categories.find(c => c.id === id);
-      if (!cat) return;
-      const name = prompt("اسم القسم:", cat.name);
-      if (name === null) return;
-      cat.name = name.trim() || cat.name;
-      cat.comingSoon = !cat.comingSoon;
-      saveState();
-    }
-
-    function deleteCategory(id) {
-      state.categories = state.categories.filter(c => c.id !== id);
-      state.items = state.items.filter(i => i.categoryId !== id);
-      saveState();
-    }
-
-    function addItem() {
-      const name = itemName.value.trim();
-      if (!name || !state.categories.length) return;
-      state.items.push({ id: Date.now(), categoryId: itemCat.value, name, price: Number(itemPrice.value || 0), tag: itemTag.value, image: itemImg.value.trim(), desc: itemDesc.value.trim(), available: true });
-      itemName.value = ""; itemPrice.value = ""; itemImg.value = ""; itemDesc.value = "";
-      saveState();
-    }
-
-    function editItem(id) {
-      const it = state.items.find(x => x.id === id);
-      if (!it) return;
-      const name = prompt("اسم الوجبة:", it.name);
-      if (name === null) return;
-      const price = prompt("السعر:", it.price);
-      if (price === null || Number.isNaN(Number(price))) return;
-      it.name = name.trim() || it.name; it.price = Number(price);
-      saveState();
-    }
-
+    function adjustPrices(pct) { if (!confirm(`تطبيق تغيير ${pct}% على جميع الأسعار؟`)) return; state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))) })); saveState(); }
+    function addCategory() { const name = catName.value.trim(); if (!name) return; state.categories.push({ id: "cat_" + Date.now(), name, image: catImg.value.trim(), comingSoon: catSoon.value === "true" }); catName.value = ""; catImg.value = ""; saveState(); }
+    function moveCategory(idx, dir) { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; saveState(); }
+    function editCategory(id) { const c = state.categories.find(x => x.id === id); if (!c) return; const n = prompt("اسم القسم:", c.name); if (n === null) return; c.name = n.trim() || c.name; c.comingSoon = !c.comingSoon; saveState(); }
+    function deleteCategory(id) { state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); saveState(); }
+    function addItem() { const name = itemName.value.trim(); if (!name || !state.categories.length) return; state.items.push({ id: Date.now(), categoryId: itemCat.value, name, price: Number(itemPrice.value || 0), tag: itemTag.value, image: itemImg.value.trim(), desc: itemDesc.value.trim(), available: true }); itemName.value = ""; itemPrice.value = ""; itemImg.value = ""; itemDesc.value = ""; saveState(); }
+    function editItem(id) { const it = state.items.find(x => x.id === id); if (!it) return; const n = prompt("اسم الوجبة:", it.name); if (n === null) return; const p = prompt("السعر:", it.price); if (p === null || Number.isNaN(Number(p))) return; it.name = n.trim() || it.name; it.price = Number(p); saveState(); }
     function toggleAvail(id) { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; saveState(); } }
     function deleteItem(id) { state.items = state.items.filter(x => x.id !== id); saveState(); }
 
     function renderAdmin() {
       itemCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-      adminCats.innerHTML = state.categories.map((c, idx) => `
-        <div class="row">
-          <span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span>
-          <div class="actions">
-            <button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button>
-            <button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button>
-            <button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button>
-            <button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
-      adminItems.innerHTML = state.items.map(i => `
-        <div class="row">
-          <span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span>
-          <div class="actions">
-            <button class="btn ghost" onclick="editItem(${i.id})">تعديل</button>
-            <button class="btn" onclick="toggleAvail(${i.id})">الحالة</button>
-            <button class="btn danger" onclick="deleteItem(${i.id})">حذف</button>
-          </div>
-        </div>
-      `).join("");
+      adminCats.innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
+      adminItems.innerHTML = state.items.map(i => `<div class="row"><span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" onclick="editItem(${i.id})">تعديل</button><button class="btn" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" onclick="deleteItem(${i.id})">حذف</button></div></div>`).join("");
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "restaurant-menu-backup.json";
-      a.click();
-    }
+    function exportJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "restaurant-menu-backup.json"; a.click(); }
+    function importJSON(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (!confirm("استبدال البيانات الحالية بالنسخة المستوردة؟")) return; state = { ...structuredClone(DEFAULT_DATA), ...p, restaurant: { ...DEFAULT_DATA.restaurant, ...(p.restaurant || {}) } }; saveState(); fillConfigForm(); alert("تمت الاستعادة."); } catch { alert("ملف JSON غير صالح."); } }; r.readAsText(file); }
 
-    function importJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!confirm("استبدال البيانات الحالية بالنسخة المستوردة؟")) return;
-          state = { ...structuredClone(DEFAULT_DATA), ...parsed, restaurant: { ...DEFAULT_DATA.restaurant, ...(parsed.restaurant || {}) } };
-          saveState(); fillConfigForm(); alert("تمت الاستعادة.");
-        } catch { alert("ملف JSON غير صالح."); }
-      };
-      reader.readAsText(file);
-    }
-
-    function setOrderMode(m) {
-      orderMode = m;
-      document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
-    }
-
-    function addToCart(id) { cart[id] = (cart[id] || 0) + 1; updateCart(); }
+    function setOrderMode(m) { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); }
+    function addToCart(id) { cart[id] = (cart[id] || 0) + 1; updateCart(); dockInner.classList.add("pulse"); setTimeout(() => dockInner.classList.remove("pulse"), 160); }
     function changeQty(id, d) { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; updateCart(); renderCartModal(); }
     function clearCart() { if (!confirm("تفريغ السلة؟")) return; Object.keys(cart).forEach(k => delete cart[k]); updateCart(); renderCartModal(); }
     function openCartModal() { renderCartModal(); cartModal.classList.add("open"); }
     function closeCartModal() { cartModal.classList.remove("open"); }
-
-    function addUpsell() {
-      const extra = state.items.find(i => i.available && !cart[i.id]) || state.items[0];
-      if (extra) addToCart(extra.id);
-      renderCartModal();
-    }
+    function addUpsell() { const extra = state.items.find(i => i.available && !cart[i.id]) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); }
 
     function repeatLastOrder() {
       try {
         const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
         const entries = Object.entries(last);
         if (!entries.length) { alert("لا يوجد طلب سابق محفوظ."); return; }
-        entries.forEach(([id, qty]) => { cart[id] = qty; });
-        updateCart();
-        openCartModal();
+        entries.forEach(([id, qty]) => { cart[id] = qty; }); updateCart(); openCartModal();
       } catch { alert("تعذر تكرار الطلب."); }
     }
 
@@ -1069,28 +721,14 @@
       cartItemsList.innerHTML = entries.length ? entries.map(([id, qty]) => {
         const item = state.items.find(i => i.id === Number(id));
         if (!item) return "";
-        return `
-          <div class="row">
-            <div><strong>${item.name}</strong><div style="font-size:12px;color:var(--muted)">${fmt(item.price * qty)}</div></div>
-            <div class="qty-ctrl">
-              <button class="btn ghost" onclick="changeQty(${item.id}, -1)">-</button>
-              <strong>${qty}</strong>
-              <button class="btn" onclick="changeQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-        `;
+        return `<div class="row"><div><strong>${item.name}</strong><div style="font-size:12px;color:var(--muted)">${fmt(item.price * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty(${item.id}, -1)">-</button><strong>${qty}</strong><button class="btn" onclick="changeQty(${item.id}, 1)">+</button></div></div>`;
       }).join("") : `<p style="color:var(--muted)">السلة فارغة.</p>`;
     }
 
     function updateCart() {
       let count = 0, total = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const item = state.items.find(i => i.id === Number(id));
-        if (item) { count += qty; total += Number(item.price) * qty; }
-      }
-      dockTotal.textContent = fmt(total);
-      dockCount.textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
-      topCartCount.textContent = count;
+      for (const [id, qty] of Object.entries(cart)) { const item = state.items.find(i => i.id === Number(id)); if (item) { count += qty; total += Number(item.price) * qty; } }
+      dockTotal.textContent = fmt(total); dockCount.textContent = count ? `${count} أصناف في السلة` : "السلة فارغة"; topCartCount.textContent = count;
     }
 
     function sendWhatsApp() {
@@ -1098,22 +736,13 @@
       if (!entries.length) { alert("اختر وجبة واحدة على الأقل."); return; }
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
       let total = 0;
-      const lines = entries.map(([id, qty]) => {
-        const item = state.items.find(i => i.id === Number(id));
-        total += Number(item.price) * qty;
-        return `• ${item.name} × ${qty} = ${fmt(item.price * qty)}`;
-      });
+      const lines = entries.map(([id, qty]) => { const item = state.items.find(i => i.id === Number(id)); total += Number(item.price) * qty; return `• ${item.name} × ${qty} = ${fmt(item.price * qty)}`; });
       const note = orderNote.value.trim();
       const msg = `طلب (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${note ? `\nملاحظات: ${note}` : ""}`;
-      const phone = (state.restaurant.whatsapp || "").replace(/\D/g, "");
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    applyPalette();
-    renderRestaurant();
-    renderChipStrip();
-    showCategories();
-    updateCart();
+    applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
   </script>
 </body>
 </html>

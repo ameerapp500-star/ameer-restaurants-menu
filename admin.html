@@ -3,35 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة المنيو</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" />
+  <title>إدارة المنيو — أمير للمطاعم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body{font-family:"Cairo",sans-serif;background:#f6f3ee;color:#171412;padding:16px;max-width:760px;margin:0 auto}
-    .box{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid rgba(0,0,0,.08)}
-    input,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #ddd;margin:6px 0;box-sizing:border-box}
-    .btn{background:#12100e;color:#fff;border:0;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;margin-right:6px}
-    .btn.accent{background:#b47b2b}
+    :root{--bg:#f6f3ee;--card:#fff;--ink:#171412;--muted:#6d665f;--accent:#b47b2b;--line:rgba(0,0,0,.1)}
+    *{box-sizing:border-box}
+    body{font-family:"Cairo",sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
+    .wrap{max-width:920px;margin:0 auto}
+    .box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:var(--muted)}
+    input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #d7d2ca;font-family:inherit;font-size:14px;background:#fff}
+    .btn{background:#12100e;color:#fff;border:0;padding:10px 14px;border-radius:12px;font-family:inherit;font-weight:800;cursor:pointer;font-size:13px}
+    .btn.accent{background:var(--accent)}
+    .btn.danger{background:#9e2a2b}
+    .btn.ghost{background:#efeae2;color:var(--ink)}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .cat-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:#fcfbf9}
+    .cat-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+    .item-row{display:grid;grid-template-columns:2fr 1fr 2fr 2fr auto;gap:8px;align-items:center;margin-bottom:8px}
+    @media(max-width:720px){.item-row{grid-template-columns:1fr 1fr}}
+    .status{margin-top:10px;font-weight:800;color:var(--accent);min-height:22px}
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
   </style>
 </head>
 <body>
-  <div class="box" id="authBox">
-    <h2>دخول صاحب المطعم</h2>
-    <input id="email" type="email" placeholder="البريد الإلكتروني" />
-    <input id="password" type="password" placeholder="كلمة المرور" />
-    <button class="btn accent" type="button" onclick="login()">دخول</button>
-    <p id="authStatus" style="margin-top:8px;font-weight:800;color:#b47b2b"></p>
-  </div>
-
-  <div class="box" id="editorBox" style="display:none">
-    <h2>إدارة المنيو والنشر الفوري</h2>
-    <input id="rId" value="ameer-demo" placeholder="معرف المطعم" />
-    <textarea id="jsonArea" rows="16" placeholder="بيانات المنيو بصيغة JSON"></textarea>
-    <div style="margin-top:8px">
-      <button class="btn accent" type="button" onclick="publish()">نشر التعديلات للزبائن</button>
-      <button class="btn" type="button" onclick="exportJson()">تصدير JSON</button>
-      <label class="btn" style="display:inline-block">استعادة JSON <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
+  <div class="wrap">
+    <div class="box" id="authBox">
+      <h2 style="margin:0 0 10px">دخول صاحب المطعم</h2>
+      <div class="row">
+        <div>
+          <label>البريد الإلكتروني</label>
+          <input id="email" type="email" placeholder="owner@example.com" />
+        </div>
+        <div>
+          <label>كلمة المرور</label>
+          <input id="password" type="password" placeholder="••••••••" />
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn accent" type="button" onclick="login()">دخول</button>
+      </div>
+      <p class="status" id="authStatus"></p>
     </div>
-    <p id="status" style="margin-top:8px;font-weight:800;color:#b47b2b"></p>
+
+    <div id="editorBox" style="display:none">
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h2 style="margin:0">لوحة إدارة المنيو</h2>
+          <div class="tabs" style="margin:0">
+            <button class="btn accent" id="tabVisual" type="button" onclick="switchTab('visual')">الأقسام والأصناف</button>
+            <button class="btn ghost" id="tabJson" type="button" onclick="switchTab('json')">JSON المتقدم</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label>معرف المطعم (restaurant_id)</label>
+            <input id="rId" value="ameer-demo" />
+          </div>
+          <div>
+            <label>اسم المطعم</label>
+            <input id="restName" value="مطاعم أمير" />
+          </div>
+          <div>
+            <label>العملة</label>
+            <input id="restCurrency" value="د.ع" />
+          </div>
+          <div>
+            <label>اللون الأساسي</label>
+            <input id="restAccent" type="color" value="#b47b2b" style="height:42px;padding:4px" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="button" onclick="loadMenu()">تحميل من السحابة</button>
+          <button class="btn accent" type="button" onclick="publish()">حفظ ونشر للزبائن</button>
+          <button class="btn ghost" type="button" onclick="exportJson()">تصدير JSON</button>
+          <label class="btn ghost">استعادة JSON <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
+        </div>
+        <p class="status" id="status"></p>
+      </div>
+
+      <div class="box" id="visualPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0">الأقسام والوجبات</h3>
+          <button class="btn accent" type="button" onclick="addCategory()">+ إضافة قسم</button>
+        </div>
+        <div id="categoriesContainer"></div>
+      </div>
+
+      <div class="box" id="jsonPanel" style="display:none">
+        <h3 style="margin:0 0 8px">محرر JSON المباشر</h3>
+        <textarea id="jsonArea" rows="18"></textarea>
+        <div class="actions">
+          <button class="btn" type="button" onclick="applyJsonToVisual()">تطبيق JSON على الأقسام</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -39,8 +108,125 @@
 
     const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
-
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let state = {
+      restaurant: { name: "مطاعم أمير", currency: "د.ع", accent: "#b47b2b" },
+      categories: [
+        { name: "المقبلات", items: [{ name: "حمص", price: 3500, desc: "مع زيت الزيتون", image: "" }] }
+      ]
+    };
+
+    function syncMetaFromInputs() {
+      state.restaurant = {
+        name: restName.value.trim() || "مطعم",
+        currency: restCurrency.value.trim() || "د.ع",
+        accent: restAccent.value || "#b47b2b"
+      };
+    }
+
+    function renderVisual() {
+      restName.value = state.restaurant?.name || "";
+      restCurrency.value = state.restaurant?.currency || "د.ع";
+      restAccent.value = state.restaurant?.accent || "#b47b2b";
+
+      const container = categoriesContainer;
+      container.innerHTML = "";
+
+      (state.categories || []).forEach((cat, cIdx) => {
+        const card = document.createElement("div");
+        card.className = "cat-card";
+
+        const head = document.createElement("div");
+        head.className = "cat-head";
+        head.innerHTML = `
+          <input style="flex:1;min-width:180px" value="${escapeHtml(cat.name || "")}" placeholder="اسم القسم (مثلاً: مشويات)" oninput="updateCatName(${cIdx}, this.value)" />
+          <button class="btn" type="button" onclick="addItem(${cIdx})">+ إضافة صنف</button>
+          <button class="btn danger" type="button" onclick="removeCategory(${cIdx})">حذف القسم</button>
+        `;
+        card.appendChild(head);
+
+        (cat.items || []).forEach((item, iIdx) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `
+            <input value="${escapeHtml(item.name || "")}" placeholder="اسم الوجبة" oninput="updateItem(${cIdx}, ${iIdx}, 'name', this.value)" />
+            <input type="number" value="${item.price ?? ""}" placeholder="السعر" oninput="updateItem(${cIdx}, ${iIdx}, 'price', Number(this.value))" />
+            <input value="${escapeHtml(item.desc || "")}" placeholder="الوصف" oninput="updateItem(${cIdx}, ${iIdx}, 'desc', this.value)" />
+            <input value="${escapeHtml(item.image || "")}" placeholder="رابط الصورة (اختياري)" oninput="updateItem(${cIdx}, ${iIdx}, 'image', this.value)" />
+            <button class="btn danger" type="button" onclick="removeItem(${cIdx}, ${iIdx})">حذف</button>
+          `;
+          card.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+
+      jsonArea.value = JSON.stringify(state, null, 2);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    window.switchTab = (tab) => {
+      const isVisual = tab === "visual";
+      visualPanel.style.display = isVisual ? "block" : "none";
+      jsonPanel.style.display = isVisual ? "none" : "block";
+      tabVisual.className = isVisual ? "btn accent" : "btn ghost";
+      tabJson.className = isVisual ? "btn ghost" : "btn accent";
+      if (isVisual) applyJsonToVisual(true);
+      else {
+        syncMetaFromInputs();
+        jsonArea.value = JSON.stringify(state, null, 2);
+      }
+    };
+
+    window.addCategory = () => {
+      syncMetaFromInputs();
+      state.categories.push({ name: "قسم جديد", items: [] });
+      renderVisual();
+    };
+
+    window.removeCategory = (cIdx) => {
+      state.categories.splice(cIdx, 1);
+      renderVisual();
+    };
+
+    window.updateCatName = (cIdx, val) => {
+      state.categories[cIdx].name = val;
+      jsonArea.value = JSON.stringify(state, null, 2);
+    };
+
+    window.addItem = (cIdx) => {
+      state.categories[cIdx].items = state.categories[cIdx].items || [];
+      state.categories[cIdx].items.push({ name: "", price: 0, desc: "", image: "" });
+      renderVisual();
+    };
+
+    window.removeItem = (cIdx, iIdx) => {
+      state.categories[cIdx].items.splice(iIdx, 1);
+      renderVisual();
+    };
+
+    window.updateItem = (cIdx, iIdx, field, val) => {
+      state.categories[cIdx].items[iIdx][field] = val;
+      jsonArea.value = JSON.stringify(state, null, 2);
+    };
+
+    window.applyJsonToVisual = (silent = false) => {
+      try {
+        const parsed = JSON.parse(jsonArea.value);
+        state = {
+          restaurant: parsed.restaurant || { name: "مطعم", currency: "د.ع", accent: "#b47b2b" },
+          categories: Array.isArray(parsed.categories) ? parsed.categories : []
+        };
+        renderVisual();
+        if (!silent) status.textContent = "تم تطبيق JSON على الأقسام";
+      } catch (e) {
+        status.textContent = "خطأ في صيغة JSON: " + e.message;
+      }
+    };
 
     window.login = async () => {
       authStatus.textContent = "جاري التحقق...";
@@ -55,52 +241,73 @@
       authStatus.textContent = "";
       authBox.style.display = "none";
       editorBox.style.display = "block";
-      loadMenu();
+      await loadMenu();
     };
 
-    async function loadMenu() {
+    window.loadMenu = async () => {
+      status.textContent = "جاري التحميل...";
+      const id = rId.value.trim();
       const { data, error } = await supabase
         .from("restaurant_menus")
         .select("menu_data")
-        .eq("restaurant_id", rId.value.trim())
-        .single();
+        .eq("restaurant_id", id)
+        .maybeSingle();
+
       if (error) {
-        status.textContent = "تنبيه التحميل: " + error.message;
+        status.textContent = "خطأ التحميل: " + error.message;
+        renderVisual();
+        return;
       }
-      jsonArea.value = JSON.stringify(
-        data?.menu_data || { restaurant: { name: "مطعم", currency: "د.ع", accent: "#b47b2b" }, categories: [] },
-        null,
-        2
-      );
-    }
+      if (data?.menu_data) {
+        state = {
+          restaurant: data.menu_data.restaurant || state.restaurant,
+          categories: Array.isArray(data.menu_data.categories) ? data.menu_data.categories : []
+        };
+        status.textContent = "تم تحميل المنيو من السحابة";
+      } else {
+        status.textContent = "لا يوجد سجل بعد — أضف أقسامك ثم اضغط حفظ ونشر";
+      }
+      renderVisual();
+    };
 
     window.publish = async () => {
-      try {
-        const parsed = JSON.parse(jsonArea.value);
-        const { error } = await supabase
-          .from("restaurant_menus")
-          .update({ menu_data: parsed, updated_at: new Date().toISOString() })
-          .eq("restaurant_id", rId.value.trim());
-        status.textContent = error ? error.message : "تم النشر — سيظهر للزبائن فوراً";
-      } catch (e) {
-        status.textContent = "خطأ في صيغة JSON: " + e.message;
+      status.textContent = "جاري النشر...";
+      syncMetaFromInputs();
+      if (jsonPanel.style.display !== "none") {
+        try {
+          const parsed = JSON.parse(jsonArea.value);
+          state = parsed;
+        } catch (e) {
+          status.textContent = "خطأ في JSON: " + e.message;
+          return;
+        }
       }
+      const id = rId.value.trim();
+      const { error } = await supabase
+        .from("restaurant_menus")
+        .upsert(
+          { restaurant_id: id, menu_data: state, updated_at: new Date().toISOString() },
+          { onConflict: "restaurant_id" }
+        );
+      status.textContent = error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح";
+      jsonArea.value = JSON.stringify(state, null, 2);
     };
 
     window.exportJson = () => {
+      syncMetaFromInputs();
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([jsonArea.value], { type: "application/json" }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
       a.download = `${rId.value.trim()}-menu.json`;
       a.click();
     };
 
-    window.importJson = e => {
-      const f = e.target.files[0];
+    window.importJson = (e) => {
+      const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
       r.onload = () => {
         jsonArea.value = r.result;
-        status.textContent = "تم تحميل JSON للتطبيق";
+        applyJsonToVisual();
       };
       r.readAsText(f);
     };

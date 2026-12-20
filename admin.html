@@ -221,6 +221,13 @@
               <option value="true">تفعيل السلة والطلب</option>
               <option value="false">منيو عرض فقط</option>
             </select>
+            <select id="cfgAutoHot">
+              <option value="true">HOT التلقائي: تشغيل (الأكثر طلباً)</option>
+              <option value="false">HOT التلقائي: إيقاف</option>
+            </select>
+            <select id="cfgAutoHotCat">
+              <option value="">نطاق HOT: كل الأقسام</option>
+            </select>
             <input id="cfgIg" placeholder="رابط إنستغرام">
             <input id="cfgTt" placeholder="رابط تيك توك">
             <input id="cfgFb" placeholder="رابط فيسبوك">
@@ -362,7 +369,8 @@
         mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59",
         paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
-        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: ""
+        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
+        autoHotEnabled: true, autoHotCategoryId: ""
       },
       categories: [
         { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false },
@@ -876,12 +884,36 @@
       $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || "";
       $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع";
       $("cfgHours").value = r.hours || ""; $("cfgOrdering").value = String(r.orderingEnabled !== false);
+      $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
+      const hotCatSel = $("cfgAutoHotCat");
+      if (hotCatSel) {
+        hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join("");
+        hotCatSel.value = r.autoHotCategoryId || "";
+      }
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || "";
       $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
     }
 
     window.saveConfig = async () => {
-      state.restaurant = { ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: $("cfgHours").value.trim(), orderingEnabled: $("cfgOrdering").value === "true", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent };
+      state.restaurant = {
+        ...state.restaurant,
+        name: $("cfgName").value.trim() || state.restaurant.name,
+        subtitle: $("cfgSub").value.trim(),
+        phone: $("cfgPhone").value.trim(),
+        whatsapp: $("cfgWa").value.trim(),
+        mapUrl: $("cfgMap").value.trim(),
+        currency: $("cfgCurrency").value.trim() || "د.ع",
+        hours: $("cfgHours").value.trim(),
+        orderingEnabled: $("cfgOrdering").value === "true",
+        autoHotEnabled: $("cfgAutoHot")?.value !== "false",
+        autoHotCategoryId: $("cfgAutoHotCat")?.value || "",
+        instagram: $("cfgIg").value.trim(),
+        tiktok: $("cfgTt").value.trim(),
+        facebook: $("cfgFb").value.trim(),
+        heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
+        logoImage: $("cfgLogo").value.trim(),
+        accent: $("cfgColor").value || state.restaurant.accent
+      };
       await publishToCloud();
     };
 
@@ -945,6 +977,12 @@
     function renderAdmin() {
       const catNames = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
       $("itemCat").innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      const hotCatSel = $("cfgAutoHotCat");
+      if (hotCatSel) {
+        const cur = state.restaurant.autoHotCategoryId || "";
+        hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join("");
+        hotCatSel.value = cur;
+      }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => {
         const vars = normalizeVariants(i.variants);

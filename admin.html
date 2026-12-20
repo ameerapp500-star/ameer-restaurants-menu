@@ -3,102 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة المنيو — أمير للمطاعم</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>لوحة إدارة المنيو | AMEER RESTAURANTS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root{--bg:#f6f3ee;--card:#fff;--ink:#171412;--muted:#6d665f;--accent:#b47b2b;--line:rgba(0,0,0,.1)}
-    *{box-sizing:border-box}
-    body{font-family:"Cairo",sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
-    .wrap{max-width:920px;margin:0 auto}
-    .box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--line)}
-    .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-    label{display:block;font-size:13px;font-weight:700;margin-bottom:4px;color:var(--muted)}
-    input,textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #d7d2ca;font-family:inherit;font-size:14px;background:#fff}
-    .btn{background:#12100e;color:#fff;border:0;padding:10px 14px;border-radius:12px;font-family:inherit;font-weight:800;cursor:pointer;font-size:13px}
-    .btn.accent{background:var(--accent)}
-    .btn.danger{background:#9e2a2b}
-    .btn.ghost{background:#efeae2;color:var(--ink)}
-    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-    .cat-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:#fcfbf9}
-    .cat-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-    .item-row{display:grid;grid-template-columns:2fr 1fr 2fr 2fr auto;gap:8px;align-items:center;margin-bottom:8px}
-    @media(max-width:720px){.item-row{grid-template-columns:1fr 1fr}}
-    .status{margin-top:10px;font-weight:800;color:var(--accent);min-height:22px}
-    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn { padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .form-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 8px; }
+    input, select, textarea { width: 100%; padding: 11px 13px; border-radius: 14px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13.5px; outline: none; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .picker-row { display: flex; gap: 6px; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); }
+    .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn.accent { background: var(--accent); color: #fff; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .dialog-card { width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <div class="toast" id="toast"></div>
   <div class="wrap">
-    <div class="box" id="authBox">
-      <h2 style="margin:0 0 10px">دخول صاحب المطعم</h2>
-      <div class="row">
-        <div>
-          <label>البريد الإلكتروني</label>
-          <input id="email" type="email" placeholder="owner@example.com" />
-        </div>
-        <div>
-          <label>كلمة المرور</label>
-          <input id="password" type="password" placeholder="••••••••" />
-        </div>
+    <div class="panel" id="authBox">
+      <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
+      <div class="form-grid">
+        <input id="email" type="email" placeholder="البريد الإلكتروني" />
+        <input id="password" type="password" placeholder="كلمة المرور" />
       </div>
-      <div class="actions">
+      <div class="actions" style="margin-top:12px">
         <button class="btn accent" type="button" onclick="login()">دخول</button>
       </div>
-      <p class="status" id="authStatus"></p>
+      <div class="status" id="authStatus"></div>
     </div>
 
-    <div id="editorBox" style="display:none">
-      <div class="box">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <h2 style="margin:0">لوحة إدارة المنيو</h2>
-          <div class="tabs" style="margin:0">
-            <button class="btn accent" id="tabVisual" type="button" onclick="switchTab('visual')">الأقسام والأصناف</button>
-            <button class="btn ghost" id="tabJson" type="button" onclick="switchTab('json')">JSON المتقدم</button>
+    <div id="adminApp" style="display:none">
+      <div class="panel">
+        <div class="sec-head" style="margin-bottom:8px">
+          <h2>لوحة تحكم صاحب المطعم</h2>
+          <div class="actions">
+            <button class="btn accent" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
+            <button class="btn ghost" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
+            <a class="btn ghost" style="text-decoration:none" href="./" target="_blank">فتح موقع الزبائن</a>
           </div>
         </div>
-
-        <div class="row" style="margin-top:12px">
-          <div>
-            <label>معرف المطعم (restaurant_id)</label>
-            <input id="rId" value="ameer-demo" />
-          </div>
-          <div>
-            <label>اسم المطعم</label>
-            <input id="restName" value="مطاعم أمير" />
-          </div>
-          <div>
-            <label>العملة</label>
-            <input id="restCurrency" value="د.ع" />
-          </div>
-          <div>
-            <label>اللون الأساسي</label>
-            <input id="restAccent" type="color" value="#b47b2b" style="height:42px;padding:4px" />
-          </div>
+        <div class="form-grid">
+          <input id="rId" value="ameer-demo" placeholder="معرف المطعم (restaurant_id)" />
         </div>
-
-        <div class="actions">
-          <button class="btn" type="button" onclick="loadMenu()">تحميل من السحابة</button>
-          <button class="btn accent" type="button" onclick="publish()">حفظ ونشر للزبائن</button>
-          <button class="btn ghost" type="button" onclick="exportJson()">تصدير JSON</button>
-          <label class="btn ghost">استعادة JSON <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
-        </div>
-        <p class="status" id="status"></p>
+        <div class="status" id="status"></div>
       </div>
 
-      <div class="box" id="visualPanel">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <h3 style="margin:0">الأقسام والوجبات</h3>
-          <button class="btn accent" type="button" onclick="addCategory()">+ إضافة قسم</button>
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
+          <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
+          <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
+          <button class="tab-btn" data-tab="t-tpl" onclick="switchTab('t-tpl')">قوالب الأقسام</button>
+          <button class="tab-btn" data-tab="t-cats" onclick="switchTab('t-cats')">الأقسام وترتيبها</button>
+          <button class="tab-btn" data-tab="t-items" onclick="switchTab('t-items')">الوجبات والأسعار</button>
         </div>
-        <div id="categoriesContainer"></div>
-      </div>
 
-      <div class="box" id="jsonPanel" style="display:none">
-        <h3 style="margin:0 0 8px">محرر JSON المباشر</h3>
-        <textarea id="jsonArea" rows="18"></textarea>
-        <div class="actions">
-          <button class="btn" type="button" onclick="applyJsonToVisual()">تطبيق JSON على الأقسام</button>
+        <div class="tab-pane active" id="t-info">
+          <div class="form-grid">
+            <input id="cfgName" placeholder="اسم المطعم">
+            <input id="cfgSub" placeholder="الوصف المختصر">
+            <input id="cfgPhone" placeholder="رقم الاتصال">
+            <input id="cfgWa" placeholder="واتساب دولي (96477...)">
+            <input id="cfgMap" placeholder="رابط الخريطة">
+            <input id="cfgCurrency" placeholder="العملة (د.ع / $)">
+            <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)">
+            <select id="cfgOrdering">
+              <option value="true">تفعيل السلة والطلب</option>
+              <option value="false">منيو عرض فقط</option>
+            </select>
+            <input id="cfgIg" placeholder="رابط إنستغرام">
+            <input id="cfgTt" placeholder="رابط تيك توك">
+            <input id="cfgFb" placeholder="رابط فيسبوك">
+          </div>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn accent" onclick="saveConfig()">حفظ ونشر الهوية</button>
+            <button class="btn ghost" onclick="copyMenuLink()">نسخ رابط المنيو</button>
+            <button class="btn ghost" onclick="showQrModal()">QR للطباعة</button>
+          </div>
         </div>
+
+        <div class="tab-pane" id="t-media">
+          <div class="form-grid">
+            <div class="picker-row">
+              <input id="cfgHero" placeholder="رابط أو صورة الغلاف">
+              <button type="button" class="btn ghost" onclick="pickImage('hero')">المعرض</button>
+            </div>
+            <div class="picker-row">
+              <input id="cfgLogo" placeholder="رابط أو صورة الشعار">
+              <button type="button" class="btn ghost" onclick="pickImage('logo')">المعرض</button>
+            </div>
+          </div>
+          <button class="btn accent" style="margin-top:12px" onclick="saveConfig()">حفظ ونشر الصور</button>
+        </div>
+
+        <div class="tab-pane" id="t-colors">
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="picker-row" style="margin-top:10px">
+            <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
+            <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
+            <button class="btn accent" onclick="saveConfig()">اعتماد ونشر اللون</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="t-tpl">
+          <div class="palette-grid" id="catTplGrid"></div>
+        </div>
+
+        <div class="tab-pane" id="t-cats">
+          <div class="form-grid">
+            <input id="catName" placeholder="اسم القسم">
+            <div class="picker-row">
+              <input id="catImg" placeholder="رابط أو صورة القسم">
+              <button type="button" class="btn ghost" onclick="pickImage('cat')">المعرض</button>
+            </div>
+            <select id="catSoon">
+              <option value="false">متاح الآن</option>
+              <option value="true">قريباً</option>
+            </select>
+            <button class="btn" onclick="addCategory()">إضافة قسم</button>
+          </div>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn ghost" onclick="adjustPrices(10)">رفع الأسعار +10%</button>
+            <button class="btn ghost" onclick="adjustPrices(-10)">خفض الأسعار -10%</button>
+          </div>
+          <div id="adminCats" style="margin-top:10px"></div>
+        </div>
+
+        <div class="tab-pane" id="t-items">
+          <div class="form-grid">
+            <select id="itemCat"></select>
+            <input id="itemName" placeholder="اسم الوجبة">
+            <input id="itemPrice" type="number" placeholder="السعر">
+            <select id="itemTag">
+              <option value="">بدون وسم</option>
+              <option value="الأكثر طلباً">الأكثر طلباً</option>
+              <option value="حار">حار</option>
+              <option value="جديد">جديد</option>
+            </select>
+            <div class="picker-row">
+              <input id="itemImg" placeholder="رابط أو صورة الوجبة">
+              <button type="button" class="btn ghost" onclick="pickImage('item')">المعرض</button>
+            </div>
+            <input id="itemDesc" placeholder="وصف مختصر">
+            <button class="btn" onclick="addItem()">إضافة وجبة</button>
+          </div>
+          <div id="adminItems" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleGalleryFile(event)">
+
+  <div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeEditModal()">
+    <div class="dialog-card">
+      <h3 id="editTitle">تعديل</h3>
+      <div id="editFields" style="display:grid;gap:8px;margin-top:10px"></div>
+      <div class="actions" style="margin-top:14px;justify-content:flex-end">
+        <button class="btn ghost" onclick="closeEditModal()">إلغاء</button>
+        <button class="btn accent" id="editSaveBtn">حفظ</button>
       </div>
     </div>
   </div>
@@ -110,207 +195,200 @@
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let state = {
-      restaurant: { name: "مطاعم أمير", currency: "د.ع", accent: "#b47b2b" },
+    const PALETTES = [
+      { id: "royal-gold", name: "ذهبي ملكي", accent: "#b47b2b" },
+      { id: "copper", name: "نحاسي محروق", accent: "#a8532a" },
+      { id: "emerald", name: "زمردي داكن", accent: "#1b6b5a" },
+      { id: "burgundy", name: "عنّابي فاخر", accent: "#8b1e3f" },
+      { id: "navy", name: "كحلي بحري", accent: "#1e4e79" },
+      { id: "olive", name: "زيتوني عصري", accent: "#5d6d36" },
+      { id: "mocha", name: "موكا كافيه", accent: "#6f4e37" },
+      { id: "terracotta", name: "تراكوتا دافئ", accent: "#c45c3e" },
+      { id: "berry", name: "توتي راقي", accent: "#7c3f6a" },
+      { id: "matte", name: "مات حديث", accent: "#d4af37" }
+    ];
+    const CAT_TEMPLATES = [
+      { id: "grid2", name: "شبكة 2 عمود" }, { id: "single", name: "عمود عريض" }, { id: "grid3", name: "شبكة 3 عمود" },
+      { id: "double", name: "إطار مزدوج فاخر" }, { id: "bottom", name: "بطاقة سفلية مفصولة" }, { id: "cinema", name: "أفقي سينمائي" },
+      { id: "soft", name: "زوايا دائرية ناعمة" }, { id: "sharp", name: "حواف حادة مودرن" }, { id: "scroll", name: "شريط تمرير أفقي" },
+      { id: "list", name: "قائمة أيقونات مختصرة" }
+    ];
+
+    const DEFAULT_DATA = {
+      restaurant: {
+        name: "مطاعم أمير", subtitle: "تجربة مذاق عصرية", phone: "07700000000", whatsapp: "9647700000000",
+        mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59",
+        paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
+        instagram: "", tiktok: "", facebook: "",
+        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: ""
+      },
       categories: [
-        { name: "المقبلات", items: [{ name: "حمص", price: 3500, desc: "مع زيت الزيتون", image: "" }] }
+        { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false },
+        { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false }
+      ],
+      items: [
+        { id: 1, categoryId: "appetizers", name: "حمص بطحينة", desc: "حمص ناعم مع زيت الزيتون", price: 3000, tag: "الأكثر طلباً", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=500&q=80", available: true }
       ]
     };
 
-    function syncMetaFromInputs() {
-      state.restaurant = {
-        name: restName.value.trim() || "مطعم",
-        currency: restCurrency.value.trim() || "د.ع",
-        accent: restAccent.value || "#b47b2b"
-      };
-    }
-
-    function renderVisual() {
-      restName.value = state.restaurant?.name || "";
-      restCurrency.value = state.restaurant?.currency || "د.ع";
-      restAccent.value = state.restaurant?.accent || "#b47b2b";
-
-      const container = categoriesContainer;
-      container.innerHTML = "";
-
-      (state.categories || []).forEach((cat, cIdx) => {
-        const card = document.createElement("div");
-        card.className = "cat-card";
-
-        const head = document.createElement("div");
-        head.className = "cat-head";
-        head.innerHTML = `
-          <input style="flex:1;min-width:180px" value="${escapeHtml(cat.name || "")}" placeholder="اسم القسم (مثلاً: مشويات)" oninput="updateCatName(${cIdx}, this.value)" />
-          <button class="btn" type="button" onclick="addItem(${cIdx})">+ إضافة صنف</button>
-          <button class="btn danger" type="button" onclick="removeCategory(${cIdx})">حذف القسم</button>
-        `;
-        card.appendChild(head);
-
-        (cat.items || []).forEach((item, iIdx) => {
-          const row = document.createElement("div");
-          row.className = "item-row";
-          row.innerHTML = `
-            <input value="${escapeHtml(item.name || "")}" placeholder="اسم الوجبة" oninput="updateItem(${cIdx}, ${iIdx}, 'name', this.value)" />
-            <input type="number" value="${item.price ?? ""}" placeholder="السعر" oninput="updateItem(${cIdx}, ${iIdx}, 'price', Number(this.value))" />
-            <input value="${escapeHtml(item.desc || "")}" placeholder="الوصف" oninput="updateItem(${cIdx}, ${iIdx}, 'desc', this.value)" />
-            <input value="${escapeHtml(item.image || "")}" placeholder="رابط الصورة (اختياري)" oninput="updateItem(${cIdx}, ${iIdx}, 'image', this.value)" />
-            <button class="btn danger" type="button" onclick="removeItem(${cIdx}, ${iIdx})">حذف</button>
-          `;
-          card.appendChild(row);
-        });
-
-        container.appendChild(card);
-      });
-
-      jsonArea.value = JSON.stringify(state, null, 2);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    }
-
-    window.switchTab = (tab) => {
-      const isVisual = tab === "visual";
-      visualPanel.style.display = isVisual ? "block" : "none";
-      jsonPanel.style.display = isVisual ? "none" : "block";
-      tabVisual.className = isVisual ? "btn accent" : "btn ghost";
-      tabJson.className = isVisual ? "btn ghost" : "btn accent";
-      if (isVisual) applyJsonToVisual(true);
-      else {
-        syncMetaFromInputs();
-        jsonArea.value = JSON.stringify(state, null, 2);
-      }
-    };
-
-    window.addCategory = () => {
-      syncMetaFromInputs();
-      state.categories.push({ name: "قسم جديد", items: [] });
-      renderVisual();
-    };
-
-    window.removeCategory = (cIdx) => {
-      state.categories.splice(cIdx, 1);
-      renderVisual();
-    };
-
-    window.updateCatName = (cIdx, val) => {
-      state.categories[cIdx].name = val;
-      jsonArea.value = JSON.stringify(state, null, 2);
-    };
-
-    window.addItem = (cIdx) => {
-      state.categories[cIdx].items = state.categories[cIdx].items || [];
-      state.categories[cIdx].items.push({ name: "", price: 0, desc: "", image: "" });
-      renderVisual();
-    };
-
-    window.removeItem = (cIdx, iIdx) => {
-      state.categories[cIdx].items.splice(iIdx, 1);
-      renderVisual();
-    };
-
-    window.updateItem = (cIdx, iIdx, field, val) => {
-      state.categories[cIdx].items[iIdx][field] = val;
-      jsonArea.value = JSON.stringify(state, null, 2);
-    };
-
-    window.applyJsonToVisual = (silent = false) => {
-      try {
-        const parsed = JSON.parse(jsonArea.value);
-        state = {
-          restaurant: parsed.restaurant || { name: "مطعم", currency: "د.ع", accent: "#b47b2b" },
-          categories: Array.isArray(parsed.categories) ? parsed.categories : []
-        };
-        renderVisual();
-        if (!silent) status.textContent = "تم تطبيق JSON على الأقسام";
-      } catch (e) {
-        status.textContent = "خطأ في صيغة JSON: " + e.message;
-      }
-    };
+    let state = structuredClone(DEFAULT_DATA), pickerTarget = null;
+    const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
+    const showToast = msg => { toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2200); };
 
     window.login = async () => {
       authStatus.textContent = "جاري التحقق...";
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.value.trim(),
-        password: password.value
-      });
-      if (error) {
-        authStatus.textContent = error.message;
-        return;
-      }
-      authStatus.textContent = "";
-      authBox.style.display = "none";
-      editorBox.style.display = "block";
-      await loadMenu();
+      const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+      if (error) { authStatus.textContent = error.message; return; }
+      authStatus.textContent = ""; authBox.style.display = "none"; adminApp.style.display = "block";
+      await loadFromCloud();
     };
 
-    window.loadMenu = async () => {
+    window.loadFromCloud = async () => {
       status.textContent = "جاري التحميل...";
-      const id = rId.value.trim();
-      const { data, error } = await supabase
-        .from("restaurant_menus")
-        .select("menu_data")
-        .eq("restaurant_id", id)
-        .maybeSingle();
-
-      if (error) {
-        status.textContent = "خطأ التحميل: " + error.message;
-        renderVisual();
-        return;
-      }
-      if (data?.menu_data) {
+      const { data, error } = await supabase.from("restaurant_menus").select("menu_data").eq("restaurant_id", rId.value.trim()).maybeSingle();
+      if (error) { status.textContent = "خطأ التحميل: " + error.message; }
+      else if (data?.menu_data) {
         state = {
-          restaurant: data.menu_data.restaurant || state.restaurant,
-          categories: Array.isArray(data.menu_data.categories) ? data.menu_data.categories : []
+          restaurant: { ...DEFAULT_DATA.restaurant, ...(data.menu_data.restaurant || {}) },
+          categories: Array.isArray(data.menu_data.categories) ? data.menu_data.categories : [],
+          items: Array.isArray(data.menu_data.items) ? data.menu_data.items : []
         };
-        status.textContent = "تم تحميل المنيو من السحابة";
+        status.textContent = "تم تحميل البيانات من السحابة";
       } else {
-        status.textContent = "لا يوجد سجل بعد — أضف أقسامك ثم اضغط حفظ ونشر";
+        status.textContent = "لا يوجد سجل بعد — عدّل ثم اضغط حفظ ونشر للزبائن";
       }
-      renderVisual();
+      fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
     };
 
-    window.publish = async () => {
+    window.publishToCloud = async () => {
       status.textContent = "جاري النشر...";
-      syncMetaFromInputs();
-      if (jsonPanel.style.display !== "none") {
-        try {
-          const parsed = JSON.parse(jsonArea.value);
-          state = parsed;
-        } catch (e) {
-          status.textContent = "خطأ في JSON: " + e.message;
-          return;
-        }
-      }
-      const id = rId.value.trim();
-      const { error } = await supabase
-        .from("restaurant_menus")
-        .upsert(
-          { restaurant_id: id, menu_data: state, updated_at: new Date().toISOString() },
-          { onConflict: "restaurant_id" }
-        );
+      const { error } = await supabase.from("restaurant_menus").upsert(
+        { restaurant_id: rId.value.trim(), menu_data: state, updated_at: new Date().toISOString() },
+        { onConflict: "restaurant_id" }
+      );
       status.textContent = error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح";
-      jsonArea.value = JSON.stringify(state, null, 2);
+      if (!error) showToast("تم النشر بنجاح");
     };
 
-    window.exportJson = () => {
-      syncMetaFromInputs();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-      a.download = `${rId.value.trim()}-menu.json`;
-      a.click();
+    window.switchTab = (tabId) => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId));
     };
 
-    window.importJson = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        jsonArea.value = r.result;
-        applyJsonToVisual();
+    function fillConfigForm() {
+      const r = state.restaurant;
+      cfgName.value = r.name || ""; cfgSub.value = r.subtitle || ""; cfgPhone.value = r.phone || "";
+      cfgWa.value = r.whatsapp || ""; cfgMap.value = r.mapUrl || ""; cfgCurrency.value = r.currency || "د.ع";
+      cfgHours.value = r.hours || ""; cfgOrdering.value = String(r.orderingEnabled !== false);
+      cfgHero.value = r.heroImage || ""; cfgLogo.value = r.logoImage || "";
+      cfgIg.value = r.instagram || ""; cfgTt.value = r.tiktok || ""; cfgFb.value = r.facebook || ""; cfgColor.value = r.accent || "#b47b2b";
+    }
+
+    window.saveConfig = async () => {
+      state.restaurant = {
+        ...state.restaurant, name: cfgName.value.trim() || state.restaurant.name, subtitle: cfgSub.value.trim(),
+        phone: cfgPhone.value.trim(), whatsapp: cfgWa.value.trim(), mapUrl: cfgMap.value.trim(),
+        currency: cfgCurrency.value.trim() || "د.ع", hours: cfgHours.value.trim(),
+        orderingEnabled: cfgOrdering.value === "true", instagram: cfgIg.value.trim(), tiktok: cfgTt.value.trim(),
+        facebook: cfgFb.value.trim(), heroImage: cfgHero.value.trim() || state.restaurant.heroImage,
+        logoImage: cfgLogo.value.trim(), accent: cfgColor.value || state.restaurant.accent
       };
-      r.readAsText(f);
+      await publishToCloud();
     };
+
+    function renderPalettes() {
+      paletteGrid.innerHTML = PALETTES.map(p => `<button type="button" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join("");
+    }
+    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; cfgColor.value = p.accent; renderPalettes(); publishToCloud(); };
+    window.applyCustomColor = (hex) => { state.restaurant.accent = hex; };
+
+    function renderCatTemplates() {
+      catTplGrid.innerHTML = CAT_TEMPLATES.map(t => `<button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join("");
+    }
+    window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
+
+    window.pickImage = (target) => { pickerTarget = target; galleryInput.value = ""; galleryInput.click(); };
+    window.handleGalleryFile = (e) => {
+      const file = e.target.files[0]; if (!file || !pickerTarget) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = pickerTarget === "logo" ? 320 : 720, scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.68);
+          if (pickerTarget === "hero") cfgHero.value = compressed;
+          if (pickerTarget === "logo") cfgLogo.value = compressed;
+          if (pickerTarget === "cat") catImg.value = compressed;
+          if (pickerTarget === "item") itemImg.value = compressed;
+          pickerTarget = null; showToast("تم ضغط الصورة وإضافتها");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addCategory = () => {
+      const name = catName.value.trim(); if (!name) return;
+      state.categories.push({ id: "cat_" + Date.now(), name, image: catImg.value.trim(), comingSoon: catSoon.value === "true" });
+      catName.value = ""; catImg.value = ""; renderAdmin(); showToast("تمت إضافة القسم — اضغط حفظ ونشر");
+    };
+    window.moveCategory = (idx, dir) => {
+      const t = idx + dir; if (t < 0 || t >= state.categories.length) return;
+      [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]];
+      renderAdmin();
+    };
+    window.deleteCategory = (id) => {
+      state.categories = state.categories.filter(c => c.id !== id);
+      state.items = state.items.filter(i => i.categoryId !== id);
+      renderAdmin();
+    };
+    window.adjustPrices = (pct) => {
+      state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))) }));
+      renderAdmin(); showToast("تم تعديل الأسعار — اضغط حفظ ونشر");
+    };
+    window.addItem = () => {
+      const name = itemName.value.trim(); if (!name || !state.categories.length) return;
+      state.items.push({ id: Date.now(), categoryId: itemCat.value, name, price: Number(itemPrice.value || 0), tag: itemTag.value, image: itemImg.value.trim(), desc: itemDesc.value.trim(), available: true });
+      itemName.value = ""; itemPrice.value = ""; itemImg.value = ""; itemDesc.value = ""; renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
+    };
+    window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
+    window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
+
+    window.editCategory = (id) => {
+      const c = state.categories.find(x => x.id === id); if (!c) return;
+      openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }], vals => {
+        c.name = vals.name.trim() || c.name; c.comingSoon = !c.comingSoon; renderAdmin();
+      });
+    };
+    window.editItem = (id) => {
+      const it = state.items.find(x => x.id === id); if (!it) return;
+      openEditModal("تعديل الوجبة", [
+        { id: "name", label: "اسم الوجبة", value: it.name },
+        { id: "price", label: "السعر", type: "number", value: it.price },
+        { id: "desc", label: "الوصف", value: it.desc || "" }
+      ], vals => {
+        it.name = vals.name.trim() || it.name; it.price = Number(vals.price || it.price); it.desc = vals.desc.trim(); renderAdmin();
+      });
+    };
+    function openEditModal(title, fields, onSave) {
+      editTitle.textContent = title;
+      editFields.innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${f.label}<input id="ef_${f.id}" type="${f.type || "text"}" value="${String(f.value ?? "").replace(/"/g, "&quot;")}" style="margin-top:4px"></label>`).join("");
+      editSaveBtn.onclick = () => { const vals = {}; fields.forEach(f => { vals[f.id] = document.getElementById("ef_" + f.id).value; }); onSave(vals); closeEditModal(); };
+      editModal.classList.add("open");
+    }
+    window.closeEditModal = () => editModal.classList.remove("open");
+
+    function renderAdmin() {
+      itemCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      adminCats.innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
+      adminItems.innerHTML = state.items.map(i => `<div class="row"><span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" onclick="editItem(${i.id})">تعديل</button><button class="btn" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" onclick="deleteItem(${i.id})">حذف</button></div></div>`).join("");
+    }
+
+    window.copyMenuLink = () => { const url = new URL("./?id=" + encodeURIComponent(rId.value.trim()), location.href).href; navigator.clipboard?.writeText(url); showToast("تم نسخ رابط الزبائن"); };
+    window.showQrModal = () => { const url = new URL("./?id=" + encodeURIComponent(rId.value.trim()), location.href).href; window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`, "_blank"); };
   </script>
 </body>
 </html>

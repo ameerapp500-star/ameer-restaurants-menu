@@ -308,10 +308,13 @@
     const STATUS_LABELS = { pending: "بانتظار التأكيد", confirmed: "مؤكد", cancelled: "ملغى" };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
-    let orders = [], ordersChannel = null, soundEnabled = false, knownOrderIds = new Set();
+    let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
 
     const urlSlug = new URLSearchParams(location.search).get("r");
     if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
+
+    const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim();
+    const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -335,10 +338,26 @@
       return `طلب رقم ${indexFromOldest}`;
     }
 
+    function syncSoundUi() {
+      if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓" : "تفعيل صوت الإشعارات";
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
     function playAlertSound() {
       if (!soundEnabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
@@ -351,14 +370,26 @@
       } catch {}
     }
 
+    function restoreSoundPreference() {
+      soundEnabled = localStorage.getItem(soundStorageKey()) === "1";
+      syncSoundUi();
+    }
+
+    // فتح AudioContext تلقائياً عند أول نقرة إذا كان الصوت مفعلاً مسبقاً
+    document.addEventListener("pointerdown", () => {
+      if (soundEnabled) ensureAudioContext();
+    }, { passive: true });
+
     window.enableSoundAndPush = async () => {
       soundEnabled = true;
+      localStorage.setItem(soundStorageKey(), "1");
+      ensureAudioContext();
+      syncSoundUi();
       playAlertSound();
-      if ($("soundBtn")) $("soundBtn").textContent = "الصوت مفعّل ✓";
       if ("Notification" in window && Notification.permission === "default") {
         await Notification.requestPermission();
       }
-      showToast("تم تفعيل صوت الإشعارات");
+      showToast("تم تفعيل صوت الإشعارات وحفظه تلقائياً");
     };
 
     function applyLockUi() {
@@ -372,7 +403,6 @@
       el.textContent = msg;
     }
 
-    function getSlug() { return (($("rSlug")?.value) || "ameer-demo").trim(); }
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
 
     function parseSizesText(raw) {
@@ -395,6 +425,7 @@
 
     async function resolveRestaurantAndSubscription() {
       const slug = getSlug();
+      restoreSoundPreference();
       syncCustomerLink();
 
       let query = supabase.from("restaurants").select("id, slug, name, owner_id");
@@ -410,6 +441,7 @@
 
       currentRestaurantId = rest.id;
       if ($("rSlug")) $("rSlug").value = rest.slug;
+      restoreSoundPreference();
       syncCustomerLink();
 
       const { data: sub, error: sErr } = await supabase
@@ -737,9 +769,23 @@
     };
 
     window.deleteOrder = async (orderId) => {
-      const { error } = await supabase.from("restaurant_orders").delete().eq("id", orderId);
-      if (error) { showToast("خطأ الحذف: " + error.message); return; }
-      showToast("تم حذف الطلب");
+      if (!orderId) { showToast("معرف الطلب مفقود"); return; }
+      const { data, error } = await supabase
+        .from("restaurant_orders")
+        .delete()
+        .eq("id", orderId)
+        .select("id");
+      if (error) {
+        showToast("خطأ الحذف: " + error.message);
+        alert("فشل الحذف من السحابة:\n" + error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        showToast("لم يتم حذف أي صف (تحقق من صلاحيات RLS أو المعرف)");
+        alert("لم يتم حذف أي صف من Supabase. غالباً السبب صلاحية RLS أو عدم تطابق owner_id.");
+        return;
+      }
+      showToast("تم حذف الطلب نهائياً");
       await loadOrders();
     };
 
@@ -988,6 +1034,7 @@
     window.copyMenuLink = () => { const url = new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href; navigator.clipboard?.writeText(url); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { const url = new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href; window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`, "_blank"); };
 
+    restoreSoundPreference();
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
       currentUserId = session.user.id;

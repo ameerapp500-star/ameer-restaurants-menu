@@ -62,7 +62,7 @@
     <div class="panel" id="authPanel">
       <h2 style="margin-bottom:8px">دخول الإدارة العليا (Super Admin)</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
-        <input id="email" type="email" placeholder="بريد الإدارة (ameerfgg@gmail.com)" autocomplete="off" />
+        <input id="email" type="email" placeholder="بريد الإدارة (cgjkjuvb@gmail.com)" autocomplete="off" />
         <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
@@ -229,6 +229,36 @@
       $("authStatus").textContent = "";
     }
 
+    async function verifySuperAdminOnServer() {
+      const { data, error } = await supabase.rpc("is_super_admin");
+      if (error) {
+        const { data: row, error: sErr } = await supabase
+          .from("super_admins")
+          .select("user_id")
+          .maybeSingle();
+        if (sErr || !row) return false;
+        return true;
+      }
+      return Boolean(data);
+    }
+
+    async function enterSuperPanel() {
+      const isAdmin = await verifySuperAdminOnServer();
+      if (!isAdmin) {
+        await supabase.auth.signOut();
+        $("superApp").style.display = "none";
+        $("authPanel").style.display = "block";
+        $("authStatus").textContent = "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).";
+        return false;
+      }
+      clearAuthInputs();
+      $("authPanel").style.display = "none";
+      $("superApp").style.display = "block";
+      syncPreviewLinks();
+      await loadAll();
+      return true;
+    }
+
     window.login = async () => {
       $("authStatus").textContent = "جاري التحقق...";
       const { error } = await supabase.auth.signInWithPassword({
@@ -236,11 +266,7 @@
         password: $("password").value
       });
       if (error) { $("authStatus").textContent = error.message; return; }
-      clearAuthInputs();
-      $("authPanel").style.display = "none";
-      $("superApp").style.display = "block";
-      syncPreviewLinks();
-      await loadAll();
+      await enterSuperPanel();
     };
 
     window.logout = async () => {
@@ -260,7 +286,7 @@
       ]);
 
       if (rErr) {
-        $("status").textContent = "خطأ الصلاحية: تأكد أنك داخل بـ ameerfgg@gmail.com (" + rErr.message + ")";
+        $("status").textContent = "خطأ الصلاحية: تأكد من تفعيل صلاحية الإدارة العليا في قاعدة البيانات (" + rErr.message + ")";
         return;
       }
 
@@ -493,11 +519,7 @@
 
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
-      clearAuthInputs();
-      $("authPanel").style.display = "none";
-      $("superApp").style.display = "block";
-      syncPreviewLinks();
-      await loadAll();
+      await enterSuperPanel();
     }
   </script>
 </body>

@@ -9,7 +9,7 @@
   <title>لوحة إدارة المنيو | AMEER RESTAURANTS</title>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; }
+    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --info: #0369a1; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
@@ -40,7 +40,7 @@
     .theme-swatches { display: flex; gap: 5px; align-items: center; }
     .theme-swatches span { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.18); }
     .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
-    .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.ok { background: var(--ok); color: #fff; }
@@ -50,17 +50,25 @@
     .hint { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
     .live-pill { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(21,128,61,0.12); color: var(--ok); }
     .live-pill.off { background: rgba(180,83,9,0.14); color: var(--warn); }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
     .order-card { border: 1px solid var(--border); background: var(--bg); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
     .order-card.pending { border-right: 5px solid var(--warn); background: #fffdf8; }
+    .order-card.preparing { border-right: 5px solid var(--info); background: #f8fcff; }
+    .order-card.ready { border-right: 5px solid #0f766e; background: #f4fbf9; }
     .order-card.confirmed { border-right: 5px solid var(--ok); }
-    .order-card.cancelled { border-right: 5px solid var(--danger); opacity: 0.8; }
+    .order-card.unavailable { border-right: 5px solid #7c2d12; background: #fff8f6; opacity: 0.92; }
+    .order-card.cancelled { border-right: 5px solid var(--danger); opacity: 0.82; }
     .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .customer-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
     .chip { font-size: 11.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
     .chip.pending { background: rgba(180,83,9,0.14); color: var(--warn); }
+    .chip.preparing { background: rgba(3,105,161,0.14); color: var(--info); }
+    .chip.ready { background: rgba(15,118,110,0.15); color: #0f766e; }
     .chip.confirmed { background: rgba(21,128,61,0.14); color: var(--ok); }
+    .chip.unavailable { background: rgba(124,45,18,0.15); color: #7c2d12; }
     .chip.cancelled { background: rgba(185,28,28,0.14); color: var(--danger); }
+    .status-select { width: auto; min-width: 155px; padding: 7px 11px; border-radius: 12px; font-size: 12.5px; font-weight: 800; }
     .order-items { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18,16,14,0.62); backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
@@ -132,7 +140,7 @@
           <div class="actions">
             <button class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" style="text-decoration:none" href="./?r=ameer-demo" target="_blank">فتح موقع الزبائن</a>
+            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
             <button class="btn ghost" type="button" onclick="lockPinPanel()">قفل PIN</button>
             <button class="btn ghost" type="button" onclick="openPinSetupModal()">تغيير PIN المطعم</button>
@@ -178,7 +186,10 @@
               <select id="orderFilter" onchange="renderOrders()" style="width:auto;padding:7px 12px">
                 <option value="all">الكل</option>
                 <option value="pending">بانتظار التأكيد</option>
+                <option value="preparing">قيد التجهيز</option>
+                <option value="ready">جاهز</option>
                 <option value="confirmed">مؤكدة</option>
+                <option value="unavailable">غير متوفر</option>
                 <option value="cancelled">ملغاة</option>
               </select>
               <button class="btn ghost" onclick="loadOrders()">تحديث الطلبات</button>
@@ -211,6 +222,7 @@
             <input id="cfgCurrency" placeholder="العملة (د.ع / $)">
             <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)">
             <input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)">
+            <input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
             <select id="cfgOrdering">
               <option value="true">تفعيل السلة والطلب</option>
               <option value="false">منيو عرض فقط</option>
@@ -381,6 +393,7 @@
       restaurant: {
         name: "مطاعم أمير", subtitle: "تجربة مذاق عصرية", phone: "07800492739", whatsapp: "9647800492739",
         mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59", deliveryFee: 0,
+        waFooter: "شكراً لاختياركم مطعمنا 🤍",
         siteTheme: "linen-luxury", paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
@@ -396,7 +409,22 @@
     };
 
     const PLAN_LABELS = { trial: "تجريبي (7 أيام)", monthly: "شهري", yearly: "سنوي" };
-    const STATUS_LABELS = { pending: "بانتظار التأكيد", confirmed: "مؤكد", cancelled: "ملغى" };
+    const STATUS_LABELS = {
+      pending: "بانتظار التأكيد",
+      preparing: "قيد التجهيز",
+      ready: "جاهز",
+      confirmed: "مؤكد",
+      unavailable: "غير متوفر",
+      cancelled: "ملغى"
+    };
+    const STATUS_WA_HEADER = {
+      pending: "بانتظار التأكيد ⏳",
+      preparing: "قيد التجهيز 👨‍🍳",
+      ready: "جاهز للتسليم/التوصيل 📦",
+      confirmed: "تم تأكيد الطلب ✅",
+      unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️",
+      cancelled: "تم إلغاء الطلب ❌"
+    };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
@@ -591,6 +619,42 @@
       const code = String(order?.order_code || "").trim();
       return /^\d{1,4}$/.test(code) ? `طلب رقم ${code}` : `طلب رقم ${indexFromOldest}`;
     }
+    function getCustomerInfo(order) {
+      const name = String(order?.customer_name || order?.name || "").trim();
+      const phone = String(order?.customer_phone || order?.phone || "").trim();
+      const address = String(order?.customer_address || order?.address || "").trim();
+      const typeRaw = String(order?.order_type || order?.delivery_type || "").trim().toLowerCase();
+      const typeLabel = typeRaw === "pickup" || typeRaw === "takeaway" ? "استلام من المطعم" : (typeRaw ? "توصيل" : (address ? "توصيل" : "غير محدد"));
+      return { name: name || "زبون غير مسجل", phone, address, typeLabel };
+    }
+    function buildWaMessage(order, orderTitle, status, extra = {}) {
+      const cust = getCustomerInfo(order);
+      const restName = state.restaurant.name || currentRestaurant?.name || "مطعمنا";
+      const footer = (state.restaurant.waFooter || "شكراً لاختياركم مطعمنا 🤍").trim();
+      const itemsLines = (Array.isArray(order.items) ? order.items : [])
+        .map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty || 1}`)
+        .join("\n");
+      const lines = [
+        `🍽️ ${restName}`,
+        `مرحباً ${cust.name}، ${STATUS_WA_HEADER[status] || STATUS_LABELS[status] || status} (${orderTitle})`,
+        `النوع: ${cust.typeLabel}`,
+        cust.phone ? `الهاتف: ${cust.phone}` : "",
+        cust.address ? `العنوان: ${cust.address}` : "",
+        itemsLines,
+        `الإجمالي: ${fmt(order.total)}`,
+        status === "confirmed" && extra.eta ? `سيصلك الطلب خلال: ${extra.eta} دقيقة 🛵` : "",
+        extra.note ? `ملاحظة: ${extra.note}` : "",
+        footer
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+    function sendWhatsappForOrder(order, orderTitle, status, extra = {}) {
+      const cust = getCustomerInfo(order);
+      const intlPhone = toIntlWhatsapp(cust.phone);
+      if (!intlPhone) { showToast("تم التحديث (رقم هاتف الزبون غير متوفر)"); return; }
+      window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(buildWaMessage(order, orderTitle, status, extra))}`, "_blank");
+    }
+
     function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓" : "تفعيل صوت الإشعارات"; }
     function ensureAudioContext() {
       if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
@@ -695,28 +759,69 @@
       const list = filter === "all" ? indexed : indexed.filter(x => x.order.status === filter);
       if (!list.length) { $("ordersList").innerHTML = `<div class="hint">لا توجد طلبات مطابقة للفلتر.</div>`; return; }
       $("ordersList").innerHTML = list.map(({ order: o, seq }) => {
+        const cust = getCustomerInfo(o);
         const items = Array.isArray(o.items) ? o.items : [];
         const itemsHtml = items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span><span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span></div>`).join("");
         const created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "";
         const st = o.status || "pending";
         const orderTitle = formatOrderNumber(o, seq);
-        return `<div class="order-card ${st}"><div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div><div class="order-items">${itemsHtml || "بدون أصناف"}</div><div class="actions"><button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button><button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled')">إلغاء</button>` : ""}<button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`;
+        const statusOptions = Object.entries(STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${st === k ? "selected" : ""}>${lbl}</option>`).join("");
+        const phoneLink = cust.phone ? `<a href="tel:${escapeHtml(cust.phone)}" style="color:var(--accent);text-decoration:none">${escapeHtml(cust.phone)}</a>` : "غير متوفر";
+        return `
+          <div class="order-card ${st}">
+            <div class="order-top">
+              <div>
+                <strong>${escapeHtml(orderTitle)}</strong>
+                <span class="chip ${st}">${STATUS_LABELS[st] || st}</span>
+                <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span>
+              </div>
+              <strong style="color:var(--accent)">${fmt(o.total)}</strong>
+            </div>
+            <div class="customer-meta">
+              <div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div>
+              <div>الهاتف: ${phoneLink}</div>
+              <div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div>
+              <div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div>
+            </div>
+            ${o.notes ? `<div class="hint" style="margin:0 0 8px">ملاحظات الطلب: ${escapeHtml(o.notes)}</div>` : ""}
+            <div class="order-items">${itemsHtml || "بدون أصناف"}</div>
+            <div class="actions">
+              <select class="status-select" aria-label="حالة الطلب" onchange="changeOrderStatus('${o.id}', this.value)">${statusOptions}</select>
+              <button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button>
+              <button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>
+              ${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled', true)">إلغاء</button>` : ""}
+              <button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button>
+            </div>
+          </div>`;
       }).join("");
+    };
+
+    window.changeOrderStatus = async (orderId, nextStatus) => {
+      const idx = orders.findIndex(x => String(x.id) === String(orderId));
+      const o = orders[idx]; if (!o) return;
+      if (nextStatus === "confirmed") { confirmOrderModal(orderId); return; }
+      const orderTitle = formatOrderNumber(o, orders.length - idx);
+      const { error } = await supabase.from("restaurant_orders").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", o.id);
+      if (error) { showToast("خطأ تحديث الحالة: " + error.message); await loadOrders(); return; }
+      showToast(`تم تحديث ${orderTitle} إلى: ${STATUS_LABELS[nextStatus] || nextStatus}`);
+      if (["preparing", "ready", "unavailable", "cancelled"].includes(nextStatus)) {
+        sendWhatsappForOrder(o, orderTitle, nextStatus);
+      }
+      await loadOrders();
     };
 
     window.confirmOrderModal = (orderId) => {
       const idx = orders.findIndex(x => String(x.id) === String(orderId));
       const o = orders[idx]; if (!o) return;
       const orderTitle = formatOrderNumber(o, orders.length - idx);
-      openEditModal(`تأكيد ${orderTitle}`, [{ id: "eta", label: "الوقت المتوقع للتوصيل (بالدقائق)", type: "number", value: o.eta_minutes || 30 }, { id: "extra", label: "ملاحظة إضافية للزبون (اختياري)", value: "" }], async (vals) => {
+      openEditModal(`تأكيد ${orderTitle}`, [
+        { id: "eta", label: "الوقت المتوقع للتوصيل (بالدقائق)", type: "number", value: o.eta_minutes || 30 },
+        { id: "extra", label: "ملاحظة إضافية للزبون (اختياري)", value: "" }
+      ], async (vals) => {
         const eta = Math.max(5, Number(vals.eta || 30));
         const { error } = await supabase.from("restaurant_orders").update({ status: "confirmed", eta_minutes: eta, confirmed_at: new Date().toISOString() }).eq("id", o.id);
         if (error) { showToast("خطأ التحديث: " + error.message); return; }
-        const intlPhone = toIntlWhatsapp(o.customer_phone);
-        const itemsLines = (Array.isArray(o.items) ? o.items : []).map(it => `- ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty || 1}`).join("\n");
-        const msg = [`مرحباً ${o.customer_name || ""}، تم تأكيد ${orderTitle} ✅`, itemsLines, `الإجمالي: ${fmt(o.total)}`, `سيصلك الطلب خلال: ${eta} دقيقة 🛵`, vals.extra ? `ملاحظة: ${vals.extra}` : ""].filter(Boolean).join("\n");
-        if (intlPhone) window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-        else showToast("تم التأكيد (رقم الزبون غير متوفر)");
+        sendWhatsappForOrder(o, orderTitle, "confirmed", { eta, note: (vals.extra || "").trim() });
         await loadOrders();
       });
     };
@@ -784,7 +889,15 @@
       $("editModal").classList.add("open");
     };
 
-    window.setOrderStatus = async (orderId, status) => { const { error } = await supabase.from("restaurant_orders").update({ status }).eq("id", orderId); if (!error) await loadOrders(); };
+    window.setOrderStatus = async (orderId, status, notifyWa = false) => {
+      const idx = orders.findIndex(x => String(x.id) === String(orderId));
+      const o = orders[idx];
+      const { error } = await supabase.from("restaurant_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
+      if (!error) {
+        if (o && notifyWa) sendWhatsappForOrder(o, formatOrderNumber(o, orders.length - idx), status);
+        await loadOrders();
+      }
+    };
     window.deleteOrder = async (orderId) => {
       const { data, error } = await supabase.from("restaurant_orders").delete().eq("id", orderId).select("id");
       if (error || !data?.length) { showToast("تعذر الحذف"); return; }
@@ -858,6 +971,7 @@
       $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || "";
       $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع";
       $("cfgHours").value = r.hours || ""; $("cfgDeliveryFee").value = Number(r.deliveryFee || 0);
+      if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍";
       $("cfgOrdering").value = String(r.orderingEnabled !== false);
       $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
       const hotCatSel = $("cfgAutoHotCat");
@@ -880,6 +994,7 @@
         currency: $("cfgCurrency").value.trim() || "د.ع",
         hours: $("cfgHours").value.trim(),
         deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)),
+        waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍",
         orderingEnabled: $("cfgOrdering").value === "true",
         autoHotEnabled: $("cfgAutoHot")?.value !== "false",
         autoHotCategoryId: $("cfgAutoHotCat")?.value || "",

@@ -194,12 +194,23 @@
   </div>
 
   <script type="module">
-    const reportErr = (msg) => {
-      const target = document.getElementById("status") || document.getElementById("authStatus");
-      if (target) target.textContent = "خطأ: " + msg;
+    const $ = (id) => document.getElementById(id);
+    const setText = (id, msg) => {
+      const el = $(id);
+      if (el && typeof el === "object") el.textContent = msg;
     };
-    window.addEventListener("error", (e) => reportErr(e.message || "خطأ غير متوقع"));
-    window.addEventListener("unhandledrejection", (e) => reportErr(e.reason?.message || String(e.reason || "وعد مرفوض")));
+    const setStatus = (msg) => setText("status", msg);
+    const setAuthStatus = (msg) => setText("authStatus", msg);
+    const setSub = (msg, warn = false) => {
+      const el = $("subBanner");
+      if (el && typeof el === "object") {
+        el.className = warn ? "sub-banner warn" : "sub-banner";
+        el.textContent = msg;
+      }
+    };
+
+    window.addEventListener("error", (e) => setStatus("خطأ: " + (e.message || "غير معروف")));
+    window.addEventListener("unhandledrejection", (e) => setStatus("خطأ: " + (e.reason?.message || String(e.reason || ""))));
 
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -244,26 +255,37 @@
     };
 
     const PLAN_LABELS = { trial: "تجريبي", monthly: "شهري", yearly: "سنوي" };
-    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null;
+    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null, toastTimer = null;
 
     const urlSlug = new URLSearchParams(location.search).get("r");
-    if (urlSlug) rSlug.value = urlSlug;
+    if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
-    const showToast = msg => { toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2200); };
+    const showToast = msg => {
+      const t = $("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    };
 
     function setBusy(busy) {
-      publishBtn.disabled = busy;
-      reloadBtn.disabled = busy;
+      if ($("publishBtn")) $("publishBtn").disabled = busy;
+      if ($("reloadBtn")) $("reloadBtn").disabled = busy;
+    }
+
+    function getSlug() {
+      return (($("rSlug")?.value) || "ameer-demo").trim();
     }
 
     function syncCustomerLink() {
-      const slug = (rSlug.value || "ameer-demo").trim();
-      customerLink.href = `./?r=${encodeURIComponent(slug)}`;
+      const link = $("customerLink");
+      if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`;
     }
 
     async function resolveRestaurantAndSubscription() {
-      const slug = (rSlug.value || "ameer-demo").trim();
+      const slug = getSlug();
       syncCustomerLink();
 
       let query = supabase.from("restaurants").select("id, slug, name, owner_id");
@@ -276,13 +298,12 @@
       const { data: rest, error: rErr } = await query.maybeSingle();
       if (rErr || !rest) {
         currentRestaurantId = null;
-        subBanner.className = "sub-banner warn";
-        subBanner.textContent = rErr ? `تعذر فحص المطعم: ${rErr.message}` : "لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.";
+        setSub(rErr ? `تعذر فحص المطعم: ${rErr.message}` : "لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", true);
         return null;
       }
 
       currentRestaurantId = rest.id;
-      rSlug.value = rest.slug;
+      if ($("rSlug")) $("rSlug").value = rest.slug;
       syncCustomerLink();
 
       const { data: sub, error: sErr } = await supabase
@@ -292,49 +313,56 @@
         .maybeSingle();
 
       if (sErr || !sub) {
-        subBanner.className = "sub-banner warn";
-        subBanner.textContent = `المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`;
+        setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, true);
       } else {
         const expDate = new Date(sub.expires_at);
         const daysLeft = Math.ceil((expDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
         const isActive = sub.status === "active" && daysLeft > 0;
-        subBanner.className = isActive ? "sub-banner" : "sub-banner warn";
-        subBanner.textContent = isActive
-          ? `المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} يوم)`
-          : `المطعم: ${rest.name} | الاشتراك منتهي أو موقوف — النشر محظور من قاعدة البيانات`;
+        setSub(
+          isActive
+            ? `المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} يوم)`
+            : `المطعم: ${rest.name} | الاشتراك منتهي أو موقوف — النشر محظور من قاعدة البيانات`,
+          !isActive
+        );
       }
 
       return rest;
     }
 
     window.login = async () => {
-      loginBtn.disabled = true;
-      authStatus.textContent = "جاري التحقق...";
+      const loginBtn = $("loginBtn");
+      if (loginBtn) loginBtn.disabled = true;
+      setAuthStatus("جاري التحقق...");
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-        if (error) { authStatus.textContent = error.message; return; }
+        const emailVal = ($("email")?.value || "").trim();
+        const passVal = $("password")?.value || "";
+        const { data, error } = await supabase.auth.signInWithPassword({ email: emailVal, password: passVal });
+        if (error) { setAuthStatus(error.message); return; }
         currentUserId = data.user?.id || null;
-        authStatus.textContent = ""; authBox.style.display = "none"; adminApp.style.display = "block";
+        setAuthStatus("");
+        $("authBox").style.display = "none";
+        $("adminApp").style.display = "block";
         await loadFromCloud();
       } finally {
-        loginBtn.disabled = false;
+        if (loginBtn) loginBtn.disabled = false;
       }
     };
 
     window.logout = async () => {
       await supabase.auth.signOut();
-      currentUserId = null; currentRestaurantId = null;
-      adminApp.style.display = "none"; authBox.style.display = "block";
+      currentUserId = null;
+      currentRestaurantId = null;
+      $("adminApp").style.display = "none";
+      $("authBox").style.display = "block";
     };
 
     window.loadFromCloud = async () => {
       setBusy(true);
-      status.textContent = "جاري التحميل...";
-      subBanner.className = "sub-banner";
-      subBanner.textContent = "جاري فحص الاشتراك...";
+      setStatus("جاري التحميل...");
+      setSub("جاري فحص الاشتراك...", false);
       try {
         const rest = await resolveRestaurantAndSubscription();
-        if (!rest) { status.textContent = "تعذر تحميل المطعم"; return; }
+        if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
 
         const { data, error } = await supabase
           .from("restaurant_menus")
@@ -342,16 +370,16 @@
           .eq("restaurant_id", rest.id)
           .maybeSingle();
 
-        if (error) { status.textContent = "خطأ التحميل: " + error.message; }
+        if (error) { setStatus("خطأ التحميل: " + error.message); }
         else if (data?.data && Object.keys(data.data).length) {
           state = {
             restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) },
             categories: Array.isArray(data.data.categories) ? data.data.categories : [],
             items: Array.isArray(data.data.items) ? data.data.items : []
           };
-          status.textContent = "تم تحميل البيانات من السحابة";
+          setStatus("تم تحميل البيانات من السحابة");
         } else {
-          status.textContent = "لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن";
+          setStatus("لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن");
         }
         fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
       } finally {
@@ -361,16 +389,16 @@
 
     window.publishToCloud = async () => {
       setBusy(true);
-      status.textContent = "جاري النشر...";
+      setStatus("جاري النشر...");
       try {
         const rest = await resolveRestaurantAndSubscription();
-        if (!rest) { status.textContent = "تعذر النشر: تحقق من المطعم والاشتراك"; return; }
+        if (!rest) { setStatus("تعذر النشر: تحقق من المطعم والاشتراك"); return; }
 
         const { error } = await supabase.from("restaurant_menus").upsert(
           { restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() },
           { onConflict: "restaurant_id" }
         );
-        status.textContent = error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح";
+        setStatus(error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح");
         if (!error) showToast("تم النشر بنجاح");
       } finally {
         setBusy(false);
@@ -384,37 +412,46 @@
 
     function fillConfigForm() {
       const r = state.restaurant;
-      cfgName.value = r.name || ""; cfgSub.value = r.subtitle || ""; cfgPhone.value = r.phone || "";
-      cfgWa.value = r.whatsapp || ""; cfgMap.value = r.mapUrl || ""; cfgCurrency.value = r.currency || "د.ع";
-      cfgHours.value = r.hours || ""; cfgOrdering.value = String(r.orderingEnabled !== false);
-      cfgHero.value = r.heroImage || ""; cfgLogo.value = r.logoImage || "";
-      cfgIg.value = r.instagram || ""; cfgTt.value = r.tiktok || ""; cfgFb.value = r.facebook || ""; cfgColor.value = r.accent || "#b47b2b";
+      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || "";
+      $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع";
+      $("cfgHours").value = r.hours || ""; $("cfgOrdering").value = String(r.orderingEnabled !== false);
+      $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || "";
+      $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
     }
 
     window.saveConfig = async () => {
       state.restaurant = {
-        ...state.restaurant, name: cfgName.value.trim() || state.restaurant.name, subtitle: cfgSub.value.trim(),
-        phone: cfgPhone.value.trim(), whatsapp: cfgWa.value.trim(), mapUrl: cfgMap.value.trim(),
-        currency: cfgCurrency.value.trim() || "د.ع", hours: cfgHours.value.trim(),
-        orderingEnabled: cfgOrdering.value === "true", instagram: cfgIg.value.trim(), tiktok: cfgTt.value.trim(),
-        facebook: cfgFb.value.trim(), heroImage: cfgHero.value.trim() || state.restaurant.heroImage,
-        logoImage: cfgLogo.value.trim(), accent: cfgColor.value || state.restaurant.accent
+        ...state.restaurant,
+        name: $("cfgName").value.trim() || state.restaurant.name,
+        subtitle: $("cfgSub").value.trim(),
+        phone: $("cfgPhone").value.trim(),
+        whatsapp: $("cfgWa").value.trim(),
+        mapUrl: $("cfgMap").value.trim(),
+        currency: $("cfgCurrency").value.trim() || "د.ع",
+        hours: $("cfgHours").value.trim(),
+        orderingEnabled: $("cfgOrdering").value === "true",
+        instagram: $("cfgIg").value.trim(),
+        tiktok: $("cfgTt").value.trim(),
+        facebook: $("cfgFb").value.trim(),
+        heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
+        logoImage: $("cfgLogo").value.trim(),
+        accent: $("cfgColor").value || state.restaurant.accent
       };
       await publishToCloud();
     };
 
     function renderPalettes() {
-      paletteGrid.innerHTML = PALETTES.map(p => `<button type="button" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join("");
+      $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join("");
     }
-    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; cfgColor.value = p.accent; renderPalettes(); publishToCloud(); };
+    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; };
 
     function renderCatTemplates() {
-      catTplGrid.innerHTML = CAT_TEMPLATES.map(t => `<button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join("");
+      $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join("");
     }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
 
-    window.pickImage = (target) => { pickerTarget = target; galleryInput.value = ""; galleryInput.click(); };
+    window.pickImage = (target) => { pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => {
       const file = e.target.files[0]; if (!file || !pickerTarget) return;
       const reader = new FileReader();
@@ -426,10 +463,10 @@
           canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.68);
-          if (pickerTarget === "hero") cfgHero.value = compressed;
-          if (pickerTarget === "logo") cfgLogo.value = compressed;
-          if (pickerTarget === "cat") catImg.value = compressed;
-          if (pickerTarget === "item") itemImg.value = compressed;
+          if (pickerTarget === "hero") $("cfgHero").value = compressed;
+          if (pickerTarget === "logo") $("cfgLogo").value = compressed;
+          if (pickerTarget === "cat") $("catImg").value = compressed;
+          if (pickerTarget === "item") $("itemImg").value = compressed;
           pickerTarget = null; showToast("تم ضغط الصورة وإضافتها");
         };
         img.src = reader.result;
@@ -438,9 +475,9 @@
     };
 
     window.addCategory = () => {
-      const name = catName.value.trim(); if (!name) return;
-      state.categories.push({ id: "cat_" + Date.now(), name, image: catImg.value.trim(), comingSoon: catSoon.value === "true" });
-      catName.value = ""; catImg.value = ""; renderAdmin(); showToast("تمت إضافة القسم — اضغط حفظ ونشر");
+      const name = $("catName").value.trim(); if (!name) return;
+      state.categories.push({ id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true" });
+      $("catName").value = ""; $("catImg").value = ""; renderAdmin(); showToast("تمت إضافة القسم — اضغط حفظ ونشر");
     };
     window.moveCategory = (idx, dir) => {
       const t = idx + dir; if (t < 0 || t >= state.categories.length) return;
@@ -457,9 +494,9 @@
       renderAdmin(); showToast("تم تعديل الأسعار — اضغط حفظ ونشر");
     };
     window.addItem = () => {
-      const name = itemName.value.trim(); if (!name || !state.categories.length) return;
-      state.items.push({ id: Date.now(), categoryId: itemCat.value, name, price: Number(itemPrice.value || 0), tag: itemTag.value, image: itemImg.value.trim(), desc: itemDesc.value.trim(), available: true });
-      itemName.value = ""; itemPrice.value = ""; itemImg.value = ""; itemDesc.value = ""; renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
+      const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
+      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: Number($("itemPrice").value || 0), tag: $("itemTag").value, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
     };
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
@@ -481,27 +518,27 @@
       });
     };
     function openEditModal(title, fields, onSave) {
-      editTitle.textContent = title;
-      editFields.innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${f.label}<input id="ef_${f.id}" type="${f.type || "text"}" value="${String(f.value ?? "").replace(/"/g, "&quot;")}" style="margin-top:4px"></label>`).join("");
-      editSaveBtn.onclick = () => { const vals = {}; fields.forEach(f => { vals[f.id] = document.getElementById("ef_" + f.id).value; }); onSave(vals); closeEditModal(); };
-      editModal.classList.add("open");
+      $("editTitle").textContent = title;
+      $("editFields").innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${f.label}<input id="ef_${f.id}" type="${f.type || "text"}" value="${String(f.value ?? "").replace(/"/g, "&quot;")}" style="margin-top:4px"></label>`).join("");
+      $("editSaveBtn").onclick = () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); onSave(vals); closeEditModal(); };
+      $("editModal").classList.add("open");
     }
-    window.closeEditModal = () => editModal.classList.remove("open");
+    window.closeEditModal = () => $("editModal").classList.remove("open");
 
     function renderAdmin() {
-      itemCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-      adminCats.innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
-      adminItems.innerHTML = state.items.map(i => `<div class="row"><span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" onclick="editItem(${i.id})">تعديل</button><button class="btn" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" onclick="deleteItem(${i.id})">حذف</button></div></div>`).join("");
+      $("itemCat").innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
+      $("adminItems").innerHTML = state.items.map(i => `<div class="row"><span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" onclick="editItem(${i.id})">تعديل</button><button class="btn" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" onclick="deleteItem(${i.id})">حذف</button></div></div>`).join("");
     }
 
-    window.copyMenuLink = () => { const url = new URL("./?r=" + encodeURIComponent((rSlug.value || "ameer-demo").trim()), location.href).href; navigator.clipboard?.writeText(url); showToast("تم نسخ رابط الزبائن"); };
-    window.showQrModal = () => { const url = new URL("./?r=" + encodeURIComponent((rSlug.value || "ameer-demo").trim()), location.href).href; window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`, "_blank"); };
+    window.copyMenuLink = () => { const url = new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href; navigator.clipboard?.writeText(url); showToast("تم نسخ رابط الزبائن"); };
+    window.showQrModal = () => { const url = new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href; window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`, "_blank"); };
 
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
       currentUserId = session.user.id;
-      authBox.style.display = "none";
-      adminApp.style.display = "block";
+      $("authBox").style.display = "none";
+      $("adminApp").style.display = "block";
       await loadFromCloud();
     }
   </script>

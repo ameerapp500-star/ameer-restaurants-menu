@@ -46,6 +46,9 @@
     .delivery-title { font-size: 12.5px; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
     .delivery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .delivery-grid .full { grid-column: 1 / -1; }
+    .phone-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .phone-tab { padding: 7px 10px; border-radius: 11px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .phone-tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
     .suggestion-bar { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-size: 12.5px; font-weight: 700; justify-content: space-between; align-items: center; gap: 8px; }
     .suggestion-bar.show { display: flex; }
     .chip-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
@@ -203,7 +206,7 @@
   <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this)closeCartModal()">
     <div class="modal">
       <div class="sec-head" style="margin-top:0">
-        <h2>سلة الطلب</h2>
+        <h2 id="cartTitle">سلة الطلب</h2>
         <button class="btn ghost" onclick="closeCartModal()">إغلاق</button>
       </div>
       <div class="mode-pills">
@@ -216,7 +219,13 @@
         <div class="delivery-title">بيانات التوصيل</div>
         <div class="delivery-grid">
           <input id="custName" type="text" placeholder="الاسم" />
-          <input id="custPhone" type="tel" placeholder="رقم الهاتف" />
+          <div class="full">
+            <div class="phone-tabs">
+              <button type="button" class="phone-tab active" data-ptab="local" onclick="setPhoneTab('local')">رقم اعتيادي (078...)</button>
+              <button type="button" class="phone-tab" data-ptab="intl" onclick="setPhoneTab('intl')">مع رمز الدولة (+964 / أجنبي)</button>
+            </div>
+            <input id="custPhone" type="tel" placeholder="07800492739" />
+          </div>
           <input class="full" id="custAddress" type="text" placeholder="العنوان (المنطقة / أقرب نقطة دالة)" />
           <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
         </div>
@@ -254,6 +263,7 @@
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim();
     const EDIT_ORDER_CODE = (params.get("edit_order") || "").trim();
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
+    const ORDER_SEQ_KEY = "ameer_order_seq_" + RESTAURANT_SLUG;
     const DRAFT_ORDER_PREFIX = "ameer_order_draft_" + RESTAURANT_SLUG + "_";
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
@@ -287,7 +297,7 @@
     let state = structuredClone(DEFAULT_DATA);
     const cart = {};
     const selectedVariantIdx = {};
-    let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
+    let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
 
     function showToast(msg) {
       const t = $("toast");
@@ -315,6 +325,25 @@
       }
       return { price: Number(item.price || 0), label: "", hasVariants: false, variants: [] };
     }
+    function toIntlWhatsapp(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00")) return digits.slice(2);
+      if (digits.startsWith("07")) return "964" + digits.slice(1);
+      return digits;
+    }
+    function nextOrderNumber() {
+      const cur = Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1;
+      localStorage.setItem(ORDER_SEQ_KEY, String(cur));
+      return String(cur);
+    }
+    window.setPhoneTab = (tab) => {
+      phoneTab = tab;
+      document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
+      const inp = $("custPhone");
+      if (!inp) return;
+      inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150...";
+    };
     function updateHoursStatus() {
       if (!menuActive) { $("openStatus").textContent = "متوقف حالياً"; return; }
       const raw = (state.restaurant.hours || "").trim(), parts = raw.split("-");
@@ -343,12 +372,13 @@
     function setSocial(el, url) { if (!el) return; el.classList.toggle("show", Boolean(url)); if (url) el.href = url; }
     function renderRestaurant() {
       const r = state.restaurant;
+      const waDigits = toIntlWhatsapp(r.whatsapp || r.phone);
       document.title = `${r.name} | AMEER RESTAURANTS`;
       $("rName").textContent = r.name || "اسم المطعم";
       $("rSub").textContent = r.subtitle || "";
       $("coverImg").src = r.heroImage || FALLBACK_IMG;
       $("callLink").href = `tel:${r.phone || ""}`;
-      $("waLink").href = `https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}`;
+      $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#";
       $("mapLink").href = r.mapUrl || "https://maps.google.com";
       setSocial($("igLink"), r.instagram); setSocial($("ttLink"), r.tiktok); setSocial($("fbLink"), r.facebook);
       $("logoFrame").innerHTML = r.logoImage ? `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">` : (r.name || "م").trim().slice(0, 1);
@@ -446,7 +476,13 @@
     };
     window.changeQty = (key, d) => { cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; updateCart(); renderCartModal(); };
     window.clearCart = async () => { if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return; Object.keys(cart).forEach(k => delete cart[k]); updateCart(); renderCartModal(); showToast("تم تفريغ السلة"); };
-    window.openCartModal = () => { if (!menuActive) return; $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none"; renderCartModal(); $("cartModal").classList.add("open"); };
+    window.openCartModal = () => {
+      if (!menuActive) return;
+      const nextNum = EDIT_ORDER_CODE || (Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1);
+      $("cartTitle").textContent = `سلة الطلب — طلب رقم ${nextNum}`;
+      $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none";
+      renderCartModal(); $("cartModal").classList.add("open");
+    };
     window.closeCartModal = () => { $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
     window.repeatLastOrder = () => {
@@ -499,12 +535,13 @@
           Object.entries(draft.cart).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
         }
         if (draft.mode) setOrderMode(draft.mode);
+        if (draft.phoneTab) setPhoneTab(draft.phoneTab);
         if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name;
         if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone;
         if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address;
         if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes;
         updateCart();
-        showToast(`تم تحميل الطلب #${EDIT_ORDER_CODE} للتعديل`);
+        showToast(`تم تحميل طلب رقم ${EDIT_ORDER_CODE} للتعديل`);
         openCartModal();
       } catch {}
     }
@@ -528,10 +565,11 @@
         }).filter(Boolean);
 
         const custName = ($("custName")?.value || "").trim() || "زبون";
-        const custPhone = ($("custPhone")?.value || "").trim();
+        const custPhoneRaw = ($("custPhone")?.value || "").trim();
+        const custPhoneFormatted = phoneTab === "local" ? custPhoneRaw.replace(/\D/g, "") : custPhoneRaw;
         const custAddress = ($("custAddress")?.value || "").trim();
         const note = ($("orderNote")?.value || "").trim();
-        const orderCode = EDIT_ORDER_CODE || String(Math.floor(100000 + Math.random() * 900000));
+        const orderCode = EDIT_ORDER_CODE || nextOrderNumber();
 
         if (currentRestaurantId) {
           Promise.resolve(supabase.rpc("increment_order", { p_restaurant_id: currentRestaurantId })).catch(() => {});
@@ -539,9 +577,9 @@
             restaurant_id: currentRestaurantId,
             order_code: orderCode,
             customer_name: custName,
-            customer_phone: custPhone,
+            customer_phone: custPhoneFormatted,
             customer_address: custAddress,
-            notes: [orderMode !== "توصيل" ? `نوع الطلب: ${orderMode}` : "", EDIT_ORDER_CODE ? `تعديل على الطلب #${EDIT_ORDER_CODE}` : "", note].filter(Boolean).join(" | "),
+            notes: [orderMode !== "توصيل" ? `نوع الطلب: ${orderMode}` : "", EDIT_ORDER_CODE ? `تعديل على طلب رقم ${EDIT_ORDER_CODE}` : "", note].filter(Boolean).join(" | "),
             items: orderItems,
             total,
             status: "pending"
@@ -550,7 +588,7 @@
             console.warn("order insert warning:", oErr.message);
           } else {
             localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({
-              cart, mode: orderMode, customer_name: custName, customer_phone: custPhone, customer_address: custAddress, notes: note
+              cart, mode: orderMode, phoneTab, customer_name: custName, customer_phone: custPhoneFormatted, customer_address: custAddress, notes: note
             }));
           }
         }
@@ -560,11 +598,17 @@
         editUrl.searchParams.set("edit_order", orderCode);
 
         const deliveryLines = orderMode === "توصيل"
-          ? [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n")
-          : [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`].filter(Boolean).join("\n");
-        const msg = `طلب #${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط تعديل الطلب: ${editUrl.toString()}`;
-        window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
-        showToast(`تم تسجيل الطلب #${orderCode}`);
+          ? [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n")
+          : [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`].filter(Boolean).join("\n");
+        const msg = `طلب رقم ${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط تعديل الطلب: ${editUrl.toString()}`;
+
+        const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
+        if (!waDigits) {
+          showToast("رقم واتساب المطعم غير مضبوط في الإعدادات");
+          return;
+        }
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+        showToast(`تم تسجيل طلب رقم ${orderCode}`);
       } finally {
         if (btn) btn.disabled = false;
       }

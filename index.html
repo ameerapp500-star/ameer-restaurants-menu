@@ -136,26 +136,37 @@
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.outline { background: transparent; color: var(--brown); border: 1px solid var(--gold); }
 
-    .cats-grid { display: grid; gap: 12px; }
+    /* بطاقات أقسام بلمسة خاصة مستقلة */
+    .cats-grid { display: grid; gap: 13px; }
     .cat-card {
       position: relative;
-      height: 132px;
-      border-radius: 18px;
+      height: 138px;
+      border-radius: 20px;
       overflow: hidden;
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: #2b1b12;
+      border: 1px solid rgba(184, 134, 45, 0.35);
+      background: #24160e;
+      box-shadow: 0 8px 20px rgba(36, 22, 14, 0.12);
     }
     .cat-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
     .cat-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(rgba(20, 12, 6, 0.35), rgba(20, 12, 6, 0.8));
+      background: linear-gradient(120deg, rgba(22, 13, 7, 0.78), rgba(22, 13, 7, 0.35));
+    }
+    .cat-frame {
+      position: absolute;
+      inset: 9px;
+      border-radius: 14px;
+      border-top: 1.5px solid rgba(231, 207, 160, 0.55);
+      border-bottom: 1.5px solid rgba(231, 207, 160, 0.55);
+      pointer-events: none;
+      z-index: 2;
     }
     .cat-title {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -164,15 +175,20 @@
       color: #fff;
       font-size: 22px;
       font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .soon-card::after {
+      background: linear-gradient(135deg, rgba(16, 48, 44, 0.92), rgba(29, 18, 12, 0.92));
     }
     .soon-tag {
       margin-top: 6px;
       font-size: 11px;
-      background: var(--gold);
+      background: var(--gold-light);
       color: #1f130a;
-      padding: 3px 10px;
+      padding: 3px 12px;
       border-radius: 999px;
       font-weight: 800;
+      letter-spacing: 0.8px;
     }
 
     .items-list { display: grid; gap: 10px; }
@@ -397,8 +413,7 @@
   </div>
 
   <script>
-    // غيّر هذا الرقم بأي تعديل تريد فرضه على كل الأجهزة عند التحديث
-    const BUILD_VERSION = "2026.12.20.1";
+    const BUILD_VERSION = "2026.12.20.2";
     const STORAGE_KEY = "ameer_restaurants_turnkey_" + BUILD_VERSION;
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
@@ -413,17 +428,26 @@
         logoImage: ""
       },
       categories: [
+        { id: "cold-mezze", name: "المقبلات الباردة", image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=700&q=80", comingSoon: false },
+        { id: "salads", name: "السلطات", image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700&q=80", comingSoon: false },
+        { id: "grills", name: "المشويات والمني", image: "https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80", comingSoon: false },
+        { id: "crispy", name: "الكرسبي والستربس", image: "https://images.unsplash.com/photo-1562967914-608f82629710?w=700&q=80", comingSoon: false },
         { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false },
         { id: "pizza", name: "البيتزا", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&q=80", comingSoon: false },
-        { id: "soon", name: "الفطور الصباحي", image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=700&q=80", comingSoon: true }
+        { id: "sandwiches", name: "السندويشات", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700&q=80", comingSoon: false },
+        { id: "pasta", name: "الباستا واللازانيا", image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=700&q=80", comingSoon: false },
+        { id: "hot-mezze", name: "المقبلات الساخنة", image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700&q=80", comingSoon: false },
+        { id: "drinks", name: "المشروبات", image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=700&q=80", comingSoon: false },
+        { id: "breakfast", name: "الفطور الصباحي", image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=700&q=80", comingSoon: true },
+        { id: "eastern", name: "الركن الشرقي", image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80", comingSoon: true }
       ],
       items: [
         { id: 1, categoryId: "burgers", name: "بركر كلاسيك", desc: "لحم مشوي، جبن، صوص خاص", price: 7500, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80", available: true },
-        { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80", available: true }
+        { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80", available: true },
+        { id: 3, categoryId: "crispy", name: "ستربس مقرمش", desc: "قطع دجاج متبلة مع بطاطا", price: 8500, image: "https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80", available: true }
       ]
     };
 
-    // كسر كاش الرابط تلقائياً مرة واحدة لكل إصدار بدون حلقة إعادة تحميل
     (function forceFreshUrl() {
       const url = new URL(window.location.href);
       if (url.searchParams.get("v") !== BUILD_VERSION) {
@@ -523,8 +547,9 @@
       const grid = document.getElementById("catsGrid");
       grid.style.display = "grid";
       grid.innerHTML = state.categories.map(c => `
-        <div class="cat-card" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})">
+        <div class="cat-card ${c.comingSoon ? "soon-card" : ""}" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})">
           <img src="${withV(c.image)}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'">
+          <div class="cat-frame"></div>
           <div class="cat-title">
             <span>${c.name}</span>
             ${c.comingSoon ? `<span class="soon-tag">قريباً</span>` : ""}

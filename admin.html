@@ -56,7 +56,10 @@
     .order-items { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .dialog-card { width: 100%; max-width: 480px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow: auto; }
+    .dialog-card { width: 100%; max-width: 560px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow: auto; }
+    .editor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 8px; }
+    .editor-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+    .editor-row:last-child { border-bottom: 0; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -592,38 +595,139 @@
       const o = orders[idx];
       if (!o) return;
       const orderTitle = formatOrderNumber(o, orders.length - idx);
-      const itemsText = (Array.isArray(o.items) ? o.items : [])
-        .map(it => `${it.name}${it.variant ? ` (${it.variant})` : ""} x${it.qty || 1} @ ${it.price || 0}`)
-        .join("\n");
 
-      openEditModal(`تعديل ${orderTitle}`, [
-        { id: "items", label: "الأصناف (سطر لكل صنف: الاسم xالكمية @ السعر)", type: "textarea", value: itemsText },
-        { id: "notes", label: "ملاحظات", value: o.notes || "" }
-      ], async (vals) => {
-        const parsedItems = String(vals.items || "")
-          .split("\n")
-          .map(line => line.trim())
-          .filter(Boolean)
-          .map(line => {
-            const m = line.match(/^(.+?)(?:\s+x(\d+))?(?:\s+@\s*(\d[\d,]*))?$/i);
-            const namePart = (m?.[1] || line).trim();
-            const vMatch = namePart.match(/^(.+?)\s*\((.+?)\)$/);
-            return {
-              name: vMatch ? vMatch[1].trim() : namePart,
-              variant: vMatch ? vMatch[2].trim() : "",
-              qty: Math.max(1, Number(m?.[2] || 1)),
-              price: Number(String(m?.[3] || 0).replace(/,/g, ""))
-            };
-          });
-        const newTotal = parsedItems.reduce((sum, it) => sum + it.price * it.qty, 0);
+      let draftItems = (Array.isArray(o.items) ? o.items : []).map(it => ({
+        id: it.id ?? Date.now() + Math.random(),
+        name: String(it.name || ""),
+        variant: String(it.variant || ""),
+        qty: Math.max(1, Number(it.qty || 1)),
+        price: Number(it.price || 0)
+      }));
+
+      const availCats = state.categories.filter(c => !c.comingSoon);
+      const catsForPicker = availCats.length ? availCats : state.categories;
+      let selectedCatId = catsForPicker[0]?.id || "";
+
+      $("editTitle").textContent = `تعديل ${orderTitle}`;
+      $("editFields").innerHTML = `
+        <div class="editor-box">
+          <div style="font-size:12.5px;font-weight:900;margin-bottom:6px">الأصناف الحالية في الطلب</div>
+          <div id="orderEditorItems"></div>
+        </div>
+        <div class="editor-box">
+          <div style="font-size:12.5px;font-weight:900;margin-bottom:6px">إضافة وجبة من أقسام المنيو</div>
+          <div class="form-grid" style="margin-top:0">
+            <select id="pickerCat"></select>
+            <select id="pickerItem"></select>
+            <select id="pickerVariant" style="display:none"></select>
+            <button type="button" class="btn accent" id="pickerAddBtn">+ إضافة للطلب</button>
+          </div>
+        </div>
+        <label style="font-size:12px;font-weight:700">ملاحظات
+          <input id="ef_notes" type="text" value="${escapeHtml(o.notes || "")}" style="margin-top:4px">
+        </label>
+      `;
+
+      const renderEditorItems = () => {
+        const box = $("orderEditorItems");
+        if (!draftItems.length) {
+          box.innerHTML = `<div class="hint">لا توجد أصناف في الطلب — أضف وجبة من الأسفل.</div>`;
+          return;
+        }
+        box.innerHTML = draftItems.map((it, i) => `
+          <div class="editor-row">
+            <div>
+              <strong>${escapeHtml(it.name)}</strong> ${it.variant ? `<span class="hint">(${escapeHtml(it.variant)})</span>` : ""}
+              <div class="hint">${fmt(it.price * it.qty)}</div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn ghost" data-act="dec" data-i="${i}">-</button>
+              <strong>${it.qty}</strong>
+              <button type="button" class="btn ghost" data-act="inc" data-i="${i}">+</button>
+              <button type="button" class="btn danger" data-act="del" data-i="${i}">حذف</button>
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("button[data-act]").forEach(btn => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            const act = btn.dataset.act;
+            if (act === "dec") {
+              draftItems[i].qty -= 1;
+              if (draftItems[i].qty <= 0) draftItems.splice(i, 1);
+            } else if (act === "inc") {
+              draftItems[i].qty += 1;
+            } else if (act === "del") {
+              draftItems.splice(i, 1);
+            }
+            renderEditorItems();
+          };
+        });
+      };
+
+      const pickerCat = $("pickerCat");
+      const pickerItem = $("pickerItem");
+      const pickerVariant = $("pickerVariant");
+
+      pickerCat.innerHTML = catsForPicker.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${c.comingSoon ? " (قريباً)" : ""}</option>`).join("");
+      pickerCat.value = selectedCatId;
+
+      const fillPickerItems = () => {
+        selectedCatId = pickerCat.value;
+        const catItems = state.items.filter(it => it.categoryId === selectedCatId);
+        pickerItem.innerHTML = catItems.length
+          ? catItems.map((it, idx) => `<option value="${idx}">${escapeHtml(it.name)}</option>`).join("")
+          : `<option value="">لا توجد وجبات في هذا القسم</option>`;
+        fillPickerVariants(catItems);
+      };
+
+      const fillPickerVariants = (catItems) => {
+        const it = catItems[Number(pickerItem.value || 0)];
+        const vars = normalizeVariants(it?.variants);
+        if (vars.length) {
+          pickerVariant.style.display = "block";
+          pickerVariant.innerHTML = vars.map((v, idx) => `<option value="${idx}">${escapeHtml(v.label)} — ${fmt(v.price)}</option>`).join("");
+        } else {
+          pickerVariant.style.display = "none";
+          pickerVariant.innerHTML = "";
+        }
+      };
+
+      pickerCat.onchange = fillPickerItems;
+      pickerItem.onchange = () => fillPickerVariants(state.items.filter(it => it.categoryId === selectedCatId));
+      fillPickerItems();
+      renderEditorItems();
+
+      $("pickerAddBtn").onclick = () => {
+        const catItems = state.items.filter(it => it.categoryId === selectedCatId);
+        const it = catItems[Number(pickerItem.value || 0)];
+        if (!it) { showToast("اختر وجبة أولاً"); return; }
+        const vars = normalizeVariants(it.variants);
+        const v = vars.length ? vars[Number(pickerVariant.value || 0)] : null;
+        const variantLabel = v ? v.label : "";
+        const price = v ? Number(v.price) : Number(it.price || 0);
+        const existing = draftItems.find(x => x.name === it.name && x.variant === variantLabel);
+        if (existing) existing.qty += 1;
+        else draftItems.push({ id: it.id, name: it.name, variant: variantLabel, qty: 1, price });
+        renderEditorItems();
+      };
+
+      $("editSaveBtn").onclick = async () => {
+        if (!draftItems.length) { showToast("يجب أن يحتوي الطلب على صنف واحد على الأقل"); return; }
+        const newTotal = draftItems.reduce((sum, it) => sum + Number(it.price || 0) * Number(it.qty || 1), 0);
+        const notesVal = ($("ef_notes")?.value || "").trim();
         const { error } = await supabase
           .from("restaurant_orders")
-          .update({ items: parsedItems, total: newTotal, notes: vals.notes.trim(), updated_at: new Date().toISOString() })
+          .update({ items: draftItems, total: newTotal, notes: notesVal, updated_at: new Date().toISOString() })
           .eq("id", o.id);
         if (error) { showToast("خطأ الحفظ: " + error.message); return; }
+        closeEditModal();
         showToast("تم تعديل الطلب وإعادة حساب المجموع");
         await loadOrders();
-      });
+      };
+
+      $("editModal").classList.add("open");
     };
 
     window.setOrderStatus = async (orderId, status) => {

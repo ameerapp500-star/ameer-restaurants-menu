@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أمير للمطاعم | منيو إلكتروني</title>
+  <title>اسم المطعم | منيو إلكتروني</title>
   <style>
     :root {
       --bg: #f6f3ee;
@@ -239,30 +239,69 @@
       align-items: center;
     }
 
-    footer {
-      margin: 26px auto 12px;
-      padding: 14px 10px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--brown-soft);
-      border-top: 1px solid var(--border);
+    /* فوتر الهوية المطابق للصورة */
+    .brand-footer {
+      margin: 28px auto 16px;
+      padding: 16px 20px;
+      background: #fcfbf9;
+      border: 1px solid rgba(59, 38, 24, 0.1);
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      direction: rtl;
     }
-    footer strong { color: var(--brown); }
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: ltr;
+    }
+    .brand-mark {
+      font-size: 28px;
+      font-weight: 900;
+      color: #1a1816;
+      line-height: 1;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      text-align: right;
+    }
+    .brand-text .top {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #1a1816;
+    }
+    .brand-text .sub {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #6b6761;
+    }
+    .brand-tagline {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b6761;
+    }
   </style>
 </head>
 <body>
 
   <section class="hero">
-    <img id="heroImg" src="./images/hero.jpg" alt="غلاف المطعم" onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80'" />
+    <img id="heroImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف المطعم" />
     <div class="hero-top">
       <button class="icon-btn" onclick="sendWhatsApp()">السلة والطلب</button>
       <button class="icon-btn" onclick="toggleAdmin()">إدارة المنيو</button>
     </div>
     <div class="hero-content">
-      <div class="logo-box" id="logoBox">A</div>
+      <div class="logo-box" id="logoBox">م</div>
       <div>
-        <h1 id="rName">أمير للمطاعم</h1>
-        <p id="rSub">قائمة طعام إلكترونية وطلب مباشر</p>
+        <h1 id="rName">اسم المطعم</h1>
+        <p id="rSub">طلب مباشر عبر واتساب</p>
       </div>
     </div>
   </section>
@@ -286,8 +325,8 @@
           <input id="cfgPhone" placeholder="رقم الاتصال">
           <input id="cfgWa" placeholder="واتساب دولي (96477...)">
           <input id="cfgMap" placeholder="رابط الخريطة">
-          <input id="cfgHero" placeholder="رابط أو مسار الغلاف">
-          <input id="cfgLogo" placeholder="رابط أو مسار الشعار">
+          <input id="cfgHero" placeholder="رابط صورة الغلاف">
+          <input id="cfgLogo" placeholder="رابط صورة الشعار">
         </div>
         <div class="actions" style="margin-top:10px">
           <button class="btn gold" onclick="saveConfig()">حفظ الهوية</button>
@@ -301,7 +340,7 @@
         <h3>إضافة قسم جديد</h3>
         <div class="grid">
           <input id="catName" placeholder="اسم القسم (مثال: مشويات)">
-          <input id="catImg" placeholder="رابط أو مسار صورة القسم">
+          <input id="catImg" placeholder="رابط صورة القسم">
           <select id="catSoon">
             <option value="false">متاح الآن</option>
             <option value="true">قريباً</option>
@@ -317,7 +356,7 @@
           <select id="itemCat"></select>
           <input id="itemName" placeholder="اسم الوجبة">
           <input id="itemPrice" type="number" placeholder="السعر (د.ع)">
-          <input id="itemImg" placeholder="رابط أو مسار صورة الوجبة">
+          <input id="itemImg" placeholder="رابط صورة الوجبة">
           <input id="itemDesc" placeholder="وصف مختصر">
           <button class="btn" onclick="addItem()">إضافة وجبة</button>
         </div>
@@ -333,8 +372,16 @@
     <div class="cats-grid" id="catsGrid"></div>
     <div class="items-list" id="itemsList" style="display:none"></div>
 
-    <footer>
-      <strong>أمير للمطاعم</strong> — منيو إلكتروني متكامل
+    <!-- الهوية بالأسفل فقط نفس الصورة -->
+    <footer class="brand-footer">
+      <div class="brand-right">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <span class="top">AMEER</span>
+          <span class="sub">RESTAURANTS</span>
+        </div>
+      </div>
+      <div class="brand-tagline">مساحة رقمية تليق بمذاقك</div>
     </footer>
   </main>
 
@@ -349,27 +396,27 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "ameer_restaurants_turnkey_v1";
+    const STORAGE_KEY = "ameer_restaurants_turnkey_v2";
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
     const DEFAULT_DATA = {
       restaurant: {
-        name: "أمير للمطاعم",
+        name: "اسم المطعم",
         subtitle: "طلب مباشر عبر واتساب",
         phone: "07700000000",
         whatsapp: "9647700000000",
         mapUrl: "https://maps.google.com",
-        heroImage: "./images/hero.jpg",
+        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80",
         logoImage: ""
       },
       categories: [
-        { id: "burgers", name: "البركر", image: "./images/cat-burger.jpg", comingSoon: false },
-        { id: "pizza", name: "البيتزا", image: "./images/cat-pizza.jpg", comingSoon: false },
-        { id: "soon", name: "الفطور الصباحي", image: "./images/cat-breakfast.jpg", comingSoon: true }
+        { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false },
+        { id: "pizza", name: "البيتزا", image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&q=80", comingSoon: false },
+        { id: "soon", name: "الفطور الصباحي", image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=700&q=80", comingSoon: true }
       ],
       items: [
-        { id: 1, categoryId: "burgers", name: "بركر كلاسيك", desc: "لحم مشوي، جبن، صوص خاص", price: 7500, image: "./images/burger.jpg", available: true },
-        { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "./images/pizza.jpg", available: true }
+        { id: 1, categoryId: "burgers", name: "بركر كلاسيك", desc: "لحم مشوي، جبن، صوص خاص", price: 7500, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80", available: true },
+        { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80", available: true }
       ]
     };
 
@@ -409,7 +456,7 @@
     function renderRestaurant() {
       const r = state.restaurant;
       document.title = `${r.name} | منيو إلكتروني`;
-      document.getElementById("rName").textContent = r.name || "أمير للمطاعم";
+      document.getElementById("rName").textContent = r.name || "اسم المطعم";
       document.getElementById("rSub").textContent = r.subtitle || "";
       document.getElementById("heroImg").src = r.heroImage || FALLBACK_IMG;
       document.getElementById("callLink").href = `tel:${r.phone || ""}`;
@@ -418,9 +465,9 @@
 
       const logoBox = document.getElementById("logoBox");
       if (r.logoImage) {
-        logoBox.innerHTML = `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='A'">`;
+        logoBox.innerHTML = `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">`;
       } else {
-        logoBox.textContent = (r.name || "A").trim().slice(0, 1);
+        logoBox.textContent = (r.name || "م").trim().slice(0, 1);
       }
     }
 
@@ -437,7 +484,7 @@
 
     function saveConfig() {
       state.restaurant = {
-        name: cfgName.value.trim() || "أمير للمطاعم",
+        name: cfgName.value.trim() || "اسم المطعم",
         subtitle: cfgSub.value.trim(),
         phone: cfgPhone.value.trim(),
         whatsapp: cfgWa.value.trim(),
@@ -581,7 +628,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "ameer-restaurants-backup.json";
+      a.download = "restaurant-menu-backup.json";
       a.click();
     }
 

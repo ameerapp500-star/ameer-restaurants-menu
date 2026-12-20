@@ -329,6 +329,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
+    const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const SITE_THEMES = [
@@ -396,6 +397,32 @@
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
     const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${slug}`;
+    const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
+
+    function savePinSession(slug) {
+      sessionStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS));
+    }
+    function hasValidPinSession(slug) {
+      const exp = Number(sessionStorage.getItem(pinSessionKey(slug)) || 0);
+      if (Date.now() >= exp) { sessionStorage.removeItem(pinSessionKey(slug)); return false; }
+      return true;
+    }
+    function saveAuthSession(slug, userId) {
+      sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS }));
+    }
+    function getValidAuthSession(slug) {
+      try {
+        const raw = sessionStorage.getItem(authSessionKey(slug));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { sessionStorage.removeItem(authSessionKey(slug)); return null; }
+        return parsed;
+      } catch { return null; }
+    }
+    function clearSlugSessions(slug) {
+      sessionStorage.removeItem(pinSessionKey(slug));
+      sessionStorage.removeItem(authSessionKey(slug));
+    }
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -447,10 +474,39 @@
       return data;
     }
 
+    async function restoreOrRouteAccess() {
+      const slug = getSlug();
+      const rest = await fetchRestaurantRecord();
+      if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
+
+      const hasPin = hasValidPinSession(rest.slug);
+      if (!hasPin) {
+        pinPassedForSlug = null; authPassedForSlug = null;
+        showPinGate(!rest.admin_pin_hash ? "setup" : "verify");
+        return;
+      }
+      pinPassedForSlug = rest.slug;
+
+      const { data: sessData } = await supabase.auth.getSession();
+      const sessionUser = sessData?.session?.user || null;
+      const savedAuth = getValidAuthSession(rest.slug);
+
+      if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id || savedAuth?.userId === sessionUser.id)) {
+        currentUserId = sessionUser.id;
+        authPassedForSlug = rest.slug;
+        saveAuthSession(rest.slug, sessionUser.id);
+        showAdminGate();
+        await loadFromCloud();
+        return;
+      }
+
+      authPassedForSlug = null;
+      showAuthGate();
+    }
+
     window.onSlugChanged = async () => {
       pinPassedForSlug = null; authPassedForSlug = null; syncCustomerLink();
-      const rest = await fetchRestaurantRecord();
-      showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
+      await restoreOrRouteAccess();
     };
 
     window.submitPin = async () => {
@@ -464,14 +520,29 @@
         if (error) { setText("pinStatus", "خطأ الحفظ: " + error.message); return; }
         rest.admin_pin_hash = digest;
       } else if (digest !== rest.admin_pin_hash) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
-      sessionStorage.setItem(pinSessionKey(rest.slug), "1");
+
+      savePinSession(rest.slug);
       pinPassedForSlug = rest.slug;
+
+      const { data: sessData } = await supabase.auth.getSession();
+      const sessionUser = sessData?.session?.user || null;
+      if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id)) {
+        currentUserId = sessionUser.id;
+        authPassedForSlug = rest.slug;
+        saveAuthSession(rest.slug, sessionUser.id);
+        showAdminGate();
+        await loadFromCloud();
+        return;
+      }
+
       showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور");
       showAuthGate();
     };
 
     window.lockPinPanel = () => {
-      const slug = getSlug(); sessionStorage.removeItem(pinSessionKey(slug)); pinPassedForSlug = null; authPassedForSlug = null;
+      const slug = getSlug();
+      sessionStorage.removeItem(pinSessionKey(slug));
+      pinPassedForSlug = null;
       showPinGate(currentRestaurant && !currentRestaurant.admin_pin_hash ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
     };
 
@@ -709,20 +780,28 @@
       try {
         const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" });
         if (error) { setAuthStatus(error.message); return; }
-        currentUserId = data.user?.id || null; authPassedForSlug = getSlug();
+        const slug = getSlug();
+        currentUserId = data.user?.id || null;
+        authPassedForSlug = slug;
+        savePinSession(slug);
+        saveAuthSession(slug, currentUserId);
         showAdminGate(); await loadFromCloud();
       } finally { if (loginBtn) loginBtn.disabled = false; }
     };
 
     window.logout = async () => {
+      const slug = getSlug();
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
-      setRealtimePill(false); sessionStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; authPassedForSlug = null;
+      setRealtimePill(false);
+      clearSlugSessions(slug);
+      pinPassedForSlug = null; authPassedForSlug = null;
       await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields();
       const rest = await fetchRestaurantRecord(); showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
     };
 
     window.loadFromCloud = async () => {
-      if (authPassedForSlug !== getSlug()) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
+      const slug = getSlug();
+      if (authPassedForSlug !== slug && !getValidAuthSession(slug)) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
       setStatus("جاري التحميل...");
       try {
@@ -918,8 +997,7 @@
     restoreSoundPreference();
     syncCustomerLink();
     renderSiteThemes();
-    const rest = await fetchRestaurantRecord();
-    showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
+    await restoreOrRouteAccess();
   </script>
 </body>
 </html>

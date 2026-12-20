@@ -89,7 +89,9 @@
     .cats-grid[data-cat-tpl="list"] .cat-badge { position: static; margin-left: 10px; }
     .items-grid { display: grid; gap: 10px; }
     .dish-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; display: flex; gap: 12px; align-items: flex-start; box-shadow: 0 6px 20px rgba(0,0,0,0.03); }
-    .dish-card img { width: 90px; height: 90px; border-radius: 16px; object-fit: cover; background: var(--bg); flex-shrink: 0; }
+    .dish-thumb { position: relative; width: 90px; height: 90px; border-radius: 16px; overflow: hidden; background: var(--bg); flex-shrink: 0; }
+    .dish-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hot-photo-badge { position: absolute; top: 5px; right: 5px; z-index: 2; background: linear-gradient(135deg, #dc2626, #f97316); color: #fff; font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px; box-shadow: 0 4px 10px rgba(220,38,38,0.35); letter-spacing: 0.3px; }
     .dish-info { flex: 1; min-width: 0; }
     .dish-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
@@ -290,7 +292,8 @@
         mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59",
         paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
-        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: ""
+        heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
+        autoHotEnabled: true, autoHotCategoryId: ""
       },
       categories: [],
       items: []
@@ -300,20 +303,17 @@
     const cart = {};
     const selectedVariantIdx = {};
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
+    let autoHotItemIds = new Set();
 
     function saveCartToStorage() {
-      try {
-        localStorage.setItem(CART_KEY, JSON.stringify(cart));
-      } catch {}
+      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
     }
     function loadCartFromStorage() {
       try {
         const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
         Object.keys(cart).forEach(k => delete cart[k]);
         if (raw && typeof raw === "object") {
-          Object.entries(raw).forEach(([k, q]) => {
-            if (Number(q) > 0) cart[k] = Number(q);
-          });
+          Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
         }
       } catch {}
     }
@@ -355,6 +355,54 @@
       localStorage.setItem(ORDER_SEQ_KEY, String(cur));
       return String(cur);
     }
+
+    async function computeAutoHotItems(restaurantId) {
+      autoHotItemIds = new Set();
+      if (state.restaurant.autoHotEnabled === false || !restaurantId) return;
+      try {
+        const { data: orders } = await supabase
+          .from("restaurant_orders")
+          .select("items")
+          .eq("restaurant_id", restaurantId)
+          .neq("status", "cancelled")
+          .limit(300);
+
+        const countsById = new Map();
+        const countsByName = new Map();
+        (orders || []).forEach(o => {
+          (Array.isArray(o.items) ? o.items : []).forEach(it => {
+            const qty = Math.max(1, Number(it?.qty || 1));
+            if (it?.id != null) countsById.set(String(it.id), (countsById.get(String(it.id)) || 0) + qty);
+            if (it?.name) countsByName.set(normalizeAr(it.name), (countsByName.get(normalizeAr(it.name)) || 0) + qty);
+          });
+        });
+
+        const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
+        const pool = scopeCatId
+          ? state.items.filter(i => String(i.categoryId) === scopeCatId)
+          : state.items;
+
+        let bestItem = null;
+        let bestScore = 0;
+        pool.forEach(it => {
+          const score = (countsById.get(String(it.id)) || 0) || (countsByName.get(normalizeAr(it.name)) || 0);
+          if (score > bestScore) { bestScore = score; bestItem = it; }
+        });
+
+        if (bestItem && bestScore > 0) {
+          autoHotItemIds.add(String(bestItem.id));
+        }
+      } catch {}
+    }
+
+    function isItemHot(item) {
+      if (state.restaurant.autoHotEnabled === false) return false;
+      const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
+      const inScope = !scopeCatId || String(item.categoryId) === scopeCatId;
+      if (!inScope) return false;
+      return autoHotItemIds.has(String(item.id)) || item.tag === "الأكثر طلباً";
+    }
+
     window.setPhoneTab = (tab) => {
       phoneTab = tab;
       document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
@@ -406,7 +454,7 @@
       const avail = state.categories.filter(c => !c.comingSoon);
       $("chipStrip").innerHTML = [
         `<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`,
-        `<button class="chip" onclick="showPopular()">الأكثر طلباً</button>`,
+        `<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`,
         ...avail.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${c.id}', false)">${c.name}</button>`)
       ].join("");
     }
@@ -420,7 +468,12 @@
         return `<div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})"><img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span><div class="cat-label">0${idx + 1} · ${c.name}</div></div>`;
       }).join("") : `<p style="color:var(--muted)">${menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه."}</p>`;
     };
-    window.showPopular = () => { if (!menuActive) return; activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => i.tag === "الأكثر طلباً")); };
+    window.showPopular = () => {
+      if (!menuActive) return;
+      activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block";
+      $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
+      renderItems(state.items.filter(i => isItemHot(i)));
+    };
     window.openCategory = (catId, comingSoon) => {
       if (!menuActive) return;
       if (comingSoon) { showToast("هذا القسم قريباً"); return; }
@@ -460,12 +513,16 @@
       $("itemsGrid").innerHTML = rows.length ? rows.map(item => {
         const idx = selectedVariantIdx[item.id] || 0;
         const info = getItemPriceAndLabel(item, idx);
+        const hot = isItemHot(item);
         const sizesHtml = info.hasVariants
           ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${item.id}, ${i})">${v.label} · ${fmt(v.price)}</button>`).join("")}</div>`
           : "";
         return `
           <div class="dish-card">
-            <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
+            <div class="dish-thumb">
+              <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
+              ${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}
+            </div>
             <div class="dish-info">
               <div class="dish-name"><span>${item.name}</span>${item.tag ? `<span class="tag">${item.tag}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div>
               <div class="dish-desc">${item.desc || ""}</div>
@@ -686,6 +743,7 @@
             localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({
               cart, mode: orderMode, phoneTab, customer_name: custName, customer_phone: custPhoneFormatted, customer_address: custAddress, notes: note
             }));
+            await computeAutoHotItems(currentRestaurantId);
           }
         }
 
@@ -718,9 +776,11 @@
     }
     function isSubscriptionActive(sub) {
       if (!sub) return false;
-      if (sub.status !== "active") return false;
-      if (!sub.expires_at) return false;
-      return new Date(sub.expires_at).getTime() > Date.now();
+      if (sub.status === "suspended") return false;
+      if (sub.status !== "active" && sub.status !== "trialing") return false;
+      const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+      if (!targetDate) return false;
+      return new Date(targetDate).getTime() > Date.now();
     }
     async function init() {
       loadCartFromStorage();
@@ -743,7 +803,7 @@
         const [{ data: subRow, error: sErr }, { data: menuRow, error: mErr }] = await Promise.all([
           supabase
             .from("subscriptions")
-            .select("status, expires_at")
+            .select("plan_type, status, expires_at, trial_ends_at")
             .eq("restaurant_id", rest.id)
             .maybeSingle(),
           supabase
@@ -776,6 +836,7 @@
           return;
         }
 
+        await computeAutoHotItems(rest.id);
         Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
       } catch (err) {
         showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة.");

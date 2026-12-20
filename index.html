@@ -303,7 +303,7 @@
     const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const params = new URLSearchParams(location.search);
-    const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim();
+    const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
     let activeEditOrderCode = (params.get("edit_order") || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
@@ -362,6 +362,15 @@
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set();
 
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const safeUrl = (url, fallback = "#") => {
+      const raw = String(url || "").trim();
+      if (!raw) return fallback;
+      if (/^(https?:\/\/|tel:|mailto:)/i.test(raw)) return raw;
+      return fallback;
+    };
+
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
     function loadCartFromStorage() {
       try {
@@ -380,7 +389,7 @@
       t.textContent = msg; t.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
     }
-    function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`; }
+    function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
     function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
     function levenshtein(a, b) {
       const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]);
@@ -489,7 +498,7 @@
       try {
         const { data: ord } = await supabase.from("restaurant_orders").select("status, eta_minutes").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (!ord) { banner.classList.remove("show"); return; }
-        const map = { pending: "بانتظار تأكيد المطعم", confirmed: `مؤكد — التوصيل خلال ${ord.eta_minutes || 30} دقيقة`, cancelled: "ملغى" };
+        const map = { pending: "بانتظار تأكيد المطعم", confirmed: `مؤكد — التوصيل خلال ${Number(ord.eta_minutes || 30)} دقيقة`, cancelled: "ملغى" };
         $("orderStatusText").textContent = `حالة طلب رقم ${activeEditOrderCode}: ${map[ord.status] || ord.status}`;
         banner.classList.add("show");
       } catch { banner.classList.remove("show"); }
@@ -537,18 +546,23 @@
       updateHoursStatus();
       applySeasonalTheme();
     }
-    function setSocial(el, url) { if (!el) return; el.classList.toggle("show", Boolean(url)); if (url) el.href = url; }
+    function setSocial(el, url) {
+      if (!el) return;
+      const safe = safeUrl(url, "");
+      el.classList.toggle("show", Boolean(safe));
+      if (safe) el.href = safe;
+    }
     function renderRestaurant() {
       const r = state.restaurant;
       const waDigits = toIntlWhatsapp(r.whatsapp || r.phone);
       document.title = `${r.name} | AMEER RESTAURANTS`;
       $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
-      $("coverImg").src = r.heroImage || FALLBACK_IMG;
-      $("callLink").href = `tel:${r.phone || ""}`;
+      $("coverImg").src = safeUrl(r.heroImage, FALLBACK_IMG);
+      $("callLink").href = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`;
       $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#";
-      $("mapLink").href = r.mapUrl || "https://maps.google.com";
+      $("mapLink").href = safeUrl(r.mapUrl, "https://maps.google.com");
       setSocial($("igLink"), r.instagram); setSocial($("ttLink"), r.tiktok); setSocial($("fbLink"), r.facebook);
-      $("logoFrame").innerHTML = r.logoImage ? `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">` : (r.name || "م").trim().slice(0, 1);
+      $("logoFrame").innerHTML = r.logoImage ? `<img src="${escapeHtml(safeUrl(r.logoImage, FALLBACK_IMG))}" alt="شعار" onerror="this.parentElement.textContent='م'">` : escapeHtml((r.name || "م").trim().slice(0, 1));
     }
     function renderChipStrip() {
       if (!menuActive) { $("chipStrip").innerHTML = ""; return; }
@@ -556,7 +570,7 @@
       $("chipStrip").innerHTML = [
         `<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`,
         `<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`,
-        ...avail.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${c.id}', false)">${c.name}</button>`)
+        ...avail.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)
       ].join("");
     }
     window.showCategories = () => {
@@ -567,8 +581,8 @@
       $("catsGrid").innerHTML = state.categories.length ? state.categories.map((c, idx) => {
         const count = state.items.filter(i => i.categoryId === c.id).length;
         const catHot = isCategoryHot(c);
-        return `<div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})"><img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${c.name}</div></div>`;
-      }).join("") : `<p style="color:var(--muted)">${menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه."}</p>`;
+        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(safeUrl(c.image, FALLBACK_IMG))}" alt="${escapeHtml(c.name)}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
+      }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
     };
     window.showPopular = () => {
       if (!menuActive) return;
@@ -616,8 +630,8 @@
         const idx = selectedVariantIdx[item.id] || 0;
         const info = getItemPriceAndLabel(item, idx);
         const hot = isItemHot(item);
-        const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${item.id}, ${i})">${v.label} · ${fmt(v.price)}</button>`).join("")}</div>` : "";
-        return `<div class="dish-card"><div class="dish-thumb"><img src="${item.image || FALLBACK_IMG}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${item.name}</span>${item.tag ? `<span class="tag">${item.tag}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${item.desc || ""}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${item.id})">+ أضف</button>` : ""}</div></div></div>`;
+        const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${Number(item.id)}, ${i})">${escapeHtml(v.label)} · ${fmt(v.price)}</button>`).join("")}</div>` : "";
+        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(safeUrl(item.image, FALLBACK_IMG))}" alt="${escapeHtml(item.name)}" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
       }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
     }
     function askConfirm(title, msg) { return new Promise(resolve => { confirmResolver = resolve; $("confirmTitle").textContent = title; $("confirmMsg").textContent = msg; $("confirmOkBtn").onclick = () => closeConfirmModal(true); $("confirmModal").classList.add("open"); }); }
@@ -694,7 +708,7 @@
         const resolved = resolveCartEntry(key); if (!resolved) return "";
         const { item, label, unitPrice } = resolved;
         const title = label ? `${item.name} (${label})` : item.name;
-        return `<div class="row"><div><strong>${title}</strong><div style="font-size:12px;color:var(--muted)">${fmt(unitPrice * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty('${key.replace(/'/g, "\\'")}', -1)">-</button><strong>${qty}</strong><button class="btn" onclick="changeQty('${key.replace(/'/g, "\\'")}', 1)">+</button></div></div>`;
+        return `<div class="row"><div><strong>${escapeHtml(title)}</strong><div style="font-size:12px;color:var(--muted)">${fmt(unitPrice * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty('${escapeJsAttr(key)}', -1)">-</button><strong>${Number(qty)}</strong><button class="btn" onclick="changeQty('${escapeJsAttr(key)}', 1)">+</button></div></div>`;
       }).join("") : `<p style="color:var(--muted)">السلة فارغة.</p>`;
     }
     function updateCart() {
@@ -795,7 +809,6 @@
         const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
         if (!waDigits) { showToast("رقم واتساب المطعم غير مضبوط في الإعدادات"); return; }
 
-        // تصفير السلة وتنظيف وضع التعديل بعد الإرسال حتى لا تبقى بقايا عند العودة
         wipeCartCompletely();
         activeEditOrderCode = "";
         const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString());

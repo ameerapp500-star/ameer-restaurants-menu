@@ -73,7 +73,7 @@
         <div class="head">
           <div>
             <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع | واتساب: 9647800492739</div>
+            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع | التجريبي: 7 أيام | واتساب: 9647800492739</div>
           </div>
           <div class="actions">
             <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
@@ -84,7 +84,7 @@
         <div class="grid-4">
           <div class="kpi"><div class="num" id="kTotal">0</div><div class="lbl">إجمالي المطاعم</div></div>
           <div class="kpi"><div class="num" id="kActive">0</div><div class="lbl">الاشتراكات الفعالة</div></div>
-          <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 10 أيام</div></div>
+          <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 7 أيام</div></div>
           <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">إجمالي الزيارات</div></div>
         </div>
 
@@ -93,7 +93,7 @@
           <select id="filterStatus" onchange="renderCards()">
             <option value="all">كل الحالات</option>
             <option value="active">فعال</option>
-            <option value="soon">ينتهي قريباً (≤10 أيام)</option>
+            <option value="soon">ينتهي قريباً (≤7 أيام)</option>
             <option value="expired">منتهي / موقوف</option>
           </select>
         </div>
@@ -107,7 +107,7 @@
           <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" />
           <input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" />
           <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
-          <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 14 يوم تجريبي</button>
+          <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 7 أيام تجريبي</button>
         </div>
         <div class="status" id="createdLinksBox"></div>
       </div>
@@ -137,6 +137,7 @@
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
+    const TRIAL_DAYS = 7;
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const $ = (id) => document.getElementById(id);
@@ -165,9 +166,9 @@
       return Math.round(new Blob([JSON.stringify(menuData)]).size / 1024);
     }
 
-    function calcDaysLeft(expiresAt) {
-      if (!expiresAt) return 0;
-      return Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+    function calcDaysLeft(targetDate) {
+      if (!targetDate) return 0;
+      return Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000));
     }
 
     function clearAuthInputs() {
@@ -200,7 +201,7 @@
       $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
       const [{ data: rests, error: rErr }, { data: subs }, { data: stats }, { data: menus }] = await Promise.all([
         supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: true }),
-        supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, payment_status, payment_method, payment_note"),
+        supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note"),
         supabase.from("restaurant_stats").select("restaurant_id, visits_count, orders_count"),
         supabase.from("restaurant_menus").select("restaurant_id, data")
       ]);
@@ -215,20 +216,36 @@
       const menuMap = Object.fromEntries((menus || []).map(m => [m.restaurant_id, m.data]));
 
       rows = (rests || []).map((r, idx) => {
-        const sub = subMap[r.id] || { plan_type: "none", status: "inactive", expires_at: null, payment_status: "pending", payment_method: "cash", payment_note: "" };
+        const sub = subMap[r.id] || {
+          plan_type: "trial",
+          status: "inactive",
+          expires_at: null,
+          trial_started_at: null,
+          trial_ends_at: null,
+          payment_status: "pending",
+          payment_method: "cash",
+          payment_note: ""
+        };
         const st = statMap[r.id] || { visits_count: 0, orders_count: 0 };
         const menuData = menuMap[r.id] || null;
         const phone = menuData?.restaurant?.phone || "—";
-        const daysLeft = calcDaysLeft(sub.expires_at);
+
+        const isTrial = sub.plan_type === "trial";
+        const effectiveDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        const daysLeft = calcDaysLeft(effectiveDate);
         const isSuspended = sub.status === "suspended";
-        const isActive = sub.status === "active" && daysLeft > 0;
+        const isActive = !isSuspended && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0;
+
         return {
           ...r,
           num: idx + 1,
           phone,
-          plan_type: sub.plan_type,
+          plan_type: sub.plan_type || "trial",
           status: sub.status,
           expires_at: sub.expires_at,
+          trial_started_at: sub.trial_started_at,
+          trial_ends_at: sub.trial_ends_at,
+          isTrial,
           daysLeft,
           isSuspended,
           isActive,
@@ -249,7 +266,7 @@
     function updateKpis() {
       $("kTotal").textContent = rows.length;
       $("kActive").textContent = rows.filter(r => r.isActive).length;
-      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 10).length;
+      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 7).length;
       $("kVisits").textContent = rows.reduce((a, b) => a + b.visits_count, 0);
     }
 
@@ -268,16 +285,20 @@
         .single();
       if (error) { toast("خطأ: " + error.message); return; }
 
-      const exp = new Date(Date.now() + 14 * 86400000).toISOString();
+      const nowIso = new Date().toISOString();
+      const trialEndIso = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
+
       await Promise.all([
         supabase.from("subscriptions").upsert({
           restaurant_id: rest.id,
           plan_type: "trial",
-          status: "active",
-          expires_at: exp,
+          status: "trialing",
+          trial_started_at: nowIso,
+          trial_ends_at: trialEndIso,
+          expires_at: trialEndIso,
           payment_status: "pending",
           payment_method: "cash",
-          payment_note: phone ? `هاتف: ${phone}` : ""
+          payment_note: phone ? `تجربة 7 أيام | هاتف: ${phone}` : "تجربة 7 أيام"
         }, { onConflict: "restaurant_id" }),
         supabase.from("restaurant_menus").upsert({
           restaurant_id: rest.id,
@@ -286,19 +307,20 @@
             categories: [],
             items: []
           },
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         }, { onConflict: "restaurant_id" })
       ]);
 
-      $("createdLinksBox").innerHTML = `تم إنشاء (${name}) — الزبائن: ${customerUrl(slug)} | الإدارة: ${adminUrl(slug)}`;
+      $("createdLinksBox").innerHTML = `تم إنشاء (${name}) بتجربة 7 أيام — الزبائن: ${customerUrl(slug)} | الإدارة: ${adminUrl(slug)}`;
       $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
-      toast("تم إنشاء المطعم وتوليد روابطه");
+      toast("تم إنشاء المطعم وتفعيل 7 أيام تجريبي");
       await loadAll();
     };
 
     window.renewPlan = async (restaurantId, planType, days, method) => {
       const current = rows.find(r => r.id === restaurantId);
-      const baseTime = current?.isActive && current.expires_at ? new Date(current.expires_at).getTime() : Date.now();
+      const baseDate = current?.isActive && current.expires_at ? current.expires_at : null;
+      const baseTime = baseDate && new Date(baseDate).getTime() > Date.now() ? new Date(baseDate).getTime() : Date.now();
       const nextExp = new Date(baseTime + days * 86400000).toISOString();
       const note = method === "master" ? `تحويل ماستر ${MASTER_ACCOUNT}` : "تحصيل نقدي باليد";
 
@@ -329,14 +351,20 @@
 
     window.resumeRestaurant = async (restaurantId) => {
       const current = rows.find(r => r.id === restaurantId);
-      const hasValidFuture = current?.expires_at && new Date(current.expires_at).getTime() > Date.now();
+      const isTrial = current?.plan_type === "trial";
+      const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current?.expires_at;
+      const hasValidFuture = targetDate && new Date(targetDate).getTime() > Date.now();
       const nextExp = hasValidFuture
-        ? current.expires_at
-        : new Date(Date.now() + 14 * 86400000).toISOString();
+        ? targetDate
+        : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
+
+      const payload = isTrial
+        ? { status: "trialing", trial_ends_at: nextExp, expires_at: nextExp }
+        : { status: "active", expires_at: nextExp };
 
       const { error } = await supabase
         .from("subscriptions")
-        .update({ status: "active", expires_at: nextExp })
+        .update(payload)
         .eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
       toast("تم إلغاء الإيقاف وإعادة التفعيل");
@@ -414,6 +442,7 @@
         `أهلاً بكم في نظام منيو (${name})\n` +
         `• رابط موقع الزبائن: ${customerUrl(slug)}\n` +
         `• رابط لوحة إدارة المنيو: ${adminUrl(slug)}\n` +
+        `• فترة تجريبية: ${TRIAL_DAYS} أيام\n` +
         `• الاشتراكات: 25,000 د.ع شهري | 250,000 د.ع سنوي\n` +
         `• رقم الماستر: ${MASTER_ACCOUNT} (أو الدفع النقدي)\n` +
         `• الدعم: ${ADMIN_WA}`
@@ -428,16 +457,19 @@
         const matchQ = !q || r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q);
         if (!matchQ) return false;
         if (filter === "active") return r.isActive;
-        if (filter === "soon") return r.isActive && r.daysLeft <= 10;
+        if (filter === "soon") return r.isActive && r.daysLeft <= 7;
         if (filter === "expired") return !r.isActive;
         return true;
       });
 
       $("cardsGrid").innerHTML = filtered.map(r => {
-        const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 10 ? "warn" : "ok");
+        const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 7 ? "warn" : "ok");
+        const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
         const badgeText = r.isSuspended
           ? "موقوف مؤقتاً"
-          : (!r.isActive ? "منتهي" : (r.daysLeft <= 10 ? `ينتهي خلال ${r.daysLeft} يوم` : `فعال (${r.daysLeft} يوم)`));
+          : (!r.isActive
+              ? "منتهي"
+              : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`));
         const cUrl = customerUrl(r.slug);
         const aUrl = adminUrl(r.slug);
         const toggleBtn = !r.isActive
@@ -475,7 +507,7 @@
             </div>
 
             <div class="meta">
-              <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
+              <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
             </div>
             <div class="stats-row">

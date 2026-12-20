@@ -63,7 +63,6 @@
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* نافذة PIN الحديثة */
     .pin-gate { min-height: 76vh; display: none; align-items: center; justify-content: center; padding: 12px; }
     .pin-gate.open { display: flex; }
     .pin-card {
@@ -103,26 +102,14 @@
 <body>
   <div class="toast" id="toast"></div>
   <div class="wrap">
-    <div class="panel" id="authBox">
-      <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
-      <div class="form-grid">
-        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username" />
-        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
-      </div>
-      <div class="actions" style="margin-top:12px">
-        <button class="btn accent" id="loginBtn" type="button" onclick="login()">دخول</button>
-      </div>
-      <div class="status" id="authStatus"></div>
-    </div>
-
-    <div class="pin-gate" id="pinBox">
+    <div class="pin-gate open" id="pinBox">
       <div class="pin-card">
         <div class="pin-badge">🔐</div>
         <div>
           <h2 style="font-size:20px;font-weight:900">قفل PIN الخاص بالمطعم</h2>
           <div class="pin-slug-pill" id="pinSlugPill">slug: ameer-demo</div>
         </div>
-        <div class="hint" id="pinHint" style="margin-top:0">أدخل رمز PIN الخاص بهذا المطعم لفتح لوحة الإدارة.</div>
+        <div class="hint" id="pinHint" style="margin-top:0">أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.</div>
         <div class="pin-field-wrap">
           <input
             id="pinInput"
@@ -139,11 +126,24 @@
           <button class="pin-eye" type="button" id="pinEyeBtn" onclick="togglePinVisibility()">إظهار</button>
         </div>
         <div class="actions" style="justify-content:center">
-          <button class="btn accent" id="pinSubmitBtn" type="button" style="flex:1;padding:11px 16px" onclick="submitPin()">فتح اللوحة</button>
+          <button class="btn accent" id="pinSubmitBtn" type="button" style="flex:1;padding:11px 16px" onclick="submitPin()">متابعة</button>
           <button class="btn ghost" type="button" style="padding:11px 14px" onclick="logout()">خروج</button>
         </div>
         <div class="status" id="pinStatus" style="margin-top:0"></div>
       </div>
+    </div>
+
+    <div class="panel" id="authBox" style="display:none">
+      <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
+      <form class="form-grid" onsubmit="event.preventDefault(); login();">
+        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="off" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
+        <div class="actions" style="margin-top:4px;grid-column:1/-1">
+          <button class="btn accent" id="loginBtn" type="submit">دخول</button>
+          <button class="btn ghost" type="button" onclick="lockPinPanel()">رجوع لـ PIN</button>
+        </div>
+      </form>
+      <div class="status" id="authStatus"></div>
     </div>
 
     <div id="adminApp" style="display:none">
@@ -161,7 +161,7 @@
           </div>
         </div>
         <div class="form-grid">
-          <input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="loadFromCloud()" />
+          <input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" />
         </div>
         <div class="sub-banner" id="subBanner">جاري فحص الاشتراك...</div>
 
@@ -378,14 +378,14 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
-    let pinMode = "verify", pinUnlockedForSlug = null;
+    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null;
 
     const urlSlug = new URLSearchParams(location.search).get("r");
     if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
 
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
-    const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${currentUserId || "anon"}_${slug}`;
+    const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${slug}`;
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -394,6 +394,45 @@
       t.textContent = msg; t.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     };
+
+    function clearLoginFields() {
+      if ($("email")) $("email").value = "";
+      if ($("password")) $("password").value = "";
+      setAuthStatus("");
+    }
+
+    function showPinGate(mode, message = "") {
+      pinMode = mode;
+      $("authBox").style.display = "none";
+      $("adminApp").style.display = "none";
+      $("pinBox").classList.add("open");
+      $("pinInput").type = "password";
+      $("pinInput").value = "";
+      if ($("pinEyeBtn")) $("pinEyeBtn").textContent = "إظهار";
+      setText("pinSlugPill", `slug: ${getSlug()}`);
+      setText("pinStatus", message);
+      setText("pinHint", mode === "setup"
+        ? "أول مرة لهذا المطعم: أنشئ رمز PIN خاصاً به فقط (4+ حروف وأرقام) للانتقال إلى تسجيل الدخول."
+        : "أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.");
+      setText("pinSubmitBtn", mode === "setup" ? "حفظ PIN والمتابعة" : "متابعة");
+      setTimeout(() => $("pinInput")?.focus(), 80);
+    }
+
+    function showAuthGate(message = "") {
+      clearLoginFields();
+      $("pinBox").classList.remove("open");
+      $("adminApp").style.display = "none";
+      $("authBox").style.display = "block";
+      setAuthStatus(message);
+      setTimeout(() => $("email")?.focus(), 80);
+    }
+
+    function showAdminGate() {
+      clearLoginFields();
+      $("pinBox").classList.remove("open");
+      $("authBox").style.display = "none";
+      $("adminApp").style.display = "block";
+    }
 
     window.togglePinVisibility = () => {
       const inp = $("pinInput");
@@ -412,10 +451,11 @@
 
     async function fetchRestaurantRecord() {
       const slug = getSlug();
-      let query = supabase.from("restaurants").select("id, slug, name, owner_id, admin_pin_hash");
-      if (slug) query = query.eq("slug", slug);
-      else if (currentUserId) query = query.eq("owner_id", currentUserId);
-      const { data, error } = await query.maybeSingle();
+      const { data, error } = await supabase
+        .from("restaurants")
+        .select("id, slug, name, owner_id, admin_pin_hash")
+        .eq("slug", slug)
+        .maybeSingle();
       if (error || !data) return null;
       currentRestaurant = data;
       currentRestaurantId = data.id;
@@ -423,79 +463,43 @@
       return data;
     }
 
-    function showPinGate(mode, message = "") {
-      pinMode = mode;
-      $("authBox").style.display = "none";
-      $("adminApp").style.display = "none";
-      $("pinBox").classList.add("open");
-      $("pinInput").type = "password";
-      $("pinInput").value = "";
-      if ($("pinEyeBtn")) $("pinEyeBtn").textContent = "إظهار";
-      setText("pinSlugPill", `slug: ${getSlug()}`);
-      setText("pinStatus", message);
-      setText("pinHint", mode === "setup"
-        ? "أول دخول لهذا المطعم: أنشئ رمز PIN خاصاً به فقط (4+ حروف وأرقام) وسيُحفظ في قاعدة البيانات."
-        : "أدخل رمز PIN الخاص بهذا المطعم لفتح لوحة الإدارة.");
-      setText("pinSubmitBtn", mode === "setup" ? "حفظ PIN المطعم وفتح اللوحة" : "فتح اللوحة");
-      setTimeout(() => $("pinInput")?.focus(), 80);
-    }
-
-    async function checkPinGate() {
+    window.onSlugChanged = async () => {
+      const slug = getSlug();
+      pinPassedForSlug = null;
+      authPassedForSlug = null;
+      syncCustomerLink();
       const rest = await fetchRestaurantRecord();
-      if (!rest) {
-        $("pinBox").classList.remove("open");
-        $("adminApp").style.display = "block";
-        setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn");
-        return false;
-      }
-      if (!rest.admin_pin_hash) {
-        showPinGate("setup");
-        return false;
-      }
-      if (pinUnlockedForSlug === rest.slug || sessionStorage.getItem(pinSessionKey(rest.slug)) === "1") {
-        pinUnlockedForSlug = rest.slug;
-        $("pinBox").classList.remove("open");
-        $("adminApp").style.display = "block";
-        return true;
-      }
-      showPinGate("verify");
-      return false;
-    }
+      showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
+    };
 
     window.submitPin = async () => {
       const raw = ($("pinInput")?.value || "").trim();
       if (raw.length < 4) { setText("pinStatus", "الرمز يجب أن يكون 4 أحرف/أرقام على الأقل."); return; }
       const rest = await fetchRestaurantRecord();
-      if (!rest) { setText("pinStatus", "تعذر الوصول لبيانات المطعم."); return; }
+      if (!rest) { setText("pinStatus", "تعذر العثور على المطعم."); return; }
 
       const digest = await hashPin(raw, rest.id);
       if (pinMode === "setup") {
         const { error } = await supabase.from("restaurants").update({ admin_pin_hash: digest }).eq("id", rest.id);
         if (error) { setText("pinStatus", "خطأ الحفظ: " + error.message); return; }
         rest.admin_pin_hash = digest;
-        sessionStorage.setItem(pinSessionKey(rest.slug), "1");
-        pinUnlockedForSlug = rest.slug;
-        $("pinBox").classList.remove("open");
-        $("adminApp").style.display = "block";
-        showToast(`تم حفظ PIN خاص بـ ${rest.slug}`);
-        await loadFromCloud();
+      } else if (digest !== rest.admin_pin_hash) {
+        setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم.");
         return;
       }
 
-      if (digest !== rest.admin_pin_hash) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
       sessionStorage.setItem(pinSessionKey(rest.slug), "1");
-      pinUnlockedForSlug = rest.slug;
-      $("pinBox").classList.remove("open");
-      $("adminApp").style.display = "block";
-      showToast("تم فتح اللوحة");
-      await loadFromCloud();
+      pinPassedForSlug = rest.slug;
+      showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور");
+      showAuthGate();
     };
 
     window.lockPinPanel = () => {
       const slug = getSlug();
       sessionStorage.removeItem(pinSessionKey(slug));
-      pinUnlockedForSlug = null;
-      showPinGate("verify", "تم قفل اللوحة برمز PIN.");
+      pinPassedForSlug = null;
+      authPassedForSlug = null;
+      showPinGate(currentRestaurant && !currentRestaurant.admin_pin_hash ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
     };
 
     window.openPinSetupModal = () => {
@@ -601,7 +605,6 @@
         setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn");
         return null;
       }
-      restoreSoundPreference(); syncCustomerLink();
 
       const { data: sub, error: sErr } = await supabase
         .from("subscriptions").select("plan_type, status, expires_at, payment_status, payment_method")
@@ -796,24 +799,35 @@
       const loginBtn = $("loginBtn"); if (loginBtn) loginBtn.disabled = true;
       setAuthStatus("جاري التحقق...");
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" });
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: ($("email")?.value || "").trim(),
+          password: $("password")?.value || ""
+        });
         if (error) { setAuthStatus(error.message); return; }
-        currentUserId = data.user?.id || null; setAuthStatus("");
-        if (await checkPinGate()) await loadFromCloud();
+        currentUserId = data.user?.id || null;
+        authPassedForSlug = getSlug();
+        showAdminGate();
+        await loadFromCloud();
       } finally { if (loginBtn) loginBtn.disabled = false; }
     };
 
     window.logout = async () => {
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
       setRealtimePill(false);
-      sessionStorage.removeItem(pinSessionKey(getSlug())); pinUnlockedForSlug = null;
+      sessionStorage.removeItem(pinSessionKey(getSlug()));
+      pinPassedForSlug = null; authPassedForSlug = null;
       await supabase.auth.signOut();
       currentUserId = null; currentRestaurantId = null; currentRestaurant = null;
-      $("adminApp").style.display = "none"; $("pinBox").classList.remove("open"); $("authBox").style.display = "block";
+      clearLoginFields();
+      const rest = await fetchRestaurantRecord();
+      showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
     };
 
     window.loadFromCloud = async () => {
-      if (!(await checkPinGate())) return;
+      if (authPassedForSlug !== getSlug()) {
+        showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة.");
+        return;
+      }
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
       setStatus("جاري التحميل...");
       try {
@@ -937,8 +951,9 @@
     window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };
 
     restoreSoundPreference();
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) { currentUserId = session.user.id; if (await checkPinGate()) await loadFromCloud(); }
+    syncCustomerLink();
+    const rest = await fetchRestaurantRecord();
+    showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
   </script>
 </body>
 </html>

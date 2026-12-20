@@ -255,6 +255,10 @@
 
         <div class="tab-pane" id="t-colors">
           <div class="palette-grid" id="paletteGrid"></div>
+          <div style="margin-top:14px">
+            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية (تُطبق مباشرة على موقع الزبائن):</div>
+            <div class="palette-grid" id="seasonalGrid"></div>
+          </div>
           <div class="picker-row" style="margin-top:10px">
             <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
             <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
@@ -356,6 +360,13 @@
       { id: "berry", name: "توتي راقي", accent: "#7c3f6a" },
       { id: "matte", name: "مات حديث", accent: "#d4af37" }
     ];
+    const SEASONAL_THEMES = [
+      { id: "none", name: "بدون ثيم موسمي", badge: "—" },
+      { id: "christmas", name: "ثيم الكرسمس (ثلوج)", badge: "🎄 ❄️" },
+      { id: "ramadan", name: "ثيم رمضان", badge: "🌙 ✨" },
+      { id: "eid", name: "ثيم العيد", badge: "🎉 🕌" },
+      { id: "summer", name: "ثيم الصيف", badge: "☀️ 🍹" }
+    ];
     const CAT_TEMPLATES = [
       { id: "grid2", name: "شبكة 2 عمود" }, { id: "single", name: "عمود عريض" }, { id: "grid3", name: "شبكة 3 عمود" },
       { id: "double", name: "إطار مزدوج فاخر" }, { id: "bottom", name: "بطاقة سفلية مفصولة" }, { id: "cinema", name: "أفقي سينمائي" },
@@ -370,7 +381,7 @@
         paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
-        autoHotEnabled: true, autoHotCategoryId: ""
+        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none"
       },
       categories: [
         { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false },
@@ -857,7 +868,7 @@
           state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
           setStatus("تم تحميل البيانات من السحابة");
         } else setStatus("لا يوجد منيو منشور بعد");
-        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
+        fillConfigForm(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
@@ -912,7 +923,8 @@
         facebook: $("cfgFb").value.trim(),
         heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
         logoImage: $("cfgLogo").value.trim(),
-        accent: $("cfgColor").value || state.restaurant.accent
+        accent: $("cfgColor").value || state.restaurant.accent,
+        seasonalTheme: state.restaurant.seasonalTheme || "none"
       };
       await publishToCloud();
     };
@@ -920,6 +932,19 @@
     function renderPalettes() { $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join(""); applyLockUi(); }
     window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; };
+
+    function renderSeasonalThemes() {
+      const grid = $("seasonalGrid"); if (!grid) return;
+      const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none";
+      grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><span>${t.badge}</span><span>${t.name}</span></button>`).join("");
+      applyLockUi();
+    }
+    window.selectSeasonalTheme = (id) => {
+      if (!SEASONAL_THEMES.some(t => t.id === id)) return;
+      state.restaurant.seasonalTheme = id;
+      renderSeasonalThemes();
+      publishToCloud();
+    };
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };

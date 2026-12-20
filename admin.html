@@ -27,6 +27,7 @@
     .form-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 8px; }
     input, select, textarea { width: 100%; padding: 11px 13px; border-radius: 14px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13.5px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .pin-input { letter-spacing: 2px; font-weight: 800; }
     .picker-row { display: flex; gap: 6px; align-items: center; }
     .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
@@ -79,6 +80,30 @@
       <div class="status" id="authStatus"></div>
     </div>
 
+    <div class="panel" id="pinBox" style="display:none">
+      <h2 style="margin-bottom:6px">قفل PIN لإدارة المنيو</h2>
+      <div class="hint" id="pinHint">أدخل رمز PIN (حروف وأرقام) لفتح لوحة الإدارة.</div>
+      <div class="form-grid">
+        <input
+          id="pinInput"
+          class="pin-input"
+          type="text"
+          inputmode="text"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="مثال: Ameer2026"
+          onkeydown="if(event.key==='Enter')submitPin()"
+        />
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn accent" id="pinSubmitBtn" type="button" onclick="submitPin()">فتح اللوحة</button>
+        <button class="btn ghost" type="button" onclick="logout()">خروج</button>
+      </div>
+      <div class="status" id="pinStatus"></div>
+    </div>
+
     <div id="adminApp" style="display:none">
       <div class="panel">
         <div class="sec-head" style="margin-bottom:8px">
@@ -88,6 +113,8 @@
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" style="text-decoration:none" href="./?r=ameer-demo" target="_blank">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
+            <button class="btn ghost" type="button" onclick="lockPinPanel()">قفل PIN</button>
+            <button class="btn ghost" type="button" onclick="openPinSetupModal()">تغيير PIN</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
@@ -309,12 +336,15 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
+    let pinMode = "verify", pinUnlockedForSlug = null;
 
     const urlSlug = new URLSearchParams(location.search).get("r");
     if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
 
-    const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim();
+    const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
+    const pinHashKey = (slug = getSlug()) => `ameer_admin_pin_hash_${currentUserId || "anon"}_${slug}`;
+    const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${currentUserId || "anon"}_${slug}`;
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -322,6 +352,111 @@
       const t = $("toast"); if (!t) return;
       t.textContent = msg; t.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
+    async function hashPin(pin, slug = getSlug()) {
+      const data = new TextEncoder().encode(`${currentUserId || "anon"}:${slug}:${pin}`);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function showPinGate(mode, message = "") {
+      pinMode = mode;
+      $("authBox").style.display = "none";
+      $("adminApp").style.display = "none";
+      $("pinBox").style.display = "block";
+      $("pinInput").value = "";
+      setText("pinStatus", message);
+      if (mode === "setup") {
+        setText("pinHint", `أول دخول للمطعم (${getSlug()}): أنشئ رمز PIN جديد (حروف وأرقام، 4 أحرف على الأقل).`);
+        setText("pinSubmitBtn", "حفظ PIN وفتح اللوحة");
+      } else {
+        setText("pinHint", `أدخل رمز PIN الخاص بالمطعم (${getSlug()}) لفتح لوحة الإدارة.`);
+        setText("pinSubmitBtn", "فتح اللوحة");
+      }
+      setTimeout(() => $("pinInput")?.focus(), 80);
+    }
+
+    async function checkPinGate() {
+      const slug = getSlug();
+      const savedHash = localStorage.getItem(pinHashKey(slug));
+      if (!savedHash) {
+        showPinGate("setup");
+        return false;
+      }
+      if (pinUnlockedForSlug === slug || sessionStorage.getItem(pinSessionKey(slug)) === "1") {
+        pinUnlockedForSlug = slug;
+        $("pinBox").style.display = "none";
+        $("adminApp").style.display = "block";
+        return true;
+      }
+      showPinGate("verify");
+      return false;
+    }
+
+    window.submitPin = async () => {
+      const raw = ($("pinInput")?.value || "").trim();
+      if (raw.length < 4) {
+        setText("pinStatus", "الرمز يجب أن يكون 4 أحرف/أرقام على الأقل.");
+        return;
+      }
+      const slug = getSlug();
+      const digest = await hashPin(raw, slug);
+      if (pinMode === "setup") {
+        localStorage.setItem(pinHashKey(slug), digest);
+        sessionStorage.setItem(pinSessionKey(slug), "1");
+        pinUnlockedForSlug = slug;
+        $("pinBox").style.display = "none";
+        $("adminApp").style.display = "block";
+        showToast("تم تعيين رمز PIN بنجاح");
+        await loadFromCloud();
+        return;
+      }
+      const savedHash = localStorage.getItem(pinHashKey(slug));
+      if (digest !== savedHash) {
+        setText("pinStatus", "رمز PIN غير صحيح.");
+        return;
+      }
+      sessionStorage.setItem(pinSessionKey(slug), "1");
+      pinUnlockedForSlug = slug;
+      $("pinBox").style.display = "none";
+      $("adminApp").style.display = "block";
+      showToast("تم فتح اللوحة");
+      await loadFromCloud();
+    };
+
+    window.lockPinPanel = () => {
+      const slug = getSlug();
+      sessionStorage.removeItem(pinSessionKey(slug));
+      if (pinUnlockedForSlug === slug) pinUnlockedForSlug = null;
+      showPinGate("verify", "تم قفل اللوحة برمز PIN.");
+    };
+
+    window.openPinSetupModal = () => {
+      const slug = getSlug();
+      openEditModal(`تغيير رمز PIN (${slug})`, [
+        { id: "currentPin", label: "الرمز الحالي (اتركه فارغاً إذا لم يكن مضبوطاً)", type: "text", value: "" },
+        { id: "newPin", label: "الرمز الجديد (حروف وأرقام، 4+)", type: "text", value: "" }
+      ], async (vals) => {
+        const savedHash = localStorage.getItem(pinHashKey(slug));
+        if (savedHash) {
+          const curHash = await hashPin((vals.currentPin || "").trim(), slug);
+          if (curHash !== savedHash) {
+            showToast("الرمز الحالي غير صحيح");
+            return;
+          }
+        }
+        const nextPin = (vals.newPin || "").trim();
+        if (nextPin.length < 4) {
+          showToast("الرمز الجديد قصير (4 أحرف/أرقام على الأقل)");
+          return;
+        }
+        const nextHash = await hashPin(nextPin, slug);
+        localStorage.setItem(pinHashKey(slug), nextHash);
+        sessionStorage.setItem(pinSessionKey(slug), "1");
+        pinUnlockedForSlug = slug;
+        showToast("تم تحديث رمز PIN");
+      });
     };
 
     function toIntlWhatsapp(raw) {
@@ -769,12 +904,10 @@
         .select("id");
       if (error) {
         showToast("خطأ الحذف: " + error.message);
-        alert("فشل الحذف من السحابة:\n" + error.message);
         return;
       }
       if (!data || data.length === 0) {
-        showToast("لم يتم حذف أي صف (تحقق من صلاحيات RLS أو المعرف)");
-        alert("لم يتم حذف أي صف من Supabase. غالباً السبب صلاحية RLS أو عدم تطابق owner_id.");
+        showToast("لم يتم حذف أي صف (تحقق من صلاحيات RLS)");
         return;
       }
       showToast("تم حذف الطلب نهائياً");
@@ -792,9 +925,8 @@
         if (error) { setAuthStatus(error.message); return; }
         currentUserId = data.user?.id || null;
         setAuthStatus("");
-        $("authBox").style.display = "none";
-        $("adminApp").style.display = "block";
-        await loadFromCloud();
+        const ok = await checkPinGate();
+        if (ok) await loadFromCloud();
       } finally {
         if (loginBtn) loginBtn.disabled = false;
       }
@@ -803,12 +935,15 @@
     window.logout = async () => {
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
       setRealtimePill(false);
+      if (currentUserId) sessionStorage.removeItem(pinSessionKey(getSlug()));
+      pinUnlockedForSlug = null;
       await supabase.auth.signOut();
       currentUserId = null; currentRestaurantId = null;
-      $("adminApp").style.display = "none"; $("authBox").style.display = "block";
+      $("adminApp").style.display = "none"; $("pinBox").style.display = "none"; $("authBox").style.display = "block";
     };
 
     window.loadFromCloud = async () => {
+      if (!(await checkPinGate())) return;
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
       setStatus("جاري التحميل...");
       try {
@@ -1030,9 +1165,8 @@
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
       currentUserId = session.user.id;
-      $("authBox").style.display = "none";
-      $("adminApp").style.display = "block";
-      await loadFromCloud();
+      const ok = await checkPinGate();
+      if (ok) await loadFromCloud();
     }
   </script>
 </body>

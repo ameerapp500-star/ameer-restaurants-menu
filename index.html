@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أمير للمطاعم | منيو إلكتروني</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --brown: #3b2618;
+      --brown-soft: #6e5543;
+      --gold: #b8862d;
+      --gold-light: #e7cfa0;
+      --border: rgba(59, 38, 24, 0.14);
+      --danger: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--brown); padding-bottom: 100px; line-height: 1.5; }
+
+    .hero {
+      position: relative;
+      height: 245px;
+      background: #24160e;
+      overflow: hidden;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(28, 16, 9, 0.92), rgba(28, 16, 9, 0.25));
+    }
+    .hero-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .icon-btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(36, 22, 14, 0.72);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero-content {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+    }
+    .logo-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--brown);
+      font-weight: 900;
+      font-size: 22px;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-content h1 { font-size: 22px; color: var(--gold-light); }
+    .hero-content p { font-size: 13px; color: #f3ece2; }
+
+    .wrap { max-width: 740px; margin: 0 auto; padding: 0 14px; }
+
+    .quick-bar {
+      margin-top: -18px;
+      position: relative;
+      z-index: 3;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(59, 38, 24, 0.08);
+    }
+    .quick-bar a {
+      text-decoration: none;
+      color: var(--brown);
+      font-weight: 800;
+      font-size: 13px;
+      border-left: 1px solid var(--border);
+    }
+    .quick-bar a:last-child { border-left: 0; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 22px 0 12px;
+    }
+    .section-head h2 {
+      font-size: 19px;
+      border-bottom: 3px solid var(--gold);
+      padding-bottom: 4px;
+    }
+    .btn {
+      background: var(--brown);
+      color: #fff;
+      border: 0;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.gold { background: var(--gold); color: #1c1108; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.outline { background: transparent; color: var(--brown); border: 1px solid var(--gold); }
+
+    .cats-grid { display: grid; gap: 12px; }
+    .cat-card {
+      position: relative;
+      height: 132px;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #2b1b12;
+    }
+    .cat-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .cat-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(20, 12, 6, 0.35), rgba(20, 12, 6, 0.8));
+    }
+    .cat-title {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .soon-tag {
+      margin-top: 6px;
+      font-size: 11px;
+      background: var(--gold);
+      color: #1f130a;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .items-list { display: grid; gap: 10px; }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .item-card img { width: 82px; height: 82px; border-radius: 12px; object-fit: cover; background: #ede6dc; flex-shrink: 0; }
+    .item-body { flex: 1; }
+    .item-title { font-weight: 800; font-size: 15px; }
+    .item-desc { font-size: 12px; color: var(--brown-soft); margin: 3px 0 8px; }
+    .item-foot { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: 900; color: var(--gold); font-size: 14px; }
+
+    .admin-panel {
+      display: none;
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .admin-panel.open { display: block; }
+    .admin-box { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .admin-box:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    .grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-top: 8px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbbba6;
+      background: #fff;
+      color: var(--brown);
+      font-size: 13px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(59, 38, 24, 0.08);
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--brown);
+      color: #fff;
+      padding: 12px 16px;
+      z-index: 20;
+    }
+    .cart-bar-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer {
+      margin: 26px auto 12px;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--brown-soft);
+      border-top: 1px solid var(--border);
+    }
+    footer strong { color: var(--brown); }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <img id="heroImg" src="./images/hero.jpg" alt="غلاف المطعم" onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80'" />
+    <div class="hero-top">
+      <button class="icon-btn" onclick="sendWhatsApp()">السلة والطلب</button>
+      <button class="icon-btn" onclick="toggleAdmin()">إدارة المنيو</button>
+    </div>
+    <div class="hero-content">
+      <div class="logo-box" id="logoBox">A</div>
+      <div>
+        <h1 id="rName">أمير للمطاعم</h1>
+        <p id="rSub">قائمة طعام إلكترونية وطلب مباشر</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="quick-bar">
+      <a id="callLink" href="tel:07700000000">اتصال</a>
+      <a id="waLink" href="https://wa.me/9647700000000" target="_blank" rel="noopener">واتساب</a>
+      <a id="mapLink" href="https://maps.google.com" target="_blank" rel="noopener">الطريق إلينا</a>
+    </div>
+
+    <section class="admin-panel" id="adminPanel">
+      <div class="admin-box">
+        <div class="section-head" style="margin-top:0">
+          <h2>لوحة تحكم صاحب المطعم</h2>
+          <button class="btn outline" onclick="toggleAdmin()">إغلاق</button>
+        </div>
+        <div class="grid">
+          <input id="cfgName" placeholder="اسم المطعم">
+          <input id="cfgSub" placeholder="الوصف المختصر">
+          <input id="cfgPhone" placeholder="رقم الاتصال">
+          <input id="cfgWa" placeholder="واتساب دولي (96477...)">
+          <input id="cfgMap" placeholder="رابط الخريطة">
+          <input id="cfgHero" placeholder="رابط أو مسار الغلاف">
+          <input id="cfgLogo" placeholder="رابط أو مسار الشعار">
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn gold" onclick="saveConfig()">حفظ الهوية</button>
+          <button class="btn" onclick="exportJSON()">تصدير نسخة JSON</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">استعادة JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        </div>
+      </div>
+
+      <div class="admin-box">
+        <h3>إضافة قسم جديد</h3>
+        <div class="grid">
+          <input id="catName" placeholder="اسم القسم (مثال: مشويات)">
+          <input id="catImg" placeholder="رابط أو مسار صورة القسم">
+          <select id="catSoon">
+            <option value="false">متاح الآن</option>
+            <option value="true">قريباً</option>
+          </select>
+          <button class="btn" onclick="addCategory()">إضافة قسم</button>
+        </div>
+        <div id="adminCats"></div>
+      </div>
+
+      <div class="admin-box">
+        <h3>إضافة وجبة جديدة</h3>
+        <div class="grid">
+          <select id="itemCat"></select>
+          <input id="itemName" placeholder="اسم الوجبة">
+          <input id="itemPrice" type="number" placeholder="السعر (د.ع)">
+          <input id="itemImg" placeholder="رابط أو مسار صورة الوجبة">
+          <input id="itemDesc" placeholder="وصف مختصر">
+          <button class="btn" onclick="addItem()">إضافة وجبة</button>
+        </div>
+        <div id="adminItems"></div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2 id="sectionTitle">قائمة الطعام</h2>
+      <button class="btn outline" id="backBtn" style="display:none" onclick="showCategories()">كل الأقسام</button>
+    </div>
+
+    <div class="cats-grid" id="catsGrid"></div>
+    <div class="items-list" id="itemsList" style="display:none"></div>
+
+    <footer>
+      <strong>أمير للمطاعم</strong> — منيو إلكتروني متكامل
+    </footer>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-bar-inner">
+      <div>
+        <strong id="cartTotal">0 د.ع</strong>
+        <div id="cartCount" style="font-size:12px;color:#ead9bc">السلة فارغة</div>
+      </div>
+      <button class="btn gold" onclick="sendWhatsApp()">تأكيد الطلب (واتساب)</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ameer_restaurants_turnkey_v1";
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
+
+    const DEFAULT_DATA = {
+      restaurant: {
+        name: "أمير للمطاعم",
+        subtitle: "طلب مباشر عبر واتساب",
+        phone: "07700000000",
+        whatsapp: "9647700000000",
+        mapUrl: "https://maps.google.com",
+        heroImage: "./images/hero.jpg",
+        logoImage: ""
+      },
+      categories: [
+        { id: "burgers", name: "البركر", image: "./images/cat-burger.jpg", comingSoon: false },
+        { id: "pizza", name: "البيتزا", image: "./images/cat-pizza.jpg", comingSoon: false },
+        { id: "soon", name: "الفطور الصباحي", image: "./images/cat-breakfast.jpg", comingSoon: true }
+      ],
+      items: [
+        { id: 1, categoryId: "burgers", name: "بركر كلاسيك", desc: "لحم مشوي، جبن، صوص خاص", price: 7500, image: "./images/burger.jpg", available: true },
+        { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "./images/pizza.jpg", available: true }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_DATA);
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadData();
+    const cart = {};
+    let activeCategoryId = null;
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-US") + " د.ع";
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderRestaurant();
+      showCategories();
+      renderAdmin();
+    }
+
+    function toggleAdmin() {
+      const panel = document.getElementById("adminPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        fillConfigForm();
+        renderAdmin();
+      }
+    }
+
+    function renderRestaurant() {
+      const r = state.restaurant;
+      document.title = `${r.name} | منيو إلكتروني`;
+      document.getElementById("rName").textContent = r.name || "أمير للمطاعم";
+      document.getElementById("rSub").textContent = r.subtitle || "";
+      document.getElementById("heroImg").src = r.heroImage || FALLBACK_IMG;
+      document.getElementById("callLink").href = `tel:${r.phone || ""}`;
+      document.getElementById("waLink").href = `https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}`;
+      document.getElementById("mapLink").href = r.mapUrl || "https://maps.google.com";
+
+      const logoBox = document.getElementById("logoBox");
+      if (r.logoImage) {
+        logoBox.innerHTML = `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='A'">`;
+      } else {
+        logoBox.textContent = (r.name || "A").trim().slice(0, 1);
+      }
+    }
+
+    function fillConfigForm() {
+      const r = state.restaurant;
+      cfgName.value = r.name || "";
+      cfgSub.value = r.subtitle || "";
+      cfgPhone.value = r.phone || "";
+      cfgWa.value = r.whatsapp || "";
+      cfgMap.value = r.mapUrl || "";
+      cfgHero.value = r.heroImage || "";
+      cfgLogo.value = r.logoImage || "";
+    }
+
+    function saveConfig() {
+      state.restaurant = {
+        name: cfgName.value.trim() || "أمير للمطاعم",
+        subtitle: cfgSub.value.trim(),
+        phone: cfgPhone.value.trim(),
+        whatsapp: cfgWa.value.trim(),
+        mapUrl: cfgMap.value.trim(),
+        heroImage: cfgHero.value.trim(),
+        logoImage: cfgLogo.value.trim()
+      };
+      saveState();
+      alert("تم حفظ بيانات المطعم.");
+    }
+
+    function showCategories() {
+      activeCategoryId = null;
+      document.getElementById("sectionTitle").textContent = "قائمة الطعام";
+      document.getElementById("backBtn").style.display = "none";
+      document.getElementById("itemsList").style.display = "none";
+      const grid = document.getElementById("catsGrid");
+      grid.style.display = "grid";
+      grid.innerHTML = state.categories.map(c => `
+        <div class="cat-card" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})">
+          <img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'">
+          <div class="cat-title">
+            <span>${c.name}</span>
+            ${c.comingSoon ? `<span class="soon-tag">قريباً</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCategory(catId, comingSoon) {
+      if (comingSoon) {
+        alert("هذا القسم قريباً.");
+        return;
+      }
+      activeCategoryId = catId;
+      const cat = state.categories.find(c => c.id === catId);
+      document.getElementById("sectionTitle").textContent = cat ? cat.name : "الأصناف";
+      document.getElementById("backBtn").style.display = "inline-block";
+      document.getElementById("catsGrid").style.display = "none";
+      const list = document.getElementById("itemsList");
+      list.style.display = "grid";
+
+      const rows = state.items.filter(i => i.categoryId === catId);
+      list.innerHTML = rows.length ? rows.map(item => `
+        <div class="item-card">
+          <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
+          <div class="item-body">
+            <div class="item-title">${item.name} ${!item.available ? "<small style='color:#b91c1c'>(نفد)</small>" : ""}</div>
+            <div class="item-desc">${item.desc || ""}</div>
+            <div class="item-foot">
+              <span class="price">${fmt(item.price)}</span>
+              <button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${item.id})">+ أضف</button>
+            </div>
+          </div>
+        </div>
+      `).join("") : `<p style="color:#6e5543">لا توجد وجبات في هذا القسم حالياً.</p>`;
+    }
+
+    function addCategory() {
+      const name = catName.value.trim();
+      if (!name) return;
+      state.categories.push({
+        id: "cat_" + Date.now(),
+        name,
+        image: catImg.value.trim(),
+        comingSoon: catSoon.value === "true"
+      });
+      catName.value = "";
+      catImg.value = "";
+      saveState();
+    }
+
+    function deleteCategory(id) {
+      state.categories = state.categories.filter(c => c.id !== id);
+      state.items = state.items.filter(i => i.categoryId !== id);
+      saveState();
+    }
+
+    function addItem() {
+      const name = itemName.value.trim();
+      if (!name || !state.categories.length) return;
+      state.items.push({
+        id: Date.now(),
+        categoryId: itemCat.value,
+        name,
+        price: Number(itemPrice.value || 0),
+        image: itemImg.value.trim(),
+        desc: itemDesc.value.trim(),
+        available: true
+      });
+      itemName.value = "";
+      itemPrice.value = "";
+      itemDesc.value = "";
+      saveState();
+    }
+
+    function editItem(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      const name = prompt("اسم الوجبة:", it.name);
+      if (name === null) return;
+      const price = prompt("السعر (د.ع):", it.price);
+      if (price === null || Number.isNaN(Number(price))) return;
+      it.name = name.trim() || it.name;
+      it.price = Number(price);
+      saveState();
+    }
+
+    function toggleAvail(id) {
+      const it = state.items.find(x => x.id === id);
+      if (it) { it.available = !it.available; saveState(); }
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(x => x.id !== id);
+      saveState();
+    }
+
+    function renderAdmin() {
+      itemCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      adminCats.innerHTML = state.categories.map(c => `
+        <div class="row">
+          <span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : ""}</span>
+          <button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button>
+        </div>
+      `).join("");
+
+      adminItems.innerHTML = state.items.map(i => `
+        <div class="row">
+          <span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span>
+          <div class="actions">
+            <button class="btn outline" onclick="editItem(${i.id})">تعديل</button>
+            <button class="btn" onclick="toggleAvail(${i.id})">تبديل الحالة</button>
+            <button class="btn danger" onclick="deleteItem(${i.id})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ameer-restaurants-backup.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState();
+          fillConfigForm();
+          alert("تمت استعادة النسخة الاحتياطية.");
+        } catch {
+          alert("ملف JSON غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCart();
+    }
+
+    function updateCart() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = state.items.find(i => i.id === Number(id));
+        if (item) { count += qty; total += Number(item.price) * qty; }
+      }
+      document.getElementById("cartTotal").textContent = fmt(total);
+      document.getElementById("cartCount").textContent = count ? `${count} أصناف في السلة` : "السلة فارغة";
+    }
+
+    function sendWhatsApp() {
+      const entries = Object.entries(cart);
+      if (!entries.length) {
+        alert("اختر وجبة واحدة على الأقل قبل إرسال الطلب.");
+        return;
+      }
+      let total = 0;
+      const lines = entries.map(([id, qty]) => {
+        const item = state.items.find(i => i.id === Number(id));
+        total += Number(item.price) * qty;
+        return `• ${item.name} × ${qty} = ${fmt(item.price * qty)}`;
+      });
+      const msg = `طلب جديد — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}`;
+      const phone = (state.restaurant.whatsapp || "").replace(/\D/g, "");
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    renderRestaurant();
+    showCategories();
+    updateCart();
+  </script>
+</body>
+</html>

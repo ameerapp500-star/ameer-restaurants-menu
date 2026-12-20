@@ -24,20 +24,24 @@
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
     input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; outline: none; }
     input:focus, select:focus { border-color: var(--accent); }
-    .btn { background: var(--dark); color: #fff; border: 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn { background: var(--dark); color: #fff; border: 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.ok { background: var(--ok); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .slug { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+    .badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .badge.ok { background: rgba(21,128,61,0.12); color: var(--ok); }
     .badge.warn { background: rgba(180,83,9,0.14); color: var(--warn); }
     .badge.off { background: rgba(185,28,28,0.12); color: var(--danger); }
+    .links-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+    .link-line { display: flex; flex-direction: column; gap: 4px; }
+    .link-lbl { font-size: 11.5px; font-weight: 900; color: var(--ink); }
+    .link-url { font-size: 11.5px; color: var(--muted); word-break: break-all; background: #fff; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--border); }
     .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
     .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
@@ -66,7 +70,7 @@
         <div class="head">
           <div>
             <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع</div>
+            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع | واتساب: 9647800492739</div>
           </div>
           <div class="actions">
             <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
@@ -94,14 +98,15 @@
       </div>
 
       <div class="panel">
-        <h3 style="margin-bottom:8px">إضافة مطعم جديد</h3>
+        <h3 style="margin-bottom:8px">إنشاء مطعم جديد (مع توليد روابط الزبائن والإدارة مباشرة)</h3>
         <div class="form-grid">
-          <input id="newName" placeholder="اسم المطعم" />
+          <input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" />
           <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" />
-          <input id="newPhone" placeholder="رقم هاتف صاحب المطعم" />
+          <input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" />
           <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
-          <button class="btn accent" onclick="createRestaurant()">+ إضافة وتفعيل 14 يوم تجريبي</button>
+          <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 14 يوم تجريبي</button>
         </div>
+        <div class="status" id="createdLinksBox"></div>
       </div>
 
       <div class="cards" id="cardsGrid"></div>
@@ -114,6 +119,8 @@
     const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const MASTER_ACCOUNT = "7141189832";
+    const ADMIN_WA = "9647800492739";
+    const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const $ = (id) => document.getElementById(id);
@@ -128,11 +135,17 @@
       toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
     }
 
+    function customerUrl(slug) { return `${BASE_URL}?r=${encodeURIComponent(slug)}`; }
+    function adminUrl(slug) { return `${BASE_URL}admin.html?r=${encodeURIComponent(slug)}`; }
+
+    window.copyText = (txt, label = "تم النسخ") => {
+      navigator.clipboard?.writeText(txt);
+      toast(label);
+    };
+
     function approxImageKb(menuData) {
       if (!menuData) return 0;
-      const raw = JSON.stringify(menuData);
-      const bytes = new Blob([raw]).size;
-      return Math.round(bytes / 1024);
+      return Math.round(new Blob([JSON.stringify(menuData)]).size / 1024);
     }
 
     function calcDaysLeft(expiresAt) {
@@ -161,7 +174,7 @@
     window.loadAll = async () => {
       $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
       const [{ data: rests, error: rErr }, { data: subs }, { data: stats }, { data: menus }] = await Promise.all([
-        supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: false }),
+        supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: true }),
         supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, payment_status, payment_method, payment_note"),
         supabase.from("restaurant_stats").select("restaurant_id, visits_count, orders_count"),
         supabase.from("restaurant_menus").select("restaurant_id, data")
@@ -176,7 +189,7 @@
       const statMap = Object.fromEntries((stats || []).map(s => [s.restaurant_id, s]));
       const menuMap = Object.fromEntries((menus || []).map(m => [m.restaurant_id, m.data]));
 
-      rows = (rests || []).map(r => {
+      rows = (rests || []).map((r, idx) => {
         const sub = subMap[r.id] || { plan_type: "none", status: "inactive", expires_at: null, payment_status: "pending", payment_method: "cash", payment_note: "" };
         const st = statMap[r.id] || { visits_count: 0, orders_count: 0 };
         const menuData = menuMap[r.id] || null;
@@ -185,6 +198,7 @@
         const isActive = sub.status === "active" && daysLeft > 0;
         return {
           ...r,
+          num: idx + 1,
           phone,
           plan_type: sub.plan_type,
           status: sub.status,
@@ -227,18 +241,30 @@
       if (error) { toast("خطأ: " + error.message); return; }
 
       const exp = new Date(Date.now() + 14 * 86400000).toISOString();
-      await supabase.from("subscriptions").upsert({
-        restaurant_id: rest.id,
-        plan_type: "trial",
-        status: "active",
-        expires_at: exp,
-        payment_status: "pending",
-        payment_method: "cash",
-        payment_note: phone ? `هاتف: ${phone}` : ""
-      }, { onConflict: "restaurant_id" });
+      await Promise.all([
+        supabase.from("subscriptions").upsert({
+          restaurant_id: rest.id,
+          plan_type: "trial",
+          status: "active",
+          expires_at: exp,
+          payment_status: "pending",
+          payment_method: "cash",
+          payment_note: phone ? `هاتف: ${phone}` : ""
+        }, { onConflict: "restaurant_id" }),
+        supabase.from("restaurant_menus").upsert({
+          restaurant_id: rest.id,
+          data: {
+            restaurant: { name, subtitle: "تجربة مذاق عصرية", phone, whatsapp: phone.replace(/\D/g, "") || ADMIN_WA, currency: "د.ع", hours: "09:00 - 23:59", orderingEnabled: true },
+            categories: [],
+            items: []
+          },
+          updated_at: new Date().toISOString()
+        }, { onConflict: "restaurant_id" })
+      ]);
 
+      $("createdLinksBox").innerHTML = `تم إنشاء (${name}) — الزبائن: ${customerUrl(slug)} | الإدارة: ${adminUrl(slug)}`;
       $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
-      toast("تمت إضافة المطعم");
+      toast("تم إنشاء المطعم وتوليد روابطه");
       await loadAll();
     };
 
@@ -286,6 +312,18 @@
       await loadAll();
     };
 
+    window.sendHandoverWhatsapp = (slug, name) => {
+      const msg = encodeURIComponent(
+        `أهلاً بكم في نظام منيو (${name})\n` +
+        `• رابط موقع الزبائن: ${customerUrl(slug)}\n` +
+        `• رابط لوحة إدارة المنيو: ${adminUrl(slug)}\n` +
+        `• الاشتراكات: 25,000 د.ع شهري | 250,000 د.ع سنوي\n` +
+        `• رقم الماستر: ${MASTER_ACCOUNT} (أو الدفع النقدي)\n` +
+        `• الدعم: ${ADMIN_WA}`
+      );
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    };
+
     function renderCards() {
       const q = ($("searchSlug").value || "").trim().toLowerCase();
       const filter = $("filterStatus").value;
@@ -301,15 +339,38 @@
       $("cardsGrid").innerHTML = filtered.map(r => {
         const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 10 ? "warn" : "ok");
         const badgeText = !r.isActive ? "موقوف / منتهي" : (r.daysLeft <= 10 ? `ينتهي خلال ${r.daysLeft} يوم` : `فعال (${r.daysLeft} يوم)`);
+        const cUrl = customerUrl(r.slug);
+        const aUrl = adminUrl(r.slug);
         return `
           <div class="card">
             <div class="card-top">
               <div>
-                <h3>${r.name}</h3>
+                <h3>#${r.num} — ${r.name}</h3>
                 <div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div>
               </div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
+
+            <div class="links-box">
+              <div class="link-line">
+                <span class="link-lbl">موقع الزبائن:</span>
+                <div class="link-url">${cUrl}</div>
+                <div class="actions">
+                  <button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button>
+                  <a class="btn ghost" href="${cUrl}" target="_blank" rel="noopener">فتح المنيو</a>
+                </div>
+              </div>
+              <div class="link-line">
+                <span class="link-lbl">إدارة المنيو:</span>
+                <div class="link-url">${aUrl}</div>
+                <div class="actions">
+                  <button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button>
+                  <a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a>
+                  <button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button>
+                </div>
+              </div>
+            </div>
+
             <div class="meta">
               <div>الباقة: <strong>${r.plan_type}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
@@ -335,7 +396,6 @@
               <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
               <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
               <button class="btn danger" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>
-              <a class="btn ghost" style="text-decoration:none" href="./?r=${encodeURIComponent(r.slug)}" target="_blank">المنيو</a>
             </div>
           </div>
         `;

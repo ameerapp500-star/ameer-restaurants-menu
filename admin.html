@@ -375,7 +375,6 @@
       syncSoundUi();
     }
 
-    // فتح AudioContext تلقائياً عند أول نقرة إذا كان الصوت مفعلاً مسبقاً
     document.addEventListener("pointerdown", () => {
       if (soundEnabled) ensureAudioContext();
     }, { passive: true });
@@ -552,7 +551,6 @@
         ).join("");
 
         const created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "";
-        const etaText = o.eta_minutes ? `⏱️ وقت التوصيل: ${o.eta_minutes} دقيقة` : "";
         const st = o.status || "pending";
         const orderTitle = formatOrderNumber(o, seq);
 
@@ -566,12 +564,6 @@
               </div>
               <strong style="color:var(--accent)">${fmt(o.total)}</strong>
             </div>
-            <div style="font-size:13px;font-weight:700">
-              الزبون: ${escapeHtml(o.customer_name || "-")} | الهاتف: ${escapeHtml(o.customer_phone || "-")}
-            </div>
-            ${o.customer_address ? `<div class="hint">العنوان: ${escapeHtml(o.customer_address)}</div>` : ""}
-            ${o.notes ? `<div class="hint" style="color:var(--warn)">ملاحظات الزبون: ${escapeHtml(o.notes)}</div>` : ""}
-            ${etaText ? `<div class="hint" style="color:var(--ok)">${escapeHtml(etaText)}</div>` : ""}
             <div class="order-items">${itemsHtml || "بدون أصناف"}</div>
             <div class="actions">
               <button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button>

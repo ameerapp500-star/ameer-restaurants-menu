@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة العليا | AMEER RESTAURANTS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee; --surface: #ffffff; --ink: #171412; --muted: #6c635b;
+      --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e;
+      --border: rgba(23,20,18,0.09); --danger: #b91c1c; --ok: #15803d; --warn: #b45309;
+      --radius: 20px; --shadow: 0 14px 32px rgba(18,16,14,0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .kpi .num { font-size: 22px; font-weight: 900; color: var(--ink); }
+    .kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 10px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; outline: none; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn { background: var(--dark); color: #fff; border: 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn.accent { background: var(--accent); color: #fff; }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .slug { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+    .badge.ok { background: rgba(21,128,61,0.12); color: var(--ok); }
+    .badge.warn { background: rgba(180,83,9,0.14); color: var(--warn); }
+    .badge.off { background: rgba(185,28,28,0.12); color: var(--danger); }
+    .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
+    .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
+    .status { font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 8px; min-height: 20px; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 90; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="wrap">
+    <div class="panel" id="authPanel">
+      <h2 style="margin-bottom:8px">دخول الإدارة العليا (Super Admin)</h2>
+      <div class="form-grid">
+        <input id="email" type="email" placeholder="بريد الإدارة (ameerfgg@gmail.com)" autocomplete="username" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn accent" id="loginBtn" onclick="login()">دخول</button>
+      </div>
+      <div class="status" id="authStatus"></div>
+    </div>
+
+    <div id="superApp" style="display:none">
+      <div class="panel">
+        <div class="head">
+          <div>
+            <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
+            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع</div>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
+            <button class="btn ghost" onclick="logout()">خروج</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi"><div class="num" id="kTotal">0</div><div class="lbl">إجمالي المطاعم</div></div>
+          <div class="kpi"><div class="num" id="kActive">0</div><div class="lbl">الاشتراكات الفعالة</div></div>
+          <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 10 أيام</div></div>
+          <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">إجمالي الزيارات</div></div>
+        </div>
+
+        <div class="form-grid">
+          <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="renderCards()" />
+          <select id="filterStatus" onchange="renderCards()">
+            <option value="all">كل الحالات</option>
+            <option value="active">فعال</option>
+            <option value="soon">ينتهي قريباً (≤10 أيام)</option>
+            <option value="expired">منتهي / موقوف</option>
+          </select>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:8px">إضافة مطعم جديد</h3>
+        <div class="form-grid">
+          <input id="newName" placeholder="اسم المطعم" />
+          <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" />
+          <input id="newPhone" placeholder="رقم هاتف صاحب المطعم" />
+          <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
+          <button class="btn accent" onclick="createRestaurant()">+ إضافة وتفعيل 14 يوم تجريبي</button>
+        </div>
+      </div>
+
+      <div class="cards" id="cardsGrid"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
+    const MASTER_ACCOUNT = "7141189832";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    let rows = [];
+    let toastTimer = null;
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function approxImageKb(menuData) {
+      if (!menuData) return 0;
+      const raw = JSON.stringify(menuData);
+      const bytes = new Blob([raw]).size;
+      return Math.round(bytes / 1024);
+    }
+
+    function calcDaysLeft(expiresAt) {
+      if (!expiresAt) return 0;
+      return Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+    }
+
+    window.login = async () => {
+      $("authStatus").textContent = "جاري التحقق...";
+      const { error } = await supabase.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value
+      });
+      if (error) { $("authStatus").textContent = error.message; return; }
+      $("authPanel").style.display = "none";
+      $("superApp").style.display = "block";
+      await loadAll();
+    };
+
+    window.logout = async () => {
+      await supabase.auth.signOut();
+      $("superApp").style.display = "none";
+      $("authPanel").style.display = "block";
+    };
+
+    window.loadAll = async () => {
+      $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
+      const [{ data: rests, error: rErr }, { data: subs }, { data: stats }, { data: menus }] = await Promise.all([
+        supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: false }),
+        supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, payment_status, payment_method, payment_note"),
+        supabase.from("restaurant_stats").select("restaurant_id, visits_count, orders_count"),
+        supabase.from("restaurant_menus").select("restaurant_id, data")
+      ]);
+
+      if (rErr) {
+        $("status").textContent = "خطأ الصلاحية: تأكد أنك داخل بـ ameerfgg@gmail.com (" + rErr.message + ")";
+        return;
+      }
+
+      const subMap = Object.fromEntries((subs || []).map(s => [s.restaurant_id, s]));
+      const statMap = Object.fromEntries((stats || []).map(s => [s.restaurant_id, s]));
+      const menuMap = Object.fromEntries((menus || []).map(m => [m.restaurant_id, m.data]));
+
+      rows = (rests || []).map(r => {
+        const sub = subMap[r.id] || { plan_type: "none", status: "inactive", expires_at: null, payment_status: "pending", payment_method: "cash", payment_note: "" };
+        const st = statMap[r.id] || { visits_count: 0, orders_count: 0 };
+        const menuData = menuMap[r.id] || null;
+        const phone = menuData?.restaurant?.phone || "—";
+        const daysLeft = calcDaysLeft(sub.expires_at);
+        const isActive = sub.status === "active" && daysLeft > 0;
+        return {
+          ...r,
+          phone,
+          plan_type: sub.plan_type,
+          status: sub.status,
+          expires_at: sub.expires_at,
+          daysLeft,
+          isActive,
+          payment_status: sub.payment_status || "pending",
+          payment_method: sub.payment_method || "cash",
+          payment_note: sub.payment_note || "",
+          visits_count: Number(st.visits_count || 0),
+          orders_count: Number(st.orders_count || 0),
+          sizeKb: approxImageKb(menuData)
+        };
+      });
+
+      $("status").textContent = `تم تحميل ${rows.length} مطعم`;
+      updateKpis();
+      renderCards();
+    };
+
+    function updateKpis() {
+      $("kTotal").textContent = rows.length;
+      $("kActive").textContent = rows.filter(r => r.isActive).length;
+      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 10).length;
+      $("kVisits").textContent = rows.reduce((a, b) => a + b.visits_count, 0);
+    }
+
+    window.createRestaurant = async () => {
+      const name = $("newName").value.trim();
+      const slug = $("newSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
+      const phone = $("newPhone").value.trim();
+      const ownerId = $("newOwnerId").value.trim() || null;
+      if (!name || !slug) { toast("أدخل اسم المطعم والـ slug"); return; }
+
+      const { data: rest, error } = await supabase
+        .from("restaurants")
+        .insert({ name, slug, owner_id: ownerId })
+        .select("id")
+        .single();
+      if (error) { toast("خطأ: " + error.message); return; }
+
+      const exp = new Date(Date.now() + 14 * 86400000).toISOString();
+      await supabase.from("subscriptions").upsert({
+        restaurant_id: rest.id,
+        plan_type: "trial",
+        status: "active",
+        expires_at: exp,
+        payment_status: "pending",
+        payment_method: "cash",
+        payment_note: phone ? `هاتف: ${phone}` : ""
+      }, { onConflict: "restaurant_id" });
+
+      $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
+      toast("تمت إضافة المطعم");
+      await loadAll();
+    };
+
+    window.renewPlan = async (restaurantId, planType, days, method) => {
+      const current = rows.find(r => r.id === restaurantId);
+      const baseTime = current?.isActive && current.expires_at ? new Date(current.expires_at).getTime() : Date.now();
+      const nextExp = new Date(baseTime + days * 86400000).toISOString();
+      const note = method === "master" ? `تحويل ماستر ${MASTER_ACCOUNT}` : "تحصيل نقدي باليد";
+
+      const { error } = await supabase.from("subscriptions").upsert({
+        restaurant_id: restaurantId,
+        plan_type: planType,
+        status: "active",
+        expires_at: nextExp,
+        payment_status: "paid",
+        payment_method: method,
+        payment_note: note
+      }, { onConflict: "restaurant_id" });
+
+      if (error) { toast("خطأ التفعيل: " + error.message); return; }
+      toast("تم تفعيل الاشتراك");
+      await loadAll();
+    };
+
+    window.suspendRestaurant = async (restaurantId) => {
+      const { error } = await supabase
+        .from("subscriptions")
+        .update({ status: "suspended", payment_status: "pending" })
+        .eq("restaurant_id", restaurantId);
+      if (error) { toast("خطأ الإيقاف: " + error.message); return; }
+      toast("تم إيقاف المطعم مؤقتاً");
+      await loadAll();
+    };
+
+    window.savePaymentNote = async (restaurantId) => {
+      const method = $(`pm_${restaurantId}`).value;
+      const status = $(`ps_${restaurantId}`).value;
+      const note = $(`pn_${restaurantId}`).value.trim();
+      const { error } = await supabase
+        .from("subscriptions")
+        .update({ payment_method: method, payment_status: status, payment_note: note })
+        .eq("restaurant_id", restaurantId);
+      if (error) { toast("خطأ الحفظ: " + error.message); return; }
+      toast("تم حفظ حالة الدفع");
+      await loadAll();
+    };
+
+    function renderCards() {
+      const q = ($("searchSlug").value || "").trim().toLowerCase();
+      const filter = $("filterStatus").value;
+      const filtered = rows.filter(r => {
+        const matchQ = !q || r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (filter === "active") return r.isActive;
+        if (filter === "soon") return r.isActive && r.daysLeft <= 10;
+        if (filter === "expired") return !r.isActive;
+        return true;
+      });
+
+      $("cardsGrid").innerHTML = filtered.map(r => {
+        const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 10 ? "warn" : "ok");
+        const badgeText = !r.isActive ? "موقوف / منتهي" : (r.daysLeft <= 10 ? `ينتهي خلال ${r.daysLeft} يوم` : `فعال (${r.daysLeft} يوم)`);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h3>${r.name}</h3>
+                <div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="meta">
+              <div>الباقة: <strong>${r.plan_type}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
+              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
+            </div>
+            <div class="stats-row">
+              <div><strong>${r.visits_count}</strong>زيارات</div>
+              <div><strong>${r.orders_count}</strong>طلبات</div>
+              <div><strong>${r.sizeKb} KB</strong>حجم المنيو</div>
+            </div>
+            <div class="form-grid" style="margin-top:0">
+              <select id="pm_${r.id}">
+                <option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option>
+                <option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option>
+              </select>
+              <select id="ps_${r.id}">
+                <option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option>
+                <option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option>
+              </select>
+              <input id="pn_${r.id}" value="${r.payment_note.replace(/"/g, "&quot;")}" placeholder="ملاحظة / حوالة" />
+            </div>
+            <div class="actions">
+              <button class="btn ok" onclick="renewPlan('${r.id}', 'monthly', 30, 'master')">تجديد شهري (+30)</button>
+              <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
+              <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
+              <button class="btn danger" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>
+              <a class="btn ghost" style="text-decoration:none" href="./?r=${encodeURIComponent(r.slug)}" target="_blank">المنيو</a>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p style="color:var(--muted)">لا توجد مطاعم مطابقة.</p>`;
+    }
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      $("authPanel").style.display = "none";
+      $("superApp").style.display = "block";
+      await loadAll();
+    }
+  </script>
+</body>
+</html>

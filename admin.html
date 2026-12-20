@@ -37,11 +37,14 @@
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .variant-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .variant-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; margin: 4px 0 0 6px; }
+    .variant-chip button { border: 0; background: transparent; color: var(--danger); font-weight: 900; cursor: pointer; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .dialog-card { width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); }
+    .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow: auto; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -152,7 +155,7 @@
 
         <div class="tab-pane" id="t-cats">
           <div class="form-grid">
-            <input id="catName" placeholder="اسم القسم">
+            <input id="catName" placeholder="اسم القسم (مثال: البيتزا)">
             <div class="picker-row">
               <input id="catImg" placeholder="رابط أو صورة القسم">
               <button type="button" class="btn ghost" data-lock="1" onclick="pickImage('cat')">المعرض</button>
@@ -173,8 +176,8 @@
         <div class="tab-pane" id="t-items">
           <div class="form-grid">
             <select id="itemCat"></select>
-            <input id="itemName" placeholder="اسم الوجبة">
-            <input id="itemPrice" type="number" placeholder="السعر">
+            <input id="itemName" placeholder="اسم الوجبة (مثال: بيتزا ببروني)">
+            <input id="itemPrice" type="number" placeholder="السعر الأساسي (أو سعر أصغر حجم)">
             <select id="itemTag">
               <option value="">بدون وسم</option>
               <option value="الأكثر طلباً">الأكثر طلباً</option>
@@ -186,7 +189,27 @@
               <button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button>
             </div>
             <input id="itemDesc" placeholder="وصف مختصر">
-            <button class="btn" data-lock="1" onclick="addItem()">إضافة وجبة</button>
+          </div>
+
+          <div class="variant-box">
+            <div class="sec-head" style="margin-bottom:6px">
+              <strong style="font-size:13px">أحجام / خيارات الوجبة (صغير، وسط، كبير، عائلي...)</strong>
+              <div class="actions">
+                <button type="button" class="btn ghost" data-lock="1" onclick="applySizePreset('pizza')">قالب بيتزا</button>
+                <button type="button" class="btn ghost" data-lock="1" onclick="applySizePreset('grill')">قالب مشاوي</button>
+                <button type="button" class="btn ghost" data-lock="1" onclick="clearDraftVariants()">مسح</button>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-top:0">
+              <input id="varLabel" placeholder="اسم الحجم (مثال: وسط)">
+              <input id="varPrice" type="number" placeholder="سعر هذا الحجم">
+              <button type="button" class="btn ghost" data-lock="1" onclick="addDraftVariant()">+ إضافة حجم</button>
+            </div>
+            <div id="draftVariantsList"></div>
+          </div>
+
+          <div class="actions" style="margin-top:12px">
+            <button class="btn accent" data-lock="1" onclick="addItem()">إضافة وجبة</button>
           </div>
           <div id="adminItems" style="margin-top:10px"></div>
         </div>
@@ -256,12 +279,12 @@
         { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false }
       ],
       items: [
-        { id: 1, categoryId: "appetizers", name: "حمص بطحينة", desc: "حمص ناعم مع زيت الزيتون", price: 3000, tag: "الأكثر طلباً", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=500&q=80", available: true }
+        { id: 1, categoryId: "appetizers", name: "حمص بطحينة", desc: "حمص ناعم مع زيت الزيتون", price: 3000, tag: "الأكثر طلباً", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=500&q=80", available: true, variants: [] }
       ]
     };
 
     const PLAN_LABELS = { trial: "تجريبي", monthly: "شهري", yearly: "سنوي" };
-    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
+    let state = structuredClone(DEFAULT_DATA), draftVariants = [], pickerTarget = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
 
     const urlSlug = new URLSearchParams(location.search).get("r");
     if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
@@ -287,6 +310,49 @@
     function getSlug() { return (($("rSlug")?.value) || "ameer-demo").trim(); }
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
 
+    function normalizeVariants(v) {
+      if (!Array.isArray(v)) return [];
+      return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label);
+    }
+
+    function renderDraftVariants() {
+      $("draftVariantsList").innerHTML = draftVariants.map((v, idx) =>
+        `<span class="variant-chip">${v.label}: ${fmt(v.price)} <button type="button" onclick="removeDraftVariant(${idx})">×</button></span>`
+      ).join("");
+    }
+
+    window.addDraftVariant = () => {
+      const label = $("varLabel").value.trim();
+      const price = Number($("varPrice").value || 0);
+      if (!label) { showToast("اكتب اسم الحجم"); return; }
+      draftVariants.push({ label, price });
+      $("varLabel").value = ""; $("varPrice").value = "";
+      renderDraftVariants();
+    };
+
+    window.removeDraftVariant = (idx) => { draftVariants.splice(idx, 1); renderDraftVariants(); };
+    window.clearDraftVariants = () => { draftVariants = []; renderDraftVariants(); };
+
+    window.applySizePreset = (kind) => {
+      const base = Number($("itemPrice").value || 0);
+      if (kind === "pizza") {
+        draftVariants = [
+          { label: "صغير", price: base || 7000 },
+          { label: "وسط", price: base ? Math.round(base * 1.3) : 10000 },
+          { label: "كبير", price: base ? Math.round(base * 1.65) : 13000 },
+          { label: "عائلي", price: base ? Math.round(base * 2.1) : 17000 }
+        ];
+      } else if (kind === "grill") {
+        draftVariants = [
+          { label: "نفر", price: base || 12000 },
+          { label: "نص نفر", price: base ? Math.round(base * 0.6) : 7500 },
+          { label: "كيلو", price: base ? Math.round(base * 3.5) : 42000 }
+        ];
+      }
+      renderDraftVariants();
+      showToast("تم تطبيق قالب الأحجام");
+    };
+
     async function resolveRestaurantAndSubscription() {
       const slug = getSlug();
       syncCustomerLink();
@@ -297,9 +363,7 @@
 
       const { data: rest, error: rErr } = await query.maybeSingle();
       if (rErr || !rest) {
-        currentRestaurantId = null;
-        isSubActive = false;
-        applyLockUi();
+        currentRestaurantId = null; isSubActive = false; applyLockUi();
         setSub(rErr ? `تعذر فحص المطعم: ${rErr.message}` : "لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn");
         return null;
       }
@@ -378,14 +442,14 @@
           state = {
             restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) },
             categories: Array.isArray(data.data.categories) ? data.data.categories : [],
-            items: Array.isArray(data.data.items) ? data.data.items : []
+            items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : []
           };
           const kb = Math.round(new Blob([JSON.stringify(state)]).size / 1024);
           setStatus(`تم تحميل البيانات من السحابة (حجم المنيو تقريباً: ${kb} KB)`);
         } else {
           setStatus("لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن");
         }
-        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
+        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderDraftVariants(); renderAdmin();
       } finally {
         if ($("reloadBtn")) $("reloadBtn").disabled = false;
       }
@@ -483,12 +547,34 @@
     };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
     window.deleteCategory = (id) => { state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
-    window.adjustPrices = (pct) => { state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))) })); renderAdmin(); showToast("تم تعديل الأسعار — اضغط حفظ ونشر"); };
+    window.adjustPrices = (pct) => {
+      state.items = state.items.map(i => ({
+        ...i,
+        price: Math.max(0, Math.round(i.price * (1 + pct / 100))),
+        variants: normalizeVariants(i.variants).map(v => ({ ...v, price: Math.max(0, Math.round(v.price * (1 + pct / 100))) }))
+      }));
+      renderAdmin(); showToast("تم تعديل الأسعار والأحجام — اضغط حفظ ونشر");
+    };
+
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
-      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: Number($("itemPrice").value || 0), tag: $("itemTag").value, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
-      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
+      const variants = normalizeVariants(draftVariants);
+      const basePrice = variants.length ? Number($("itemPrice").value || variants[0].price || 0) : Number($("itemPrice").value || 0);
+      state.items.push({
+        id: Date.now(),
+        categoryId: $("itemCat").value,
+        name,
+        price: basePrice,
+        variants,
+        tag: $("itemTag").value,
+        image: $("itemImg").value.trim(),
+        desc: $("itemDesc").value.trim(),
+        available: true
+      });
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
+      draftVariants = []; renderDraftVariants(); renderAdmin(); showToast("تمت إضافة الوجبة — اضغط حفظ ونشر");
     };
+
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
 
@@ -496,14 +582,27 @@
       const c = state.categories.find(x => x.id === id); if (!c) return;
       openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }], vals => { c.name = vals.name.trim() || c.name; c.comingSoon = !c.comingSoon; renderAdmin(); });
     };
+
     window.editItem = (id) => {
       const it = state.items.find(x => x.id === id); if (!it) return;
-      openEditModal("تعديل الوجبة", [
+      const varText = normalizeVariants(it.variants).map(v => `${v.label}:${v.price}`).join(", ");
+      openEditModal("تعديل الوجبة والأحجام", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر", type: "number", value: it.price },
+        { id: "price", label: "السعر الأساسي", type: "number", value: it.price },
+        { id: "variants", label: "الأحجام (مثال: صغير:7000, وسط:10000, كبير:13000, عائلي:17000)", value: varText },
         { id: "desc", label: "الوصف", value: it.desc || "" }
-      ], vals => { it.name = vals.name.trim() || it.name; it.price = Number(vals.price || it.price); it.desc = vals.desc.trim(); renderAdmin(); });
+      ], vals => {
+        it.name = vals.name.trim() || it.name;
+        it.price = Number(vals.price ?? it.price);
+        it.variants = String(vals.variants || "").split(",").map(part => {
+          const [label, price] = part.split(":");
+          return { label: (label || "").trim(), price: Number((price || "").trim() || 0) };
+        }).filter(v => v.label);
+        it.desc = vals.desc.trim();
+        renderAdmin();
+      });
     };
+
     function openEditModal(title, fields, onSave) {
       $("editTitle").textContent = title;
       $("editFields").innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${f.label}<input id="ef_${f.id}" type="${f.type || "text"}" value="${String(f.value ?? "").replace(/"/g, "&quot;")}" style="margin-top:4px"></label>`).join("");
@@ -513,9 +612,14 @@
     window.closeEditModal = () => $("editModal").classList.remove("open");
 
     function renderAdmin() {
+      const catNames = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
       $("itemCat").innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
-      $("adminItems").innerHTML = state.items.map(i => `<div class="row"><span><strong>${i.name}</strong> — ${fmt(i.price)} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`).join("");
+      $("adminItems").innerHTML = state.items.map(i => {
+        const vars = normalizeVariants(i.variants);
+        const varSummary = vars.length ? ` [${vars.map(v => `${v.label} ${fmt(v.price)}`).join(" | ")}]` : "";
+        return `<div class="row"><span><strong>${i.name}</strong> (${catNames[i.categoryId] || "قسم"}) — ${fmt(i.price)}${varSummary} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`;
+      }).join("");
       applyLockUi();
     }
 

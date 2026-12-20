@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة إدارة المنيو | AMEER RESTAURANTS</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Cairo", system-ui, sans-serif; }
+    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
@@ -18,7 +18,7 @@
     .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; margin-bottom: 14px; }
     .tab-btn { position: relative; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .badge { background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 900; }
@@ -29,9 +29,13 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .picker-row { display: flex; gap: 6px; align-items: center; }
     .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: right; }
     .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-    .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); }
+    .theme-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; text-align: right; }
+    .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .theme-swatches { display: flex; gap: 5px; align-items: center; }
+    .theme-swatches span { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.18); }
+    .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
     .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
@@ -65,38 +69,13 @@
 
     .pin-gate { min-height: 76vh; display: none; align-items: center; justify-content: center; padding: 12px; }
     .pin-gate.open { display: flex; }
-    .pin-card {
-      width: 100%; max-width: 430px;
-      background: linear-gradient(180deg, #ffffff 0%, #fcfaf7 100%);
-      border: 1px solid rgba(180,123,43,0.22);
-      border-radius: 28px; padding: 26px 22px;
-      box-shadow: 0 24px 60px rgba(18,16,14,0.12);
-      display: grid; gap: 14px; text-align: center;
-    }
-    .pin-badge {
-      width: 58px; height: 58px; margin: 0 auto; border-radius: 20px;
-      background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; font-size: 26px; font-weight: 900;
-      border: 1px solid rgba(180,123,43,0.25);
-    }
-    .pin-slug-pill {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      margin: 0 auto; padding: 4px 12px; border-radius: 999px;
-      background: var(--bg); border: 1px solid var(--border);
-      font-size: 12px; font-weight: 800; color: var(--muted);
-    }
+    .pin-card { width: 100%; max-width: 430px; background: linear-gradient(180deg, #ffffff 0%, #fcfaf7 100%); border: 1px solid rgba(180,123,43,0.22); border-radius: 28px; padding: 26px 22px; box-shadow: 0 24px 60px rgba(18,16,14,0.12); display: grid; gap: 14px; text-align: center; }
+    .pin-badge { width: 58px; height: 58px; margin: 0 auto; border-radius: 20px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; font-weight: 900; border: 1px solid rgba(180,123,43,0.25); }
+    .pin-slug-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto; padding: 4px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--muted); }
     .pin-field-wrap { position: relative; display: flex; align-items: center; }
-    .pin-input {
-      width: 100%; padding: 14px 16px 14px 52px; border-radius: 16px;
-      border: 1.5px solid rgba(23,20,18,0.14); background: #fff;
-      font-size: 16px; font-weight: 800; letter-spacing: 3px; text-align: center;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
+    .pin-input { width: 100%; padding: 14px 16px 14px 52px; border-radius: 16px; border: 1.5px solid rgba(23,20,18,0.14); background: #fff; font-size: 16px; font-weight: 800; letter-spacing: 3px; text-align: center; }
     .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-    .pin-eye {
-      position: absolute; left: 10px; background: var(--bg); border: 1px solid var(--border);
-      color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
+    .pin-eye { position: absolute; left: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -111,18 +90,7 @@
         </div>
         <div class="hint" id="pinHint" style="margin-top:0">أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.</div>
         <div class="pin-field-wrap">
-          <input
-            id="pinInput"
-            class="pin-input"
-            type="password"
-            inputmode="text"
-            autocapitalize="off"
-            autocorrect="off"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="مثال: Ameer#2026"
-            onkeydown="if(event.key==='Enter')submitPin()"
-          />
+          <input id="pinInput" class="pin-input" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="مثال: Ameer#2026" onkeydown="if(event.key==='Enter')submitPin()" />
           <button class="pin-eye" type="button" id="pinEyeBtn" onclick="togglePinVisibility()">إظهار</button>
         </div>
         <div class="actions" style="justify-content:center">
@@ -180,6 +148,7 @@
       <div class="panel">
         <div class="tabs">
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
+          <button class="tab-btn" data-tab="t-theme" onclick="switchTab('t-theme')">ثيم الموقع ✨</button>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
           <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
           <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
@@ -208,6 +177,19 @@
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
         </div>
 
+        <div class="tab-pane" id="t-theme">
+          <div class="sec-head" style="margin-bottom:6px">
+            <div>
+              <h3>ثيم الموقع الكامل (ألوان + حواف + خط الكتابة)</h3>
+              <div class="hint" style="margin-top:2px">اختيار الثيم يغيّر مظهر موقع الزبائن بالكامل مع خط عربي مناسب لكل شخصية مطعم.</div>
+            </div>
+          </div>
+          <div class="palette-grid" id="siteThemeGrid"></div>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر الثيم</button>
+          </div>
+        </div>
+
         <div class="tab-pane" id="t-info">
           <div class="form-grid">
             <input id="cfgName" placeholder="اسم المطعم">
@@ -217,6 +199,7 @@
             <input id="cfgMap" placeholder="رابط الخريطة">
             <input id="cfgCurrency" placeholder="العملة (د.ع / $)">
             <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)">
+            <input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)">
             <select id="cfgOrdering">
               <option value="true">تفعيل السلة والطلب</option>
               <option value="false">منيو عرض فقط</option>
@@ -348,6 +331,14 @@
     const ADMIN_WA = "9647800492739";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const SITE_THEMES = [
+      { id: "linen-luxury", name: "كريمي فاخر", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "22px", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },
+      { id: "obsidian-cinema", name: "داكن سينمائي", fontLabel: "خط Tajawal", font: '"Tajawal", system-ui, sans-serif', radius: "20px", colors: ["#121316", "#1c1e24", "#d4af37"] },
+      { id: "nordic-clean", name: "أبيض نقي حديث", fontLabel: "خط IBM Plex Sans Arabic", font: '"IBM Plex Sans Arabic", system-ui, sans-serif', radius: "14px", colors: ["#f7f8fa", "#ffffff", "#0f766e"] },
+      { id: "botanical-sage", name: "زمردي طبيعي", fontLabel: "خط Almarai", font: '"Almarai", system-ui, sans-serif', radius: "24px", colors: ["#eef4f1", "#ffffff", "#1b6b5a"] },
+      { id: "terracotta-sunset", name: "غروب دافئ", fontLabel: "خط Readex Pro", font: '"Readex Pro", system-ui, sans-serif', radius: "26px", colors: ["#fbf2ec", "#ffffff", "#c45c3e"] }
+    ];
+
     const PALETTES = [
       { id: "royal-gold", name: "ذهبي ملكي", accent: "#b47b2b" },
       { id: "copper", name: "نحاسي محروق", accent: "#a8532a" },
@@ -377,18 +368,18 @@
     const DEFAULT_DATA = {
       restaurant: {
         name: "مطاعم أمير", subtitle: "تجربة مذاق عصرية", phone: "07800492739", whatsapp: "9647800492739",
-        mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59",
-        paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
+        mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59", deliveryFee: 0,
+        siteTheme: "linen-luxury", paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
         autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none"
       },
       categories: [
-        { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false },
-        { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false }
+        { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false, hotBadge: false },
+        { id: "burgers", name: "البركر", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80", comingSoon: false, hotBadge: false }
       ],
       items: [
-        { id: 1, categoryId: "appetizers", name: "حمص بطحينة", desc: "حمص ناعم مع زيت الزيتون", price: 3000, tag: "الأكثر طلباً", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=500&q=80", available: true, variants: [] }
+        { id: 1, categoryId: "appetizers", name: "حمص بطحينة", desc: "حمص ناعم مع زيت الزيتون", price: 3000, tag: "الأكثر طلباً", hotPin: false, image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=500&q=80", available: true, variants: [] }
       ]
     };
 
@@ -414,52 +405,31 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     };
 
-    function clearLoginFields() {
-      if ($("email")) $("email").value = "";
-      if ($("password")) $("password").value = "";
-      setAuthStatus("");
+    function applyAdminSiteTheme() {
+      const id = state.restaurant.siteTheme || "linen-luxury";
+      const th = SITE_THEMES.find(x => x.id === id) || SITE_THEMES[0];
+      document.documentElement.style.setProperty("--font", th.font);
+      document.documentElement.style.setProperty("--radius", th.radius);
     }
+
+    function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
     function showPinGate(mode, message = "") {
       pinMode = mode;
-      $("authBox").style.display = "none";
-      $("adminApp").style.display = "none";
-      $("pinBox").classList.add("open");
-      $("pinInput").type = "password";
-      $("pinInput").value = "";
+      $("authBox").style.display = "none"; $("adminApp").style.display = "none"; $("pinBox").classList.add("open");
+      $("pinInput").type = "password"; $("pinInput").value = "";
       if ($("pinEyeBtn")) $("pinEyeBtn").textContent = "إظهار";
-      setText("pinSlugPill", `slug: ${getSlug()}`);
-      setText("pinStatus", message);
-      setText("pinHint", mode === "setup"
-        ? "أول مرة لهذا المطعم: أنشئ رمز PIN خاصاً به فقط (4+ حروف وأرقام) للانتقال إلى تسجيل الدخول."
-        : "أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.");
+      setText("pinSlugPill", `slug: ${getSlug()}`); setText("pinStatus", message);
+      setText("pinHint", mode === "setup" ? "أول مرة لهذا المطعم: أنشئ رمز PIN خاصاً به فقط (4+ حروف وأرقام) للانتقال إلى تسجيل الدخول." : "أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.");
       setText("pinSubmitBtn", mode === "setup" ? "حفظ PIN والمتابعة" : "متابعة");
       setTimeout(() => $("pinInput")?.focus(), 80);
     }
-
-    function showAuthGate(message = "") {
-      clearLoginFields();
-      $("pinBox").classList.remove("open");
-      $("adminApp").style.display = "none";
-      $("authBox").style.display = "block";
-      setAuthStatus(message);
-      setTimeout(() => $("email")?.focus(), 80);
-    }
-
-    function showAdminGate() {
-      clearLoginFields();
-      $("pinBox").classList.remove("open");
-      $("authBox").style.display = "none";
-      $("adminApp").style.display = "block";
-    }
+    function showAuthGate(message = "") { clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
+    function showAdminGate() { clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
 
     window.togglePinVisibility = () => {
-      const inp = $("pinInput");
-      const btn = $("pinEyeBtn");
-      if (!inp || !btn) return;
-      const show = inp.type === "password";
-      inp.type = show ? "text" : "password";
-      btn.textContent = show ? "إخفاء" : "إظهار";
+      const inp = $("pinInput"), btn = $("pinEyeBtn"); if (!inp || !btn) return;
+      const show = inp.type === "password"; inp.type = show ? "text" : "password"; btn.textContent = show ? "إخفاء" : "إظهار";
     };
 
     async function hashPin(pin, restaurantId) {
@@ -470,23 +440,15 @@
 
     async function fetchRestaurantRecord() {
       const slug = getSlug();
-      const { data, error } = await supabase
-        .from("restaurants")
-        .select("id, slug, name, owner_id, admin_pin_hash")
-        .eq("slug", slug)
-        .maybeSingle();
+      const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id, admin_pin_hash").eq("slug", slug).maybeSingle();
       if (error || !data) return null;
-      currentRestaurant = data;
-      currentRestaurantId = data.id;
+      currentRestaurant = data; currentRestaurantId = data.id;
       if ($("rSlug")) $("rSlug").value = data.slug;
       return data;
     }
 
     window.onSlugChanged = async () => {
-      const slug = getSlug();
-      pinPassedForSlug = null;
-      authPassedForSlug = null;
-      syncCustomerLink();
+      pinPassedForSlug = null; authPassedForSlug = null; syncCustomerLink();
       const rest = await fetchRestaurantRecord();
       showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
     };
@@ -496,17 +458,12 @@
       if (raw.length < 4) { setText("pinStatus", "الرمز يجب أن يكون 4 أحرف/أرقام على الأقل."); return; }
       const rest = await fetchRestaurantRecord();
       if (!rest) { setText("pinStatus", "تعذر العثور على المطعم."); return; }
-
       const digest = await hashPin(raw, rest.id);
       if (pinMode === "setup") {
         const { error } = await supabase.from("restaurants").update({ admin_pin_hash: digest }).eq("id", rest.id);
         if (error) { setText("pinStatus", "خطأ الحفظ: " + error.message); return; }
         rest.admin_pin_hash = digest;
-      } else if (digest !== rest.admin_pin_hash) {
-        setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم.");
-        return;
-      }
-
+      } else if (digest !== rest.admin_pin_hash) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
       sessionStorage.setItem(pinSessionKey(rest.slug), "1");
       pinPassedForSlug = rest.slug;
       showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور");
@@ -514,32 +471,24 @@
     };
 
     window.lockPinPanel = () => {
-      const slug = getSlug();
-      sessionStorage.removeItem(pinSessionKey(slug));
-      pinPassedForSlug = null;
-      authPassedForSlug = null;
+      const slug = getSlug(); sessionStorage.removeItem(pinSessionKey(slug)); pinPassedForSlug = null; authPassedForSlug = null;
       showPinGate(currentRestaurant && !currentRestaurant.admin_pin_hash ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
     };
 
     window.openPinSetupModal = () => {
-      const rest = currentRestaurant;
-      if (!rest) return;
+      const rest = currentRestaurant; if (!rest) return;
       openEditModal(`تغيير رمز PIN الخاص بـ (${rest.slug})`, [
         { id: "curPin", label: "الرمز الحالي للمطعم", type: "password", value: "" },
         { id: "newPin", label: "الرمز الجديد (4+ حروف وأرقام)", type: "text", value: "" }
       ], async (vals) => {
         const curHash = await hashPin((vals.curPin || "").trim(), rest.id);
-        if (rest.admin_pin_hash && curHash !== rest.admin_pin_hash) {
-          showToast("الرمز الحالي غير صحيح");
-          return;
-        }
+        if (rest.admin_pin_hash && curHash !== rest.admin_pin_hash) { showToast("الرمز الحالي غير صحيح"); return; }
         const nextPin = (vals.newPin || "").trim();
         if (nextPin.length < 4) { showToast("الرمز الجديد قصير"); return; }
         const nextHash = await hashPin(nextPin, rest.id);
         const { error } = await supabase.from("restaurants").update({ admin_pin_hash: nextHash }).eq("id", rest.id);
         if (error) { showToast("خطأ الحفظ: " + error.message); return; }
-        rest.admin_pin_hash = nextHash;
-        showToast("تم تحديث رمز PIN الخاص بالمطعم");
+        rest.admin_pin_hash = nextHash; showToast("تم تحديث رمز PIN الخاص بالمطعم");
       });
     };
 
@@ -550,58 +499,44 @@
       if (digits.startsWith("07")) return "964" + digits.slice(1);
       return digits;
     }
-
     function formatOrderNumber(order, indexFromOldest) {
       const code = String(order?.order_code || "").trim();
-      if (/^\d{1,4}$/.test(code)) return `طلب رقم ${code}`;
-      return `طلب رقم ${indexFromOldest}`;
+      return /^\d{1,4}$/.test(code) ? `طلب رقم ${code}` : `طلب رقم ${indexFromOldest}`;
     }
-
     function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓" : "تفعيل صوت الإشعارات"; }
-
     function ensureAudioContext() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-
     function playAlertSound() {
       if (!soundEnabled) return;
       try {
         const ctx = ensureAudioContext(); if (!ctx) return;
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = "triangle"; osc.frequency.setValueAtTime(780, ctx.currentTime); osc.frequency.setValueAtTime(1040, ctx.currentTime + 0.14);
         gain.gain.setValueAtTime(0.18, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
         osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.46);
       } catch {}
     }
-
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; syncSoundUi(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
-
     window.enableSoundAndPush = async () => {
       soundEnabled = true; localStorage.setItem(soundStorageKey(), "1");
       ensureAudioContext(); syncSoundUi(); playAlertSound();
       if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
       showToast("تم تفعيل صوت الإشعارات وحفظه تلقائياً");
     };
-
     function applyLockUi() {
       if ($("publishBtn")) $("publishBtn").disabled = !isSubActive;
       document.querySelectorAll("[data-lock='1']").forEach(el => { el.disabled = !isSubActive; });
     }
-
     function setSub(msg, mode = "ok") {
       const el = $("subBanner"); if (!el) return;
       el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : "");
       el.textContent = msg;
     }
-
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
-
     function parseSizesText(raw) {
       return String(raw || "").split(/[،,\n]+/).map(part => {
         const cleaned = part.trim(); if (!cleaned) return null;
@@ -610,7 +545,6 @@
         return { label: cleaned, price: 0 };
       }).filter(Boolean);
     }
-
     function normalizeVariants(v) {
       if (!Array.isArray(v)) return [];
       return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label);
@@ -619,21 +553,10 @@
     async function resolveRestaurantAndSubscription() {
       restoreSoundPreference(); syncCustomerLink();
       const rest = await fetchRestaurantRecord();
-      if (!rest) {
-        currentRestaurantId = null; isSubActive = false; applyLockUi();
-        setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn");
-        return null;
-      }
-
-      const { data: sub, error: sErr } = await supabase
-        .from("subscriptions")
-        .select("plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method")
-        .eq("restaurant_id", rest.id).maybeSingle();
-
-      if (sErr || !sub) {
-        isSubActive = false;
-        setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, "warn");
-      } else {
+      if (!rest) { currentRestaurantId = null; isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
+      const { data: sub, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method").eq("restaurant_id", rest.id).maybeSingle();
+      if (sErr || !sub) { isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, "warn"); }
+      else {
         const isTrial = sub.plan_type === "trial";
         const targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         const daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0;
@@ -641,24 +564,15 @@
         isSubActive = statusOk && daysLeft > 0;
         const payText = sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع";
         const dayWord = daysLeft === 1 ? "يوم" : "أيام";
-        if (!isSubActive) {
-          setSub(`المطعم: ${rest.name} — انتهت الفترة التجريبية (7 أيام) أو الاشتراك موقوف (${payText}). النشر متوقف حتى التجديد.`, "warn");
-        } else if (daysLeft <= 7) {
-          setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type} | ${payText}).`, "soon");
-        } else {
-          setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok");
-        }
+        if (!isSubActive) setSub(`المطعم: ${rest.name} — انتهت الفترة التجريبية (7 أيام) أو الاشتراك موقوف (${payText}). النشر متوقف حتى التجديد.`, "warn");
+        else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type} | ${payText}).`, "soon");
+        else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok");
       }
       applyLockUi();
       return rest;
     }
 
-    function setRealtimePill(connected) {
-      const el = $("realtimeStatus"); if (!el) return;
-      el.textContent = connected ? "متصل لحظياً" : "غير متصل";
-      el.classList.toggle("off", !connected);
-    }
-
+    function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
     function subscribeOrdersRealtime(restaurantId) {
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
       setRealtimePill(false);
@@ -670,9 +584,7 @@
             playAlertSound();
             const custName = payload.new.customer_name || "زبون";
             showToast(`🔔 طلب جديد من ${custName}`);
-            if ("Notification" in window && Notification.permission === "granted") {
-              new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(payload.new.total)}` });
-            }
+            if ("Notification" in window && Notification.permission === "granted") new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(payload.new.total)}` });
           }
         })
         .subscribe((status) => setRealtimePill(status === "SUBSCRIBED"));
@@ -686,12 +598,7 @@
       knownOrderIds = new Set(orders.map(o => o.id));
       updateOrdersBadge(); renderOrders();
     };
-
-    function updateOrdersBadge() {
-      const pendingCount = orders.filter(o => o.status === "pending").length;
-      const badge = $("ordersBadge"); if (!badge) return;
-      badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none";
-    }
+    function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
     window.renderOrders = () => {
       const filter = $("orderFilter")?.value || "all";
@@ -699,32 +606,13 @@
       const indexed = orders.map((o, i) => ({ order: o, seq: totalCount - i }));
       const list = filter === "all" ? indexed : indexed.filter(x => x.order.status === filter);
       if (!list.length) { $("ordersList").innerHTML = `<div class="hint">لا توجد طلبات مطابقة للفلتر.</div>`; return; }
-
       $("ordersList").innerHTML = list.map(({ order: o, seq }) => {
         const items = Array.isArray(o.items) ? o.items : [];
-        const itemsHtml = items.map((it, idx) =>
-          `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)">
-            <span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span>
-            <span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span>
-          </div>`
-        ).join("");
+        const itemsHtml = items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span><span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span></div>`).join("");
         const created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "";
         const st = o.status || "pending";
         const orderTitle = formatOrderNumber(o, seq);
-        return `
-          <div class="order-card ${st}">
-            <div class="order-top">
-              <div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div>
-              <strong style="color:var(--accent)">${fmt(o.total)}</strong>
-            </div>
-            <div class="order-items">${itemsHtml || "بدون أصناف"}</div>
-            <div class="actions">
-              <button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button>
-              <button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>
-              ${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled')">إلغاء</button>` : ""}
-              <button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button>
-            </div>
-          </div>`;
+        return `<div class="order-card ${st}"><div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div><div class="order-items">${itemsHtml || "بدون أصناف"}</div><div class="actions"><button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button><button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled')">إلغاء</button>` : ""}<button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`;
       }).join("");
     };
 
@@ -732,10 +620,7 @@
       const idx = orders.findIndex(x => String(x.id) === String(orderId));
       const o = orders[idx]; if (!o) return;
       const orderTitle = formatOrderNumber(o, orders.length - idx);
-      openEditModal(`تأكيد ${orderTitle}`, [
-        { id: "eta", label: "الوقت المتوقع للتوصيل (بالدقائق)", type: "number", value: o.eta_minutes || 30 },
-        { id: "extra", label: "ملاحظة إضافية للزبون (اختياري)", value: "" }
-      ], async (vals) => {
+      openEditModal(`تأكيد ${orderTitle}`, [{ id: "eta", label: "الوقت المتوقع للتوصيل (بالدقائق)", type: "number", value: o.eta_minutes || 30 }, { id: "extra", label: "ملاحظة إضافية للزبون (اختياري)", value: "" }], async (vals) => {
         const eta = Math.max(5, Number(vals.eta || 30));
         const { error } = await supabase.from("restaurant_orders").update({ status: "confirmed", eta_minutes: eta, confirmed_at: new Date().toISOString() }).eq("id", o.id);
         if (error) { showToast("خطأ التحديث: " + error.message); return; }
@@ -757,12 +642,7 @@
       const catsForPicker = availCats.length ? availCats : state.categories;
       let selectedCatId = catsForPicker[0]?.id || "";
       $("editTitle").textContent = `تعديل ${orderTitle}`;
-      $("editFields").innerHTML = `
-        <div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">الأصناف الحالية في الطلب</div><div id="orderEditorItems"></div></div>
-        <div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">إضافة وجبة من أقسام المنيو</div>
-          <div class="form-grid" style="margin-top:0"><select id="pickerCat"></select><select id="pickerItem"></select><select id="pickerVariant" style="display:none"></select><button type="button" class="btn accent" id="pickerAddBtn">+ إضافة للطلب</button></div>
-        </div>
-        <label style="font-size:12px;font-weight:700">ملاحظات<input id="ef_notes" type="text" value="${escapeHtml(o.notes || "")}" style="margin-top:4px"></label>`;
+      $("editFields").innerHTML = `<div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">الأصناف الحالية في الطلب</div><div id="orderEditorItems"></div></div><div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">إضافة وجبة من أقسام المنيو</div><div class="form-grid" style="margin-top:0"><select id="pickerCat"></select><select id="pickerItem"></select><select id="pickerVariant" style="display:none"></select><button type="button" class="btn accent" id="pickerAddBtn">+ إضافة للطلب</button></div></div><label style="font-size:12px;font-weight:700">ملاحظات<input id="ef_notes" type="text" value="${escapeHtml(o.notes || "")}" style="margin-top:4px"></label>`;
       const renderEditorItems = () => {
         const box = $("orderEditorItems");
         if (!draftItems.length) { box.innerHTML = `<div class="hint">لا توجد أصناف في الطلب.</div>`; return; }
@@ -827,35 +707,22 @@
       const loginBtn = $("loginBtn"); if (loginBtn) loginBtn.disabled = true;
       setAuthStatus("جاري التحقق...");
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: ($("email")?.value || "").trim(),
-          password: $("password")?.value || ""
-        });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" });
         if (error) { setAuthStatus(error.message); return; }
-        currentUserId = data.user?.id || null;
-        authPassedForSlug = getSlug();
-        showAdminGate();
-        await loadFromCloud();
+        currentUserId = data.user?.id || null; authPassedForSlug = getSlug();
+        showAdminGate(); await loadFromCloud();
       } finally { if (loginBtn) loginBtn.disabled = false; }
     };
 
     window.logout = async () => {
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
-      setRealtimePill(false);
-      sessionStorage.removeItem(pinSessionKey(getSlug()));
-      pinPassedForSlug = null; authPassedForSlug = null;
-      await supabase.auth.signOut();
-      currentUserId = null; currentRestaurantId = null; currentRestaurant = null;
-      clearLoginFields();
-      const rest = await fetchRestaurantRecord();
-      showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
+      setRealtimePill(false); sessionStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; authPassedForSlug = null;
+      await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields();
+      const rest = await fetchRestaurantRecord(); showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
     };
 
     window.loadFromCloud = async () => {
-      if (authPassedForSlug !== getSlug()) {
-        showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة.");
-        return;
-      }
+      if (authPassedForSlug !== getSlug()) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
       setStatus("جاري التحميل...");
       try {
@@ -868,7 +735,7 @@
           state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
           setStatus("تم تحميل البيانات من السحابة");
         } else setStatus("لا يوجد منيو منشور بعد");
-        fillConfigForm(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
+        applyAdminSiteTheme(); fillConfigForm(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
@@ -894,7 +761,8 @@
       const r = state.restaurant;
       $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || "";
       $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع";
-      $("cfgHours").value = r.hours || ""; $("cfgOrdering").value = String(r.orderingEnabled !== false);
+      $("cfgHours").value = r.hours || ""; $("cfgDeliveryFee").value = Number(r.deliveryFee || 0);
+      $("cfgOrdering").value = String(r.orderingEnabled !== false);
       $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
       const hotCatSel = $("cfgAutoHotCat");
       if (hotCatSel) {
@@ -915,6 +783,7 @@
         mapUrl: $("cfgMap").value.trim(),
         currency: $("cfgCurrency").value.trim() || "د.ع",
         hours: $("cfgHours").value.trim(),
+        deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)),
         orderingEnabled: $("cfgOrdering").value === "true",
         autoHotEnabled: $("cfgAutoHot")?.value !== "false",
         autoHotCategoryId: $("cfgAutoHotCat")?.value || "",
@@ -924,9 +793,36 @@
         heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
         logoImage: $("cfgLogo").value.trim(),
         accent: $("cfgColor").value || state.restaurant.accent,
+        siteTheme: state.restaurant.siteTheme || "linen-luxury",
         seasonalTheme: state.restaurant.seasonalTheme || "none"
       };
       await publishToCloud();
+    };
+
+    function renderSiteThemes() {
+      const grid = $("siteThemeGrid"); if (!grid) return;
+      const cur = state.restaurant.siteTheme || "linen-luxury";
+      grid.innerHTML = SITE_THEMES.map(t => `
+        <button type="button" data-lock="1" class="theme-card ${cur === t.id ? "active" : ""}" onclick="selectSiteTheme('${t.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="font-size:13.5px">${t.name}</strong>
+            <div class="theme-swatches">${t.colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>
+          </div>
+          <span class="hint" style="margin-top:0;font-family:${t.font}">${t.fontLabel} · حواف ${t.radius}</span>
+        </button>
+      `).join("");
+      applyLockUi();
+    }
+    window.selectSiteTheme = (id) => {
+      const th = SITE_THEMES.find(x => x.id === id); if (!th) return;
+      state.restaurant.siteTheme = th.id;
+      state.restaurant.accent = th.colors[2];
+      if (id === "obsidian-cinema") state.restaurant.paletteId = "matte";
+      else if (id === "botanical-sage") state.restaurant.paletteId = "emerald";
+      else if (id === "terracotta-sunset") state.restaurant.paletteId = "terracotta";
+      else state.restaurant.paletteId = "royal-gold";
+      if ($("cfgColor")) $("cfgColor").value = th.colors[2];
+      applyAdminSiteTheme(); renderSiteThemes(); renderPalettes(); publishToCloud();
     };
 
     function renderPalettes() { $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join(""); applyLockUi(); }
@@ -939,12 +835,7 @@
       grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><span>${t.badge}</span><span>${t.name}</span></button>`).join("");
       applyLockUi();
     }
-    window.selectSeasonalTheme = (id) => {
-      if (!SEASONAL_THEMES.some(t => t.id === id)) return;
-      state.restaurant.seasonalTheme = id;
-      renderSeasonalThemes();
-      publishToCloud();
-    };
+    window.selectSeasonalTheme = (id) => { if (!SEASONAL_THEMES.some(t => t.id === id)) return; state.restaurant.seasonalTheme = id; renderSeasonalThemes(); publishToCloud(); };
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
@@ -971,17 +862,19 @@
       reader.readAsDataURL(file);
     };
 
-    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; state.categories.push({ id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true" }); $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
+    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; state.categories.push({ id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true", hotBadge: false }); $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
+    window.toggleCatHot = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; c.hotBadge = !c.hotBadge; renderAdmin(); };
     window.deleteCategory = (id) => { state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
     window.adjustPrices = (pct) => { state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))), variants: normalizeVariants(i.variants).map(v => ({ ...v, price: Math.max(0, Math.round(v.price * (1 + pct / 100))) })) })); renderAdmin(); };
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
       const variants = parseSizesText($("itemSizes").value), rawPrice = Number($("itemPrice").value || 0);
-      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: rawPrice || (variants[0]?.price ?? 0), variants, tag: $("itemTag").value, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
+      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: rawPrice || (variants[0]?.price ?? 0), variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
       $("itemName").value = ""; $("itemPrice").value = ""; $("itemSizes").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; renderAdmin();
     };
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
+    window.toggleHotPin = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.hotPin = !it.hotPin; renderAdmin(); showToast(it.hotPin ? "تم تثبيت HOT 🔥" : "تم إلغاء تثبيت HOT"); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
     window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }], vals => { c.name = vals.name.trim() || c.name; c.comingSoon = !c.comingSoon; renderAdmin(); }); };
     window.editItem = (id) => {
@@ -1008,11 +901,11 @@
         hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join("");
         hotCatSel.value = cur;
       }
-      $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
+      $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"} ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => {
         const vars = normalizeVariants(i.variants);
         const varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : ` — ${fmt(i.price)}`;
-        return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`;
+        return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`;
       }).join("");
       applyLockUi();
     }
@@ -1024,6 +917,7 @@
 
     restoreSoundPreference();
     syncCustomerLink();
+    renderSiteThemes();
     const rest = await fetchRestaurantRecord();
     showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
   </script>

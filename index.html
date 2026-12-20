@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>اسم المطعم | منيو إلكتروني</title>
   <style>
     :root {
@@ -239,7 +242,6 @@
       align-items: center;
     }
 
-    /* فوتر الهوية المطابق للصورة */
     .brand-footer {
       margin: 28px auto 16px;
       padding: 16px 20px;
@@ -372,7 +374,6 @@
     <div class="cats-grid" id="catsGrid"></div>
     <div class="items-list" id="itemsList" style="display:none"></div>
 
-    <!-- الهوية بالأسفل فقط نفس الصورة -->
     <footer class="brand-footer">
       <div class="brand-right">
         <div class="brand-mark">A</div>
@@ -396,7 +397,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "ameer_restaurants_turnkey_v2";
+    // غيّر هذا الرقم بأي تعديل تريد فرضه على كل الأجهزة عند التحديث
+    const BUILD_VERSION = "2026.12.20.1";
+    const STORAGE_KEY = "ameer_restaurants_turnkey_" + BUILD_VERSION;
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
     const DEFAULT_DATA = {
@@ -419,6 +422,22 @@
         { id: 2, categoryId: "pizza", name: "بيتزا وسط", desc: "موزاريلا، صلصة طماطم", price: 10000, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80", available: true }
       ]
     };
+
+    // كسر كاش الرابط تلقائياً مرة واحدة لكل إصدار بدون حلقة إعادة تحميل
+    (function forceFreshUrl() {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("v") !== BUILD_VERSION) {
+        url.searchParams.set("v", BUILD_VERSION);
+        window.location.replace(url.toString());
+      }
+    })();
+
+    function withV(url) {
+      if (!url) return FALLBACK_IMG;
+      if (!url.startsWith("http")) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}v=${encodeURIComponent(BUILD_VERSION)}`;
+    }
 
     function loadData() {
       try {
@@ -458,14 +477,14 @@
       document.title = `${r.name} | منيو إلكتروني`;
       document.getElementById("rName").textContent = r.name || "اسم المطعم";
       document.getElementById("rSub").textContent = r.subtitle || "";
-      document.getElementById("heroImg").src = r.heroImage || FALLBACK_IMG;
+      document.getElementById("heroImg").src = withV(r.heroImage);
       document.getElementById("callLink").href = `tel:${r.phone || ""}`;
       document.getElementById("waLink").href = `https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}`;
       document.getElementById("mapLink").href = r.mapUrl || "https://maps.google.com";
 
       const logoBox = document.getElementById("logoBox");
       if (r.logoImage) {
-        logoBox.innerHTML = `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">`;
+        logoBox.innerHTML = `<img src="${withV(r.logoImage)}" alt="شعار" onerror="this.parentElement.textContent='م'">`;
       } else {
         logoBox.textContent = (r.name || "م").trim().slice(0, 1);
       }
@@ -505,7 +524,7 @@
       grid.style.display = "grid";
       grid.innerHTML = state.categories.map(c => `
         <div class="cat-card" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})">
-          <img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'">
+          <img src="${withV(c.image)}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'">
           <div class="cat-title">
             <span>${c.name}</span>
             ${c.comingSoon ? `<span class="soon-tag">قريباً</span>` : ""}
@@ -530,7 +549,7 @@
       const rows = state.items.filter(i => i.categoryId === catId);
       list.innerHTML = rows.length ? rows.map(item => `
         <div class="item-card">
-          <img src="${item.image || FALLBACK_IMG}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
+          <img src="${withV(item.image)}" alt="${item.name}" onerror="this.src='${FALLBACK_IMG}'">
           <div class="item-body">
             <div class="item-title">${item.name} ${!item.available ? "<small style='color:#b91c1c'>(نفد)</small>" : ""}</div>
             <div class="item-desc">${item.desc || ""}</div>

@@ -25,11 +25,12 @@
     .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 5; display: flex; justify-content: flex-start; gap: 8px; }
     .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.62); backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
     .wrap { max-width: 780px; margin: 0 auto; padding: 0 16px; }
-    .brand-head { margin-top: -58px; position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
+    .brand-head { margin-top: -54px; position: relative; z-index: 4; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
     .logo-ring { width: 78px; height: 78px; border-radius: 24px; background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: var(--accent); }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-meta h1 { font-size: 23px; font-weight: 900; letter-spacing: -0.02em; }
-    .brand-meta p { font-size: 13px; color: var(--muted); }
+    .brand-meta { flex: 1; min-width: 0; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 16px; border: 1px solid var(--border); }
+    .brand-meta h1 { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
+    .brand-meta p { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
     .status-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
     .notice-box { display: none; margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: rgba(185,28,28,0.08); border: 1px solid rgba(185,28,28,0.28); color: var(--danger); font-size: 13.5px; font-weight: 800; }
     .notice-box.show { display: block; }
@@ -39,8 +40,12 @@
     .social-chip { text-decoration: none; font-size: 11.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--border); padding: 3px 10px; border-radius: 999px; display: none; }
     .social-chip.show { display: inline-block; }
     .search-wrap { margin-top: 14px; position: relative; }
-    input, textarea { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 13px; outline: none; }
     input:focus, textarea:focus { border-color: var(--accent); }
+    .delivery-box { margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); }
+    .delivery-title { font-size: 12.5px; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
+    .delivery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .delivery-grid .full { grid-column: 1 / -1; }
     .suggestion-bar { display: none; margin-top: 8px; padding: 9px 12px; border-radius: 14px; background: var(--accent-soft); color: var(--ink); font-size: 12.5px; font-weight: 700; justify-content: space-between; align-items: center; gap: 8px; }
     .suggestion-bar.show { display: flex; }
     .chip-strip { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none; }
@@ -202,13 +207,21 @@
         <button type="button" class="mode-pill" data-mode="استلام" onclick="setOrderMode('استلام')">استلام</button>
         <button type="button" class="mode-pill" data-mode="طاولة" onclick="setOrderMode('طاولة')">طاولة</button>
       </div>
+
+      <div class="delivery-box" id="deliveryBox">
+        <div class="delivery-title">بيانات التوصيل</div>
+        <div class="delivery-grid">
+          <input id="custName" type="text" placeholder="الاسم" />
+          <input id="custPhone" type="tel" placeholder="رقم الهاتف" />
+          <input class="full" id="custAddress" type="text" placeholder="العنوان (المنطقة / أقرب نقطة دالة)" />
+          <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
+        </div>
+      </div>
+
       <div id="cartItemsList"></div>
       <div class="upsell-box" id="upsellBox" style="display:none">
         <span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span>
         <button class="btn accent" onclick="addUpsell()">+ إضافة</button>
-      </div>
-      <div style="margin-top:10px">
-        <textarea id="orderNote" rows="2" placeholder="ملاحظات (رقم الطاولة، العنوان، إضافات...)"></textarea>
       </div>
       <div class="actions" style="margin-top:12px">
         <button class="btn accent" style="flex:1" onclick="sendWhatsApp()">إرسال / تحديث الطلب عبر واتساب</button>
@@ -398,11 +411,15 @@
     }
     window.closeConfirmModal = (ok) => { $("confirmModal").classList.remove("open"); if (confirmResolver) { confirmResolver(ok); confirmResolver = null; } };
 
-    window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); };
+    window.setOrderMode = (m) => {
+      orderMode = m;
+      document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+      $("deliveryBox").style.display = m === "توصيل" ? "block" : "none";
+    };
     window.addToCart = (id) => { if (!menuActive) return; cart[id] = (cart[id] || 0) + 1; updateCart(); showToast("أُضيفت إلى سلتك"); };
     window.changeQty = (id, d) => { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; updateCart(); renderCartModal(); };
     window.clearCart = async () => { if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return; Object.keys(cart).forEach(k => delete cart[k]); updateCart(); renderCartModal(); showToast("تم تفريغ السلة"); };
-    window.openCartModal = () => { if (!menuActive) return; renderCartModal(); $("cartModal").classList.add("open"); };
+    window.openCartModal = () => { if (!menuActive) return; $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none"; renderCartModal(); $("cartModal").classList.add("open"); };
     window.closeCartModal = () => { $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available && !cart[i.id]) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
 
@@ -438,8 +455,14 @@
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
       let total = 0;
       const lines = entries.map(([id, qty]) => { const item = state.items.find(i => i.id === Number(id)); total += Number(item.price) * qty; return `• ${item.name} × ${qty} = ${fmt(item.price * qty)}`; });
-      const note = $("orderNote").value.trim();
-      const msg = `طلب (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${note ? `\nملاحظات: ${note}` : ""}`;
+      const custName = ($("custName")?.value || "").trim();
+      const custPhone = ($("custPhone")?.value || "").trim();
+      const custAddress = ($("custAddress")?.value || "").trim();
+      const note = ($("orderNote")?.value || "").trim();
+      const deliveryLines = orderMode === "توصيل"
+        ? [custName && `الاسم: ${custName}`, custPhone && `الهاتف: ${custPhone}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n")
+        : "";
+      const msg = `طلب (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}`;
       window.open(`https://wa.me/${(state.restaurant.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
     };
 

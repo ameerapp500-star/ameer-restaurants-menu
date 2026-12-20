@@ -16,50 +16,28 @@
       --accent: #b47b2b;
       --accent-soft: #f5e7cf;
       --dark: #191411;
-      --border: rgba(31, 25, 22, 0.12);
+      --border: rgba(31, 25, 22, 0.14);
       --danger: #b91c1c;
-      --radius: 20px;
-      --card-shadow: 0 10px 24px rgba(25, 20, 17, 0.08);
-    }
-
-    /* قالب الليلي الملكي */
-    body[data-template="royal"] {
-      --bg: #0f0d0c;
-      --surface: #1a1614;
-      --ink: #f6f1e9;
-      --muted: #b7aa9b;
-      --dark: #090807;
-      --border: rgba(246, 241, 233, 0.12);
-      --card-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    /* قالب الحديث الخفيف */
-    body[data-template="modern"] {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --dark: #0f172a;
-      --border: rgba(15, 23, 42, 0.1);
-      --radius: 12px;
-      --card-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+      --shadow: 0 10px 24px rgba(25, 20, 17, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--ink); padding-bottom: 106px; line-height: 1.5; transition: background 0.25s, color 0.25s; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 108px; line-height: 1.5; }
 
+    /* غلاف واضح ومفصول عن البطاقة حتى ما يغطي على الاسم أو الأزرار */
     .cover {
       position: relative;
-      height: 205px;
+      height: 188px;
       background: var(--dark);
       overflow: hidden;
     }
-    .cover img { width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+    .cover img { width: 100%; height: 100%; object-fit: cover; opacity: 0.94; }
     .cover::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.15));
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.08));
     }
     .top-bar {
       position: absolute;
@@ -75,8 +53,8 @@
       height: 38px;
       padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(15, 13, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 13, 12, 0.78);
       color: #fff;
       font-size: 13px;
       font-weight: 700;
@@ -85,21 +63,22 @@
 
     .wrap { max-width: 780px; margin: 0 auto; padding: 0 14px; }
 
+    /* بطاقة هوية نظيفة بدون تغطية من الغلاف */
     .identity-card {
-      margin-top: -42px;
+      margin-top: 12px;
       position: relative;
       z-index: 4;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow);
     }
     .id-row { display: flex; align-items: center; gap: 14px; }
     .logo-frame {
       width: 68px;
       height: 68px;
-      border-radius: calc(var(--radius) - 2px);
+      border-radius: 18px;
       background: var(--accent-soft);
       border: 2px solid var(--accent);
       overflow: hidden;
@@ -108,10 +87,10 @@
       place-items: center;
       font-size: 26px;
       font-weight: 900;
-      color: #191411;
+      color: var(--ink);
     }
     .logo-frame img { width: 100%; height: 100%; object-fit: cover; }
-    .id-row h1 { font-size: 20px; font-weight: 900; }
+    .id-row h1 { font-size: 21px; font-weight: 900; color: var(--ink); }
     .id-row p { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
     .actions-strip {
@@ -124,19 +103,14 @@
       text-decoration: none;
       text-align: center;
       padding: 10px 8px;
-      border-radius: calc(var(--radius) - 8px);
+      border-radius: 12px;
       background: var(--bg);
       color: var(--ink);
       font-size: 13px;
       font-weight: 800;
       border: 1px solid var(--border);
     }
-    .social-row {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .social-row { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
     .social-chip {
       text-decoration: none;
       font-size: 12px;
@@ -153,7 +127,7 @@
     input, select, textarea {
       width: 100%;
       padding: 11px 12px;
-      border-radius: calc(var(--radius) - 8px);
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
@@ -208,40 +182,39 @@
       color: #fff;
       border: 0;
       padding: 9px 13px;
-      border-radius: calc(var(--radius) - 9px);
+      border-radius: 11px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    body[data-template="royal"] .btn { background: #2c2420; border: 1px solid var(--border); }
-    .btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.accent { background: var(--accent); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
 
-    .cats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    body[data-template="royal"] .cats-grid { grid-template-columns: 1fr; }
+    /* 10 قوالب للأقسام */
+    .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cats-grid[data-cat-tpl="single"] { grid-template-columns: 1fr; }
+    .cats-grid[data-cat-tpl="grid3"] { grid-template-columns: repeat(3, 1fr); }
+    .cats-grid[data-cat-tpl="scroll"] { display: flex; overflow-x: auto; padding-bottom: 8px; }
+    .cats-grid[data-cat-tpl="scroll"] .cat-tile { min-width: 210px; flex-shrink: 0; }
+    .cats-grid[data-cat-tpl="list"] { grid-template-columns: 1fr; gap: 8px; }
 
     .cat-tile {
       position: relative;
-      height: 158px;
+      height: 152px;
       border-radius: var(--radius);
       overflow: hidden;
       cursor: pointer;
       background: var(--dark);
       border: 1px solid var(--border);
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow);
     }
-    body[data-template="royal"] .cat-tile { height: 132px; }
-    .cat-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .cat-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
     .cat-tile::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.12));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.14));
     }
     .cat-badge {
       position: absolute;
@@ -263,12 +236,39 @@
       right: 12px;
       z-index: 2;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
     }
 
+    .cats-grid[data-cat-tpl="double"] .cat-tile::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      z-index: 2;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: calc(var(--radius) - 6px);
+      pointer-events: none;
+    }
+    .cats-grid[data-cat-tpl="bottom"] .cat-tile { height: auto; background: var(--surface); }
+    .cats-grid[data-cat-tpl="bottom"] .cat-tile::after { display: none; }
+    .cats-grid[data-cat-tpl="bottom"] .cat-tile img { height: 120px; opacity: 1; }
+    .cats-grid[data-cat-tpl="bottom"] .cat-label { position: static; color: var(--ink); padding: 10px 12px; }
+    .cats-grid[data-cat-tpl="cinema"] .cat-tile { height: 112px; }
+    .cats-grid[data-cat-tpl="soft"] .cat-tile { border-radius: 28px; }
+    .cats-grid[data-cat-tpl="sharp"] .cat-tile { border-radius: 4px; box-shadow: none; }
+    .cats-grid[data-cat-tpl="list"] .cat-tile {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+    }
+    .cats-grid[data-cat-tpl="list"] .cat-tile::after { display: none; }
+    .cats-grid[data-cat-tpl="list"] .cat-tile img { width: 74px; height: 74px; opacity: 1; flex-shrink: 0; }
+    .cats-grid[data-cat-tpl="list"] .cat-label { position: static; color: var(--ink); padding: 0 12px; }
+    .cats-grid[data-cat-tpl="list"] .cat-badge { position: static; margin-left: 10px; }
+
+    /* الوجبات */
     .items-grid { display: grid; gap: 10px; }
-    body[data-template="modern"] .items-grid { grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
     .dish-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -277,9 +277,9 @@
       display: flex;
       gap: 12px;
       align-items: center;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow);
     }
-    .dish-card img { width: 86px; height: 86px; border-radius: calc(var(--radius) - 6px); object-fit: cover; background: var(--bg); flex-shrink: 0; }
+    .dish-card img { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: var(--bg); flex-shrink: 0; }
     .dish-info { flex: 1; }
     .dish-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
@@ -287,7 +287,7 @@
     .dish-foot { display: flex; justify-content: space-between; align-items: center; }
     .price { font-weight: 900; color: var(--accent); font-size: 14px; }
 
-    /* لوحة الإدارة المبوّبة */
+    /* لوحة الإدارة المريحة (6 خانات) */
     .panel {
       display: none;
       margin-top: 18px;
@@ -295,20 +295,36 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
-      box-shadow: var(--card-shadow);
+      box-shadow: var(--shadow);
     }
     .panel.open { display: block; }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn { padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
     .form-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin-top: 8px; }
     .picker-row { display: flex; gap: 6px; align-items: center; }
-    .presets { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-    .swatch { width: 26px; height: 26px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .palette-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: right;
+    }
+    .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .dot { width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.2); }
+
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* نافذة السلة */
@@ -343,7 +359,6 @@
       color: #fff;
       padding: 12px 16px;
       z-index: 25;
-      border-top: 1px solid var(--border);
     }
     .dock.hidden { display: none; }
     .dock-inner { max-width: 780px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
@@ -369,7 +384,7 @@
     .brand-tagline { font-size: 12px; font-weight: 600; color: #6b6761; }
   </style>
 </head>
-<body data-template="floating">
+<body>
 
   <header class="cover">
     <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" />
@@ -413,12 +428,15 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tab-id" onclick="switchTab('tab-id')">الهوية والقوالب</button>
-        <button class="tab-btn" data-tab="tab-cats" onclick="switchTab('tab-cats')">الأقسام</button>
-        <button class="tab-btn" data-tab="tab-items" onclick="switchTab('tab-items')">الوجبات</button>
+        <button class="tab-btn active" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
+        <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
+        <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
+        <button class="tab-btn" data-tab="t-tpl" onclick="switchTab('t-tpl')">قوالب الأقسام</button>
+        <button class="tab-btn" data-tab="t-cats" onclick="switchTab('t-cats')">الأقسام وترتيبها</button>
+        <button class="tab-btn" data-tab="t-items" onclick="switchTab('t-items')">الوجبات والنسخ</button>
       </div>
 
-      <div class="tab-pane active" id="tab-id">
+      <div class="tab-pane active" id="t-info">
         <div class="form-grid">
           <input id="cfgName" placeholder="اسم المطعم">
           <input id="cfgSub" placeholder="الوصف المختصر">
@@ -426,15 +444,19 @@
           <input id="cfgWa" placeholder="واتساب دولي (96477...)">
           <input id="cfgMap" placeholder="رابط الخريطة">
           <input id="cfgCurrency" placeholder="العملة (مثال: د.ع أو $)">
-          <select id="cfgTemplate">
-            <option value="floating">قالب البطاقة العائمة</option>
-            <option value="royal">قالب الليلي الملكي</option>
-            <option value="modern">قالب الحديث الخفيف</option>
-          </select>
           <select id="cfgOrdering">
             <option value="true">تفعيل السلة والطلب</option>
             <option value="false">منيو عرض فقط (بدون سلة)</option>
           </select>
+          <input id="cfgIg" placeholder="رابط إنستغرام (اختياري)">
+          <input id="cfgTt" placeholder="رابط تيك توك (اختياري)">
+          <input id="cfgFb" placeholder="رابط فيسبوك (اختياري)">
+        </div>
+        <button class="btn accent" style="margin-top:12px" onclick="saveConfig()">حفظ الهوية</button>
+      </div>
+
+      <div class="tab-pane" id="t-media">
+        <div class="form-grid">
           <div class="picker-row">
             <input id="cfgHero" placeholder="رابط أو صورة الغلاف">
             <button type="button" class="btn ghost" onclick="pickImage('hero')">المعرض</button>
@@ -443,29 +465,24 @@
             <input id="cfgLogo" placeholder="رابط أو صورة الشعار">
             <button type="button" class="btn ghost" onclick="pickImage('logo')">المعرض</button>
           </div>
-          <input id="cfgIg" placeholder="رابط إنستغرام (اختياري)">
-          <input id="cfgTt" placeholder="رابط تيك توك (اختياري)">
-          <input id="cfgFb" placeholder="رابط فيسبوك (اختياري)">
         </div>
+        <button class="btn accent" style="margin-top:12px" onclick="saveConfig()">حفظ الصور</button>
+      </div>
 
-        <div class="presets">
-          <span style="font-size:12px;color:var(--muted);font-weight:700">اللون الرئيسي:</span>
-          <input type="color" id="cfgColor" value="#b47b2b" style="width:46px;height:34px;padding:2px">
-          <button type="button" class="swatch" style="background:#b47b2b" onclick="setPresetColor('#b47b2b')"></button>
-          <button type="button" class="swatch" style="background:#a8532a" onclick="setPresetColor('#a8532a')"></button>
-          <button type="button" class="swatch" style="background:#1b6b5a" onclick="setPresetColor('#1b6b5a')"></button>
-          <button type="button" class="swatch" style="background:#8b1e3f" onclick="setPresetColor('#8b1e3f')"></button>
-        </div>
-
-        <div class="actions" style="margin-top:12px">
-          <button class="btn accent" onclick="saveConfig()">حفظ الهوية</button>
-          <button class="btn" onclick="exportJSON()">تصدير نسخة JSON</button>
-          <button class="btn" onclick="document.getElementById('importFile').click()">استعادة JSON</button>
-          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      <div class="tab-pane" id="t-colors">
+        <div class="palette-grid" id="paletteGrid"></div>
+        <div class="picker-row" style="margin-top:10px">
+          <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
+          <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
+          <button class="btn accent" onclick="saveConfig()">اعتماد اللون</button>
         </div>
       </div>
 
-      <div class="tab-pane" id="tab-cats">
+      <div class="tab-pane" id="t-tpl">
+        <div class="palette-grid" id="catTplGrid"></div>
+      </div>
+
+      <div class="tab-pane" id="t-cats">
         <div class="form-grid">
           <input id="catName" placeholder="اسم القسم (مثال: مشروبات)">
           <div class="picker-row">
@@ -481,7 +498,7 @@
         <div id="adminCats" style="margin-top:10px"></div>
       </div>
 
-      <div class="tab-pane" id="tab-items">
+      <div class="tab-pane" id="t-items">
         <div class="form-grid">
           <select id="itemCat"></select>
           <input id="itemName" placeholder="اسم الوجبة">
@@ -499,6 +516,11 @@
           <input id="itemDesc" placeholder="وصف مختصر">
           <button class="btn" onclick="addItem()">إضافة وجبة</button>
         </div>
+        <div class="actions" style="margin-top:12px">
+          <button class="btn" onclick="exportJSON()">تصدير نسخة JSON</button>
+          <button class="btn ghost" onclick="document.getElementById('importFile').click()">استعادة JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+        </div>
         <div id="adminItems" style="margin-top:10px"></div>
       </div>
     </section>
@@ -510,7 +532,7 @@
       <button class="btn ghost" id="backBtn" style="display:none" onclick="showCategories()">كل الأقسام</button>
     </div>
 
-    <div class="cats-grid" id="catsGrid"></div>
+    <div class="cats-grid" id="catsGrid" data-cat-tpl="grid2"></div>
     <div class="items-grid" id="itemsGrid" style="display:none"></div>
 
     <footer class="brand-footer">
@@ -553,9 +575,35 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "2026.12.20.4";
+    const BUILD_VERSION = "2026.12.20.5";
     const STORAGE_KEY = "ameer_restaurants_turnkey_" + BUILD_VERSION;
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
+
+    const PALETTES = [
+      { id: "royal-gold", name: "ذهبي ملكي", bg: "#f4efe8", surface: "#ffffff", ink: "#1f1916", dark: "#191411", accent: "#b47b2b" },
+      { id: "copper", name: "نحاسي محروق", bg: "#f7f1ec", surface: "#ffffff", ink: "#241712", dark: "#1d120e", accent: "#a8532a" },
+      { id: "emerald", name: "زمردي داكن", bg: "#eef4f2", surface: "#ffffff", ink: "#11241f", dark: "#0d1d19", accent: "#1b6b5a" },
+      { id: "burgundy", name: "عنّابي فاخر", bg: "#f6f0f2", surface: "#ffffff", ink: "#251118", dark: "#1c0d12", accent: "#8b1e3f" },
+      { id: "navy", name: "كحلي بحري", bg: "#eff3f8", surface: "#ffffff", ink: "#101d2c", dark: "#0b1521", accent: "#1e4e79" },
+      { id: "olive", name: "زيتوني عصري", bg: "#f3f4ee", surface: "#ffffff", ink: "#1f2416", dark: "#161a10", accent: "#5d6d36" },
+      { id: "mocha", name: "موكا كافيه", bg: "#f3ede7", surface: "#ffffff", ink: "#2b1d15", dark: "#1f140e", accent: "#6f4e37" },
+      { id: "terracotta", name: "تراكوتا دافئ", bg: "#f8f0eb", surface: "#ffffff", ink: "#29160e", dark: "#1d100a", accent: "#c45c3e" },
+      { id: "berry", name: "توتي راقي", bg: "#f5f0f4", surface: "#ffffff", ink: "#241521", dark: "#190f17", accent: "#7c3f6a" },
+      { id: "matte", name: "مات حديث", bg: "#121316", surface: "#1c1e24", ink: "#f3f4f6", dark: "#0b0c0e", accent: "#9ca3af" }
+    ];
+
+    const CAT_TEMPLATES = [
+      { id: "grid2", name: "شبكة 2 عمود" },
+      { id: "single", name: "عمود عريض" },
+      { id: "grid3", name: "شبكة 3 عمود" },
+      { id: "double", name: "إطار مزدوج فاخر" },
+      { id: "bottom", name: "بطاقة سفلية مفصولة" },
+      { id: "cinema", name: "أفقي سينمائي" },
+      { id: "soft", name: "زوايا دائرية ناعمة" },
+      { id: "sharp", name: "حواف حادة مودرن" },
+      { id: "scroll", name: "شريط تمرير أفقي" },
+      { id: "list", name: "قائمة أيقونات مختصرة" }
+    ];
 
     const DEFAULT_DATA = {
       restaurant: {
@@ -565,7 +613,8 @@
         whatsapp: "9647700000000",
         mapUrl: "https://maps.google.com",
         currency: "د.ع",
-        template: "floating",
+        paletteId: "royal-gold",
+        catTemplate: "grid2",
         accent: "#b47b2b",
         orderingEnabled: true,
         instagram: "",
@@ -605,7 +654,9 @@
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw), restaurant: { ...DEFAULT_DATA.restaurant, ...(JSON.parse(raw).restaurant || {}) } } : structuredClone(DEFAULT_DATA);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_DATA), ...parsed, restaurant: { ...DEFAULT_DATA.restaurant, ...(parsed.restaurant || {}) } };
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
@@ -618,21 +669,65 @@
 
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`; }
 
-    function applyAppearance() {
+    function applyPalette() {
       const r = state.restaurant;
-      document.body.setAttribute("data-template", r.template || "floating");
-      const color = r.accent || "#b47b2b";
-      document.documentElement.style.setProperty("--accent", color);
-      document.documentElement.style.setProperty("--accent-soft", `${color}22`);
+      const pal = PALETTES.find(p => p.id === r.paletteId) || PALETTES[0];
+      const root = document.documentElement.style;
+      root.setProperty("--bg", pal.bg);
+      root.setProperty("--surface", pal.surface);
+      root.setProperty("--ink", pal.ink);
+      root.setProperty("--dark", pal.dark);
+      root.setProperty("--accent", r.accent || pal.accent);
+      root.setProperty("--accent-soft", `${r.accent || pal.accent}22`);
+      root.setProperty("--border", pal.bg === "#121316" ? "rgba(255,255,255,0.14)" : "rgba(31,25,22,0.14)");
 
+      catsGrid.setAttribute("data-cat-tpl", r.catTemplate || "grid2");
       const enabled = r.orderingEnabled !== false;
       cartDock.classList.toggle("hidden", !enabled);
       topCartBtn.style.display = enabled ? "inline-block" : "none";
     }
 
+    function renderPalettes() {
+      paletteGrid.innerHTML = PALETTES.map(p => `
+        <button type="button" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')">
+          <span class="dot" style="background:${p.accent}"></span>
+          <span>${p.name}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectPalette(id) {
+      const p = PALETTES.find(x => x.id === id);
+      if (!p) return;
+      state.restaurant.paletteId = p.id;
+      state.restaurant.accent = p.accent;
+      cfgColor.value = p.accent;
+      saveState();
+    }
+
+    function applyCustomColor(hex) {
+      state.restaurant.accent = hex;
+      saveState();
+    }
+
+    function renderCatTemplates() {
+      catTplGrid.innerHTML = CAT_TEMPLATES.map(t => `
+        <button type="button" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')">
+          <span>${t.name}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectCatTemplate(id) {
+      state.restaurant.catTemplate = id;
+      saveState();
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      applyAppearance();
+      applyPalette();
+      renderPalettes();
+      renderCatTemplates();
       renderRestaurant();
       renderQuickCats();
       if (activeCatId) openCategory(activeCatId, false);
@@ -644,12 +739,6 @@
     function switchTab(tabId) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId));
-    }
-
-    function setPresetColor(hex) {
-      cfgColor.value = hex;
-      document.documentElement.style.setProperty("--accent", hex);
-      document.documentElement.style.setProperty("--accent-soft", `${hex}22`);
     }
 
     function pickImage(target) {
@@ -685,7 +774,7 @@
 
     function toggleAdmin() {
       adminPanel.classList.toggle("open");
-      if (adminPanel.classList.contains("open")) { fillConfigForm(); renderAdmin(); }
+      if (adminPanel.classList.contains("open")) { fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin(); }
     }
 
     function setSocial(el, url) {
@@ -718,7 +807,6 @@
       cfgWa.value = r.whatsapp || "";
       cfgMap.value = r.mapUrl || "";
       cfgCurrency.value = r.currency || "د.ع";
-      cfgTemplate.value = r.template || "floating";
       cfgOrdering.value = String(r.orderingEnabled !== false);
       cfgHero.value = r.heroImage || "";
       cfgLogo.value = r.logoImage || "";
@@ -731,23 +819,22 @@
     function saveConfig() {
       state.restaurant = {
         ...state.restaurant,
-        name: cfgName.value.trim() || "اسم المطعم",
+        name: cfgName.value.trim() || state.restaurant.name,
         subtitle: cfgSub.value.trim(),
         phone: cfgPhone.value.trim(),
         whatsapp: cfgWa.value.trim(),
         mapUrl: cfgMap.value.trim(),
         currency: cfgCurrency.value.trim() || "د.ع",
-        template: cfgTemplate.value,
-        accent: cfgColor.value,
         orderingEnabled: cfgOrdering.value === "true",
         instagram: cfgIg.value.trim(),
         tiktok: cfgTt.value.trim(),
         facebook: cfgFb.value.trim(),
-        heroImage: cfgHero.value.trim(),
-        logoImage: cfgLogo.value.trim()
+        heroImage: cfgHero.value.trim() || state.restaurant.heroImage,
+        logoImage: cfgLogo.value.trim(),
+        accent: cfgColor.value || state.restaurant.accent
       };
       saveState();
-      alert("تم حفظ الهوية والقالب.");
+      alert("تم الحفظ.");
     }
 
     function renderQuickCats() {
@@ -764,7 +851,7 @@
       sectionTitle.textContent = "الأقسام";
       backBtn.style.display = "none";
       itemsGrid.style.display = "none";
-      catsGrid.style.display = "grid";
+      catsGrid.style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid";
       catsGrid.innerHTML = state.categories.map(c => {
         const count = state.items.filter(i => i.categoryId === c.id).length;
         return `
@@ -830,6 +917,25 @@
       saveState();
     }
 
+    function moveCategory(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.categories.length) return;
+      const tmp = state.categories[idx];
+      state.categories[idx] = state.categories[target];
+      state.categories[target] = tmp;
+      saveState();
+    }
+
+    function editCategory(id) {
+      const cat = state.categories.find(c => c.id === id);
+      if (!cat) return;
+      const name = prompt("اسم القسم:", cat.name);
+      if (name === null) return;
+      cat.name = name.trim() || cat.name;
+      cat.comingSoon = !cat.comingSoon;
+      saveState();
+    }
+
     function deleteCategory(id) {
       state.categories = state.categories.filter(c => c.id !== id);
       state.items = state.items.filter(i => i.categoryId !== id);
@@ -867,10 +973,15 @@
 
     function renderAdmin() {
       itemCat.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-      adminCats.innerHTML = state.categories.map(c => `
+      adminCats.innerHTML = state.categories.map((c, idx) => `
         <div class="row">
-          <span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : ""}</span>
-          <button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button>
+          <span><strong>${c.name}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"}</span>
+          <div class="actions">
+            <button class="btn ghost" onclick="moveCategory(${idx}, -1)">↑</button>
+            <button class="btn ghost" onclick="moveCategory(${idx}, 1)">↓</button>
+            <button class="btn ghost" onclick="editCategory('${c.id}')">تعديل/حالة</button>
+            <button class="btn danger" onclick="deleteCategory('${c.id}')">حذف</button>
+          </div>
         </div>
       `).join("");
       adminItems.innerHTML = state.items.map(i => `
@@ -958,7 +1069,9 @@
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    applyAppearance();
+    applyPalette();
+    renderPalettes();
+    renderCatTemplates();
     renderRestaurant();
     renderQuickCats();
     showCategories();

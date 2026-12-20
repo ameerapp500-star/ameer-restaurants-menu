@@ -169,7 +169,6 @@
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* نوافذ داخلية عصرية موحدة (بدل prompt/confirm/alert) */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(6px); z-index: 50; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal-backdrop.center { align-items: center; padding: 16px; }
@@ -178,13 +177,13 @@
     .dialog-title { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
     .dialog-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
     .dialog-err { font-size: 12px; color: var(--danger); font-weight: 700; min-height: 18px; margin-top: 6px; }
+    .pin-row { display: flex; gap: 6px; align-items: center; }
 
     .mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .mode-pill { padding: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .mode-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .upsell-box { margin-top: 10px; padding: 10px; border-radius: 14px; background: var(--accent-soft); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    /* Toast عصري */
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px);
       z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px;
@@ -282,7 +281,7 @@
           <input id="cfgMap" placeholder="رابط الخريطة">
           <input id="cfgCurrency" placeholder="العملة (د.ع / $)">
           <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)">
-          <input id="cfgPin" placeholder="رمز PIN للإدارة (اختياري)">
+          <input id="cfgPin" type="text" autocapitalize="off" autocorrect="off" placeholder="رمز PIN للإدارة (حروف وأرقام)">
           <select id="cfgOrdering">
             <option value="true">تفعيل السلة والطلب</option>
             <option value="false">منيو عرض فقط</option>
@@ -392,12 +391,15 @@
     </footer>
   </main>
 
-  <!-- نافذة PIN عصرية -->
+  <!-- نافذة PIN عصرية (حروف + أرقام + كيبورد كامل) -->
   <div class="modal-backdrop center" id="pinModal" onclick="if(event.target===this)closePinModal()">
     <div class="dialog-card">
       <div class="dialog-title">قفل لوحة الإدارة</div>
-      <div class="dialog-sub">أدخل رمز PIN للوصول إلى إعدادات المطعم</div>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="رمز PIN" onkeydown="if(event.key==='Enter')verifyPin()">
+      <div class="dialog-sub">أدخل رمز PIN (حروف وأرقام) للوصول إلى إعدادات المطعم</div>
+      <div class="pin-row">
+        <input type="password" id="pinInput" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="اكتب رمز PIN..." onkeydown="if(event.key==='Enter')verifyPin()">
+        <button type="button" class="btn ghost" id="togglePinVisBtn" onclick="togglePinVisibility()">إظهار</button>
+      </div>
       <div class="dialog-err" id="pinErr"></div>
       <div class="actions" style="margin-top:10px;justify-content:flex-end">
         <button class="btn ghost" onclick="closePinModal()">إلغاء</button>
@@ -468,7 +470,7 @@
   </div>
 
   <script>
-    const BUILD_VERSION = "2026.12.20.8";
+    const BUILD_VERSION = "2026.12.20.9";
     const STORAGE_KEY = "ameer_restaurants_turnkey_" + BUILD_VERSION;
     const LAST_ORDER_KEY = "ameer_last_order_" + BUILD_VERSION;
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
@@ -635,11 +637,21 @@
       if (adminPanel.classList.contains("open")) { toggleAdmin(false); return; }
       const pin = (state.restaurant.pin || "").trim();
       if (pin) {
-        pinInput.value = ""; pinErr.textContent = "";
-        pinModal.classList.add("open"); setTimeout(() => pinInput.focus(), 60);
+        pinInput.value = "";
+        pinInput.type = "password";
+        togglePinVisBtn.textContent = "إظهار";
+        pinErr.textContent = "";
+        pinModal.classList.add("open");
+        setTimeout(() => pinInput.focus(), 60);
         return;
       }
       toggleAdmin(true);
+    }
+
+    function togglePinVisibility() {
+      const isPw = pinInput.type === "password";
+      pinInput.type = isPw ? "text" : "password";
+      togglePinVisBtn.textContent = isPw ? "إخفاء" : "إظهار";
     }
 
     function closePinModal() { pinModal.classList.remove("open"); }

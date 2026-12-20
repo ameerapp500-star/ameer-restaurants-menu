@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>لوحة إدارة المنيو | AMEER RESTAURANTS</title>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -11,6 +14,7 @@
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .boot-loader { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
     .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .sub-banner { background: rgba(21,128,61,0.08); border: 1px solid rgba(21,128,61,0.25); color: var(--ok); border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 8px; }
     .sub-banner.soon { border-color: rgba(180,83,9,0.35); color: var(--warn); background: rgba(180,83,9,0.09); }
@@ -81,7 +85,14 @@
 <body>
   <div class="toast" id="toast"></div>
   <div class="wrap">
-    <div class="pin-gate open" id="pinBox">
+    <div class="panel boot-loader" id="bootLoader">
+      <div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:6px">AMEER RESTAURANTS</div>
+        <div class="hint" style="margin-top:0">جاري التحقق من الجلسة...</div>
+      </div>
+    </div>
+
+    <div class="pin-gate" id="pinBox">
       <div class="pin-card">
         <div class="pin-badge">🔐</div>
         <div>
@@ -391,25 +402,24 @@
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null;
 
-    const urlSlug = new URLSearchParams(location.search).get("r");
-    if (urlSlug && $("rSlug")) $("rSlug").value = urlSlug;
+    const urlSlug = (new URLSearchParams(location.search).get("r") || sessionStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
+    if ($("rSlug")) $("rSlug").value = urlSlug;
+    sessionStorage.setItem("ameer_last_admin_slug", urlSlug);
+    setText("pinSlugPill", `slug: ${urlSlug}`);
 
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
     const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${slug}`;
     const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
 
-    function savePinSession(slug) {
-      sessionStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS));
-    }
+    function hideBootLoader() { if ($("bootLoader")) $("bootLoader").style.display = "none"; }
+    function savePinSession(slug) { sessionStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS)); }
     function hasValidPinSession(slug) {
       const exp = Number(sessionStorage.getItem(pinSessionKey(slug)) || 0);
       if (Date.now() >= exp) { sessionStorage.removeItem(pinSessionKey(slug)); return false; }
       return true;
     }
-    function saveAuthSession(slug, userId) {
-      sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS }));
-    }
+    function saveAuthSession(slug, userId) { sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
     function getValidAuthSession(slug) {
       try {
         const raw = sessionStorage.getItem(authSessionKey(slug));
@@ -442,6 +452,7 @@
     function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
     function showPinGate(mode, message = "") {
+      hideBootLoader();
       pinMode = mode;
       $("authBox").style.display = "none"; $("adminApp").style.display = "none"; $("pinBox").classList.add("open");
       $("pinInput").type = "password"; $("pinInput").value = "";
@@ -451,8 +462,14 @@
       setText("pinSubmitBtn", mode === "setup" ? "حفظ PIN والمتابعة" : "متابعة");
       setTimeout(() => $("pinInput")?.focus(), 80);
     }
-    function showAuthGate(message = "") { clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
-    function showAdminGate() { clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
+    function showAuthGate(message = "") {
+      hideBootLoader();
+      clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80);
+    }
+    function showAdminGate() {
+      hideBootLoader();
+      clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block";
+    }
 
     window.togglePinVisibility = () => {
       const inp = $("pinInput"), btn = $("pinEyeBtn"); if (!inp || !btn) return;
@@ -467,6 +484,7 @@
 
     async function fetchRestaurantRecord() {
       const slug = getSlug();
+      sessionStorage.setItem("ameer_last_admin_slug", slug);
       const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id, admin_pin_hash").eq("slug", slug).maybeSingle();
       if (error || !data) return null;
       currentRestaurant = data; currentRestaurantId = data.id;
@@ -475,7 +493,6 @@
     }
 
     async function restoreOrRouteAccess() {
-      const slug = getSlug();
       const rest = await fetchRestaurantRecord();
       if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
 

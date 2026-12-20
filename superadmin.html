@@ -318,6 +318,44 @@
       await loadAll();
     };
 
+    window.deleteRestaurant = async (restaurantId) => {
+      const target = rows.find(r => r.id === restaurantId);
+      if (!target) return;
+      const typed = prompt(`حذف نهائي للمطعم (${target.name} / ${target.slug}) وكل طلباته ومنيوه.\nاكتب "${target.slug}" للتأكيد:`);
+      if (typed === null) return;
+      if (typed.trim() !== target.slug) {
+        toast("لم يطابق slug — تم إلغاء الحذف");
+        return;
+      }
+
+      await Promise.all([
+        supabase.from("restaurant_orders").delete().eq("restaurant_id", restaurantId),
+        supabase.from("restaurant_menus").delete().eq("restaurant_id", restaurantId),
+        supabase.from("restaurant_stats").delete().eq("restaurant_id", restaurantId),
+        supabase.from("subscriptions").delete().eq("restaurant_id", restaurantId)
+      ]);
+
+      const { data, error } = await supabase
+        .from("restaurants")
+        .delete()
+        .eq("id", restaurantId)
+        .select("id");
+
+      if (error) {
+        toast("خطأ الحذف: " + error.message);
+        alert("فشل حذف المطعم:\n" + error.message);
+        return;
+      }
+      if (!data || !data.length) {
+        toast("لم يتم حذف المطعم — تحقق من صلاحية RLS");
+        alert("لم يتم حذف أي صف من restaurants. شغّل كود SQL الخاص بـ superadmin_delete_restaurants.");
+        return;
+      }
+
+      toast(`تم حذف المطعم (${target.name}) نهائياً`);
+      await loadAll();
+    };
+
     window.savePaymentNote = async (restaurantId) => {
       const method = $(`pm_${restaurantId}`).value;
       const status = $(`ps_${restaurantId}`).value;
@@ -364,7 +402,7 @@
         const aUrl = adminUrl(r.slug);
         const toggleBtn = !r.isActive
           ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>`
-          : `<button class="btn danger" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
+          : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
 
         return `
           <div class="card">
@@ -421,6 +459,7 @@
               <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
               <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
               ${toggleBtn}
+              <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
             </div>
           </div>
         `;

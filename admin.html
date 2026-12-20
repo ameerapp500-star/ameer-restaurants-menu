@@ -18,7 +18,8 @@
     <h2>دخول صاحب المطعم</h2>
     <input id="email" type="email" placeholder="البريد الإلكتروني" />
     <input id="password" type="password" placeholder="كلمة المرور" />
-    <button class="btn accent" onclick="login()">دخول</button>
+    <button class="btn accent" type="button" onclick="login()">دخول</button>
+    <p id="authStatus" style="margin-top:8px;font-weight:800;color:#b47b2b"></p>
   </div>
 
   <div class="box" id="editorBox" style="display:none">
@@ -26,8 +27,8 @@
     <input id="rId" value="ameer-demo" placeholder="معرف المطعم" />
     <textarea id="jsonArea" rows="16" placeholder="بيانات المنيو بصيغة JSON"></textarea>
     <div style="margin-top:8px">
-      <button class="btn accent" onclick="publish()">نشر التعديلات للزبائن</button>
-      <button class="btn" onclick="exportJson()">تصدير JSON</button>
+      <button class="btn accent" type="button" onclick="publish()">نشر التعديلات للزبائن</button>
+      <button class="btn" type="button" onclick="exportJson()">تصدير JSON</button>
       <label class="btn" style="display:inline-block">استعادة JSON <input type="file" accept=".json" hidden onchange="importJson(event)" /></label>
     </div>
     <p id="status" style="margin-top:8px;font-weight:800;color:#b47b2b"></p>
@@ -35,29 +36,72 @@
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-    const supabase = createClient("PUT_SUPABASE_URL", "PUT_SUPABASE_ANON_KEY");
+
+    const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     window.login = async () => {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-      if (error) { alert(error.message); return; }
-      authBox.style.display = "none"; editorBox.style.display = "block"; loadMenu();
+      authStatus.textContent = "جاري التحقق...";
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+      if (error) {
+        authStatus.textContent = error.message;
+        return;
+      }
+      authStatus.textContent = "";
+      authBox.style.display = "none";
+      editorBox.style.display = "block";
+      loadMenu();
     };
-    async function loadMenu(){
-      const { data } = await supabase.from("restaurant_menus").select("menu_data").eq("restaurant_id", rId.value.trim()).single();
-      jsonArea.value = JSON.stringify(data?.menu_data || { restaurant:{name:"مطعم",currency:"د.ع",accent:"#b47b2b"}, categories:[] }, null, 2);
+
+    async function loadMenu() {
+      const { data, error } = await supabase
+        .from("restaurant_menus")
+        .select("menu_data")
+        .eq("restaurant_id", rId.value.trim())
+        .single();
+      if (error) {
+        status.textContent = "تنبيه التحميل: " + error.message;
+      }
+      jsonArea.value = JSON.stringify(
+        data?.menu_data || { restaurant: { name: "مطعم", currency: "د.ع", accent: "#b47b2b" }, categories: [] },
+        null,
+        2
+      );
     }
+
     window.publish = async () => {
-      const parsed = JSON.parse(jsonArea.value);
-      const { error } = await supabase.from("restaurant_menus").update({ menu_data: parsed, updated_at: new Date().toISOString() }).eq("restaurant_id", rId.value.trim());
-      status.textContent = error ? error.message : "تم النشر — سيظهر للزبائن فوراً";
+      try {
+        const parsed = JSON.parse(jsonArea.value);
+        const { error } = await supabase
+          .from("restaurant_menus")
+          .update({ menu_data: parsed, updated_at: new Date().toISOString() })
+          .eq("restaurant_id", rId.value.trim());
+        status.textContent = error ? error.message : "تم النشر — سيظهر للزبائن فوراً";
+      } catch (e) {
+        status.textContent = "خطأ في صيغة JSON: " + e.message;
+      }
     };
+
     window.exportJson = () => {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([jsonArea.value], { type:"application/json" }));
-      a.download = `${rId.value.trim()}-menu.json`; a.click();
+      a.href = URL.createObjectURL(new Blob([jsonArea.value], { type: "application/json" }));
+      a.download = `${rId.value.trim()}-menu.json`;
+      a.click();
     };
+
     window.importJson = e => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { jsonArea.value = r.result; status.textContent = "تم تحميل JSON للتطبيق"; };
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        jsonArea.value = r.result;
+        status.textContent = "تم تحميل JSON للتطبيق";
+      };
       r.readAsText(f);
     };
   </script>

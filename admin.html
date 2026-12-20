@@ -428,7 +428,7 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
-    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null;
+    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false;
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || sessionStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -513,11 +513,18 @@
     async function fetchRestaurantRecord() {
       const slug = getSlug();
       sessionStorage.setItem("ameer_last_admin_slug", slug);
-      const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id, admin_pin_hash").eq("slug", slug).maybeSingle();
+      const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id").eq("slug", slug).maybeSingle();
       if (error || !data) return null;
       currentRestaurant = data; currentRestaurantId = data.id;
       if ($("rSlug")) $("rSlug").value = data.slug;
       return data;
+    }
+
+    async function verifyPinViaRpc(slug, pinHash) {
+      const { data, error } = await supabase.rpc("verify_restaurant_pin", { p_slug: slug, p_pin_hash: pinHash });
+      if (error) return { ok: false, error: error.message, row: null };
+      const row = Array.isArray(data) ? data[0] : data;
+      return { ok: true, error: null, row };
     }
 
     async function restoreOrRouteAccess() {
@@ -527,7 +534,9 @@
       const hasPin = hasValidPinSession(rest.slug);
       if (!hasPin) {
         pinPassedForSlug = null; authPassedForSlug = null;
-        showPinGate(!rest.admin_pin_hash ? "setup" : "verify");
+        const probe = await verifyPinViaRpc(rest.slug, "");
+        currentHasPin = Boolean(probe.row?.has_pin);
+        showPinGate(!currentHasPin ? "setup" : "verify");
         return;
       }
       pinPassedForSlug = rest.slug;
@@ -563,8 +572,14 @@
       if (pinMode === "setup") {
         const { error } = await supabase.from("restaurants").update({ admin_pin_hash: digest }).eq("id", rest.id);
         if (error) { setText("pinStatus", "خطأ الحفظ: " + error.message); return; }
-        rest.admin_pin_hash = digest;
-      } else if (digest !== rest.admin_pin_hash) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
+        currentHasPin = true;
+      } else {
+        const res = await verifyPinViaRpc(rest.slug, digest);
+        if (!res.ok) { setText("pinStatus", "تعذر التحقق من PIN: " + res.error); return; }
+        if (!res.row?.has_pin) { pinMode = "setup"; setText("pinStatus", "لم يتم ضبط PIN بعد، أعد الإدخال للحفظ."); return; }
+        if (!res.row?.pin_valid) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
+        currentHasPin = true;
+      }
 
       savePinSession(rest.slug);
       pinPassedForSlug = rest.slug;
@@ -588,7 +603,7 @@
       const slug = getSlug();
       sessionStorage.removeItem(pinSessionKey(slug));
       pinPassedForSlug = null;
-      showPinGate(currentRestaurant && !currentRestaurant.admin_pin_hash ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
+      showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
     };
 
     window.openPinSetupModal = () => {
@@ -597,14 +612,17 @@
         { id: "curPin", label: "الرمز الحالي للمطعم", type: "password", value: "" },
         { id: "newPin", label: "الرمز الجديد (4+ حروف وأرقام)", type: "text", value: "" }
       ], async (vals) => {
-        const curHash = await hashPin((vals.curPin || "").trim(), rest.id);
-        if (rest.admin_pin_hash && curHash !== rest.admin_pin_hash) { showToast("الرمز الحالي غير صحيح"); return; }
+        if (currentHasPin) {
+          const curHash = await hashPin((vals.curPin || "").trim(), rest.id);
+          const check = await verifyPinViaRpc(rest.slug, curHash);
+          if (!check.ok || !check.row?.pin_valid) { showToast("الرمز الحالي غير صحيح"); return; }
+        }
         const nextPin = (vals.newPin || "").trim();
         if (nextPin.length < 4) { showToast("الرمز الجديد قصير"); return; }
         const nextHash = await hashPin(nextPin, rest.id);
         const { error } = await supabase.from("restaurants").update({ admin_pin_hash: nextHash }).eq("id", rest.id);
         if (error) { showToast("خطأ الحفظ: " + error.message); return; }
-        rest.admin_pin_hash = nextHash; showToast("تم تحديث رمز PIN الخاص بالمطعم");
+        currentHasPin = true; showToast("تم تحديث رمز PIN الخاص بالمطعم");
       });
     };
 
@@ -926,7 +944,12 @@
       clearSlugSessions(slug);
       pinPassedForSlug = null; authPassedForSlug = null;
       await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields();
-      const rest = await fetchRestaurantRecord(); showPinGate(rest && !rest.admin_pin_hash ? "setup" : "verify");
+      const rest = await fetchRestaurantRecord();
+      if (rest) {
+        const probe = await verifyPinViaRpc(rest.slug, "");
+        currentHasPin = Boolean(probe.row?.has_pin);
+      }
+      showPinGate(!currentHasPin ? "setup" : "verify");
     };
 
     window.loadFromCloud = async () => {

@@ -195,6 +195,7 @@
         const menuData = menuMap[r.id] || null;
         const phone = menuData?.restaurant?.phone || "—";
         const daysLeft = calcDaysLeft(sub.expires_at);
+        const isSuspended = sub.status === "suspended";
         const isActive = sub.status === "active" && daysLeft > 0;
         return {
           ...r,
@@ -204,6 +205,7 @@
           status: sub.status,
           expires_at: sub.expires_at,
           daysLeft,
+          isSuspended,
           isActive,
           payment_status: sub.payment_status || "pending",
           payment_method: sub.payment_method || "cash",
@@ -230,8 +232,9 @@
       const name = $("newName").value.trim();
       const slug = $("newSlug").value.trim().toLowerCase().replace(/\s+/g, "-");
       const phone = $("newPhone").value.trim();
-      const ownerId = $("newOwnerId").value.trim() || null;
+      const ownerId = $("newOwnerId").value.trim();
       if (!name || !slug) { toast("أدخل اسم المطعم والـ slug"); return; }
+      if (!ownerId) { toast("أدخل Owner UUID للمالك"); return; }
 
       const { data: rest, error } = await supabase
         .from("restaurants")
@@ -292,10 +295,26 @@
     window.suspendRestaurant = async (restaurantId) => {
       const { error } = await supabase
         .from("subscriptions")
-        .update({ status: "suspended", payment_status: "pending" })
+        .update({ status: "suspended" })
         .eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الإيقاف: " + error.message); return; }
       toast("تم إيقاف المطعم مؤقتاً");
+      await loadAll();
+    };
+
+    window.resumeRestaurant = async (restaurantId) => {
+      const current = rows.find(r => r.id === restaurantId);
+      const hasValidFuture = current?.expires_at && new Date(current.expires_at).getTime() > Date.now();
+      const nextExp = hasValidFuture
+        ? current.expires_at
+        : new Date(Date.now() + 14 * 86400000).toISOString();
+
+      const { error } = await supabase
+        .from("subscriptions")
+        .update({ status: "active", expires_at: nextExp })
+        .eq("restaurant_id", restaurantId);
+      if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
+      toast("تم إلغاء الإيقاف وإعادة التفعيل");
       await loadAll();
     };
 
@@ -338,9 +357,15 @@
 
       $("cardsGrid").innerHTML = filtered.map(r => {
         const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 10 ? "warn" : "ok");
-        const badgeText = !r.isActive ? "موقوف / منتهي" : (r.daysLeft <= 10 ? `ينتهي خلال ${r.daysLeft} يوم` : `فعال (${r.daysLeft} يوم)`);
+        const badgeText = r.isSuspended
+          ? "موقوف مؤقتاً"
+          : (!r.isActive ? "منتهي" : (r.daysLeft <= 10 ? `ينتهي خلال ${r.daysLeft} يوم` : `فعال (${r.daysLeft} يوم)`));
         const cUrl = customerUrl(r.slug);
         const aUrl = adminUrl(r.slug);
+        const toggleBtn = !r.isActive
+          ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>`
+          : `<button class="btn danger" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
+
         return `
           <div class="card">
             <div class="card-top">
@@ -372,7 +397,7 @@
             </div>
 
             <div class="meta">
-              <div>الباقة: <strong>${r.plan_type}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
+              <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
             </div>
             <div class="stats-row">
@@ -395,7 +420,7 @@
               <button class="btn ok" onclick="renewPlan('${r.id}', 'monthly', 30, 'master')">تجديد شهري (+30)</button>
               <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
               <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
-              <button class="btn danger" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>
+              ${toggleBtn}
             </div>
           </div>
         `;

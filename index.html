@@ -314,6 +314,7 @@
       return { price: Number(item.price || 0), label: "", hasVariants: false, variants: [] };
     }
     function updateHoursStatus() {
+      if (!menuActive) { $("openStatus").textContent = "متوقف حالياً"; return; }
       const raw = (state.restaurant.hours || "").trim(), parts = raw.split("-");
       if (parts.length !== 2) { $("openStatus").textContent = "مفتوح الآن"; return; }
       const toMin = s => { const [h, m] = s.trim().split(":").map(Number); return (h || 0) * 60 + (m || 0); };
@@ -333,6 +334,8 @@
       $("cartDock").classList.toggle("hidden", !enabled);
       $("topCartBtn").style.display = enabled ? "inline-block" : "none";
       $("repeatLastBtn").style.display = enabled ? "inline-block" : "none";
+      $("searchInput").style.display = menuActive ? "block" : "none";
+      $("chipStrip").style.display = menuActive ? "flex" : "none";
       updateHoursStatus();
     }
     function setSocial(el, url) { if (!el) return; el.classList.toggle("show", Boolean(url)); if (url) el.href = url; }
@@ -349,6 +352,7 @@
       $("logoFrame").innerHTML = r.logoImage ? `<img src="${r.logoImage}" alt="شعار" onerror="this.parentElement.textContent='م'">` : (r.name || "م").trim().slice(0, 1);
     }
     function renderChipStrip() {
+      if (!menuActive) { $("chipStrip").innerHTML = ""; return; }
       const avail = state.categories.filter(c => !c.comingSoon);
       $("chipStrip").innerHTML = [
         `<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`,
@@ -358,16 +362,17 @@
     }
     window.showCategories = () => {
       activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip();
-      $("sectionTitle").textContent = "الأقسام";
+      $("sectionTitle").textContent = menuActive ? "الأقسام" : "حالة المنيو";
       $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none";
       $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid";
       $("catsGrid").innerHTML = state.categories.length ? state.categories.map((c, idx) => {
         const count = state.items.filter(i => i.categoryId === c.id).length;
         return `<div class="cat-tile" onclick="openCategory('${c.id}', ${Boolean(c.comingSoon)})"><img src="${c.image || FALLBACK_IMG}" alt="${c.name}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span><div class="cat-label">0${idx + 1} · ${c.name}</div></div>`;
-      }).join("") : `<p style="color:var(--muted)">${menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف حالياً."}</p>`;
+      }).join("") : `<p style="color:var(--muted)">${menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه."}</p>`;
     };
-    window.showPopular = () => { activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => i.tag === "الأكثر طلباً")); };
+    window.showPopular = () => { if (!menuActive) return; activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => i.tag === "الأكثر طلباً")); };
     window.openCategory = (catId, comingSoon) => {
+      if (!menuActive) return;
       if (comingSoon) { showToast("هذا القسم قريباً"); return; }
       activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip();
       const cat = state.categories.find(c => c.id === catId);
@@ -376,6 +381,7 @@
       renderItems(state.items.filter(i => i.categoryId === catId));
     };
     window.handleSearch = (q) => {
+      if (!menuActive) return;
       const norm = normalizeAr(q);
       if (!norm) { showCategories(); return; }
       activeCatId = null; $("sectionTitle").textContent = `نتائج البحث: ${q}`; $("backBtn").style.display = "inline-block";
@@ -442,6 +448,7 @@
     window.closeCartModal = () => { $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
     window.repeatLastOrder = () => {
+      if (!menuActive) return;
       try {
         const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
         const entries = Object.entries(last);
@@ -480,6 +487,7 @@
       $("topCartCount").textContent = count;
     }
     window.sendWhatsApp = () => {
+      if (!menuActive) return;
       const entries = Object.entries(cart);
       if (!entries.length) { showToast("اختر وجبة واحدة على الأقل"); return; }
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cart));
@@ -511,6 +519,12 @@
       state.categories = [];
       state.items = [];
     }
+    function isSubscriptionActive(sub) {
+      if (!sub) return false;
+      if (sub.status !== "active") return false;
+      if (!sub.expires_at) return false;
+      return new Date(sub.expires_at).getTime() > Date.now();
+    }
     async function init() {
       try {
         const { data: rest, error: rErr } = await supabase
@@ -520,20 +534,26 @@
           .maybeSingle();
 
         if (rErr || !rest) {
-          showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
+          showNotice("هذا المنيو غير متاح أو انتهى اشتراكه.");
           state.restaurant.name = RESTAURANT_SLUG;
           applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
           return;
         }
 
         currentRestaurantId = rest.id;
-        Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
 
-        const { data: menuRow, error: mErr } = await supabase
-          .from("restaurant_menus")
-          .select("data")
-          .eq("restaurant_id", rest.id)
-          .maybeSingle();
+        const [{ data: subRow, error: sErr }, { data: menuRow, error: mErr }] = await Promise.all([
+          supabase
+            .from("subscriptions")
+            .select("status, expires_at")
+            .eq("restaurant_id", rest.id)
+            .maybeSingle(),
+          supabase
+            .from("restaurant_menus")
+            .select("data")
+            .eq("restaurant_id", rest.id)
+            .maybeSingle()
+        ]);
 
         if (mErr || !menuRow?.data) {
           showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.");
@@ -548,6 +568,17 @@
           categories: Array.isArray(d.categories) ? d.categories : [],
           items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : []
         };
+
+        if (sErr || !isSubscriptionActive(subRow)) {
+          const msg = subRow?.status === "suspended"
+            ? "هذا المنيو متوقف مؤقتاً من الإدارة."
+            : "انتهى اشتراك هذا المنيو — يرجى مراجعة الإدارة للتجديد.";
+          showNotice(msg);
+          applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
+          return;
+        }
+
+        Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
       } catch (err) {
         showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة.");
         state.restaurant.name = RESTAURANT_SLUG;

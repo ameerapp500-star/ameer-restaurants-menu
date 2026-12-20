@@ -28,12 +28,13 @@
     .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
     .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); }
     .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; }
+    .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .dialog-card { width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); }
@@ -47,11 +48,11 @@
     <div class="panel" id="authBox">
       <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
       <div class="form-grid">
-        <input id="email" type="email" placeholder="البريد الإلكتروني" />
-        <input id="password" type="password" placeholder="كلمة المرور" />
+        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="username" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
       </div>
       <div class="actions" style="margin-top:12px">
-        <button class="btn accent" type="button" onclick="login()">دخول</button>
+        <button class="btn accent" id="loginBtn" type="button" onclick="login()">دخول</button>
       </div>
       <div class="status" id="authStatus"></div>
     </div>
@@ -61,9 +62,10 @@
         <div class="sec-head" style="margin-bottom:8px">
           <h2>لوحة تحكم صاحب المطعم</h2>
           <div class="actions">
-            <button class="btn accent" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
-            <button class="btn ghost" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
+            <button class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
+            <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" style="text-decoration:none" href="./?r=ameer-demo" target="_blank">فتح موقع الزبائن</a>
+            <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
         <div class="form-grid">
@@ -192,6 +194,13 @@
   </div>
 
   <script type="module">
+    const reportErr = (msg) => {
+      const target = document.getElementById("status") || document.getElementById("authStatus");
+      if (target) target.textContent = "خطأ: " + msg;
+    };
+    window.addEventListener("error", (e) => reportErr(e.message || "خطأ غير متوقع"));
+    window.addEventListener("unhandledrejection", (e) => reportErr(e.reason?.message || String(e.reason || "وعد مرفوض")));
+
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
@@ -243,6 +252,11 @@
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const showToast = msg => { toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2200); };
 
+    function setBusy(busy) {
+      publishBtn.disabled = busy;
+      reloadBtn.disabled = busy;
+    }
+
     function syncCustomerLink() {
       const slug = (rSlug.value || "ameer-demo").trim();
       customerLink.href = `./?r=${encodeURIComponent(slug)}`;
@@ -263,7 +277,7 @@
       if (rErr || !rest) {
         currentRestaurantId = null;
         subBanner.className = "sub-banner warn";
-        subBanner.textContent = "لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.";
+        subBanner.textContent = rErr ? `تعذر فحص المطعم: ${rErr.message}` : "لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.";
         return null;
       }
 
@@ -271,13 +285,13 @@
       rSlug.value = rest.slug;
       syncCustomerLink();
 
-      const { data: sub } = await supabase
+      const { data: sub, error: sErr } = await supabase
         .from("subscriptions")
         .select("plan_type, status, expires_at")
         .eq("restaurant_id", rest.id)
         .maybeSingle();
 
-      if (!sub) {
+      if (sErr || !sub) {
         subBanner.className = "sub-banner warn";
         subBanner.textContent = `المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`;
       } else {
@@ -294,50 +308,73 @@
     }
 
     window.login = async () => {
+      loginBtn.disabled = true;
       authStatus.textContent = "جاري التحقق...";
-      const { data, error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
-      if (error) { authStatus.textContent = error.message; return; }
-      currentUserId = data.user?.id || null;
-      authStatus.textContent = ""; authBox.style.display = "none"; adminApp.style.display = "block";
-      await loadFromCloud();
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+        if (error) { authStatus.textContent = error.message; return; }
+        currentUserId = data.user?.id || null;
+        authStatus.textContent = ""; authBox.style.display = "none"; adminApp.style.display = "block";
+        await loadFromCloud();
+      } finally {
+        loginBtn.disabled = false;
+      }
+    };
+
+    window.logout = async () => {
+      await supabase.auth.signOut();
+      currentUserId = null; currentRestaurantId = null;
+      adminApp.style.display = "none"; authBox.style.display = "block";
     };
 
     window.loadFromCloud = async () => {
+      setBusy(true);
       status.textContent = "جاري التحميل...";
-      const rest = await resolveRestaurantAndSubscription();
-      if (!rest) { status.textContent = "تعذر تحميل المطعم"; return; }
+      subBanner.className = "sub-banner";
+      subBanner.textContent = "جاري فحص الاشتراك...";
+      try {
+        const rest = await resolveRestaurantAndSubscription();
+        if (!rest) { status.textContent = "تعذر تحميل المطعم"; return; }
 
-      const { data, error } = await supabase
-        .from("restaurant_menus")
-        .select("data")
-        .eq("restaurant_id", rest.id)
-        .maybeSingle();
+        const { data, error } = await supabase
+          .from("restaurant_menus")
+          .select("data")
+          .eq("restaurant_id", rest.id)
+          .maybeSingle();
 
-      if (error) { status.textContent = "خطأ التحميل: " + error.message; }
-      else if (data?.data && Object.keys(data.data).length) {
-        state = {
-          restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) },
-          categories: Array.isArray(data.data.categories) ? data.data.categories : [],
-          items: Array.isArray(data.data.items) ? data.data.items : []
-        };
-        status.textContent = "تم تحميل البيانات من السحابة";
-      } else {
-        status.textContent = "لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن";
+        if (error) { status.textContent = "خطأ التحميل: " + error.message; }
+        else if (data?.data && Object.keys(data.data).length) {
+          state = {
+            restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) },
+            categories: Array.isArray(data.data.categories) ? data.data.categories : [],
+            items: Array.isArray(data.data.items) ? data.data.items : []
+          };
+          status.textContent = "تم تحميل البيانات من السحابة";
+        } else {
+          status.textContent = "لا يوجد منيو منشور بعد — عدّل ثم اضغط حفظ ونشر للزبائن";
+        }
+        fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
+      } finally {
+        setBusy(false);
       }
-      fillConfigForm(); renderPalettes(); renderCatTemplates(); renderAdmin();
     };
 
     window.publishToCloud = async () => {
+      setBusy(true);
       status.textContent = "جاري النشر...";
-      const rest = await resolveRestaurantAndSubscription();
-      if (!rest) { status.textContent = "تعذر النشر: تحقق من المطعم والاشتراك"; return; }
+      try {
+        const rest = await resolveRestaurantAndSubscription();
+        if (!rest) { status.textContent = "تعذر النشر: تحقق من المطعم والاشتراك"; return; }
 
-      const { error } = await supabase.from("restaurant_menus").upsert(
-        { restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() },
-        { onConflict: "restaurant_id" }
-      );
-      status.textContent = error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح";
-      if (!error) showToast("تم النشر بنجاح");
+        const { error } = await supabase.from("restaurant_menus").upsert(
+          { restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() },
+          { onConflict: "restaurant_id" }
+        );
+        status.textContent = error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح";
+        if (!error) showToast("تم النشر بنجاح");
+      } finally {
+        setBusy(false);
+      }
     };
 
     window.switchTab = (tabId) => {
@@ -459,6 +496,14 @@
 
     window.copyMenuLink = () => { const url = new URL("./?r=" + encodeURIComponent((rSlug.value || "ameer-demo").trim()), location.href).href; navigator.clipboard?.writeText(url); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { const url = new URL("./?r=" + encodeURIComponent((rSlug.value || "ameer-demo").trim()), location.href).href; window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`, "_blank"); };
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      currentUserId = session.user.id;
+      authBox.style.display = "none";
+      adminApp.style.display = "block";
+      await loadFromCloud();
+    }
   </script>
 </body>
 </html>

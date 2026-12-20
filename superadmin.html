@@ -46,8 +46,11 @@
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
     .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
     .status { font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 8px; min-height: 20px; }
-    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 90; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; }
+    .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 90; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 95; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px; padding: 18px; border: 1px solid var(--border); display: grid; gap: 10px; }
   </style>
 </head>
 <body>
@@ -113,6 +116,19 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="deleteModal" onclick="if(event.target===this)closeDeleteModal()">
+    <div class="dialog-card">
+      <h3 style="color:var(--danger)">تأكيد حذف المطعم نهائياً</h3>
+      <div class="slug" id="deleteModalDesc"></div>
+      <input id="deleteConfirmInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="status" id="deleteModalError"></div>
+      <div class="actions" style="justify-content:flex-end">
+        <button class="btn ghost" onclick="closeDeleteModal()">إلغاء</button>
+        <button class="btn danger" id="deleteConfirmBtn">حذف نهائي</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -126,6 +142,7 @@
     const $ = (id) => document.getElementById(id);
     let rows = [];
     let toastTimer = null;
+    let pendingDeleteId = null;
 
     function toast(msg) {
       const t = $("toast");
@@ -318,40 +335,55 @@
       await loadAll();
     };
 
-    window.deleteRestaurant = async (restaurantId) => {
+    window.closeDeleteModal = () => {
+      pendingDeleteId = null;
+      $("deleteModal").classList.remove("open");
+      $("deleteModalError").textContent = "";
+      $("deleteConfirmInput").value = "";
+    };
+
+    window.deleteRestaurant = (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId);
       if (!target) return;
-      const typed = prompt(`حذف نهائي للمطعم (${target.name} / ${target.slug}) وكل طلباته ومنيوه.\nاكتب "${target.slug}" للتأكيد:`);
-      if (typed === null) return;
-      if (typed.trim() !== target.slug) {
-        toast("لم يطابق slug — تم إلغاء الحذف");
+      pendingDeleteId = restaurantId;
+      $("deleteModalDesc").textContent = `سيتم حذف (${target.name}) وكل طلباته ومنيوه. اكتب "${target.slug}" للتأكيد:`;
+      $("deleteConfirmInput").value = "";
+      $("deleteModalError").textContent = "";
+      $("deleteModal").classList.add("open");
+      setTimeout(() => $("deleteConfirmInput")?.focus(), 80);
+    };
+
+    $("deleteConfirmBtn").onclick = async () => {
+      const target = rows.find(r => r.id === pendingDeleteId);
+      if (!target) return;
+      if ($("deleteConfirmInput").value.trim() !== target.slug) {
+        $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
         return;
       }
 
       await Promise.all([
-        supabase.from("restaurant_orders").delete().eq("restaurant_id", restaurantId),
-        supabase.from("restaurant_menus").delete().eq("restaurant_id", restaurantId),
-        supabase.from("restaurant_stats").delete().eq("restaurant_id", restaurantId),
-        supabase.from("subscriptions").delete().eq("restaurant_id", restaurantId)
+        supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
+        supabase.from("restaurant_menus").delete().eq("restaurant_id", target.id),
+        supabase.from("restaurant_stats").delete().eq("restaurant_id", target.id),
+        supabase.from("subscriptions").delete().eq("restaurant_id", target.id)
       ]);
 
       const { data, error } = await supabase
         .from("restaurants")
         .delete()
-        .eq("id", restaurantId)
+        .eq("id", target.id)
         .select("id");
 
       if (error) {
-        toast("خطأ الحذف: " + error.message);
-        alert("فشل حذف المطعم:\n" + error.message);
+        $("deleteModalError").textContent = "خطأ الحذف: " + error.message;
         return;
       }
       if (!data || !data.length) {
-        toast("لم يتم حذف المطعم — تحقق من صلاحية RLS");
-        alert("لم يتم حذف أي صف من restaurants. شغّل كود SQL الخاص بـ superadmin_delete_restaurants.");
+        $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS.";
         return;
       }
 
+      closeDeleteModal();
       toast(`تم حذف المطعم (${target.name}) نهائياً`);
       await loadAll();
     };

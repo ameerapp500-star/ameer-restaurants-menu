@@ -944,10 +944,25 @@
       const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, slug, name").eq("slug", RESTAURANT_SLUG).maybeSingle();
       if (rErr || !rest) { menuActive = false; $("noticeBox").textContent = "هذا الرابط غير متوفر حالياً."; $("noticeBox").classList.add("show"); applyPalette(); showCategories(); return; }
       currentRestaurantId = rest.id;
-      const { data: sub } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle();
-      const targetDate = sub?.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub?.expires_at, daysLeft = targetDate ? Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000) : 0;
-      menuActive = Boolean(sub && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0);
-      if (!menuActive) { $("noticeBox").textContent = "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم."; $("noticeBox").classList.add("show"); }
+      const { data: sub, error: subErr } = await supabase
+        .from("subscriptions")
+        .select("plan_type, status, expires_at, trial_ends_at")
+        .eq("restaurant_id", rest.id)
+        .maybeSingle();
+      console.log("SUB CHECK:", { slug: RESTAURANT_SLUG, restId: rest.id, sub, subErr });
+      const targetDate = sub?.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub?.expires_at;
+      const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
+      const daysLeft = Number.isFinite(expiryMs) ? Math.ceil((expiryMs - Date.now()) / 86400000) : 0;
+      const hasValidStatus = sub && (sub.status === "active" || sub.status === "trialing");
+      menuActive = Boolean(hasValidStatus && daysLeft > 0);
+      if (!menuActive) {
+        $("noticeBox").textContent = subErr
+          ? "تعذر التحقق من حالة الاشتراك حالياً (مشكلة صلاحيات أو اتصال)."
+          : "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
+        $("noticeBox").classList.add("show");
+      } else {
+        $("noticeBox").classList.remove("show");
+      }
       const { data: menuRow } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
       if (menuRow?.data && Object.keys(menuRow.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(menuRow.data.restaurant || {}) }, categories: Array.isArray(menuRow.data.categories) ? menuRow.data.categories : [], items: Array.isArray(menuRow.data.items) ? menuRow.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; }
       await computeAutoHotItems(rest.id);

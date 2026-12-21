@@ -84,6 +84,7 @@
     .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .preset-chip { padding: 5px 10px; border-radius: 999px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .preset-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .warn-list { background: rgba(180,83,9,0.08); border: 1px solid rgba(180,83,9,0.28); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 12.5px; font-weight: 800; color: var(--warn); display: grid; gap: 4px; max-height: 220px; overflow: auto; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -311,17 +312,20 @@
 
           <div class="size-builder">
             <div class="sec-head" style="margin-bottom:0">
-              <strong style="font-size:13px">الأحجام والأسعار (كل حجم بحقل مستقل)</strong>
+              <strong style="font-size:13px">الأحجام والأسعار (نقر لتفعيل/إلغاء وتبقى للوجبة التالية)</strong>
               <div class="actions">
                 <button type="button" class="btn ghost" onclick="addDraftSizeRow('', '')">+ إضافة حجم</button>
-                <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">مسح الأحجام</button>
+                <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">بدون أحجام</button>
               </div>
             </div>
-            <div class="preset-chips">
-              <button type="button" class="preset-chip" onclick="applySizePreset('sizes')">مقبلات: صغير / وسط / كبير / عائلي</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('mandi')">مندي: نص حبة / حبة كاملة / نص فخذ</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('kebab')">كباب: نص نفر / نفر / كيلو</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('pizza')">بيتزا: صغير / وسط / كبير</button>
+            <div class="preset-chips" id="sizePresetChips">
+              <button type="button" class="preset-chip" data-preset="small" onclick="toggleSizeChip('small', 'صغير')">صغير</button>
+              <button type="button" class="preset-chip" data-preset="medium" onclick="toggleSizeChip('medium', 'وسط')">وسط</button>
+              <button type="button" class="preset-chip" data-preset="large" onclick="toggleSizeChip('large', 'كبير')">كبير</button>
+              <button type="button" class="preset-chip" data-preset="family" onclick="toggleSizeChip('family', 'عائلي')">عائلي</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('mandi')">مندي</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('kebab')">كباب</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('pizza')">بيتزا</button>
             </div>
             <div id="draftSizesList"></div>
             <input id="itemSizes" type="hidden" />
@@ -443,6 +447,8 @@
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
+    let activeSizeKeys = new Set();
+    let stickyCategoryId = "";
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -622,8 +628,15 @@
       });
     }
 
+    function syncSizeChipsUi() {
+      document.querySelectorAll("#sizePresetChips .preset-chip[data-preset]").forEach(btn => {
+        btn.classList.toggle("active", activeSizeKeys.has(btn.dataset.preset));
+      });
+    }
+
     function renderDraftSizes() {
       const box = $("draftSizesList"); if (!box) return;
+      syncSizeChipsUi();
       if (!draftSizes.length) {
         box.innerHTML = `<div class="hint" style="margin-top:0">بدون أحجام — سيتم اعتماد السعر الأساسي فقط.</div>`;
         if ($("itemSizes")) $("itemSizes").value = "";
@@ -638,24 +651,39 @@
       `).join("");
       if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", ");
     }
-    window.addDraftSizeRow = (label = "", price = "") => { draftSizes.push({ label, price }); renderDraftSizes(); };
+
+    window.toggleSizeChip = (key, label) => {
+      const idx = draftSizes.findIndex(r => (r.key && r.key === key) || String(r.label || "").trim() === label);
+      if (idx >= 0) {
+        draftSizes.splice(idx, 1);
+        activeSizeKeys.delete(key);
+      } else {
+        draftSizes.push({ key, label, price: "" });
+        activeSizeKeys.add(key);
+      }
+      renderDraftSizes();
+    };
+
+    window.addDraftSizeRow = (label = "", price = "") => { draftSizes.push({ key: "", label, price }); renderDraftSizes(); };
     window.updateDraftSize = (i, key, val) => { if (!draftSizes[i]) return; draftSizes[i][key] = val; if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", "); };
-    window.removeDraftSize = (i) => { draftSizes.splice(i, 1); renderDraftSizes(); };
-    window.clearDraftSizeRows = () => { draftSizes = []; renderDraftSizes(); };
+    window.removeDraftSize = (i) => {
+      const removed = draftSizes[i];
+      if (removed?.key) activeSizeKeys.delete(removed.key);
+      draftSizes.splice(i, 1);
+      renderDraftSizes();
+    };
+    window.clearDraftSizeRows = () => { draftSizes = []; activeSizeKeys.clear(); renderDraftSizes(); };
+
     window.applySizePreset = (presetKey) => {
       const rows = SIZE_PRESETS[presetKey] || [];
-      draftSizes = rows.map(([label, price]) => ({ label, price }));
+      draftSizes = rows.map(([label, price]) => ({ key: "", label, price }));
+      activeSizeKeys.clear();
       renderDraftSizes();
       showToast("تم تطبيق قالب الأحجام");
     };
+
     window.onItemCatChange = () => {
-      const cat = state.categories.find(c => c.id === $("itemCat")?.value);
-      const name = (cat?.name || "").toLowerCase();
-      if (!draftSizes.length && name) {
-        if (name.includes("مندي")) applySizePreset("mandi");
-        else if (name.includes("كباب") || name.includes("مشاو")) applySizePreset("kebab");
-        else if (name.includes("بيتزا")) applySizePreset("pizza");
-      }
+      stickyCategoryId = $("itemCat")?.value || "";
     };
 
     async function resolveRestaurantAndSubscription() {
@@ -824,22 +852,25 @@
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => { const file = e.target.files?.[0]; if (!file || !pickerTarget) return; if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 15MB)"); return; } const target = pickerTarget, reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = target === "logo" ? 320 : 720, scale = Math.min(1, maxW / (img.width || maxW)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round((img.width || maxW) * scale)); canvas.height = Math.max(1, Math.round((img.height || maxW) * scale)); const ctx = canvas.getContext("2d"); if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; } ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70), origKb = Math.max(1, Math.round((file.size || 0) / 1024)), blob = dataUrlToBlob(compressed, mime), compKb = Math.max(1, Math.round(blob.size / 1024)); try { showToast("جاري رفع الصورة إلى التخزين..."); const publicUrl = await uploadImageToStorage(blob, ext, target); setImageTargetValue(target, publicUrl); showToast(`تم رفع الصورة (${format}) إلى Storage: ${origKb}KB ← ${compKb}KB`); } catch (err) { setImageTargetValue(target, compressed); showToast(`تعذر Storage (${err?.message || "fallback"}) — حُفظت مضغوطة: ${compKb}KB`); } finally { pickerTarget = null; } }; img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); }; img.src = reader.result; }; reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); }; reader.readAsDataURL(file); };
 
-    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; state.categories.push({ id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true", hotBadge: false }); $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
+    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; const newCat = { id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true", hotBadge: false }; state.categories.push(newCat); stickyCategoryId = newCat.id; $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
     window.toggleCatHot = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; c.hotBadge = !c.hotBadge; renderAdmin(); };
-    window.deleteCategory = (id) => { const cat = state.categories.find(c => c.id === id); if (!cat) return; if (!confirm(`حذف قسم "${cat.name}" وكل وجباته؟`)) return; state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
+    window.deleteCategory = (id) => { const cat = state.categories.find(c => c.id === id); if (!cat) return; if (!confirm(`حذف قسم "${cat.name}" وكل وجباته؟`)) return; state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); if (stickyCategoryId === id) stickyCategoryId = state.categories[0]?.id || ""; renderAdmin(); };
     window.adjustPrices = (pct) => { state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))), variants: normalizeVariants(i.variants).map(v => ({ ...v, price: Math.max(0, Math.round(v.price * (1 + pct / 100))) })) })); renderAdmin(); };
 
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
+      const chosenCatId = $("itemCat").value || state.categories[0].id;
+      stickyCategoryId = chosenCatId;
       const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
       const rawPrice = Math.max(0, Number($("itemPrice").value || 0));
       const positiveVars = variants.map(v => v.price).filter(p => p > 0);
       const minVariantPrice = positiveVars.length ? Math.min(...positiveVars) : 0;
       const finalPrice = rawPrice > 0 ? rawPrice : minVariantPrice;
-      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
+      state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
       $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
-      draftSizes = []; renderDraftSizes(); renderAdmin();
+      draftSizes = draftSizes.map(r => ({ ...r, price: "" }));
+      renderDraftSizes(); renderAdmin();
       showToast(finalPrice > 0 ? "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن" : "أُضيفت الوجبة بدون سعر — يُفضل تحديد سعر قبل النشر");
     };
 
@@ -872,7 +903,10 @@
 
     function renderAdmin() {
       const catNames = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
-      $("itemCat").innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      const itemCatSel = $("itemCat");
+      itemCatSel.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      if (stickyCategoryId && state.categories.some(c => c.id === stickyCategoryId)) itemCatSel.value = stickyCategoryId;
+      else stickyCategoryId = state.categories[0]?.id || "";
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"} ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : (Number(i.price || 0) > 0 ? ` — ${fmt(i.price)}` : " — بدون سعر"); return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");

@@ -123,8 +123,8 @@
     <div class="panel" id="authBox" style="display:none">
       <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
-        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="off" />
-        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
+        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
           <button class="btn ghost" type="button" onclick="lockPinPanel()">رجوع لـ PIN</button>
@@ -353,7 +353,9 @@
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
 
     const SITE_THEMES = [
       { id: "linen-luxury", name: "كريمي فاخر", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "22px", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },
@@ -430,9 +432,9 @@
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false;
 
-    const urlSlug = (new URLSearchParams(location.search).get("r") || sessionStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
+    const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
-    sessionStorage.setItem("ameer_last_admin_slug", urlSlug);
+    localStorage.setItem("ameer_last_admin_slug", urlSlug);
     setText("pinSlugPill", `slug: ${urlSlug}`);
 
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
@@ -441,25 +443,25 @@
     const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
 
     function hideBootLoader() { if ($("bootLoader")) $("bootLoader").style.display = "none"; }
-    function savePinSession(slug) { sessionStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS)); }
+    function savePinSession(slug) { localStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS)); }
     function hasValidPinSession(slug) {
-      const exp = Number(sessionStorage.getItem(pinSessionKey(slug)) || 0);
-      if (Date.now() >= exp) { sessionStorage.removeItem(pinSessionKey(slug)); return false; }
+      const exp = Number(localStorage.getItem(pinSessionKey(slug)) || 0);
+      if (Date.now() >= exp) { localStorage.removeItem(pinSessionKey(slug)); return false; }
       return true;
     }
-    function saveAuthSession(slug, userId) { sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
+    function saveAuthSession(slug, userId) { localStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
     function getValidAuthSession(slug) {
       try {
-        const raw = sessionStorage.getItem(authSessionKey(slug));
+        const raw = localStorage.getItem(authSessionKey(slug));
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { sessionStorage.removeItem(authSessionKey(slug)); return null; }
+        if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { localStorage.removeItem(authSessionKey(slug)); return null; }
         return parsed;
       } catch { return null; }
     }
     function clearSlugSessions(slug) {
-      sessionStorage.removeItem(pinSessionKey(slug));
-      sessionStorage.removeItem(authSessionKey(slug));
+      localStorage.removeItem(pinSessionKey(slug));
+      localStorage.removeItem(authSessionKey(slug));
     }
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
@@ -512,7 +514,7 @@
 
     async function fetchRestaurantRecord() {
       const slug = getSlug();
-      sessionStorage.setItem("ameer_last_admin_slug", slug);
+      localStorage.setItem("ameer_last_admin_slug", slug);
       const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id").eq("slug", slug).maybeSingle();
       if (error || !data) return null;
       currentRestaurant = data; currentRestaurantId = data.id;
@@ -601,7 +603,7 @@
 
     window.lockPinPanel = () => {
       const slug = getSlug();
-      sessionStorage.removeItem(pinSessionKey(slug));
+      localStorage.removeItem(pinSessionKey(slug));
       pinPassedForSlug = null;
       showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
     };

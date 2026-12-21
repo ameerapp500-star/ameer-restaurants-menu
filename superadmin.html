@@ -62,8 +62,8 @@
     <div class="panel" id="authPanel">
       <h2 style="margin-bottom:8px">دخول الإدارة العليا (Super Admin)</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
-        <input id="email" type="email" placeholder="بريد الإدارة (cgjkjuvb@gmail.com)" autocomplete="off" />
-        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
+        <input id="email" type="email" placeholder="بريد الإدارة (cgjkjuvb@gmail.com)" autocomplete="email" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
         </div>
@@ -159,12 +159,20 @@
     const ADMIN_WA = "9647800492739";
     const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
     const TRIAL_DAYS = 7;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
 
     const $ = (id) => document.getElementById(id);
     let rows = [];
     let toastTimer = null;
     let pendingDeleteId = null;
+    let enteringPanel = false;
 
     function toast(msg) {
       const t = $("toast");
@@ -229,44 +237,61 @@
       $("authStatus").textContent = "";
     }
 
-    async function verifySuperAdminOnServer() {
-      const { data, error } = await supabase.rpc("is_super_admin");
-      if (error) {
+    async function verifySuperAdminOnServer(userId) {
+      try {
+        const { data, error } = await supabase.rpc("is_super_admin");
+        if (!error && typeof data === "boolean") return data;
+      } catch (_) {}
+
+      try {
         const { data: row, error: sErr } = await supabase
           .from("super_admins")
           .select("user_id")
+          .eq("user_id", userId)
           .maybeSingle();
-        if (sErr || !row) return false;
-        return true;
-      }
-      return Boolean(data);
+        if (!sErr && row) return true;
+      } catch (_) {}
+
+      return null; // تعذر التحقق مؤقتاً (لا نطرد الجلسة)
     }
 
-    async function enterSuperPanel() {
-      const isAdmin = await verifySuperAdminOnServer();
-      if (!isAdmin) {
-        await supabase.auth.signOut();
-        $("superApp").style.display = "none";
-        $("authPanel").style.display = "block";
-        $("authStatus").textContent = "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).";
-        return false;
+    async function enterSuperPanel(session, fromManualLogin = false) {
+      if (enteringPanel) return;
+      enteringPanel = true;
+      try {
+        const userId = session?.user?.id;
+        if (!userId) return;
+
+        const isAdmin = await verifySuperAdminOnServer(userId);
+        if (isAdmin === false) {
+          await supabase.auth.signOut();
+          $("superApp").style.display = "none";
+          $("authPanel").style.display = "block";
+          $("authStatus").textContent = "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).";
+          return;
+        }
+
+        if (fromManualLogin) clearAuthInputs();
+        $("authPanel").style.display = "none";
+        $("superApp").style.display = "block";
+        syncPreviewLinks();
+        await loadAll();
+        if (isAdmin === null) {
+          $("status").textContent += " (تنبيه: تعذر التحقق من RPC مؤقتاً، الجلسة محفوظة)";
+        }
+      } finally {
+        enteringPanel = false;
       }
-      clearAuthInputs();
-      $("authPanel").style.display = "none";
-      $("superApp").style.display = "block";
-      syncPreviewLinks();
-      await loadAll();
-      return true;
     }
 
     window.login = async () => {
       $("authStatus").textContent = "جاري التحقق...";
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: $("email").value.trim(),
         password: $("password").value
       });
       if (error) { $("authStatus").textContent = error.message; return; }
-      await enterSuperPanel();
+      await enterSuperPanel(data.session, true);
     };
 
     window.logout = async () => {
@@ -517,9 +542,20 @@
       }).join("") || `<p style="color:var(--muted)">لا توجد مطاعم مطابقة.</p>`;
     }
 
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session?.user) {
+        $("superApp").style.display = "none";
+        $("authPanel").style.display = "block";
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+        enterSuperPanel(session, false);
+      }
+    });
+
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
-      await enterSuperPanel();
+      await enterSuperPanel(session, false);
     }
   </script>
 </body>

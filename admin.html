@@ -354,7 +354,7 @@
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
     });
 
     const SITE_THEMES = [
@@ -431,6 +431,7 @@
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false;
+    let isRouting = false, isLoadingCloud = false;
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -530,34 +531,40 @@
     }
 
     async function restoreOrRouteAccess() {
-      const rest = await fetchRestaurantRecord();
-      if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
+      if (isRouting) return;
+      isRouting = true;
+      try {
+        const rest = await fetchRestaurantRecord();
+        if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
 
-      const hasPin = hasValidPinSession(rest.slug);
-      if (!hasPin) {
-        pinPassedForSlug = null; authPassedForSlug = null;
-        const probe = await verifyPinViaRpc(rest.slug, "");
-        currentHasPin = Boolean(probe.row?.has_pin);
-        showPinGate(!currentHasPin ? "setup" : "verify");
-        return;
+        const hasPin = hasValidPinSession(rest.slug);
+        if (!hasPin) {
+          pinPassedForSlug = null; authPassedForSlug = null;
+          const probe = await verifyPinViaRpc(rest.slug, "");
+          currentHasPin = Boolean(probe.row?.has_pin);
+          showPinGate(!currentHasPin ? "setup" : "verify");
+          return;
+        }
+        pinPassedForSlug = rest.slug;
+
+        const { data: sessData } = await supabase.auth.getSession();
+        const sessionUser = sessData?.session?.user || null;
+        const savedAuth = getValidAuthSession(rest.slug);
+
+        if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id || savedAuth?.userId === sessionUser.id)) {
+          currentUserId = sessionUser.id;
+          authPassedForSlug = rest.slug;
+          saveAuthSession(rest.slug, sessionUser.id);
+          showAdminGate();
+          await loadFromCloud();
+          return;
+        }
+
+        authPassedForSlug = null;
+        showAuthGate();
+      } finally {
+        isRouting = false;
       }
-      pinPassedForSlug = rest.slug;
-
-      const { data: sessData } = await supabase.auth.getSession();
-      const sessionUser = sessData?.session?.user || null;
-      const savedAuth = getValidAuthSession(rest.slug);
-
-      if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id || savedAuth?.userId === sessionUser.id)) {
-        currentUserId = sessionUser.id;
-        authPassedForSlug = rest.slug;
-        saveAuthSession(rest.slug, sessionUser.id);
-        showAdminGate();
-        await loadFromCloud();
-        return;
-      }
-
-      authPassedForSlug = null;
-      showAuthGate();
     }
 
     window.onSlugChanged = async () => {
@@ -746,6 +753,7 @@
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
     function subscribeOrdersRealtime(restaurantId) {
+      if (ordersChannel && ordersChannel.topic === `realtime:orders-${restaurantId}`) return;
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
       setRealtimePill(false);
       ordersChannel = supabase.channel(`orders-${restaurantId}`)
@@ -955,8 +963,10 @@
     };
 
     window.loadFromCloud = async () => {
+      if (isLoadingCloud) return;
       const slug = getSlug();
       if (authPassedForSlug !== slug && !getValidAuthSession(slug)) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
+      isLoadingCloud = true;
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
       setStatus("جاري التحميل...");
       try {
@@ -970,7 +980,10 @@
           setStatus("تم تحميل البيانات من السحابة");
         } else setStatus("لا يوجد منيو منشور بعد");
         applyAdminSiteTheme(); fillConfigForm(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
-      } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
+      } finally {
+        isLoadingCloud = false;
+        if ($("reloadBtn")) $("reloadBtn").disabled = false;
+      }
     };
 
     window.publishToCloud = async () => {

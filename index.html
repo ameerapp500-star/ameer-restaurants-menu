@@ -73,7 +73,6 @@
     .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
     .quick-actions a { text-decoration: none; text-align: center; padding: 11px 8px; border-radius: 16px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800; border: var(--card-border); box-shadow: 0 6px 18px rgba(0,0,0,0.03); }
 
-    /* أيقونات السوشيال الحقيقية */
     .social-row { margin-top: 10px; display: none; gap: 8px; flex-wrap: wrap; align-items: center; }
     .social-row.show { display: flex; }
     .social-icon-btn {
@@ -190,7 +189,7 @@
   <div class="toast" id="toast"></div>
 
   <header class="hero">
-    <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" />
+    <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" decoding="async" />
     <div class="top-bar">
       <button class="pill-btn" id="topCartBtn" onclick="openCartModal()">السلة (<span id="topCartCount">0</span>)</button>
     </div>
@@ -352,6 +351,7 @@
     let activeEditOrderCode = (params.get("edit_order") || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
+    const CUSTOMER_PROFILE_KEY = "ameer_customer_" + RESTAURANT_SLUG;
     const ORDER_SEQ_KEY = "ameer_order_seq_" + RESTAURANT_SLUG;
     const DRAFT_ORDER_PREFIX = "ameer_order_draft_" + RESTAURANT_SLUG + "_";
     const CLEARED_DRAFT_PREFIX = "ameer_order_cleared_" + RESTAURANT_SLUG + "_";
@@ -377,171 +377,34 @@
     };
 
     const KEYWORD_CATALOG = [
-      {
-        id: "rice_iraqi",
-        label: "تمن ومرق وأرز",
-        url: IMG_URLS.rice,
-        base: [
-          "تمن","تمن احمر","تمن اصفر","تمن ابيض","تمن باقلاء","تمن شبنت","تمن شعريه","تمن عنبر","تمن معجون","تمن بزاليا","تمن جزر","تمن زعفران","تمن كاري","تمن عراقي","تمن ومرك","تمن ومرق","تمن ومركه","مرك","مرق","مركه","مرقة","مرق باميه","مرق فاصوليا","مرق سبيناغ","مرق شبزي","مرق قيمه","مرق بطاطا","مرق طرشي","مرق عدس","مرق كراث","مرق شجر","مرق باذنجان","مرق لحم","مرق دجاج","تشريب","تشريب احمر","تشريب اصفر","تشريب لحم","تشريب دجاج","تشريب باقلاء","تشريب حمص","برياني","برياني لحم","برياني دجاج","برياني عراقي","برياني هندي","برياني روبيان","كبسه","كبسة لحم","كبسة دجاج","مندي","مندي لحم","مندي دجاج","مظبي","مظبي لحم","مظبي دجاج","مقلوبه","مقلوبة باذنجان","مقلوبة دجاج","مقلوبة لحم","قوزي","قوزي لحم","قوزي دجاج","زربيان","بخاري","كابلي","صياديه","مدفون","حنيذ","عصيده","هريس","جريش","دولمه","دولمة عراقية","محشي","ورق عنب","كوسا محشي","فلفل محشي","باذنجان محشي","ملفوف","رز","ارز","ارز بسمتي","ارز مقلي","فرايد رايس","ريزوتو","paella","biryani","kabsa","mandi","rice","fried rice","risotto","dolma","maqlooba"
-        ],
-        suffixes: ["باللحم","بالدجاج","بالخضار","بالكاري","بالزعفران","حار","عائلي","صغير","كبير","خاص","ملكي","مدخن","بالسمن","بالزبدة"]
-      },
-      {
-        id: "chicken_dishes",
-        label: "دجاج وبروست",
-        url: IMG_URLS.chicken,
-        base: [
-          "دجاج","دجاج مشوي","دجاج مقلي","دجاج محمر","دجاج مسحب","دجاج على الفحم","دجاج بالفرن","دجاج كنتاكي","فروج","فروج مشوي","فروج بروستد","بروست","بروستد","بروستد حار","بروستد عادي","كريسبي","ستربس","ناغتس","اجنحة دجاج","جوانح","افخاذ دجاج","صدر دجاج","فخذ دجاج","شيش طاووق","طاووق","دجاج تكا","تكا دجاج","دجاج تندوري","بتر تشيكن","دجاج بالكريمة","دجاج بالفطر","دجاج بالليمون","دجاج بالثوم","دجاج بالباربكيو","كوردون بلو","شنيتزل","زنجر","دجاج مكسيكي","دجاج صيني","chicken","broast","broasted","crispy","strips","nuggets","wings","drumsticks","tikka","tandoori","butter chicken","schnitzel","zinger","cordon bleu","rotisserie"
-        ],
-        suffixes: ["مقرمش","حار","بارد","مدخن","مشوي","مقلي","بالثوم","بالجبن","بالفطر","بالكريمة","عائلي","وجبة","سندويش"]
-      },
-      {
-        id: "grills_bbq",
-        label: "مشاوي وكباب",
-        url: IMG_URLS.grill,
-        base: [
-          "مشاوي","مشويات","مشاوي مشكلة","مشاوي مشكل","كباب","كباب عراقي","كباب لحم","كباب دجاج","كباب حلبي","كباب تركي","كباب باذنجان","كباب كص","تكه","تكة لحم","تكة دجاج","تكة عراقي","معلاك","معلاگ","قلب","كلاوي","كبدة","كبدة مشوية","ريش","ريش غنم","ضلوع","ضلوع مشوية","عرايس","عرايس لحم","عرايس جبن","لحم مشوي","لحم على الفحم","شوي","فحم","منقل","كفتة","كفتة مشوية","كفتة بالصينية","قوزي مشوي","سجق","مقانق","bbq","grill","grilled","kebab","kabab","kofta","skewers","lamb chops","steakhouse","charcoal","shish"
-        ],
-        suffixes: ["بالفحم","مشكل","عراقي","تركي","سوري","حار","مدخن","كيلو","نفر","صينية","بالسماق","بالثوم"]
-      },
-      {
-        id: "burgers",
-        label: "برغر وبرجر",
-        url: IMG_URLS.burger,
-        base: [
-          "برغر","برجر","همبرغر","همبرجر","تشيز برغر","بيف برغر","تشيكن برغر","سماش برغر","دبل برغر","تربل برغر","برغر لحم","برغر دجاج","برغر مشوي","برغر مقلي","برغر كرسبي","برغر زنجر","برغر فطر","برغر جبن","برغر مدخن","برغر باربكيو","برغر هلابينو","برغر ترافل","برغر نباتي","واغيو برغر","سلايدر","ميني برغر","burger","burgers","cheeseburger","smash burger","double burger","beef burger","chicken burger","slider","sliders","wagyu","truffle burger","bbq burger"
-        ],
-        suffixes: ["دبل","سنجل","تربل","حار","مدخن","بالجبن","بالفطر","بالكراميل","وجبة","كومبو","اكسترا"]
-      },
-      {
-        id: "pizza",
-        label: "بيتزا",
-        url: IMG_URLS.pizza,
-        base: [
-          "بيتزا","بيتزا مارغريتا","بيتزا ببروني","بيتزا دجاج","بيتزا لحم","بيتزا خضار","بيتزا فطر","بيتزا تونة","بيتزا اربعة اجبان","بيتزا باربكيو","بيتزا حارة","بيتزا نابولية","بيتزا ايطالية","بيتزا رول","كالزوني","pizza","pizzas","margherita","pepperoni","diavola","calzone","four cheese","quattro formaggi","hawaiian","bbq chicken pizza","neapolitan"
-        ],
-        suffixes: ["وسط","كبير","صغير","عائلي","بالجبن","حار","رقيق","سميك","ايطالي"]
-      },
-      {
-        id: "pasta_western",
-        label: "باستا وأكلات غربية",
-        url: IMG_URLS.pasta,
-        base: [
-          "غربية","اكلات غربية","أكلات غربية","باستا","معكرونة","معكرونة بالبشاميل","بشاميل","سباغيتي","بيني","بيني ارابياتا","فيتوتشيني","الفريدو","لازانيا","نودلز","رامن","تاكو","بوريتو","كاساديا","فاهيتا","ستيك","ريب اي","فيليه","سلمون مشوي","كروكيت","سوفليه","غراتان","pasta","spaghetti","penne","fettuccine","alfredo","lasagna","lasagne","noodles","ramen","tacos","burrito","quesadilla","fajita","steak","ribeye","sirloin","western","gnocchi","carbonara","bolognese"
-        ],
-        suffixes: ["بالكريمة","بالفطر","بالدجاج","باللحم","بالجمبري","بالجبن","حار","بالبشاميل","ايطالي"]
-      },
-      {
-        id: "shawarma_wraps",
-        label: "شاورما ولفات وسندويش",
-        url: IMG_URLS.shawarma,
-        base: [
-          "شاورما","شاورما لحم","شاورما دجاج","شاورما عربي","شاورما صاروخ","شاورما صاج","شاورما خبز صاج","لفات","لفة","لفات لحم","لفات دجاج","سندويش","سندويشات","صاج","فاهيتا لفة","فلافل","لفة فلافل","فلافل عراقي","كص","كص لحم","كص دجاج","كص عراقي","هوت دوغ","كلوب ساندويش","بانيني","راب","تورتيلا","shawarma","wrap","wraps","sandwich","sandwiches","falafel","panini","sub","hotdog","gyro","doner","kebab wrap"
-        ],
-        suffixes: ["عربي","صاروخ","دبل","بالثوم","بالجبن","حار","وجبة","صاج","عراقي"]
-      },
-      {
-        id: "salads_appetizers",
-        label: "مقبلات وسلطات",
-        url: IMG_URLS.salad,
-        base: [
-          "مقبلات","سلطات","سلطة","سلطة سيزر","سلطة يونانية","سلطة فتوش","سلطة تبولة","فتوش","تبولة","حمص","حمص باللحم","متبل","بابا غنوج","محمرة","لبنة","كبة","كبة حلب","كبة موصل","كبة برغل","كبة تمن","كبة بطاطا","كبة مقلية","كبة مشوية","سمبوسة","سمبوسك","سبرينغ رول","ورق عنب","طرشي","زيتون","مخلل","جزر","خيار","جرجير","بصل","بصل مقلي","حلقات بصل","موزاريلا ستيكس","salad","salads","caesar","greek salad","fattoush","tabbouleh","hummus","mutabbal","baba ganoush","kibbeh","samosa","spring rolls","onion rings","appetizers","mezze"
-        ],
-        suffixes: ["بارد","ساخن","بالرمان","بالزيت","بالليمون","صغير","كبير","صحن"]
-      },
-      {
-        id: "fries_sides",
-        label: "بطاطا ومقرمشات",
-        url: IMG_URLS.fries,
-        base: [
-          "بطاطا","بطاطا مقلية","بطاطا ويدجز","بطاطا حارة","بطاطا بالجبن","بطاطا مهروسة","فنجر","فنكر","فنجر بالجبن","شيبس","مقرمشات","تشيلي فرايز","لودد فرايز","fries","french fries","wedges","mashed potatoes","loaded fries","chips","crunchy"
-        ],
-        suffixes: ["بالجبن","حار","كبير","وسط","صغير","عائلي","بالثوم"]
-      },
-      {
-        id: "soups",
-        label: "شوربات وحساء",
-        url: IMG_URLS.soup,
-        base: [
-          "شوربة","شوربة عدس","شوربة دجاج","شوربة فطر","شوربة كريمة","شوربة بحرية","شوربة خضار","شوربة طماطم","حساء","حساء عدس","حساء دجاج","ماش","شوربة ماش","soup","soups","lentil soup","chicken soup","mushroom soup","tomato soup","broth"
-        ],
-        suffixes: ["ساخنة","بالليمون","بالخبز","بالكريمة","صحن"]
-      },
-      {
-        id: "desserts_sweets",
-        label: "حلويات وكيك",
-        url: IMG_URLS.dessert,
-        base: [
-          "حلويات","حلى","حلا","كيك","تشيز كيك","تيراميسو","براوني","كنافة","بقلاوة","زلابية","لقيمات","عوامات","محلبية","رز بحليب","كريم كراميل","بسبوسة","معمول","دونات","وافل","كريب","بان كيك","ايس كريم","بوظة","موثلات","شوكولاتة","كوكيز","مافن","مولتن كيك","سوفليه","dessert","desserts","cake","cheesecake","tiramisu","brownie","kunafa","baklava","donuts","waffle","crepe","pancake","ice cream","gelato","cookies","molten cake","sweet","sweets"
-        ],
-        suffixes: ["بالشوكولاتة","بالفستق","باللوتس","بالكراميل","بالفواكه","بارد","ساخن","قطعة","صحن"]
-      },
-      {
-        id: "coffee_cafe",
-        label: "قهوة ومشروبات ساخنة",
-        url: IMG_URLS.coffee,
-        base: [
-          "قهوة","قهوة عربية","قهوة تركية","قهوة سوداء","قهوة مثلجة","اسبريسو","امريكانو","لاتيه","كابتشينو","موكا","فلات وايت","كورتادو","ماتشا","شاي","شاي كرك","شاي اخضر","شاي نعناع","شاي احمر","هوت شوكولات","سحلب","مشروبات ساخنة","كافيه","coffee","espresso","americano","latte","cappuccino","mocha","flat white","cortado","matcha","tea","karak","green tea","hot chocolate","cafe","hot drinks"
-        ],
-        suffixes: ["حار","بارد","مثلج","دبل","بالحليب","بدون سكر","وسط","كبير"]
-      },
-      {
-        id: "drinks_juices",
-        label: "مشروبات وعصائر",
-        url: IMG_URLS.drinks,
-        base: [
-          "مشروبات","مشروب","مشروبات غازية","غازية","عصائر","عصير","عصير برتقال","عصير ليمون","عصير تفاح","عصير مانجو","عصير رمان","عصير فراولة","عصير بطيخ","عصير اناناس","عصير كوكتيل","عصير طبيعي","كولا","بيبسي","سفن اب","سبرايت","ميرندا","فانتا","رد بول","مشروب طاقة","ماء","مياه","صودا","موهيتو","ليموناضة","ايس تي","ميلك شيك","سموذي","باردة","drinks","drink","soda","soft drink","juice","juices","cola","pepsi","sprite","fanta","water","mojito","lemonade","iced tea","milkshake","smoothie","cold drinks","energy drink"
-        ],
-        suffixes: ["بارد","مثلج","طبيعي","فرش","علبة","قنينة","كأس","كبير","صغير","بالنعناع","بالليمون"]
-      },
-      {
-        id: "seafood",
-        label: "مأكولات بحرية وسمك",
-        url: IMG_URLS.seafood,
-        base: [
-          "بحرية","مأكولات بحرية","سمك","سمك مشوي","سمك مقلي","مسكوف","سمك مسكوف","زبيدي","صبور","قطان","هامور","سلمون","تونة","روبيان","جمبري","روبيان مقلي","روبيان مشوي","كاليماري","حبار","محار","سلطعون","قبقب","فيليه سمك","seafood","fish","grilled fish","fried fish","masgouf","salmon","tuna","shrimp","prawns","calamari","squid","crab","lobster","fillet"
-        ],
-        suffixes: ["مشوي","مقلي","حار","بالثوم","بالليمون","بالزبدة","كيلو","وجبة"]
-      },
-      {
-        id: "breakfast_bakery",
-        label: "فطور ومعجنات ومخبوزات",
-        url: IMG_URLS.breakfast,
-        base: [
-          "فطور","ريوك","فطور عراقي","فطور شرقي","فطور غربي","بيض","بيض عيون","بيض مسلوق","اومليت","شكشوكة","عجة","فول","فول مدمس","جبن","قشطة","عسل","مربى","زيتون","معجنات","فطائر","فطيرة","مناقيش","منقوشة","صفيحة","لحم بعجين","بيتزا فطيرة","كرواسون","خبز","صمون","صمون حار","صمون عراقي","خبز عراقي","توست","breakfast","eggs","omelette","shakshuka","ful","bakery","pastry","pastries","manakish","croissant","bread","toast","bagel"
-        ],
-        suffixes: ["بالجبن","باللحم","بالزعتر","بالسبانغ","ساخن","عائلي","صحن"]
-      },
-      {
-        id: "sauces_extras",
-        label: "صلصات وإضافات",
-        url: IMG_URLS.sauce,
-        base: [
-          "صلصة","صلصات","صوص","مايونيز","كاتشب","خردل","ثومية","ثوم","باربكيو","رانش","جبن","صوص جبن","شيدر","هلابينو","فلفل","شطة","دبس رمان","سماق","إضافات","اضافات","مكسرات","sauce","sauces","dip","dips","mayo","mayonnaise","ketchup","mustard","garlic sauce","bbq sauce","ranch","cheese sauce","cheddar","chili","hot sauce","extras","addons"
-        ],
-        suffixes: ["حار","بارد","اكسترا","علبة","صغير","كبير"]
-      }
+      { id: "rice_iraqi", label: "تمن ومرق وأرز", url: IMG_URLS.rice, base: ["تمن","مرق","تشريب","برياني","كبسه","مندي","مقلوبه","قوزي","دولمه","رز","ارز","biryani","kabsa","mandi","rice"], suffixes: ["باللحم","بالدجاج","بالخضار","حار","عائلي"] },
+      { id: "chicken_dishes", label: "دجاج وبروست", url: IMG_URLS.chicken, base: ["دجاج","فروج","بروست","بروستد","كريسبي","ستربس","ناغتس","اجنحة","زنجر","chicken","broast","crispy","wings"], suffixes: ["مقرمش","حار","مشوي","مقلي","عائلي"] },
+      { id: "grills_bbq", label: "مشاوي وكباب", url: IMG_URLS.grill, base: ["مشاوي","مشويات","كباب","تكه","معلاك","ريش","عرايس","لحم مشوي","bbq","grill","kebab","kofta"], suffixes: ["بالفحم","مشكل","عراقي","حار","كيلو"] },
+      { id: "burgers", label: "برغر", url: IMG_URLS.burger, base: ["برغر","برجر","همبرغر","تشيز برغر","سماش","burger","cheeseburger","slider"], suffixes: ["دبل","سنجل","حار","بالجبن","وجبة"] },
+      { id: "pizza", label: "بيتزا", url: IMG_URLS.pizza, base: ["بيتزا","مارغريتا","ببروني","pizza","margherita","pepperoni"], suffixes: ["وسط","كبير","عائلي","بالجبن"] },
+      { id: "pasta_western", label: "باستا وأكلات غربية", url: IMG_URLS.pasta, base: ["باستا","معكرونة","بشاميل","سباغيتي","لازانيا","ستيك","pasta","spaghetti","lasagna","steak"], suffixes: ["بالكريمة","بالفطر","بالدجاج","بالجبن"] },
+      { id: "shawarma_wraps", label: "شاورما ولفات", url: IMG_URLS.shawarma, base: ["شاورما","لفات","سندويش","صاج","فلافل","كص","shawarma","wrap","sandwich","falafel"], suffixes: ["عربي","صاروخ","دبل","بالثوم"] },
+      { id: "salads_appetizers", label: "مقبلات وسلطات", url: IMG_URLS.salad, base: ["مقبلات","سلطات","فتوش","تبولة","حمص","متبل","كبة","سمبوسة","salad","hummus","kibbeh"], suffixes: ["بارد","ساخن","صحن"] },
+      { id: "fries_sides", label: "بطاطا ومقرمشات", url: IMG_URLS.fries, base: ["بطاطا","فنجر","فنكر","شيبس","مقرمشات","fries","wedges"], suffixes: ["بالجبن","حار","كبير","وسط"] },
+      { id: "soups", label: "شوربات", url: IMG_URLS.soup, base: ["شوربة","حساء","ماش","soup","lentil soup"], suffixes: ["ساخنة","بالليمون","صحن"] },
+      { id: "desserts_sweets", label: "حلويات وكيك", url: IMG_URLS.dessert, base: ["حلويات","حلى","كيك","تشيز كيك","كنافة","بقلاوة","وافل","كريب","dessert","cake","kunafa","waffle"], suffixes: ["بالشوكولاتة","بالفستق","باللوتس"] },
+      { id: "coffee_cafe", label: "قهوة ومشروبات ساخنة", url: IMG_URLS.coffee, base: ["قهوة","اسبريسو","لاتيه","كابتشينو","شاي","كرك","coffee","espresso","latte","tea"], suffixes: ["حار","بارد","مثلج"] },
+      { id: "drinks_juices", label: "مشروبات وعصائر", url: IMG_URLS.drinks, base: ["مشروبات","عصائر","عصير","كولا","بيبسي","ماء","موهيتو","drinks","juice","cola","water","mojito"], suffixes: ["بارد","مثلج","طبيعي"] },
+      { id: "seafood", label: "مأكولات بحرية", url: IMG_URLS.seafood, base: ["بحرية","سمك","مسكوف","زبيدي","روبيان","جمبري","seafood","fish","shrimp"], suffixes: ["مشوي","مقلي","كيلو"] },
+      { id: "breakfast_bakery", label: "فطور ومعجنات", url: IMG_URLS.breakfast, base: ["فطور","ريوك","بيض","فول","معجنات","مناقيش","كرواسون","breakfast","eggs","bakery"], suffixes: ["بالجبن","باللحم","ساخن"] },
+      { id: "sauces_extras", label: "صلصات وإضافات", url: IMG_URLS.sauce, base: ["صلصة","صوص","مايونيز","كاتشب","ثومية","باربكيو","إضافات","sauce","mayo","ketchup"], suffixes: ["حار","بارد","اكسترا"] }
     ];
 
     function expandKeywordEntries(group) {
       const set = new Set();
       for (const word of group.base) {
         set.add(word);
-        for (const suf of group.suffixes) {
-          set.add(`${word} ${suf}`);
-        }
+        for (const suf of group.suffixes) set.add(`${word} ${suf}`);
       }
-      return {
-        id: group.id,
-        label: group.label,
-        url: group.url,
-        keywords: Array.from(set)
-      };
+      return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
 
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
-    const TOTAL_KEYWORDS_COUNT = AUTO_CATEGORY_IMAGES.reduce((acc, g) => acc + g.keywords.length, 0);
-
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const SITE_THEMES = {
@@ -615,16 +478,11 @@
       const norm = normalizeAr(text || "");
       if (!norm) return null;
       const tokens = norm.split(" ").filter(Boolean);
-      let bestEntry = null;
-      let bestScore = 0;
-
+      let bestEntry = null, bestScore = 0;
       for (const entry of NORMALIZED_KEYWORD_CATALOG) {
         for (const kw of entry.normKeywords) {
           if (norm.includes(kw) || tokens.includes(kw)) {
-            if (kw.length > bestScore) {
-              bestScore = kw.length;
-              bestEntry = entry;
-            }
+            if (kw.length > bestScore) { bestScore = kw.length; bestEntry = entry; }
           }
         }
       }
@@ -640,34 +498,25 @@
 
     function buildEffectiveCategories() {
       virtualCategories = [];
-      if (state.categories.length) {
-        return state.categories.map(c => ({ ...c, _isVirtual: false }));
-      }
+      if (state.categories.length) return state.categories.map(c => ({ ...c, _isVirtual: false }));
       if (!state.items.length) return [];
-
-      const buckets = new Map();
-      const otherItems = [];
+      const buckets = new Map(), otherItems = [];
       state.items.forEach(item => {
         const entry = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
         if (entry) {
           if (!buckets.has(entry.id)) buckets.set(entry.id, { entry, items: [] });
           buckets.get(entry.id).items.push(item);
-        } else {
-          otherItems.push(item);
-        }
+        } else otherItems.push(item);
       });
-
       const result = [];
       buckets.forEach(({ entry, items }) => {
         const firstImg = items.map(i => safeUrl(i?.image, "")).find(Boolean) || entry.url;
         result.push({ id: `auto_${entry.id}`, name: entry.label, image: firstImg, comingSoon: false, _isVirtual: true, _items: items });
       });
-
       if (otherItems.length) {
         const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG;
         result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems });
       }
-
       virtualCategories = result;
       return result;
     }
@@ -681,10 +530,8 @@
     function getCategoryImage(cat) {
       const manual = safeUrl(cat?.image, "");
       if (manual) return manual;
-
       const byCat = matchKeywordEntry(cat?.name || "");
       if (byCat) return byCat.url;
-
       const catItems = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat?.id));
       for (const item of catItems) {
         const itemManual = safeUrl(item?.image, "");
@@ -692,7 +539,6 @@
         const byItem = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
         if (byItem) return byItem.url;
       }
-
       return FALLBACK_IMG;
     }
 
@@ -702,6 +548,25 @@
         const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
         Object.keys(cart).forEach(k => delete cart[k]);
         if (raw && typeof raw === "object") Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
+      } catch {}
+    }
+    function saveCustomerProfile() {
+      try {
+        localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify({
+          name: ($("custName")?.value || "").trim(),
+          phone: ($("custPhone")?.value || "").trim(),
+          address: ($("custAddress")?.value || "").trim(),
+          phoneTab
+        }));
+      } catch {}
+    }
+    function loadCustomerProfile() {
+      try {
+        const p = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}");
+        if (p.phoneTab) setPhoneTab(p.phoneTab);
+        if ($("custName") && p.name && !$("custName").value) $("custName").value = p.name;
+        if ($("custPhone") && p.phone && !$("custPhone").value) $("custPhone").value = p.phone;
+        if ($("custAddress") && p.address && !$("custAddress").value) $("custAddress").value = p.address;
       } catch {}
     }
     function wipeCartCompletely() {
@@ -894,7 +759,7 @@
       const hasIg = setSocial($("igLink"), r.instagram);
       const hasTt = setSocial($("ttLink"), r.tiktok);
       $("socialRow")?.classList.toggle("show", hasFb || hasIg || hasTt);
-      $("logoFrame").innerHTML = r.logoImage ? `<img src="${escapeHtml(safeUrl(r.logoImage, FALLBACK_IMG))}" alt="شعار" onerror="this.parentElement.textContent='م'">` : escapeHtml((r.name || "م").trim().slice(0, 1));
+      $("logoFrame").innerHTML = r.logoImage ? `<img src="${escapeHtml(safeUrl(r.logoImage, FALLBACK_IMG))}" alt="شعار" decoding="async" onerror="this.parentElement.textContent='م'">` : escapeHtml((r.name || "م").trim().slice(0, 1));
     }
     function renderChipStrip() {
       if (!menuActive) { $("chipStrip").innerHTML = ""; return; }
@@ -916,7 +781,7 @@
         const count = getItemsForCategory(c.id).length;
         const catHot = isCategoryHot(c);
         const catImg = getCategoryImage(c);
-        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(catImg)}" alt="${escapeHtml(c.name)}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
+        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(catImg)}" alt="${escapeHtml(c.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
       }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
     };
     window.showPopular = () => {
@@ -968,7 +833,7 @@
         const info = getItemPriceAndLabel(item, idx);
         const hot = isItemHot(item);
         const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${Number(item.id)}, ${i})">${escapeHtml(v.label)} · ${fmt(v.price)}</button>`).join("")}</div>` : "";
-        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
+        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
       }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
     }
     function askConfirm(title, msg) { return new Promise(resolve => { confirmResolver = resolve; $("confirmTitle").textContent = title; $("confirmMsg").textContent = msg; $("confirmOkBtn").onclick = () => closeConfirmModal(true); $("confirmModal").classList.add("open"); }); }
@@ -1001,20 +866,16 @@
         const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString());
         if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show");
       }
-      wipeCartCompletely();
-      syncEditModeButtons();
-      renderCartModal();
-      showToast("تم تفريغ السلة");
+      wipeCartCompletely(); syncEditModeButtons(); renderCartModal(); showToast("تم تفريغ السلة");
     };
     window.openCartModal = () => {
       if (!menuActive) return;
       const nextNum = activeEditOrderCode || (Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1);
       $("cartTitle").textContent = `سلة الطلب — طلب رقم ${nextNum}`;
       $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none";
-      syncEditModeButtons();
-      renderCartModal(); $("cartModal").classList.add("open");
+      loadCustomerProfile(); syncEditModeButtons(); renderCartModal(); $("cartModal").classList.add("open");
     };
-    window.closeCartModal = () => { $("cartModal").classList.remove("open"); };
+    window.closeCartModal = () => { saveCustomerProfile(); $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
     window.repeatLastOrder = () => {
       if (!menuActive) return;
@@ -1099,6 +960,7 @@
       if (sendBtn) sendBtn.disabled = true;
       if (repBtn) repBtn.disabled = true;
       try {
+        saveCustomerProfile();
         const previousOrderCode = activeEditOrderCode;
         const cartSnapshot = { ...cart };
         localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cartSnapshot));
@@ -1168,6 +1030,7 @@
     }
     async function init() {
       loadCartFromStorage();
+      loadCustomerProfile();
       syncEditModeButtons();
       try {
         const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, name, slug").eq("slug", RESTAURANT_SLUG).maybeSingle();

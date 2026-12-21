@@ -1175,25 +1175,51 @@
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
 
+    function compressCanvasWithWebpFallback(canvas, webpQuality = 0.72, jpegQuality = 0.70) {
+      const jpegDataUrl = canvas.toDataURL("image/jpeg", jpegQuality);
+      try {
+        const webpDataUrl = canvas.toDataURL("image/webp", webpQuality);
+        const supportsWebp = webpDataUrl.startsWith("data:image/webp");
+        if (supportsWebp && webpDataUrl.length <= jpegDataUrl.length) {
+          return { dataUrl: webpDataUrl, format: "WebP" };
+        }
+      } catch {}
+      return { dataUrl: jpegDataUrl, format: "JPEG" };
+    }
+
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => {
-      const file = e.target.files[0]; if (!file || !pickerTarget) return;
+      const file = e.target.files?.[0]; if (!file || !pickerTarget) return;
+      const target = pickerTarget;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = pickerTarget === "logo" ? 320 : 720, scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.68);
-          if (pickerTarget === "hero") $("cfgHero").value = compressed;
-          if (pickerTarget === "logo") $("cfgLogo").value = compressed;
-          if (pickerTarget === "cat") $("catImg").value = compressed;
-          if (pickerTarget === "item") $("itemImg").value = compressed;
-          pickerTarget = null; showToast("تم ضغط الصورة وإضافتها");
+          const maxW = target === "logo" ? 320 : 720;
+          const scale = Math.min(1, maxW / (img.width || maxW));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
+          canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) { showToast("تعذر معالجة الصورة"); return; }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const { dataUrl: compressed, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70);
+          if (target === "hero") $("cfgHero").value = compressed;
+          if (target === "logo") $("cfgLogo").value = compressed;
+          if (target === "cat") $("catImg").value = compressed;
+          if (target === "item") $("itemImg").value = compressed;
+
+          const origKb = Math.max(1, Math.round((file.size || 0) / 1024));
+          const base64Bytes = Math.round((compressed.split(",")[1]?.length || 0) * 0.75);
+          const compKb = Math.max(1, Math.round(base64Bytes / 1024));
+          pickerTarget = null;
+          showToast(`تم ضغط الصورة (${format}): ${origKb}KB ← ${compKb}KB`);
         };
+        img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); };
         img.src = reader.result;
       };
+      reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); };
       reader.readAsDataURL(file);
     };
 

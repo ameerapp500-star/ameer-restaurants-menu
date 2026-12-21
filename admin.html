@@ -363,6 +363,7 @@
     const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
     const STORAGE_BUCKET = "menu-media";
+    const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -920,6 +921,7 @@
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => {
       const file = e.target.files?.[0]; if (!file || !pickerTarget) return;
+      if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 15MB)"); return; }
       const target = pickerTarget;
       const reader = new FileReader();
       reader.onload = () => {
@@ -931,7 +933,7 @@
           canvas.width = Math.max(1, Math.round((img.width || maxW) * scale));
           canvas.height = Math.max(1, Math.round((img.height || maxW) * scale));
           const ctx = canvas.getContext("2d");
-          if (!ctx) { showToast("تعذر معالجة الصورة"); return; }
+          if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; }
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
           const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70);
@@ -976,7 +978,7 @@
     window.editItem = (id) => {
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [{ id: "name", label: "اسم الوجبة", value: it.name }, { id: "price", label: "السعر", type: "number", value: it.price }, { id: "sizes", label: "الأحجام", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join(", ") }, { id: "desc", label: "الوصف", value: it.desc || "" }], vals => {
-        it.name = vals.name.trim() || it.name; it.variants = parseSizesText(vals.sizes); it.price = Number(vals.price ?? it.price) || (it.variants[0]?.price ?? 0); it.desc = vals.desc.trim(); renderAdmin();
+        it.name = vals.name.trim() || it.name; it.variants = parseSizesText(vals.sizes); it.price = Number(vals.price || 0) || (it.variants[0]?.price ?? 0); it.desc = vals.desc.trim(); renderAdmin();
       });
     };
 

@@ -565,7 +565,16 @@
       return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      },
+      global: {
+        fetch: (url, options = {}) => fetch(url, { ...options, cache: "no-store" })
+      }
+    });
 
     const SITE_THEMES = {
       "linen-luxury": { bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", accent: "#b47b2b", radius: "22px", font: '"Cairo", system-ui, -apple-system, sans-serif' },
@@ -944,25 +953,42 @@
       const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, slug, name").eq("slug", RESTAURANT_SLUG).maybeSingle();
       if (rErr || !rest) { menuActive = false; $("noticeBox").textContent = "هذا الرابط غير متوفر حالياً."; $("noticeBox").classList.add("show"); applyPalette(); showCategories(); return; }
       currentRestaurantId = rest.id;
-      const { data: sub, error: subErr } = await supabase
-        .from("subscriptions")
-        .select("plan_type, status, expires_at, trial_ends_at")
-        .eq("restaurant_id", rest.id)
-        .maybeSingle();
+
+      let sub = null;
+      let subErr = null;
+      try {
+        const res = await supabase
+          .from("subscriptions")
+          .select("plan_type, status, expires_at, trial_ends_at")
+          .eq("restaurant_id", rest.id)
+          .maybeSingle();
+        sub = res.data;
+        subErr = res.error;
+      } catch (err) {
+        subErr = err;
+      }
+
       console.log("SUB CHECK:", { slug: RESTAURANT_SLUG, restId: rest.id, sub, subErr });
+
       const targetDate = sub?.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub?.expires_at;
       const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
       const daysLeft = Number.isFinite(expiryMs) ? Math.ceil((expiryMs - Date.now()) / 86400000) : 0;
-      const hasValidStatus = sub && (sub.status === "active" || sub.status === "trialing");
-      menuActive = Boolean(hasValidStatus && daysLeft > 0);
-      if (!menuActive) {
-        $("noticeBox").textContent = subErr
-          ? "تعذر التحقق من حالة الاشتراك حالياً (مشكلة صلاحيات أو اتصال)."
-          : "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
+      const hasValidStatus = Boolean(sub && (sub.status === "active" || sub.status === "trialing"));
+
+      if (subErr) {
+        menuActive = false;
+        $("noticeBox").textContent = "تعذر التحقق من حالة الاشتراك حالياً (مشكلة صلاحيات أو اتصال).";
         $("noticeBox").classList.add("show");
       } else {
-        $("noticeBox").classList.remove("show");
+        menuActive = Boolean(hasValidStatus && daysLeft > 0);
+        if (!menuActive) {
+          $("noticeBox").textContent = "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
+          $("noticeBox").classList.add("show");
+        } else {
+          $("noticeBox").classList.remove("show");
+        }
       }
+
       const { data: menuRow } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
       if (menuRow?.data && Object.keys(menuRow.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(menuRow.data.restaurant || {}) }, categories: Array.isArray(menuRow.data.categories) ? menuRow.data.categories : [], items: Array.isArray(menuRow.data.items) ? menuRow.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; }
       await computeAutoHotItems(rest.id);

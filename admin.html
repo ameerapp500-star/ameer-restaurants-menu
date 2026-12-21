@@ -9,58 +9,59 @@
   <title>لوحة إدارة المنيو | AMEER RESTAURANTS</title>
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --info: #0369a1; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+    :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --info: #0369a1; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; --card-border: 1px solid var(--border); --card-bg-grad: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .panel { background: var(--surface); border: var(--card-border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
     .boot-loader { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
     .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .sub-banner { background: rgba(21,128,61,0.08); border: 1px solid rgba(21,128,61,0.25); color: var(--ok); border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 8px; }
+    .sub-banner { background: rgba(21,128,61,0.08); border: 1px solid rgba(21,128,61,0.25); color: var(--ok); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 8px; }
     .sub-banner.soon { border-color: rgba(180,83,9,0.35); color: var(--warn); background: rgba(180,83,9,0.09); }
     .sub-banner.warn { border-color: rgba(185,28,28,0.35); color: var(--danger); background: rgba(185,28,28,0.08); }
-    .pay-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
+    .pay-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.75); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; margin-bottom: 14px; }
-    .tab-btn { position: relative; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; margin-bottom: 14px; }
+    .tab-btn { position: relative; padding: 10px 8px; border-radius: calc(var(--radius) * 0.55); border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .badge { background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 900; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
     .form-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 8px; }
-    input, select, textarea { width: 100%; padding: 11px 13px; border-radius: 14px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13.5px; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input, select, textarea { width: 100%; padding: 11px 13px; border-radius: calc(var(--radius) * 0.6); border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .picker-row { display: flex; gap: 6px; align-items: center; }
     .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: right; }
+    .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: calc(var(--radius) * 0.65); border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: right; }
     .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-    .theme-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--bg); color: var(--ink); cursor: pointer; text-align: right; }
-    .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--card-bg-grad); color: var(--ink); cursor: pointer; text-align: right; position: relative; overflow: hidden; }
+    .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-1px); }
     .theme-swatches { display: flex; gap: 5px; align-items: center; }
-    .theme-swatches span { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.18); }
+    .theme-swatches span { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(128,128,128,0.35); }
+    .theme-preview-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(128,128,128,0.12); width: fit-content; }
     .dot { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
-    .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: calc(var(--radius) * 0.58); font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.ok { background: var(--ok); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
-    .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .btn.ghost { background: var(--surface); color: var(--ink); border: var(--card-border); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .hint { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
     .live-pill { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(21,128,61,0.12); color: var(--ok); }
     .live-pill.off { background: rgba(180,83,9,0.14); color: var(--warn); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
-    .order-card { border: 1px solid var(--border); background: var(--bg); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
-    .order-card.pending { border-right: 5px solid var(--warn); background: #fffdf8; }
-    .order-card.preparing { border-right: 5px solid var(--info); background: #f8fcff; }
-    .order-card.ready { border-right: 5px solid #0f766e; background: #f4fbf9; }
+    .order-card { border: var(--card-border); background: var(--bg); border-radius: calc(var(--radius) * 0.8); padding: 14px; margin-bottom: 10px; }
+    .order-card.pending { border-right: 5px solid var(--warn); }
+    .order-card.preparing { border-right: 5px solid var(--info); }
+    .order-card.ready { border-right: 5px solid #0f766e; }
     .order-card.confirmed { border-right: 5px solid var(--ok); }
-    .order-card.unavailable { border-right: 5px solid #7c2d12; background: #fff8f6; opacity: 0.92; }
+    .order-card.unavailable { border-right: 5px solid #7c2d12; opacity: 0.92; }
     .order-card.cancelled { border-right: 5px solid var(--danger); opacity: 0.82; }
     .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .customer-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
+    .customer-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; background: var(--surface); border: var(--card-border); border-radius: calc(var(--radius) * 0.55); padding: 9px 11px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; }
     .chip { font-size: 11.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px; }
     .chip.pending { background: rgba(180,83,9,0.14); color: var(--warn); }
     .chip.preparing { background: rgba(3,105,161,0.14); color: var(--info); }
@@ -68,12 +69,12 @@
     .chip.confirmed { background: rgba(21,128,61,0.14); color: var(--ok); }
     .chip.unavailable { background: rgba(124,45,18,0.15); color: #7c2d12; }
     .chip.cancelled { background: rgba(185,28,28,0.14); color: var(--danger); }
-    .status-select { width: auto; min-width: 155px; padding: 7px 11px; border-radius: 12px; font-size: 12.5px; font-weight: 800; }
-    .order-items { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; }
+    .status-select { width: auto; min-width: 155px; padding: 7px 11px; border-radius: calc(var(--radius) * 0.55); font-size: 12.5px; font-weight: 800; }
+    .order-items { background: var(--surface); border: var(--card-border); border-radius: calc(var(--radius) * 0.55); padding: 10px; margin: 8px 0; font-size: 13px; }
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18,16,14,0.62); backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .dialog-card { width: 100%; max-width: 560px; background: var(--surface); border-radius: 24px; padding: 20px; border: 1px solid var(--border); max-height: 90vh; overflow: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.22); }
-    .editor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-top: 8px; }
+    .dialog-card { width: 100%; max-width: 560px; background: var(--surface); border-radius: var(--radius); padding: 20px; border: var(--card-border); max-height: 90vh; overflow: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.22); }
+    .editor-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.72); padding: 12px; margin-top: 8px; }
     .editor-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
     .editor-row:last-child { border-bottom: 0; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
@@ -81,13 +82,13 @@
 
     .pin-gate { min-height: 76vh; display: none; align-items: center; justify-content: center; padding: 12px; }
     .pin-gate.open { display: flex; }
-    .pin-card { width: 100%; max-width: 430px; background: linear-gradient(180deg, #ffffff 0%, #fcfaf7 100%); border: 1px solid rgba(180,123,43,0.22); border-radius: 28px; padding: 26px 22px; box-shadow: 0 24px 60px rgba(18,16,14,0.12); display: grid; gap: 14px; text-align: center; }
-    .pin-badge { width: 58px; height: 58px; margin: 0 auto; border-radius: 20px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; font-weight: 900; border: 1px solid rgba(180,123,43,0.25); }
-    .pin-slug-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto; padding: 4px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--muted); }
+    .pin-card { width: 100%; max-width: 430px; background: var(--surface); border: 1.5px solid var(--accent-soft); border-radius: var(--radius); padding: 26px 22px; box-shadow: var(--shadow); display: grid; gap: 14px; text-align: center; }
+    .pin-badge { width: 58px; height: 58px; margin: 0 auto; border-radius: calc(var(--radius) * 0.85); background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 26px; font-weight: 900; border: 1px solid var(--accent-soft); }
+    .pin-slug-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0 auto; padding: 4px 12px; border-radius: 999px; background: var(--bg); border: var(--card-border); font-size: 12px; font-weight: 800; color: var(--muted); }
     .pin-field-wrap { position: relative; display: flex; align-items: center; }
-    .pin-input { width: 100%; padding: 14px 16px 14px 52px; border-radius: 16px; border: 1.5px solid rgba(23,20,18,0.14); background: #fff; font-size: 16px; font-weight: 800; letter-spacing: 3px; text-align: center; }
+    .pin-input { width: 100%; padding: 14px 16px 14px 52px; border-radius: calc(var(--radius) * 0.7); border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: 3px; text-align: center; }
     .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-    .pin-eye { position: absolute; left: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .pin-eye { position: absolute; left: 10px; background: var(--bg); border: var(--card-border); color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -123,8 +124,8 @@
     <div class="panel" id="authBox" style="display:none">
       <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
-        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" />
-        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+        <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="off" />
+        <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
           <button class="btn ghost" type="button" onclick="lockPinPanel()">رجوع لـ PIN</button>
@@ -167,7 +168,8 @@
       <div class="panel">
         <div class="tabs">
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
-          <button class="tab-btn" data-tab="t-theme" onclick="switchTab('t-theme')">ثيم الموقع ✨</button>
+          <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
+          <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
           <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
           <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
@@ -199,16 +201,26 @@
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
         </div>
 
-        <div class="tab-pane" id="t-theme">
+        <div class="tab-pane" id="t-panel-theme">
           <div class="sec-head" style="margin-bottom:6px">
             <div>
-              <h3>ثيم الموقع الكامل (ألوان + حواف + خط الكتابة)</h3>
-              <div class="hint" style="margin-top:2px">اختيار الثيم يغيّر مظهر موقع الزبائن بالكامل مع خط عربي مناسب لكل شخصية مطعم.</div>
+              <h3>ثيم لوحة الإدارة (خاص بك فقط)</h3>
+              <div class="hint" style="margin-top:2px">يغيّر شكل لوحة الإدارة بالكامل (ألوان، خط، حواف، بطاقات) ويُحفظ محلياً في متصفحك بدون التأثير على منيو الزبائن.</div>
+            </div>
+          </div>
+          <div class="palette-grid" id="panelThemeGrid"></div>
+        </div>
+
+        <div class="tab-pane" id="t-site-theme">
+          <div class="sec-head" style="margin-bottom:6px">
+            <div>
+              <h3>ثيم موقع الزبائن (يُنشر للسحابة)</h3>
+              <div class="hint" style="margin-top:2px">منفصل عن ثيم اللوحة — يحدّد هوية المنيو والخط والألوان وقالب الأقسام عند الزبائن عند الضغط على حفظ ونشر.</div>
             </div>
           </div>
           <div class="palette-grid" id="siteThemeGrid"></div>
           <div class="actions" style="margin-top:12px">
-            <button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر الثيم</button>
+            <button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر ثيم الموقع</button>
           </div>
         </div>
 
@@ -357,12 +369,107 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
 
-    const SITE_THEMES = [
-      { id: "linen-luxury", name: "كريمي فاخر", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "22px", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },
-      { id: "obsidian-cinema", name: "داكن سينمائي", fontLabel: "خط Tajawal", font: '"Tajawal", system-ui, sans-serif', radius: "20px", colors: ["#121316", "#1c1e24", "#d4af37"] },
-      { id: "nordic-clean", name: "أبيض نقي حديث", fontLabel: "خط IBM Plex Sans Arabic", font: '"IBM Plex Sans Arabic", system-ui, sans-serif', radius: "14px", colors: ["#f7f8fa", "#ffffff", "#0f766e"] },
-      { id: "botanical-sage", name: "زمردي طبيعي", fontLabel: "خط Almarai", font: '"Almarai", system-ui, sans-serif', radius: "24px", colors: ["#eef4f1", "#ffffff", "#1b6b5a"] },
-      { id: "terracotta-sunset", name: "غروب دافئ", fontLabel: "خط Readex Pro", font: '"Readex Pro", system-ui, sans-serif', radius: "26px", colors: ["#fbf2ec", "#ffffff", "#c45c3e"] }
+    const THEME_PRESETS = [
+      {
+        id: "linen-luxury",
+        name: "كريمي فاخر",
+        styleTag: "بطاقات دافئة + إطار ناعم",
+        fontLabel: "خط Cairo",
+        font: '"Cairo", system-ui, sans-serif',
+        radius: "24px",
+        bg: "#f6f3ee",
+        surface: "#ffffff",
+        ink: "#171412",
+        muted: "#6c635b",
+        dark: "#12100e",
+        border: "rgba(23,20,18,0.10)",
+        cardBorder: "1px solid rgba(180,123,43,0.22)",
+        cardGrad: "linear-gradient(165deg, #ffffff 0%, #fbf7f0 100%)",
+        accent: "#b47b2b",
+        paletteId: "royal-gold",
+        catTemplate: "grid2",
+        colors: ["#f6f3ee", "#ffffff", "#b47b2b"]
+      },
+      {
+        id: "obsidian-cinema",
+        name: "داكن سينمائي",
+        styleTag: "وضع ليلي فخم + حدود ذهبية",
+        fontLabel: "خط Tajawal",
+        font: '"Tajawal", system-ui, sans-serif',
+        radius: "18px",
+        bg: "#0d0f13",
+        surface: "#171a21",
+        ink: "#f4f1ea",
+        muted: "#a5a095",
+        dark: "#252a35",
+        border: "rgba(212,175,55,0.24)",
+        cardBorder: "1.5px solid rgba(212,175,55,0.42)",
+        cardGrad: "linear-gradient(155deg, #1a1e26 0%, #111318 100%)",
+        accent: "#d4af37",
+        paletteId: "matte",
+        catTemplate: "cinema",
+        colors: ["#0d0f13", "#171a21", "#d4af37"]
+      },
+      {
+        id: "nordic-clean",
+        name: "أبيض نقي حديث",
+        styleTag: "حواف حادة + تباين عالي",
+        fontLabel: "خط IBM Plex Sans Arabic",
+        font: '"IBM Plex Sans Arabic", system-ui, sans-serif',
+        radius: "10px",
+        bg: "#eef2f6",
+        surface: "#ffffff",
+        ink: "#0f172a",
+        muted: "#475569",
+        dark: "#0f172a",
+        border: "rgba(15,23,42,0.14)",
+        cardBorder: "1.5px solid rgba(15,118,110,0.28)",
+        cardGrad: "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+        accent: "#0f766e",
+        paletteId: "emerald",
+        catTemplate: "sharp",
+        colors: ["#eef2f6", "#ffffff", "#0f766e"]
+      },
+      {
+        id: "botanical-sage",
+        name: "زمردي طبيعي",
+        styleTag: "طابع عضوي + زوايا دائرية",
+        fontLabel: "خط Almarai",
+        font: '"Almarai", system-ui, sans-serif',
+        radius: "28px",
+        bg: "#e6efe9",
+        surface: "#f8fcf9",
+        ink: "#122620",
+        muted: "#4c665d",
+        dark: "#14362c",
+        border: "rgba(27,107,90,0.20)",
+        cardBorder: "1.5px dashed rgba(27,107,90,0.38)",
+        cardGrad: "linear-gradient(160deg, #f9fdfb 0%, #e7f3ec 100%)",
+        accent: "#1b6b5a",
+        paletteId: "emerald",
+        catTemplate: "soft",
+        colors: ["#e6efe9", "#f8fcf9", "#1b6b5a"]
+      },
+      {
+        id: "terracotta-sunset",
+        name: "غروب دافئ",
+        styleTag: "تدرج مرجاني + طاقة عالية",
+        fontLabel: "خط Readex Pro",
+        font: '"Readex Pro", system-ui, sans-serif',
+        radius: "26px",
+        bg: "#faece4",
+        surface: "#fffaf7",
+        ink: "#2a140d",
+        muted: "#7c4d3d",
+        dark: "#3d1b12",
+        border: "rgba(196,92,62,0.22)",
+        cardBorder: "1.5px solid rgba(196,92,62,0.36)",
+        cardGrad: "linear-gradient(155deg, #fffaf7 0%, #fbe7dc 100%)",
+        accent: "#c45c3e",
+        paletteId: "terracotta",
+        catTemplate: "double",
+        colors: ["#faece4", "#fffaf7", "#c45c3e"]
+      }
     ];
 
     const PALETTES = [
@@ -396,7 +503,7 @@
         name: "مطاعم أمير", subtitle: "تجربة مذاق عصرية", phone: "07800492739", whatsapp: "9647800492739",
         mapUrl: "https://maps.google.com", currency: "د.ع", hours: "09:00 - 23:59", deliveryFee: 0,
         waFooter: "شكراً لاختياركم مطعمنا 🤍",
-        siteTheme: "linen-luxury", paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
+        siteTheme: "linen-luxury", customerThemeConfig: null, paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
         autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none"
@@ -412,25 +519,18 @@
 
     const PLAN_LABELS = { trial: "تجريبي (7 أيام)", monthly: "شهري", yearly: "سنوي" };
     const STATUS_LABELS = {
-      pending: "بانتظار التأكيد",
-      preparing: "قيد التجهيز",
-      ready: "جاهز",
-      confirmed: "مؤكد",
-      unavailable: "غير متوفر",
-      cancelled: "ملغى"
+      pending: "بانتظار التأكيد", preparing: "قيد التجهيز", ready: "جاهز",
+      confirmed: "مؤكد", unavailable: "غير متوفر", cancelled: "ملغى"
     };
     const STATUS_WA_HEADER = {
-      pending: "بانتظار التأكيد ⏳",
-      preparing: "قيد التجهيز 👨‍🍳",
-      ready: "جاهز للتسليم/التوصيل 📦",
-      confirmed: "تم تأكيد الطلب ✅",
-      unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️",
-      cancelled: "تم إلغاء الطلب ❌"
+      pending: "بانتظار التأكيد ⏳", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦",
+      confirmed: "تم تأكيد الطلب ✅", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌"
     };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
-    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false;
+    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
+    let activePanelThemeId = "linen-luxury";
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -441,6 +541,7 @@
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
     const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${slug}`;
     const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
+    const panelThemeKey = (slug = getSlug()) => `ameer_admin_theme_${slug}`;
 
     function hideBootLoader() { if ($("bootLoader")) $("bootLoader").style.display = "none"; }
     function savePinSession(slug) { localStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS)); }
@@ -472,18 +573,37 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
     };
 
-    function applyAdminSiteTheme() {
-      const id = state.restaurant.siteTheme || "linen-luxury";
-      const th = SITE_THEMES.find(x => x.id === id) || SITE_THEMES[0];
-      document.documentElement.style.setProperty("--font", th.font);
-      document.documentElement.style.setProperty("--radius", th.radius);
+    function hexToRgba(hex, alpha = 0.16) {
+      const clean = String(hex || "#b47b2b").replace("#", "");
+      if (clean.length !== 6) return `rgba(180,123,43,${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function applyPanelTheme(themeId = null) {
+      const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury";
+      const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0];
+      activePanelThemeId = th.id;
+      const root = document.documentElement.style;
+      root.setProperty("--font", th.font);
+      root.setProperty("--radius", th.radius);
+      root.setProperty("--bg", th.bg);
+      root.setProperty("--surface", th.surface);
+      root.setProperty("--ink", th.ink);
+      root.setProperty("--muted", th.muted);
+      root.setProperty("--dark", th.dark);
+      root.setProperty("--border", th.border);
+      root.setProperty("--card-border", th.cardBorder);
+      root.setProperty("--card-bg-grad", th.cardGrad);
+      root.setProperty("--accent", th.accent);
+      root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18));
+      document.body.dataset.panelTheme = th.id;
     }
 
     function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
     function showPinGate(mode, message = "") {
-      hideBootLoader();
-      pinMode = mode;
+      hideBootLoader(); pinMode = mode;
       $("authBox").style.display = "none"; $("adminApp").style.display = "none"; $("pinBox").classList.add("open");
       $("pinInput").type = "password"; $("pinInput").value = "";
       if ($("pinEyeBtn")) $("pinEyeBtn").textContent = "إظهار";
@@ -493,12 +613,10 @@
       setTimeout(() => $("pinInput")?.focus(), 80);
     }
     function showAuthGate(message = "") {
-      hideBootLoader();
-      clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80);
+      hideBootLoader(); clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80);
     }
     function showAdminGate() {
-      hideBootLoader();
-      clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block";
+      hideBootLoader(); clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block";
     }
 
     window.togglePinVisibility = () => {
@@ -529,12 +647,34 @@
       return { ok: true, error: null, row };
     }
 
+    function attachAuthListener() {
+      if (authListenerAttached) return;
+      authListenerAttached = true;
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_OUT") { authPassedForSlug = null; return; }
+        if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) {
+          const slug = getSlug();
+          currentUserId = session.user.id;
+          saveAuthSession(slug, currentUserId);
+          authPassedForSlug = slug;
+          if ($("adminApp")?.style.display === "none") {
+            const rest = currentRestaurant || await fetchRestaurantRecord();
+            if (rest && (!rest.owner_id || rest.owner_id === session.user.id) && hasValidPinSession(rest.slug)) {
+              applyPanelTheme(); showAdminGate(); await loadFromCloud(true);
+            }
+          }
+        }
+      });
+    }
+
     async function restoreOrRouteAccess() {
       if (restoringAccess) return;
       restoringAccess = true;
       try {
+        attachAuthListener();
         const rest = await fetchRestaurantRecord();
         if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
+        applyPanelTheme();
 
         const hasPin = hasValidPinSession(rest.slug);
         if (!hasPin) {
@@ -546,30 +686,26 @@
         }
         pinPassedForSlug = rest.slug;
 
-        const { data: sessData } = await supabase.auth.getSession();
-        const sessionUser = sessData?.session?.user || null;
-        const savedAuth = getValidAuthSession(rest.slug);
+        let { data: sessData } = await supabase.auth.getSession();
+        let sessionUser = sessData?.session?.user || null;
+        if (!sessionUser) {
+          await new Promise((r) => setTimeout(r, 250));
+          ({ data: sessData } = await supabase.auth.getSession());
+          sessionUser = sessData?.session?.user || null;
+        }
 
+        const savedAuth = getValidAuthSession(rest.slug);
         if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id || savedAuth?.userId === sessionUser.id)) {
-          currentUserId = sessionUser.id;
-          authPassedForSlug = rest.slug;
-          saveAuthSession(rest.slug, sessionUser.id);
-          showAdminGate();
-          await loadFromCloud(true);
-          return;
+          currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id);
+          showAdminGate(); await loadFromCloud(true); return;
         }
 
         authPassedForSlug = null;
         showAuthGate();
-      } finally {
-        restoringAccess = false;
-      }
+      } finally { restoringAccess = false; }
     }
 
-    window.onSlugChanged = async () => {
-      pinPassedForSlug = null; authPassedForSlug = null; syncCustomerLink();
-      await restoreOrRouteAccess();
-    };
+    window.onSlugChanged = async () => { pinPassedForSlug = null; authPassedForSlug = null; syncCustomerLink(); applyPanelTheme(); await restoreOrRouteAccess(); };
 
     window.submitPin = async () => {
       const raw = ($("pinInput")?.value || "").trim();
@@ -588,31 +724,17 @@
         if (!res.row?.pin_valid) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; }
         currentHasPin = true;
       }
-
-      savePinSession(rest.slug);
-      pinPassedForSlug = rest.slug;
-
+      savePinSession(rest.slug); pinPassedForSlug = rest.slug;
       const { data: sessData } = await supabase.auth.getSession();
       const sessionUser = sessData?.session?.user || null;
       if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id)) {
-        currentUserId = sessionUser.id;
-        authPassedForSlug = rest.slug;
-        saveAuthSession(rest.slug, sessionUser.id);
-        showAdminGate();
-        await loadFromCloud(true);
-        return;
+        currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id);
+        showAdminGate(); await loadFromCloud(true); return;
       }
-
-      showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور");
-      showAuthGate();
+      showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور"); showAuthGate();
     };
 
-    window.lockPinPanel = () => {
-      const slug = getSlug();
-      localStorage.removeItem(pinSessionKey(slug));
-      pinPassedForSlug = null;
-      showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN.");
-    };
+    window.lockPinPanel = () => { localStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN."); };
 
     window.openPinSetupModal = () => {
       const rest = currentRestaurant; if (!rest) return;
@@ -657,22 +779,13 @@
       const cust = getCustomerInfo(order);
       const restName = state.restaurant.name || currentRestaurant?.name || "مطعمنا";
       const footer = (state.restaurant.waFooter || "شكراً لاختياركم مطعمنا 🤍").trim();
-      const itemsLines = (Array.isArray(order.items) ? order.items : [])
-        .map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty || 1}`)
-        .join("\n");
-      const lines = [
-        `🍽️ ${restName}`,
-        `مرحباً ${cust.name}، ${STATUS_WA_HEADER[status] || STATUS_LABELS[status] || status} (${orderTitle})`,
-        `النوع: ${cust.typeLabel}`,
-        cust.phone ? `الهاتف: ${cust.phone}` : "",
-        cust.address ? `العنوان: ${cust.address}` : "",
-        itemsLines,
-        `الإجمالي: ${fmt(order.total)}`,
-        status === "confirmed" && extra.eta ? `سيصلك الطلب خلال: ${extra.eta} دقيقة 🛵` : "",
-        extra.note ? `ملاحظة: ${extra.note}` : "",
-        footer
-      ].filter(Boolean);
-      return lines.join("\n");
+      const itemsLines = (Array.isArray(order.items) ? order.items : []).map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty || 1}`).join("\n");
+      return [
+        `🍽️ ${restName}`, `مرحباً ${cust.name}، ${STATUS_WA_HEADER[status] || STATUS_LABELS[status] || status} (${orderTitle})`,
+        `النوع: ${cust.typeLabel}`, cust.phone ? `الهاتف: ${cust.phone}` : "", cust.address ? `العنوان: ${cust.address}` : "",
+        itemsLines, `الإجمالي: ${fmt(order.total)}`, status === "confirmed" && extra.eta ? `سيصلك الطلب خلال: ${extra.eta} دقيقة 🛵` : "",
+        extra.note ? `ملاحظة: ${extra.note}` : "", footer
+      ].filter(Boolean).join("\n");
     }
     function sendWhatsappForOrder(order, orderTitle, status, extra = {}) {
       const cust = getCustomerInfo(order);
@@ -795,20 +908,8 @@
         const phoneLink = cust.phone ? `<a href="tel:${escapeHtml(cust.phone)}" style="color:var(--accent);text-decoration:none">${escapeHtml(cust.phone)}</a>` : "غير متوفر";
         return `
           <div class="order-card ${st}">
-            <div class="order-top">
-              <div>
-                <strong>${escapeHtml(orderTitle)}</strong>
-                <span class="chip ${st}">${STATUS_LABELS[st] || st}</span>
-                <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span>
-              </div>
-              <strong style="color:var(--accent)">${fmt(o.total)}</strong>
-            </div>
-            <div class="customer-meta">
-              <div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div>
-              <div>الهاتف: ${phoneLink}</div>
-              <div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div>
-              <div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div>
-            </div>
+            <div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div>
+            <div class="customer-meta"><div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div><div>الهاتف: ${phoneLink}</div><div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div><div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div></div>
             ${o.notes ? `<div class="hint" style="margin:0 0 8px">ملاحظات الطلب: ${escapeHtml(o.notes)}</div>` : ""}
             <div class="order-items">${itemsHtml || "بدون أصناف"}</div>
             <div class="actions">
@@ -830,9 +931,7 @@
       const { error } = await supabase.from("restaurant_orders").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", o.id);
       if (error) { showToast("خطأ تحديث الحالة: " + error.message); await loadOrders(); return; }
       showToast(`تم تحديث ${orderTitle} إلى: ${STATUS_LABELS[nextStatus] || nextStatus}`);
-      if (["preparing", "ready", "unavailable", "cancelled"].includes(nextStatus)) {
-        sendWhatsappForOrder(o, orderTitle, nextStatus);
-      }
+      if (["preparing", "ready", "unavailable", "cancelled"].includes(nextStatus)) sendWhatsappForOrder(o, orderTitle, nextStatus);
       await loadOrders();
     };
 
@@ -919,10 +1018,7 @@
       const idx = orders.findIndex(x => String(x.id) === String(orderId));
       const o = orders[idx];
       const { error } = await supabase.from("restaurant_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
-      if (!error) {
-        if (o && notifyWa) sendWhatsappForOrder(o, formatOrderNumber(o, orders.length - idx), status);
-        await loadOrders();
-      }
+      if (!error) { if (o && notifyWa) sendWhatsappForOrder(o, formatOrderNumber(o, orders.length - idx), status); await loadOrders(); }
     };
     window.deleteOrder = async (orderId) => {
       const { data, error } = await supabase.from("restaurant_orders").delete().eq("id", orderId).select("id");
@@ -937,26 +1033,20 @@
         const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" });
         if (error) { setAuthStatus(error.message); return; }
         const slug = getSlug();
-        currentUserId = data.user?.id || null;
-        authPassedForSlug = slug;
-        savePinSession(slug);
-        saveAuthSession(slug, currentUserId);
-        showAdminGate(); await loadFromCloud();
+        currentUserId = data.user?.id || null; authPassedForSlug = slug;
+        savePinSession(slug); saveAuthSession(slug, currentUserId);
+        applyPanelTheme(); showAdminGate(); await loadFromCloud();
       } finally { if (loginBtn) loginBtn.disabled = false; }
     };
 
     window.logout = async () => {
       const slug = getSlug();
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
-      setRealtimePill(false);
-      clearSlugSessions(slug);
+      setRealtimePill(false); clearSlugSessions(slug);
       pinPassedForSlug = null; authPassedForSlug = null;
       await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields();
       const rest = await fetchRestaurantRecord();
-      if (rest) {
-        const probe = await verifyPinViaRpc(rest.slug, "");
-        currentHasPin = Boolean(probe.row?.has_pin);
-      }
+      if (rest) { const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); }
       showPinGate(!currentHasPin ? "setup" : "verify");
     };
 
@@ -975,7 +1065,7 @@
           state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
           setStatus("تم تحميل البيانات من السحابة");
         } else setStatus("لا يوجد منيو منشور بعد");
-        applyAdminSiteTheme(); fillConfigForm(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
+        applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
@@ -1017,59 +1107,62 @@
     window.saveConfig = async () => {
       state.restaurant = {
         ...state.restaurant,
-        name: $("cfgName").value.trim() || state.restaurant.name,
-        subtitle: $("cfgSub").value.trim(),
-        phone: $("cfgPhone").value.trim(),
-        whatsapp: $("cfgWa").value.trim(),
-        mapUrl: $("cfgMap").value.trim(),
-        currency: $("cfgCurrency").value.trim() || "د.ع",
-        hours: $("cfgHours").value.trim(),
-        deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)),
+        name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(),
+        whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع",
+        hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)),
         waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍",
-        orderingEnabled: $("cfgOrdering").value === "true",
-        autoHotEnabled: $("cfgAutoHot")?.value !== "false",
-        autoHotCategoryId: $("cfgAutoHotCat")?.value || "",
-        instagram: $("cfgIg").value.trim(),
-        tiktok: $("cfgTt").value.trim(),
-        facebook: $("cfgFb").value.trim(),
-        heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
-        logoImage: $("cfgLogo").value.trim(),
-        accent: $("cfgColor").value || state.restaurant.accent,
-        siteTheme: state.restaurant.siteTheme || "linen-luxury",
-        seasonalTheme: state.restaurant.seasonalTheme || "none"
+        orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false",
+        autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(),
+        facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
+        logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent,
+        siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none"
       };
       await publishToCloud();
     };
 
-    function renderSiteThemes() {
-      const grid = $("siteThemeGrid"); if (!grid) return;
-      const cur = state.restaurant.siteTheme || "linen-luxury";
-      grid.innerHTML = SITE_THEMES.map(t => `
-        <button type="button" data-lock="1" class="theme-card ${cur === t.id ? "active" : ""}" onclick="selectSiteTheme('${t.id}')">
+    function renderThemeCards(containerId, activeId, clickHandlerName) {
+      const grid = $(containerId); if (!grid) return;
+      grid.innerHTML = THEME_PRESETS.map(t => `
+        <button type="button" class="theme-card ${activeId === t.id ? "active" : ""}" style="background:${t.cardGrad};border:${t.cardBorder};border-radius:${t.radius};color:${t.ink};font-family:${t.font}" onclick="${clickHandlerName}('${t.id}')">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <strong style="font-size:13.5px">${t.name}</strong>
+            <strong style="font-size:14px">${t.name}</strong>
             <div class="theme-swatches">${t.colors.map(c => `<span style="background:${c}"></span>`).join("")}</div>
           </div>
-          <span class="hint" style="margin-top:0;font-family:${t.font}">${t.fontLabel} · حواف ${t.radius}</span>
+          <span class="theme-preview-chip" style="color:${t.accent}">${t.fontLabel} · حواف ${t.radius}</span>
+          <span style="font-size:11.5px;opacity:0.8">${t.styleTag}</span>
         </button>
       `).join("");
-      applyLockUi();
     }
+
+    function renderPanelThemes() { renderThemeCards("panelThemeGrid", activePanelThemeId, "selectPanelTheme"); }
+    function renderSiteThemes() { renderThemeCards("siteThemeGrid", state.restaurant.siteTheme || "linen-luxury", "selectSiteTheme"); applyLockUi(); }
+
+    window.selectPanelTheme = (id) => {
+      const th = THEME_PRESETS.find(x => x.id === id); if (!th) return;
+      localStorage.setItem(panelThemeKey(getSlug()), th.id);
+      applyPanelTheme(th.id); renderPanelThemes();
+      showToast(`تم تغيير ثيم اللوحة إلى (${th.name})`);
+    };
+
     window.selectSiteTheme = (id) => {
-      const th = SITE_THEMES.find(x => x.id === id); if (!th) return;
+      const th = THEME_PRESETS.find(x => x.id === id); if (!th) return;
       state.restaurant.siteTheme = th.id;
-      state.restaurant.accent = th.colors[2];
-      if (id === "obsidian-cinema") state.restaurant.paletteId = "matte";
-      else if (id === "botanical-sage") state.restaurant.paletteId = "emerald";
-      else if (id === "terracotta-sunset") state.restaurant.paletteId = "terracotta";
-      else state.restaurant.paletteId = "royal-gold";
-      if ($("cfgColor")) $("cfgColor").value = th.colors[2];
-      applyAdminSiteTheme(); renderSiteThemes(); renderPalettes(); publishToCloud();
+      state.restaurant.paletteId = th.paletteId;
+      state.restaurant.catTemplate = th.catTemplate;
+      state.restaurant.accent = th.accent;
+      state.restaurant.customerThemeConfig = {
+        font: th.font, radius: th.radius, bg: th.bg, surface: th.surface,
+        ink: th.ink, muted: th.muted, dark: th.dark, border: th.border,
+        cardBorder: th.cardBorder, cardGrad: th.cardGrad, accent: th.accent
+      };
+      if ($("cfgColor")) $("cfgColor").value = th.accent;
+      renderSiteThemes(); renderPalettes(); renderCatTemplates();
+      showToast(`تم تحديد ثيم الموقع (${th.name}) — اضغط حفظ ونشر لتطبيقه للزبائن`);
     };
 
     function renderPalettes() { $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join(""); applyLockUi(); }
-    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
-    window.applyCustomColor = (hex) => { state.restaurant.accent = hex; };
+    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
+    window.applyCustomColor = (hex) => { state.restaurant.accent = hex; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = hex; };
 
     function renderSeasonalThemes() {
       const grid = $("seasonalGrid"); if (!grid) return;
@@ -1159,6 +1252,8 @@
 
     restoreSoundPreference();
     syncCustomerLink();
+    applyPanelTheme();
+    renderPanelThemes();
     renderSiteThemes();
     await restoreOrRouteAccess();
   </script>

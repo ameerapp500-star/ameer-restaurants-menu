@@ -113,6 +113,7 @@
     .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 12px; gap: 8px; flex-wrap: wrap; }
     .sec-head h2 { font-size: 18px; font-weight: 900; }
     .btn { background: var(--dark); color: #fff; border: 0; padding: 9px 14px; border-radius: 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .btn[hidden] { display: none !important; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
@@ -124,7 +125,7 @@
     .cats-grid[data-cat-tpl="scroll"] { display: flex; overflow-x: auto; padding-bottom: 8px; }
     .cats-grid[data-cat-tpl="scroll"] .cat-tile { min-width: 240px; flex-shrink: 0; }
     .cats-grid[data-cat-tpl="list"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .cat-tile { position: relative; width: 100%; height: 176px; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--dark); box-shadow: var(--shadow); }
+    .cat-tile { position: relative; width: 100%; max-width: 100%; height: 176px; border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--dark); box-shadow: var(--shadow); }
     .cat-tile img { width: 100%; height: 100%; object-fit: cover; opacity: 0.84; display: block; }
     .cat-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.86), rgba(0,0,0,0.08)); }
     .cat-badge { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #171412; }
@@ -264,7 +265,7 @@
     <div class="sec-head">
       <h2 id="sectionTitle">الأقسام</h2>
       <div class="actions">
-        <button class="btn ghost" id="repeatLastBtn" onclick="repeatLastOrder()">كرر آخر طلب</button>
+        <button class="btn ghost" id="repeatLastBtn" hidden style="display:none" onclick="repeatLastOrder()">كرر آخر طلب</button>
         <button class="btn ghost" id="backBtn" style="display:none" onclick="showCategories()">كل الأقسام</button>
       </div>
     </div>
@@ -549,6 +550,25 @@
       return FALLBACK_IMG;
     }
 
+    function hasLastOrder() {
+      try {
+        const raw = localStorage.getItem(LAST_ORDER_KEY);
+        if (!raw) return false;
+        const last = JSON.parse(raw);
+        if (!last || typeof last !== "object" || Array.isArray(last)) return false;
+        return Object.values(last).some(q => Number(q) > 0);
+      } catch {
+        return false;
+      }
+    }
+    function syncRepeatLastBtn() {
+      const btn = $("repeatLastBtn");
+      if (!btn) return;
+      const canShow = menuActive && state.restaurant.orderingEnabled !== false && hasLastOrder();
+      btn.hidden = !canShow;
+      btn.style.display = canShow ? "inline-block" : "none";
+    }
+
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
     function loadCartFromStorage() {
       try {
@@ -740,7 +760,7 @@
       const enabled = menuActive && r.orderingEnabled !== false;
       $("cartDock").classList.toggle("hidden", !enabled);
       $("topCartBtn").style.display = enabled ? "inline-block" : "none";
-      $("repeatLastBtn").style.display = enabled ? "inline-block" : "none";
+      syncRepeatLastBtn();
       $("searchInput").style.display = menuActive ? "block" : "none";
       $("chipStrip").style.display = menuActive ? "flex" : "none";
       updateHoursStatus();
@@ -873,7 +893,7 @@
         const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString());
         if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show");
       }
-      wipeCartCompletely(); syncEditModeButtons(); renderCartModal(); showToast("تم تفريغ السلة");
+      wipeCartCompletely(); syncRepeatLastBtn(); syncEditModeButtons(); renderCartModal(); showToast("تم تفريغ السلة");
     };
     window.openCartModal = () => {
       if (!menuActive) return;
@@ -888,10 +908,10 @@
       if (!menuActive) return;
       try {
         const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
-        const entries = Object.entries(last);
-        if (!entries.length) { showToast("لا يوجد طلب سابق محفوظ"); return; }
+        const entries = Object.entries(last).filter(([, q]) => Number(q) > 0);
+        if (!entries.length) { showToast("لا يوجد طلب سابق محفوظ"); syncRepeatLastBtn(); return; }
         Object.keys(cart).forEach(k => delete cart[k]);
-        entries.forEach(([key, qty]) => { if (Number(qty) > 0) cart[key] = Number(qty); });
+        entries.forEach(([key, qty]) => { cart[key] = Number(qty); });
         updateCart(); openCartModal();
       } catch { showToast("تعذر تكرار الطلب"); }
     };
@@ -922,6 +942,7 @@
       const fee = (count > 0 && orderMode === "توصيل") ? Number(state.restaurant.deliveryFee || 0) : 0;
       const total = subtotal + fee;
       saveCartToStorage();
+      syncRepeatLastBtn();
       $("dockTotal").textContent = fmt(total);
       $("dockCount").textContent = count ? (fee > 0 ? `${count} أصناف (+${fmt(fee)} توصيل)` : `${count} أصناف في السلة`) : "السلة فارغة";
       $("topCartCount").textContent = count;
@@ -971,6 +992,7 @@
         const previousOrderCode = activeEditOrderCode;
         const cartSnapshot = { ...cart };
         localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cartSnapshot));
+        syncRepeatLastBtn();
         let subtotal = 0; const orderItems = [];
         const lines = entries.map(([key, qty]) => {
           const resolved = resolveCartEntry(key); if (!resolved) return "";
@@ -1050,6 +1072,7 @@
     async function init() {
       loadCartFromStorage();
       loadCustomerProfile();
+      syncRepeatLastBtn();
       syncEditModeButtons();
       try {
         const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, name, slug").eq("slug", RESTAURANT_SLUG).maybeSingle();
@@ -1085,6 +1108,7 @@
       await restoreDraftOrderIfPresent();
     }
     window.addEventListener("pageshow", async (event) => {
+      syncRepeatLastBtn();
       if (event.persisted && currentRestaurantId) {
         try {
           const { data: subRow, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", currentRestaurantId).maybeSingle();

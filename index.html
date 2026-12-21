@@ -53,13 +53,13 @@
       100% { transform: translateY(105vh) translateX(26px) rotate(360deg); opacity: 0.15; }
     }
 
-    .hero { position: relative; height: clamp(240px, 34vw, 350px); background: var(--dark); overflow: hidden; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center top; opacity: 0.98; transform: none; display: block; }
-    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,10,8,0.28) 0%, rgba(12,10,8,0.02) 58%, rgba(12,10,8,0.18) 82%, var(--bg) 100%); pointer-events: none; }
+    .hero { position: relative; height: clamp(230px, 34vw, 340px); background: #f5f1ea; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .hero img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; transform: none; display: block; padding: 12px 16px; }
+    .hero::after { content: none; }
     .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; justify-content: flex-start; gap: 8px; }
-    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.62); backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.72); backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
     .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 16; }
-    .brand-head { margin-top: -32px; position: relative; z-index: 22; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
+    .brand-head { margin-top: 10px; position: relative; z-index: 22; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
     .logo-ring { width: 72px; height: 72px; border-radius: var(--radius); background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--accent); }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; }
     .brand-meta { flex: 1; min-width: 0; background: var(--surface); padding: 10px 14px; border-radius: 16px; border: var(--card-border); box-shadow: 0 8px 20px rgba(0,0,0,0.04); }

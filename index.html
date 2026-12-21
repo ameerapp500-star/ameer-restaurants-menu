@@ -358,17 +358,17 @@
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
     const AUTO_CATEGORY_IMAGES = [
-      { keywords: ["مشروبات", "غازية", "عصائر", "عصير", "مشروب", "كولا", "بيبسي", "باردة", "drinks", "soda", "juice"], url: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=800&q=80" },
-      { keywords: ["مشاوي", "كباب", "تكة", "شواء", "فحم", "grill", "bbq", "kebab"], url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80" },
-      { keywords: ["غربية", "اكلات غربية", "ستيك", "باستا", "معكرونة", "western", "steak", "pasta"], url: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80" },
-      { keywords: ["برغر", "برجر", "burger"], url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80" },
-      { keywords: ["بيتزا", "pizza"], url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80" },
-      { keywords: ["شاورما", "shawarma", "لفات", "سندويش"], url: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&q=80" },
-      { keywords: ["مقبلات", "سلطات", "سلطة", "appetizer", "salad"], url: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80" },
-      { keywords: ["حلويات", "حلى", "كيك", "dessert", "cake", "sweet"], url: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80" },
-      { keywords: ["قهوة", "كافيه", "ساخنة", "coffee", "cafe"], url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80" },
-      { keywords: ["بحرية", "سمك", "روبيان", "seafood", "fish"], url: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80" },
-      { keywords: ["فطور", "ريوك", "معجنات", "فطائر", "breakfast", "bakery"], url: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80" }
+      { id: "drinks", label: "مشروبات", keywords: ["مشروبات", "غازية", "عصائر", "عصير", "مشروب", "كولا", "بيبسي", "باردة", "drinks", "soda", "juice"], url: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=800&q=80" },
+      { id: "grills", label: "مشاوي", keywords: ["مشاوي", "كباب", "تكة", "شواء", "فحم", "grill", "bbq", "kebab"], url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80" },
+      { id: "western", label: "أكلات غربية", keywords: ["غربية", "اكلات غربية", "ستيك", "باستا", "معكرونة", "western", "steak", "pasta"], url: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80" },
+      { id: "burgers", label: "برغر", keywords: ["برغر", "برجر", "burger"], url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80" },
+      { id: "pizza", label: "بيتزا", keywords: ["بيتزا", "pizza"], url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80" },
+      { id: "shawarma", label: "شاورما ولفات", keywords: ["شاورما", "shawarma", "لفات", "سندويش"], url: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&q=80" },
+      { id: "appetizers", label: "مقبلات وسلطات", keywords: ["مقبلات", "سلطات", "سلطة", "appetizer", "salad"], url: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80" },
+      { id: "desserts", label: "حلويات", keywords: ["حلويات", "حلى", "كيك", "dessert", "cake", "sweet"], url: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80" },
+      { id: "coffee", label: "قهوة وكافيه", keywords: ["قهوة", "كافيه", "ساخنة", "coffee", "cafe"], url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80" },
+      { id: "seafood", label: "بحرية", keywords: ["بحرية", "سمك", "روبيان", "seafood", "fish"], url: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80" },
+      { id: "breakfast", label: "فطور ومعجنات", keywords: ["فطور", "ريوك", "معجنات", "فطائر", "breakfast", "bakery"], url: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80" }
     ];
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -420,6 +420,7 @@
     const selectedVariantIdx = {};
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set();
+    let virtualCategories = [];
 
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -434,13 +435,68 @@
 
     function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
 
+    function matchKeywordEntry(text) {
+      const norm = normalizeAr(text || "");
+      if (!norm) return null;
+      return AUTO_CATEGORY_IMAGES.find(entry => entry.keywords.some(k => norm.includes(normalizeAr(k)))) || null;
+    }
+
+    function buildEffectiveCategories() {
+      virtualCategories = [];
+      if (state.categories.length) {
+        return state.categories.map(c => ({ ...c, _isVirtual: false }));
+      }
+      if (!state.items.length) return [];
+
+      const buckets = new Map();
+      const otherItems = [];
+      state.items.forEach(item => {
+        const entry = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
+        if (entry) {
+          if (!buckets.has(entry.id)) buckets.set(entry.id, { entry, items: [] });
+          buckets.get(entry.id).items.push(item);
+        } else {
+          otherItems.push(item);
+        }
+      });
+
+      const result = [];
+      buckets.forEach(({ entry, items }) => {
+        const firstImg = items.map(i => safeUrl(i?.image, "")).find(Boolean) || entry.url;
+        const catObj = { id: `auto_${entry.id}`, name: entry.label, image: firstImg, comingSoon: false, _isVirtual: true, _items: items };
+        result.push(catObj);
+      });
+
+      if (otherItems.length) {
+        const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG;
+        result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems });
+      }
+
+      virtualCategories = result;
+      return result;
+    }
+
+    function getItemsForCategory(catId) {
+      if (state.categories.length) return state.items.filter(i => i.categoryId === catId);
+      const virt = virtualCategories.find(c => c.id === catId);
+      return virt ? virt._items : state.items;
+    }
+
     function getCategoryImage(cat) {
       const manual = safeUrl(cat?.image, "");
       if (manual) return manual;
-      const nameNorm = normalizeAr(cat?.name || "");
-      for (const entry of AUTO_CATEGORY_IMAGES) {
-        if (entry.keywords.some(k => nameNorm.includes(normalizeAr(k)))) return entry.url;
+
+      const byCat = matchKeywordEntry(cat?.name || "");
+      if (byCat) return byCat.url;
+
+      const catItems = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat?.id));
+      for (const item of catItems) {
+        const itemManual = safeUrl(item?.image, "");
+        if (itemManual) return itemManual;
+        const byItem = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
+        if (byItem) return byItem.url;
       }
+
       return FALLBACK_IMG;
     }
 
@@ -561,7 +617,8 @@
       if (cat?.hotBadge) return true;
       const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
       if (scopeCatId && String(cat.id) === scopeCatId && state.restaurant.autoHotEnabled !== false) return true;
-      return state.items.some(i => String(i.categoryId) === String(cat.id) && isItemHot(i));
+      const pool = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat.id));
+      return pool.some(i => isItemHot(i));
     }
 
     async function checkTrackedOrderStatus() {
@@ -645,24 +702,26 @@
     }
     function renderChipStrip() {
       if (!menuActive) { $("chipStrip").innerHTML = ""; return; }
-      const avail = state.categories.filter(c => !c.comingSoon);
+      const cats = buildEffectiveCategories().filter(c => !c.comingSoon);
+      const hasPopular = state.items.some(i => isItemHot(i));
       $("chipStrip").innerHTML = [
         `<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`,
-        `<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`,
-        ...avail.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)
+        ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []),
+        ...cats.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)
       ].join("");
     }
     window.showCategories = () => {
       activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip();
-      $("sectionTitle").textContent = menuActive ? "الأقسام" : "حالة المنيو";
+      const cats = buildEffectiveCategories();
+      $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو";
       $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none";
       $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid";
-      $("catsGrid").innerHTML = state.categories.length ? state.categories.map((c, idx) => {
-        const count = state.items.filter(i => i.categoryId === c.id).length;
+      $("catsGrid").innerHTML = cats.length ? cats.map((c, idx) => {
+        const count = getItemsForCategory(c.id).length;
         const catHot = isCategoryHot(c);
         const catImg = getCategoryImage(c);
         return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(catImg)}" alt="${escapeHtml(c.name)}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
-      }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
+      }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
     };
     window.showPopular = () => {
       if (!menuActive) return;
@@ -674,10 +733,11 @@
       if (!menuActive) return;
       if (comingSoon) { showToast("هذا القسم قريباً"); return; }
       activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip();
-      const cat = state.categories.find(c => c.id === catId);
+      const cats = buildEffectiveCategories();
+      const cat = cats.find(c => c.id === catId);
       $("sectionTitle").textContent = cat ? cat.name : "الأصناف"; $("backBtn").style.display = "inline-block";
       $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
-      renderItems(state.items.filter(i => i.categoryId === catId));
+      renderItems(getItemsForCategory(catId));
     };
     window.handleSearch = (q) => {
       if (!menuActive) return;
@@ -685,8 +745,9 @@
       if (!norm) { showCategories(); return; }
       activeCatId = null; $("sectionTitle").textContent = `نتائج البحث: ${q}`; $("backBtn").style.display = "inline-block";
       $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
+      const cats = buildEffectiveCategories();
       const matches = state.items.filter(i => {
-        const cat = state.categories.find(c => c.id === i.categoryId);
+        const cat = cats.find(c => c.id === i.categoryId);
         const hay = normalizeAr(`${i.name} ${i.desc || ""} ${i.tag || ""} ${cat ? cat.name : ""}`);
         if (hay.includes(norm)) return true;
         return hay.split(" ").some(t => levenshtein(t, norm) <= Math.max(1, Math.floor(norm.length * 0.38)));

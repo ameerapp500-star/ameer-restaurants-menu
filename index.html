@@ -30,35 +30,38 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
     body { background: var(--bg); color: var(--ink); padding-bottom: 118px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 
-    /* طبقة الثيمات الموسمية الهادئة */
-    .seasonal-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; display: none; }
+    /* طبقة الثيمات الموسمية الفخمة */
+    .seasonal-layer { position: fixed; inset: 0; pointer-events: none; z-index: 14; overflow: hidden; display: none; }
     body[data-seasonal="christmas"] .seasonal-layer,
     body[data-seasonal="winter"] .seasonal-layer,
     body[data-seasonal="newyear"] .seasonal-layer,
     body[data-seasonal="ramadan"] .seasonal-layer,
     body[data-seasonal="eid"] .seasonal-layer,
     body[data-seasonal="summer"] .seasonal-layer { display: block; }
-    .seasonal-banner { display: none; margin-top: 10px; padding: 9px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 800; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 8px 22px rgba(0,0,0,0.04); }
+    .seasonal-banner { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 800; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 8px 22px rgba(0,0,0,0.04); }
     body[data-seasonal="christmas"] .seasonal-banner,
     body[data-seasonal="winter"] .seasonal-banner,
     body[data-seasonal="newyear"] .seasonal-banner,
     body[data-seasonal="ramadan"] .seasonal-banner,
     body[data-seasonal="eid"] .seasonal-banner,
     body[data-seasonal="summer"] .seasonal-banner { display: flex; }
-    body[data-seasonal="christmas"] .seasonal-banner { background: linear-gradient(90deg, rgba(139,30,63,0.12), rgba(212,175,55,0.16), rgba(21,128,61,0.11)); border-color: rgba(212,175,55,0.38); color: #5c1426; }
+    body[data-seasonal="christmas"] .seasonal-banner { background: linear-gradient(90deg, rgba(139,30,63,0.16), rgba(212,175,55,0.22), rgba(21,128,61,0.15)); border-color: rgba(212,175,55,0.48); color: #5c1426; }
     body[data-seasonal="winter"] .seasonal-banner { background: linear-gradient(90deg, rgba(14,116,144,0.12), rgba(226,232,240,0.35)); border-color: rgba(14,116,144,0.28); color: #164e63; }
-    body[data-seasonal="newyear"] .seasonal-banner { background: linear-gradient(90deg, rgba(24,24,27,0.12), rgba(212,175,55,0.20)); border-color: rgba(212,175,55,0.42); color: #3f2e08; }
+    body[data-seasonal="newyear"] .seasonal-banner { background: linear-gradient(90deg, rgba(24,24,27,0.14), rgba(212,175,55,0.24)); border-color: rgba(212,175,55,0.48); color: #3f2e08; }
     body[data-seasonal="ramadan"] .seasonal-banner { background: linear-gradient(90deg, rgba(20,83,45,0.14), rgba(180,130,30,0.16)); border-color: rgba(180,130,30,0.32); color: #14532d; }
     body[data-seasonal="eid"] .seasonal-banner { background: linear-gradient(90deg, rgba(146,64,14,0.14), rgba(217,119,6,0.16)); border-color: rgba(217,119,6,0.32); color: #78350f; }
     body[data-seasonal="summer"] .seasonal-banner { background: linear-gradient(90deg, rgba(2,132,199,0.13), rgba(245,158,11,0.14)); border-color: rgba(2,132,199,0.28); color: #0c4a6e; }
     .seasonal-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .seasonal-sound-btn { border: 1px solid rgba(0,0,0,0.14); background: rgba(255,255,255,0.82); color: #171412; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .seasonal-year-pill { background: rgba(18,16,14,0.85); color: #f6d365; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+    .seasonal-sound-btn { border: 1px solid rgba(0,0,0,0.16); background: rgba(255,255,255,0.92); color: #171412; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
 
-    .flake { position: absolute; top: -18px; color: rgba(255,255,255,0.88); text-shadow: 0 2px 8px rgba(15,23,42,0.20); animation: fall linear infinite; user-select: none; }
+    .flake { position: absolute; top: -28px; color: rgba(255,255,255,0.95); text-shadow: 0 3px 10px rgba(15,23,42,0.32); animation: fall linear infinite; user-select: none; }
+    .flake.prop { font-size: 20px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.22)); }
     @keyframes fall {
-      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.72; }
-      100% { transform: translateY(105vh) translateX(22px) rotate(260deg); opacity: 0.08; }
+      0% { transform: translateY(-28px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.92; }
+      50% { transform: translateY(50vh) translateX(18px) rotate(140deg); }
+      100% { transform: translateY(106vh) translateX(-16px) rotate(320deg); opacity: 0.12; }
     }
     @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
 
@@ -66,7 +69,6 @@
     .hero img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; transform: none; display: block; padding: 12px 16px; }
     .hero::after { content: none; }
 
-    /* شريط الأيقونات الدائرية العلوية (سلة، بحث، مفضلة، ثلاث شخوط) */
     .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .top-bar-group { display: flex; align-items: center; gap: 8px; }
     .icon-circle-btn {
@@ -215,44 +217,23 @@
     .dialog-title { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
     .dialog-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
 
-    /* قائمة الثلاث شخوط المنبثقة */
     .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); backdrop-filter: blur(6px); z-index: 60; justify-content: flex-start; }
     .drawer-backdrop.open { display: flex; }
-    .drawer-panel {
-      width: min(360px, 88vw); height: 100%; background: linear-gradient(180deg, #271b12 0%, #15100c 100%);
-      color: #fff; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow-y: auto;
-    }
+    .drawer-panel { width: min(360px, 88vw); height: 100%; background: linear-gradient(180deg, #271b12 0%, #15100c 100%); color: #fff; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow-y: auto; }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .drawer-head h3 { font-size: 19px; font-weight: 900; }
     .drawer-head small { color: #d6c5b3; font-size: 12px; }
     .drawer-close { width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-size: 16px; cursor: pointer; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .lang-btn {
-      padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(255,255,255,0.04); color: #fff; font-size: 14px; font-weight: 800;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
+    .lang-btn { padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.04); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .lang-btn.active { border-color: #d4af37; background: rgba(212, 175, 55, 0.14); }
-    .drawer-link {
-      width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(255,255,255,0.03); color: #fff; text-decoration: none; font-size: 14.5px;
-      font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
-    }
+    .drawer-link { width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.03); color: #fff; text-decoration: none; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
     .drawer-link:hover { border-color: rgba(212, 175, 55, 0.65); background: rgba(255,255,255,0.08); }
 
-    /* نافذة التقييم بالنجوم + عرض الآراء */
-    .rating-card {
-      width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto; background: #fff; color: #171412;
-      border-radius: 26px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
-    }
+    .rating-card { width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto; background: #fff; color: #171412; border-radius: 26px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
     .rating-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .rating-close { width: 38px; height: 38px; border-radius: 999px; border: 0; background: #f3f4f6; color: #171412; font-size: 18px; cursor: pointer; }
-    .rating-summary-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-radius: 16px; background: #faf6ef; border: 1px solid rgba(180,123,43,0.25);
-      margin-bottom: 10px; font-size: 13px; font-weight: 800;
-    }
+    .rating-summary-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 16px; background: #faf6ef; border: 1px solid rgba(180,123,43,0.25); margin-bottom: 10px; font-size: 13px; font-weight: 800; }
     .stars-row { display: flex; justify-content: center; gap: 10px; margin: 10px 0 14px; }
     .star-btn { border: 0; background: transparent; font-size: 36px; line-height: 1; color: #d1d5db; cursor: pointer; transition: transform 0.14s ease, color 0.14s ease; }
     .star-btn.active { color: #f5b935; transform: scale(1.08); }
@@ -335,6 +316,7 @@
     <div class="seasonal-banner" id="seasonalBanner">
       <span id="seasonalText"></span>
       <div class="seasonal-actions">
+        <span class="seasonal-year-pill" id="seasonalYearPill">2027</span>
         <span id="seasonalBadge" style="font-size:15px"></span>
         <button class="seasonal-sound-btn" id="seasonalSoundBtn" type="button" onclick="toggleSeasonalSound()">🔔 صوت الثيم</button>
       </div>
@@ -407,7 +389,6 @@
     </footer>
   </main>
 
-  <!-- قائمة الثلاث شخوط -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
     <aside class="drawer-panel">
       <div class="drawer-head">
@@ -417,45 +398,22 @@
         </div>
         <button class="drawer-close" type="button" onclick="closeDrawer()">✕</button>
       </div>
-
       <div class="lang-grid">
         <button class="lang-btn active" id="langEnBtn" type="button" onclick="setUiLang('en')">English</button>
         <button class="lang-btn" id="langArBtn" type="button" onclick="setUiLang('ar')">العربية</button>
       </div>
-
-      <a class="drawer-link" id="drawerMapLink" href="https://maps.google.com" target="_blank" rel="noopener">
-        <span id="drawerMapLabel">الطريق إلينا</span>
-        <span>📍</span>
-      </a>
-      <a class="drawer-link" id="drawerCallLink" href="tel:07800492739">
-        <span id="drawerCallLabel">اتصال</span>
-        <span>📞</span>
-      </a>
-      <button class="drawer-link" type="button" onclick="closeDrawer(); openRatingModal();">
-        <span id="drawerRateLabel">تقييم المطعم</span>
-        <span>⭐</span>
-      </button>
-      <button class="drawer-link" type="button" onclick="closeDrawer(); openIssueModal();">
-        <span id="drawerIssueLabel">واجهتك مشكلة؟</span>
-        <span>🛠️</span>
-      </button>
-      <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();">
-        <span id="drawerShareLabel">مشاركة المنيو</span>
-        <span>🔗</span>
-      </button>
+      <a class="drawer-link" id="drawerMapLink" href="https://maps.google.com" target="_blank" rel="noopener"><span id="drawerMapLabel">الطريق إلينا</span><span>📍</span></a>
+      <a class="drawer-link" id="drawerCallLink" href="tel:07800492739"><span id="drawerCallLabel">اتصال</span><span>📞</span></a>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); openRatingModal();"><span id="drawerRateLabel">تقييم المطعم</span><span>⭐</span></button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); openIssueModal();"><span id="drawerIssueLabel">واجهتك مشكلة؟</span><span>🛠️</span></button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();"><span id="drawerShareLabel">مشاركة المنيو</span><span>🔗</span></button>
     </aside>
   </div>
 
-  <!-- نافذة التقييم + آراء الزبائن -->
   <div class="modal-backdrop center" id="ratingModal" onclick="if(event.target===this)closeRatingModal()">
     <div class="rating-card">
-      <div class="rating-top">
-        <h3 id="ratingTitle">التقييم</h3>
-        <button class="rating-close" type="button" onclick="closeRatingModal()">✕</button>
-      </div>
-
+      <div class="rating-top"><h3 id="ratingTitle">التقييم</h3><button class="rating-close" type="button" onclick="closeRatingModal()">✕</button></div>
       <div class="rating-summary-box" id="ratingModalSummary">⭐ قيّمنا أولاً</div>
-
       <div class="stars-row" id="starsRow">
         <button class="star-btn" type="button" data-star="1" onclick="setRatingStars(1)">★</button>
         <button class="star-btn" type="button" data-star="2" onclick="setRatingStars(2)">★</button>
@@ -463,45 +421,19 @@
         <button class="star-btn" type="button" data-star="4" onclick="setRatingStars(4)">★</button>
         <button class="star-btn" type="button" data-star="5" onclick="setRatingStars(5)">★</button>
       </div>
-
-      <div class="rating-field">
-        <label id="ratePhoneLabel" for="ratePhone">الرقم</label>
-        <input id="ratePhone" type="tel" placeholder="07800000000" />
-      </div>
-      <div class="rating-field">
-        <label id="rateNameLabel" for="rateName">الاسم</label>
-        <input id="rateName" type="text" placeholder="اكتب اسمك" />
-      </div>
-      <div class="rating-field">
-        <label id="rateCommentLabel" for="rateComment">التعليق (إجباري)</label>
-        <textarea id="rateComment" rows="3" placeholder="اكتب رأيك بالخدمة والأكل..."></textarea>
-      </div>
+      <div class="rating-field"><label id="ratePhoneLabel" for="ratePhone">الرقم</label><input id="ratePhone" type="tel" placeholder="07800000000" /></div>
+      <div class="rating-field"><label id="rateNameLabel" for="rateName">الاسم</label><input id="rateName" type="text" placeholder="اكتب اسمك" /></div>
+      <div class="rating-field"><label id="rateCommentLabel" for="rateComment">التعليق (إجباري)</label><textarea id="rateComment" rows="3" placeholder="اكتب رأيك بالخدمة والأكل..."></textarea></div>
       <button class="rating-submit" id="rateSubmitBtn" type="button" onclick="submitRating()">إرسال</button>
-
       <div class="reviews-list" id="reviewsList"></div>
     </div>
   </div>
 
-  <!-- نافذة الإبلاغ عن مشكلة في الموقع -->
   <div class="modal-backdrop center" id="issueModal" onclick="if(event.target===this)closeIssueModal()">
     <div class="rating-card">
-      <div class="rating-top">
-        <h3 id="issueTitle">إبلاغ عن مشكلة</h3>
-        <button class="rating-close" type="button" onclick="closeIssueModal()">✕</button>
-      </div>
-      <div class="rating-field">
-        <label for="issueType">نوع المشكلة</label>
-        <select id="issueType">
-          <option value="cart_order">مشكلة في السلة أو إرسال الطلب</option>
-          <option value="images_slow">الصور لا تظهر أو بطيئة</option>
-          <option value="prices_menu">خطأ في الأسعار أو الأقسام</option>
-          <option value="other">مشكلة أخرى</option>
-        </select>
-      </div>
-      <div class="rating-field">
-        <label for="issueMessage">وصف المشكلة (إجباري)</label>
-        <textarea id="issueMessage" rows="4" placeholder="اشرح شنو صار وياك بالمختصر..."></textarea>
-      </div>
+      <div class="rating-top"><h3 id="issueTitle">إبلاغ عن مشكلة</h3><button class="rating-close" type="button" onclick="closeIssueModal()">✕</button></div>
+      <div class="rating-field"><label for="issueType">نوع المشكلة</label><select id="issueType"><option value="cart_order">مشكلة في السلة أو إرسال الطلب</option><option value="images_slow">الصور لا تظهر أو بطيئة</option><option value="prices_menu">خطأ في الأسعار أو الأقسام</option><option value="other">مشكلة أخرى</option></select></div>
+      <div class="rating-field"><label for="issueMessage">وصف المشكلة (إجباري)</label><textarea id="issueMessage" rows="4" placeholder="اشرح شنو صار وياك بالمختصر..."></textarea></div>
       <button class="rating-submit" id="issueSubmitBtn" type="button" onclick="submitSiteIssue()">إرسال البلاغ</button>
     </div>
   </div>
@@ -519,16 +451,12 @@
 
   <div class="modal-backdrop" id="cartModal" onclick="if(event.target===this)closeCartModal()">
     <div class="modal">
-      <div class="sec-head" style="margin-top:0">
-        <h2 id="cartTitle">سلة الطلب</h2>
-        <button class="btn ghost" onclick="closeCartModal()">إغلاق</button>
-      </div>
+      <div class="sec-head" style="margin-top:0"><h2 id="cartTitle">سلة الطلب</h2><button class="btn ghost" onclick="closeCartModal()">إغلاق</button></div>
       <div class="mode-pills">
         <button type="button" class="mode-pill active" data-mode="توصيل" onclick="setOrderMode('توصيل')">توصيل</button>
         <button type="button" class="mode-pill" data-mode="استلام" onclick="setOrderMode('استلام')">استلام</button>
         <button type="button" class="mode-pill" data-mode="طاولة" onclick="setOrderMode('طاولة')">طاولة</button>
       </div>
-
       <div class="delivery-box" id="deliveryBox">
         <div class="delivery-title">بيانات التوصيل</div>
         <div class="delivery-grid">
@@ -550,13 +478,9 @@
           </div>
         </div>
       </div>
-
       <div id="cartItemsList"></div>
       <div class="hint" id="deliveryFeeHint" style="display:none"></div>
-      <div class="upsell-box" id="upsellBox" style="display:none">
-        <span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span>
-        <button class="btn accent" onclick="addUpsell()">+ إضافة</button>
-      </div>
+      <div class="upsell-box" id="upsellBox" style="display:none"><span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span><button class="btn accent" onclick="addUpsell()">+ إضافة</button></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn accent" id="sendOrderBtn" style="flex:1" onclick="sendWhatsApp(false)">إرسال الطلب عبر واتساب</button>
         <button class="btn ghost" id="replaceOrderBtn" style="display:none" onclick="sendWhatsApp(true)">إلغاء الطلب السابق وتحديث الجديد</button>
@@ -567,10 +491,7 @@
 
   <div class="dock" id="cartDock">
     <div class="dock-inner" id="dockInner">
-      <div>
-        <strong id="dockTotal">0 د.ع</strong>
-        <div id="dockCount" style="font-size:12px;color:#e7cfa0">السلة فارغة</div>
-      </div>
+      <div><strong id="dockTotal">0 د.ع</strong><div id="dockCount" style="font-size:12px;color:#e7cfa0">السلة فارغة</div></div>
       <button class="btn accent" onclick="openCartModal()">عرض السلة</button>
     </div>
   </div>
@@ -635,13 +556,9 @@
 
     function expandKeywordEntries(group) {
       const set = new Set();
-      for (const word of group.base) {
-        set.add(word);
-        for (const suf of group.suffixes) set.add(`${word} ${suf}`);
-      }
+      for (const word of group.base) { set.add(word); for (const suf of group.suffixes) set.add(`${word} ${suf}`); }
       return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
-
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -667,13 +584,13 @@
     ];
 
     const SEASONAL_THEMES = {
-      none: { label: "", badge: "", accent: "", particles: [], notes: [] },
-      christmas: { label: "أجواء الكرسمس الملكية — نتمنى لكم عاماً سعيداً", badge: "🎄 ✨", accent: "#8b1e3f", particles: ["❄️", "✨", "❄️"], notes: [[1046.5, 0, 0.22], [1318.5, 0.16, 0.24], [1567.98, 0.32, 0.32]] },
-      winter: { label: "منيو الشتاء الهادئ — دفء ومذاق مميز", badge: "❄️ 🤍", accent: "#0e7490", particles: ["❄️", "❅"], notes: [[987.77, 0, 0.25], [1318.5, 0.22, 0.35]] },
-      newyear: { label: "بدايات العام الذهبية — أهلاً بكم", badge: "🥂 ✨", accent: "#b47b2b", particles: ["✨", "✦"], notes: [[880, 0, 0.18], [1174.66, 0.14, 0.2], [1760, 0.28, 0.3]] },
-      ramadan: { label: "رمضان كريم — عروض وإفطار شهي", badge: "🌙 ✨", accent: "#15803d", particles: ["🌙", "✨"], notes: [[587.33, 0, 0.28], [783.99, 0.22, 0.35]] },
-      eid: { label: "عيد مبارك — أوقات سعيدة مع العائلة", badge: "🎉 🕌", accent: "#d97706", particles: ["✨", "🎉"], notes: [[783.99, 0, 0.18], [987.77, 0.15, 0.2], [1174.66, 0.30, 0.28]] },
-      summer: { label: "منيو الصيف — انتعاش ومشروبات باردة", badge: "☀️ 🍹", accent: "#0284c7", particles: ["☀️", "💧"], notes: [[659.25, 0, 0.18], [880, 0.16, 0.24]] }
+      none: { label: "", badge: "", accent: "", particles: [], props: [], notes: [] },
+      christmas: { label: "أجواء الكرسمس الملكية ورأس السنة", badge: "🎅 🔔 🎄 🎁", accent: "#8b1e3f", particles: ["❄️", "✨", "❄️"], props: ["🎄", "🎅", "🔔", "🎁"], notes: [[1046.5, 0, 0.24], [1318.5, 0.14, 0.24], [1567.98, 0.28, 0.28], [2093, 0.42, 0.35]] },
+      winter: { label: "منيو الشتاء الهادئ", badge: "❄️ 🤍", accent: "#0e7490", particles: ["❄️", "❅"], props: ["⛄", "❄️"], notes: [[987.77, 0, 0.25], [1318.5, 0.22, 0.35]] },
+      newyear: { label: "احتفالات رأس السنة الذهبية", badge: "🥂 🎆", accent: "#b47b2b", particles: ["✨", "✦"], props: ["🎆", "🥂", "🎉"], notes: [[880, 0, 0.18], [1174.66, 0.14, 0.2], [1760, 0.28, 0.32]] },
+      ramadan: { label: "رمضان كريم — عروض وإفطار شهي", badge: "🌙 ✨", accent: "#15803d", particles: ["🌙", "✨"], props: ["🏮", "🌙"], notes: [[587.33, 0, 0.28], [783.99, 0.22, 0.35]] },
+      eid: { label: "عيد مبارك — أوقات سعيدة مع العائلة", badge: "🎉 🕌", accent: "#d97706", particles: ["✨", "🎉"], props: ["🎈", "🎁"], notes: [[783.99, 0, 0.18], [987.77, 0.15, 0.2], [1174.66, 0.30, 0.28]] },
+      summer: { label: "منيو الصيف — انتعاش ومشروبات باردة", badge: "☀️ 🍹", accent: "#0284c7", particles: ["☀️", "💧"], props: ["🌴", "🍹"], notes: [[659.25, 0, 0.18], [880, 0.16, 0.24]] }
     };
 
     const DEFAULT_DATA = {
@@ -683,309 +600,134 @@
         siteTheme: "linen-luxury", customerThemeConfig: null, paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
-        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none",
-        seasonalSoundEnabled: true, seasonalSoundVolume: 0.08, seasonalFxIntensity: "soft"
+        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalYear: "2027",
+        seasonalSoundEnabled: true, seasonalSoundVolume: 0.14, seasonalFxIntensity: "soft"
       },
-      categories: [],
-      items: []
+      categories: [], items: []
     };
 
     let state = structuredClone(DEFAULT_DATA);
-    const cart = {};
-    const selectedVariantIdx = {};
-    let favorites = new Set();
-    let favOnlyView = false;
-    let ratingStars = 0;
-    let reviewsCache = [];
-    let uiLang = "ar";
+    const cart = {}, selectedVariantIdx = {};
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar";
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
-    let autoHotItemIds = new Set();
-    let virtualCategories = [];
+    let autoHotItemIds = new Set(), virtualCategories = [];
     const loggedAutoErrors = new Set();
-    let seasonalAudioCtx = null, seasonalSoundPlayed = false, currentSeasonalKey = "none";
+    let seasonalAudioCtx = null, seasonalFallbackAudio = null, seasonalSoundPlayed = false, currentSeasonalKey = "none";
 
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     const safeUrl = (url, fallback = "") => {
-      const raw = String(url || "").trim();
-      if (!raw) return fallback;
+      const raw = String(url || "").trim(); if (!raw) return fallback;
       if (/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(raw)) return raw;
       if (/^(https?:\/\/|tel:|mailto:)/i.test(raw)) return raw;
       if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(raw)) return "https://" + raw;
       return fallback;
     };
-
     function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
-
-    const NORMALIZED_KEYWORD_CATALOG = AUTO_CATEGORY_IMAGES.map(entry => ({
-      ...entry,
-      normKeywords: entry.keywords.map(k => normalizeAr(k)).filter(Boolean)
-    }));
-
+    const NORMALIZED_KEYWORD_CATALOG = AUTO_CATEGORY_IMAGES.map(entry => ({ ...entry, normKeywords: entry.keywords.map(k => normalizeAr(k)).filter(Boolean) }));
     function matchKeywordEntry(text) {
-      const norm = normalizeAr(text || "");
-      if (!norm) return null;
-      const tokens = norm.split(" ").filter(Boolean);
-      let bestEntry = null, bestScore = 0;
-      for (const entry of NORMALIZED_KEYWORD_CATALOG) {
-        for (const kw of entry.normKeywords) {
-          if (norm.includes(kw) || tokens.includes(kw)) {
-            if (kw.length > bestScore) { bestScore = kw.length; bestEntry = entry; }
-          }
-        }
-      }
+      const norm = normalizeAr(text || ""); if (!norm) return null;
+      const tokens = norm.split(" ").filter(Boolean); let bestEntry = null, bestScore = 0;
+      for (const entry of NORMALIZED_KEYWORD_CATALOG) for (const kw of entry.normKeywords) if (norm.includes(kw) || tokens.includes(kw)) if (kw.length > bestScore) { bestScore = kw.length; bestEntry = entry; }
       return bestEntry;
     }
-
-    function getItemImage(item) {
-      const manual = safeUrl(item?.image, "");
-      if (manual) return manual;
-      const hit = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
-      return hit ? hit.url : FALLBACK_IMG;
-    }
-
+    function getItemImage(item) { const manual = safeUrl(item?.image, ""); if (manual) return manual; const hit = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`); return hit ? hit.url : FALLBACK_IMG; }
     function buildEffectiveCategories() {
-      virtualCategories = [];
-      if (state.categories.length) return state.categories.map(c => ({ ...c, _isVirtual: false }));
-      if (!state.items.length) return [];
+      virtualCategories = []; if (state.categories.length) return state.categories.map(c => ({ ...c, _isVirtual: false })); if (!state.items.length) return [];
       const buckets = new Map(), otherItems = [];
-      state.items.forEach(item => {
-        const entry = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
-        if (entry) {
-          if (!buckets.has(entry.id)) buckets.set(entry.id, { entry, items: [] });
-          buckets.get(entry.id).items.push(item);
-        } else otherItems.push(item);
-      });
+      state.items.forEach(item => { const entry = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`); if (entry) { if (!buckets.has(entry.id)) buckets.set(entry.id, { entry, items: [] }); buckets.get(entry.id).items.push(item); } else otherItems.push(item); });
       const result = [];
-      buckets.forEach(({ entry, items }) => {
-        const firstImg = items.map(i => safeUrl(i?.image, "")).find(Boolean) || entry.url;
-        result.push({ id: `auto_${entry.id}`, name: entry.label, image: firstImg, comingSoon: false, _isVirtual: true, _items: items });
-      });
-      if (otherItems.length) {
-        const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG;
-        result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems });
-      }
-      virtualCategories = result;
-      return result;
+      buckets.forEach(({ entry, items }) => { const firstImg = items.map(i => safeUrl(i?.image, "")).find(Boolean) || entry.url; result.push({ id: `auto_${entry.id}`, name: entry.label, image: firstImg, comingSoon: false, _isVirtual: true, _items: items }); });
+      if (otherItems.length) { const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG; result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems }); }
+      virtualCategories = result; return result;
     }
-
-    function getItemsForCategory(catId) {
-      if (state.categories.length) return state.items.filter(i => i.categoryId === catId);
-      const virt = virtualCategories.find(c => c.id === catId);
-      return virt ? virt._items : state.items;
-    }
-
+    function getItemsForCategory(catId) { if (state.categories.length) return state.items.filter(i => i.categoryId === catId); const virt = virtualCategories.find(c => c.id === catId); return virt ? virt._items : state.items; }
     function getCategoryImage(cat) {
-      const manual = safeUrl(cat?.image, "");
-      if (manual) return manual;
-      const byCat = matchKeywordEntry(cat?.name || "");
-      if (byCat) return byCat.url;
+      const manual = safeUrl(cat?.image, ""); if (manual) return manual; const byCat = matchKeywordEntry(cat?.name || ""); if (byCat) return byCat.url;
       const catItems = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat?.id));
-      for (const item of catItems) {
-        const itemManual = safeUrl(item?.image, "");
-        if (itemManual) return itemManual;
-        const byItem = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`);
-        if (byItem) return byItem.url;
-      }
+      for (const item of catItems) { const itemManual = safeUrl(item?.image, ""); if (itemManual) return itemManual; const byItem = matchKeywordEntry(`${item?.name || ""} ${item?.tag || ""} ${item?.desc || ""}`); if (byItem) return byItem.url; }
       return FALLBACK_IMG;
     }
 
-    function loadFavorites() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-        favorites = new Set(Array.isArray(arr) ? arr.map(String) : []);
-      } catch { favorites = new Set(); }
-      syncFavCount();
-    }
-    function syncFavCount() {
-      if ($("topFavCount")) $("topFavCount").textContent = String(favorites.size);
-    }
-    window.toggleFavorite = (id) => {
-      const key = String(id);
-      if (favorites.has(key)) favorites.delete(key); else favorites.add(key);
-      try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites))); } catch {}
-      syncFavCount();
-      if (favOnlyView) renderItems(state.items.filter(i => favorites.has(String(i.id))));
-      else if (lastRenderedRows.length) renderItems(lastRenderedRows);
-      showToast(favorites.has(key) ? "أُضيف إلى المفضلة" : "أُزيل من المفضلة");
-    };
-    window.toggleFavoritesView = () => {
-      if (!menuActive) return;
-      favOnlyView = !favOnlyView;
-      if (favOnlyView) {
-        activeCatId = null;
-        $("sectionTitle").textContent = "المفضلة";
-        $("backBtn").style.display = "inline-block";
-        $("catsGrid").style.display = "none";
-        $("itemsGrid").style.display = "grid";
-        renderItems(state.items.filter(i => favorites.has(String(i.id))));
-      } else {
-        showCategories();
-      }
-    };
-    window.focusSearch = () => {
-      const inp = $("searchInput");
-      if (!inp || !menuActive) return;
-      inp.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => inp.focus(), 180);
-    };
+    function loadFavorites() { try { const arr = JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); favorites = new Set(Array.isArray(arr) ? arr.map(String) : []); } catch { favorites = new Set(); } syncFavCount(); }
+    function syncFavCount() { if ($("topFavCount")) $("topFavCount").textContent = String(favorites.size); }
+    window.toggleFavorite = (id) => { const key = String(id); if (favorites.has(key)) favorites.delete(key); else favorites.add(key); try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites))); } catch {} syncFavCount(); if (favOnlyView) renderItems(state.items.filter(i => favorites.has(String(i.id)))); else if (lastRenderedRows.length) renderItems(lastRenderedRows); showToast(favorites.has(key) ? "أُضيف إلى المفضلة" : "أُزيل من المفضلة"); };
+    window.toggleFavoritesView = () => { if (!menuActive) return; favOnlyView = !favOnlyView; if (favOnlyView) { activeCatId = null; $("sectionTitle").textContent = "المفضلة"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => favorites.has(String(i.id)))); } else showCategories(); };
+    window.focusSearch = () => { const inp = $("searchInput"); if (!inp || !menuActive) return; inp.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inp.focus(), 180); };
 
     window.openDrawer = () => $("drawerBackdrop")?.classList.add("open");
     window.closeDrawer = () => $("drawerBackdrop")?.classList.remove("open");
     window.setUiLang = (lang) => {
-      uiLang = lang === "en" ? "en" : "ar";
-      document.documentElement.lang = uiLang;
-      document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
-      $("langEnBtn")?.classList.toggle("active", uiLang === "en");
-      $("langArBtn")?.classList.toggle("active", uiLang === "ar");
-      const t = uiLang === "en" ? {
-        drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu",
-        ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send",
-        searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories"
-      } : {
-        drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو",
-        ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال",
-        searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام"
-      };
-      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle;
-      if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub;
-      if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map;
-      if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call;
-      if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate;
-      if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue;
-      if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share;
-      if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle;
-      if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone;
-      if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name;
-      if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment;
-      if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit;
-      if ($("searchInput")) $("searchInput").placeholder = t.searchPh;
-      if ($("backBtn")) $("backBtn").textContent = t.back;
-      if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+      uiLang = lang === "en" ? "en" : "ar"; document.documentElement.lang = uiLang; document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
+      $("langEnBtn")?.classList.toggle("active", uiLang === "en"); $("langArBtn")?.classList.toggle("active", uiLang === "ar");
+      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
+      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
       renderRatingSummary();
     };
 
     function renderRatingSummary() {
       const count = reviewsCache.length;
-      if (!count) {
-        const txt = uiLang === "en" ? "⭐ Rate us first" : "⭐ قيّمنا أولاً";
-        if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt;
-        if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt;
-        if ($("reviewsList")) $("reviewsList").innerHTML = `<p style="font-size:12.5px;color:#6c635b">${uiLang === "en" ? "No reviews yet." : "لا توجد تعليقات منشورة بعد."}</p>`;
-        return;
-      }
-      const sum = reviewsCache.reduce((acc, r) => acc + Number(r.rating || 0), 0);
-      const avg = (sum / count).toFixed(1);
+      if (!count) { const txt = uiLang === "en" ? "⭐ Rate us first" : "⭐ قيّمنا أولاً"; if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt; if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt; if ($("reviewsList")) $("reviewsList").innerHTML = `<p style="font-size:12.5px;color:#6c635b">${uiLang === "en" ? "No reviews yet." : "لا توجد تعليقات منشورة بعد."}</p>`; return; }
+      const sum = reviewsCache.reduce((acc, r) => acc + Number(r.rating || 0), 0), avg = (sum / count).toFixed(1);
       const txt = uiLang === "en" ? `⭐ ${avg} (${count} reviews)` : `⭐ ${avg} (${count} تقييم)`;
-      if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt;
-      if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt;
-      if ($("reviewsList")) {
-        $("reviewsList").innerHTML = reviewsCache.slice(0, 12).map(r => {
-          const stars = "★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))));
-          return `<div class="review-item"><div class="review-head"><span>${escapeHtml(r.customer_name || "زبون")}</span><span class="review-stars">${stars}</span></div><div class="review-comment">${escapeHtml(r.comment || "")}</div></div>`;
-        }).join("");
-      }
+      if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt; if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt;
+      if ($("reviewsList")) $("reviewsList").innerHTML = reviewsCache.slice(0, 12).map(r => `<div class="review-item"><div class="review-head"><span>${escapeHtml(r.customer_name || "زبون")}</span><span class="review-stars">${"★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))))}</span></div><div class="review-comment">${escapeHtml(r.comment || "")}</div></div>`).join("");
     }
-
     async function loadReviews() {
-      let localList = [];
-      try {
-        const raw = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]");
-        if (Array.isArray(raw)) localList = raw.map(x => ({ rating: Number(x.stars || x.rating || 5), customer_name: x.name || "زبون", comment: x.comment || "" }));
-      } catch {}
+      let localList = []; try { const raw = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]"); if (Array.isArray(raw)) localList = raw.map(x => ({ rating: Number(x.stars || x.rating || 5), customer_name: x.name || "زبون", comment: x.comment || "" })); } catch {}
       if (!currentRestaurantId) { reviewsCache = localList; renderRatingSummary(); return; }
-      try {
-        const { data, error } = await supabase
-          .from("restaurant_reviews")
-          .select("rating, customer_name, comment, created_at")
-          .eq("restaurant_id", currentRestaurantId)
-          .eq("is_approved", true)
-          .order("created_at", { ascending: false })
-          .limit(100);
-        if (!error && Array.isArray(data)) { reviewsCache = data; renderRatingSummary(); return; }
-      } catch {}
+      try { const { data, error } = await supabase.from("restaurant_reviews").select("rating, customer_name, comment, created_at").eq("restaurant_id", currentRestaurantId).eq("is_approved", true).order("created_at", { ascending: false }).limit(100); if (!error && Array.isArray(data)) { reviewsCache = data; renderRatingSummary(); return; } } catch {}
       reviewsCache = localList; renderRatingSummary();
     }
-
-    window.openRatingModal = () => {
-      ratingStars = 0;
-      document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
-      renderRatingSummary();
-      $("ratingModal")?.classList.add("open");
-    };
+    window.openRatingModal = () => { ratingStars = 0; document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active")); renderRatingSummary(); $("ratingModal")?.classList.add("open"); };
     window.closeRatingModal = () => $("ratingModal")?.classList.remove("open");
-    window.setRatingStars = (n) => {
-      ratingStars = Number(n) || 0;
-      document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= ratingStars));
-    };
+    window.setRatingStars = (n) => { ratingStars = Number(n) || 0; document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= ratingStars)); };
     window.submitRating = async () => {
-      const phone = ($("ratePhone")?.value || "").trim();
-      const name = ($("rateName")?.value || "").trim() || "زبون";
-      const comment = ($("rateComment")?.value || "").trim();
-      if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; }
-      if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
-      const btn = $("rateSubmitBtn"); if (btn) btn.disabled = true;
-      let savedInDb = false;
-      try {
-        const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]");
-        prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() });
-        localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50)));
-      } catch {}
-      if (currentRestaurantId) {
-        try {
-          const { error } = await supabase.from("restaurant_reviews").insert({
-            restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name,
-            customer_phone: phone || null, comment, is_approved: true
-          });
-          if (!error) savedInDb = true;
-        } catch {}
-      }
-      if ($("rateComment")) $("rateComment").value = "";
-      closeRatingModal();
-      await loadReviews();
+      const phone = ($("ratePhone")?.value || "").trim(), name = ($("rateName")?.value || "").trim() || "زبون", comment = ($("rateComment")?.value || "").trim();
+      if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; } if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
+      const btn = $("rateSubmitBtn"); if (btn) btn.disabled = true; let savedInDb = false;
+      try { const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]"); prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() }); localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50))); } catch {}
+      if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: true }); if (!error) savedInDb = true; } catch {} }
+      if ($("rateComment")) $("rateComment").value = ""; closeRatingModal(); await loadReviews();
       if (savedInDb) showToast("تم حفظ تقييمك وتحديث المتوسط!");
-      else {
-        const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
-        const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars);
-        const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`;
-        if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
-        showToast("شكراً لتقييمك!");
-      }
+      else { const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars); const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`; if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank"); showToast("شكراً لتقييمك!"); }
       if (btn) btn.disabled = false;
     };
 
     window.openIssueModal = () => $("issueModal")?.classList.add("open");
     window.closeIssueModal = () => $("issueModal")?.classList.remove("open");
     async function logSiteIssue({ source = "manual", issue_type = "general", message = "" }) {
-      const cleanMsg = String(message || "").trim();
-      if (!cleanMsg || !currentRestaurantId) return false;
-      try {
-        const { error } = await supabase.from("site_issues").insert({
-          restaurant_id: currentRestaurantId, source, issue_type, message: cleanMsg.slice(0, 1000),
-          page_url: location.href.slice(0, 500), device_info: `${navigator.platform || ""} | ${navigator.userAgent || ""}`.slice(0, 300), status: "open"
-        });
-        return !error;
-      } catch { return false; }
+      const cleanMsg = String(message || "").trim(); if (!cleanMsg || !currentRestaurantId) return false;
+      try { const { error } = await supabase.from("site_issues").insert({ restaurant_id: currentRestaurantId, source, issue_type, message: cleanMsg.slice(0, 1000), page_url: location.href.slice(0, 500), device_info: `${navigator.platform || ""} | ${navigator.userAgent || ""}`.slice(0, 300), status: "open" }); return !error; } catch { return false; }
     }
     window.submitSiteIssue = async () => {
-      const issueType = ($("issueType")?.value || "other").trim();
-      const message = ($("issueMessage")?.value || "").trim();
+      const issueType = ($("issueType")?.value || "other").trim(), message = ($("issueMessage")?.value || "").trim();
       if (!message) { showToast("اكتب وصف المشكلة أولاً"); return; }
-      const btn = $("issueSubmitBtn"); if (btn) btn.disabled = true;
-      const ok = await logSiteIssue({ source: "manual", issue_type: issueType, message });
-      if (btn) btn.disabled = false;
-      if (ok) { if ($("issueMessage")) $("issueMessage").value = ""; closeIssueModal(); showToast("تم إرسال البلاغ للإدارة بنجاح"); }
-      else showToast("تعذر إرسال البلاغ حالياً");
+      const btn = $("issueSubmitBtn"); if (btn) btn.disabled = true; const ok = await logSiteIssue({ source: "manual", issue_type: issueType, message }); if (btn) btn.disabled = false;
+      if (ok) { if ($("issueMessage")) $("issueMessage").value = ""; closeIssueModal(); showToast("تم إرسال البلاغ للإدارة بنجاح"); } else showToast("تعذر إرسال البلاغ حالياً");
     };
     function setupAutoErrorTracking() {
-      const track = (type, msg) => {
-        const key = `${type}:${String(msg || "").slice(0, 120)}`;
-        if (loggedAutoErrors.has(key) || loggedAutoErrors.size > 15) return;
-        loggedAutoErrors.add(key);
-        logSiteIssue({ source: "auto", issue_type: type, message: String(msg || "Unknown error") });
-      };
+      const track = (type, msg) => { const key = `${type}:${String(msg || "").slice(0, 120)}`; if (loggedAutoErrors.has(key) || loggedAutoErrors.size > 15) return; loggedAutoErrors.add(key); logSiteIssue({ source: "auto", issue_type: type, message: String(msg || "Unknown error") }); };
       window.addEventListener("error", (e) => track("js_error", e?.message || e?.filename || "error"));
       window.addEventListener("unhandledrejection", (e) => track("promise_rejection", e?.reason?.message || String(e?.reason || "rejection")));
+    }
+
+    function buildChimeWav(notes, peak = 0.25) {
+      const sr = 22050, dur = 0.9, n = Math.floor(sr * dur), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; let s = 0;
+        for (const [freq, start, len] of notes) {
+          if (t >= start && t <= start + len) {
+            const dt = t - start;
+            s += Math.sin(2 * Math.PI * freq * dt) * Math.exp(-dt * 4.2) * peak;
+          }
+        }
+        v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true);
+      }
+      let bin = ""; const bytes = new Uint8Array(buf); for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return "data:audio/wav;base64," + btoa(bin);
     }
 
     function isSeasonalMuted() { return localStorage.getItem(SEASONAL_MUTE_KEY) === "1"; }
@@ -993,116 +735,77 @@
       const btn = $("seasonalSoundBtn"); if (!btn) return;
       const allowed = state.restaurant.seasonalSoundEnabled !== false;
       btn.style.display = allowed ? "inline-flex" : "none";
-      btn.textContent = isSeasonalMuted() ? "🔇 كتم" : "🔔 صوت خفيف";
+      btn.textContent = isSeasonalMuted() ? "🔇 كتم" : "🔔 صوت الثيم";
     }
-    function playSoftSeasonalTone(themeKey, force = false) {
-      const cfg = SEASONAL_THEMES[themeKey];
-      if (!cfg || !cfg.notes?.length || !menuActive) return;
-      if (state.restaurant.seasonalSoundEnabled === false) return;
+    async function playSoftSeasonalTone(themeKey, force = false) {
+      const cfg = SEASONAL_THEMES[themeKey]; if (!cfg || !cfg.notes?.length || !menuActive) return;
+      if (state.restaurant.seasonalSoundEnabled === false && !force) return;
       if (isSeasonalMuted() && !force) return;
       if (seasonalSoundPlayed && !force) return;
+      const peak = Math.max(0.08, Math.min(0.65, Number(state.restaurant.seasonalSoundVolume ?? 0.25)));
+      let webAudioOk = false;
       try {
         if (!seasonalAudioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) seasonalAudioCtx = new Ctx(); }
-        if (!seasonalAudioCtx) return;
-        if (seasonalAudioCtx.state === "suspended") seasonalAudioCtx.resume().catch(() => {});
-        const now = seasonalAudioCtx.currentTime;
-        const peak = Math.max(0.015, Math.min(0.16, Number(state.restaurant.seasonalSoundVolume ?? 0.08)));
-        cfg.notes.forEach(([freq, start, dur]) => {
-          const osc = seasonalAudioCtx.createOscillator(), gain = seasonalAudioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + start);
-          gain.gain.setValueAtTime(0.0005, now + start);
-          gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0005, now + start + dur);
-          osc.connect(gain); gain.connect(seasonalAudioCtx.destination);
-          osc.start(now + start); osc.stop(now + start + dur + 0.04);
-        });
-        seasonalSoundPlayed = true;
+        if (seasonalAudioCtx) {
+          if (seasonalAudioCtx.state === "suspended") await seasonalAudioCtx.resume().catch(() => {});
+          if (seasonalAudioCtx.state === "running") {
+            const now = seasonalAudioCtx.currentTime;
+            cfg.notes.forEach(([freq, start, dur]) => {
+              const osc = seasonalAudioCtx.createOscillator(), gain = seasonalAudioCtx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, now + start);
+              gain.gain.setValueAtTime(0.001, now + start);
+              gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+              osc.connect(gain); gain.connect(seasonalAudioCtx.destination);
+              osc.start(now + start); osc.stop(now + start + dur + 0.04);
+            });
+            webAudioOk = true;
+          }
+        }
       } catch {}
+      if (!webAudioOk) {
+        try {
+          if (!seasonalFallbackAudio) seasonalFallbackAudio = new Audio();
+          seasonalFallbackAudio.src = buildChimeWav(cfg.notes, peak);
+          seasonalFallbackAudio.volume = 1;
+          await seasonalFallbackAudio.play();
+        } catch {}
+      }
+      seasonalSoundPlayed = true;
     }
     window.toggleSeasonalSound = () => {
       const nextMuted = !isSeasonalMuted();
       localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0");
       syncSeasonalSoundBtn();
-      if (!nextMuted && currentSeasonalKey !== "none") playSoftSeasonalTone(currentSeasonalKey, true);
+      if (!nextMuted && currentSeasonalKey !== "none") { playSoftSeasonalTone(currentSeasonalKey, true); showToast("تم تشغيل صوت الثيم 🔔"); }
+      else showToast("تم كتم صوت الثيم");
     };
-    document.addEventListener("pointerdown", () => {
-      if (currentSeasonalKey !== "none" && !seasonalSoundPlayed) playSoftSeasonalTone(currentSeasonalKey, false);
-    }, { passive: true });
+    ["pointerdown", "touchstart", "click"].forEach((ev) => {
+      document.addEventListener(ev, () => {
+        if (currentSeasonalKey !== "none" && !seasonalSoundPlayed && !isSeasonalMuted()) {
+          playSoftSeasonalTone(currentSeasonalKey, false);
+        }
+      }, { passive: true });
+    });
 
-    function hasLastOrder() {
-      try {
-        const raw = localStorage.getItem(LAST_ORDER_KEY);
-        if (!raw) return false;
-        const last = JSON.parse(raw);
-        if (!last || typeof last !== "object" || Array.isArray(last)) return false;
-        return Object.values(last).some(q => Number(q) > 0);
-      } catch { return false; }
-    }
-    function syncRepeatLastBtn() {
-      const btn = $("repeatLastBtn"); if (!btn) return;
-      const canShow = menuActive && state.restaurant.orderingEnabled !== false && hasLastOrder();
-      btn.hidden = !canShow; btn.style.display = canShow ? "inline-block" : "none";
-    }
+    function hasLastOrder() { try { const raw = localStorage.getItem(LAST_ORDER_KEY); if (!raw) return false; const last = JSON.parse(raw); if (!last || typeof last !== "object" || Array.isArray(last)) return false; return Object.values(last).some(q => Number(q) > 0); } catch { return false; } }
+    function syncRepeatLastBtn() { const btn = $("repeatLastBtn"); if (!btn) return; const canShow = menuActive && state.restaurant.orderingEnabled !== false && hasLastOrder(); btn.hidden = !canShow; btn.style.display = canShow ? "inline-block" : "none"; }
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
-    function loadCartFromStorage() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
-        Object.keys(cart).forEach(k => delete cart[k]);
-        if (raw && typeof raw === "object") Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); });
-      } catch {}
-    }
-    function saveCustomerProfile() {
-      try {
-        localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify({
-          name: ($("custName")?.value || "").trim(), phone: ($("custPhone")?.value || "").trim(),
-          address: ($("custAddress")?.value || "").trim(), phoneTab
-        }));
-      } catch {}
-    }
-    function loadCustomerProfile() {
-      try {
-        const p = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}");
-        if (p.phoneTab) setPhoneTab(p.phoneTab);
-        if ($("custName") && p.name && !$("custName").value) $("custName").value = p.name;
-        if ($("custPhone") && p.phone && !$("custPhone").value) $("custPhone").value = p.phone;
-        if ($("custAddress") && p.address && !$("custAddress").value) $("custAddress").value = p.address;
-      } catch {}
-    }
+    function loadCartFromStorage() { try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}"); Object.keys(cart).forEach(k => delete cart[k]); if (raw && typeof raw === "object") Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); }); } catch {} }
+    function saveCustomerProfile() { try { localStorage.setItem(CUSTOMER_PROFILE_KEY, JSON.stringify({ name: ($("custName")?.value || "").trim(), phone: ($("custPhone")?.value || "").trim(), address: ($("custAddress")?.value || "").trim(), phoneTab })); } catch {} }
+    function loadCustomerProfile() { try { const p = JSON.parse(localStorage.getItem(CUSTOMER_PROFILE_KEY) || "{}"); if (p.phoneTab) setPhoneTab(p.phoneTab); if ($("custName") && p.name && !$("custName").value) $("custName").value = p.name; if ($("custPhone") && p.phone && !$("custPhone").value) $("custPhone").value = p.phone; if ($("custAddress") && p.address && !$("custAddress").value) $("custAddress").value = p.address; } catch {} }
     function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.appendQuickNote = (text) => { const inp = $("orderNote"); if (!inp) return; const cur = inp.value.trim(); if (cur.includes(text)) return; inp.value = cur ? `${cur}، ${text}` : text; inp.focus(); };
-    window.shareMenu = async () => {
-      const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`;
-      try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); }
-    };
+    window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
-    function levenshtein(a, b) {
-      const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-      return dp[m][n];
-    }
+    function levenshtein(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); return dp[m][n]; }
     function normalizeVariants(v) { if (!Array.isArray(v)) return []; return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label); }
-    function getItemPriceAndLabel(item, idx = 0) {
-      const vars = normalizeVariants(item.variants);
-      if (vars.length) { const v = vars[idx] || vars[0]; return { price: Number(v.price || item.price || 0), label: v.label, hasVariants: true, variants: vars }; }
-      return { price: Number(item.price || 0), label: "", hasVariants: false, variants: [] };
-    }
-    function toIntlWhatsapp(raw) {
-      const digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("00")) return digits.slice(2);
-      if (digits.startsWith("07")) return "964" + digits.slice(1);
-      return digits;
-    }
+    function getItemPriceAndLabel(item, idx = 0) { const vars = normalizeVariants(item.variants); if (vars.length) { const v = vars[idx] || vars[0]; return { price: Number(v.price || item.price || 0), label: v.label, hasVariants: true, variants: vars }; } return { price: Number(item.price || 0), label: "", hasVariants: false, variants: [] }; }
+    function toIntlWhatsapp(raw) { const digits = String(raw || "").replace(/\D/g, ""); if (!digits) return ""; if (digits.startsWith("00")) return digits.slice(2); if (digits.startsWith("07")) return "964" + digits.slice(1); return digits; }
     function nextOrderNumber() { const cur = Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1; localStorage.setItem(ORDER_SEQ_KEY, String(cur)); return String(cur); }
-    function syncEditModeButtons() {
-      const isEditing = Boolean(activeEditOrderCode);
-      if ($("replaceOrderBtn")) $("replaceOrderBtn").style.display = isEditing ? "inline-block" : "none";
-      if ($("sendOrderBtn")) $("sendOrderBtn").textContent = isEditing ? "إرسال كطلب جديد عبر واتساب" : "إرسال الطلب عبر واتساب";
-    }
+    function syncEditModeButtons() { const isEditing = Boolean(activeEditOrderCode); if ($("replaceOrderBtn")) $("replaceOrderBtn").style.display = isEditing ? "inline-block" : "none"; if ($("sendOrderBtn")) $("sendOrderBtn").textContent = isEditing ? "إرسال كطلب جديد عبر واتساب" : "إرسال الطلب عبر واتساب"; }
 
     function applySeasonalTheme() {
       const rawTheme = String(state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none").trim().toLowerCase();
@@ -1110,6 +813,7 @@
       if (themeKey !== currentSeasonalKey) seasonalSoundPlayed = false;
       currentSeasonalKey = themeKey;
       const cfg = SEASONAL_THEMES[themeKey];
+      const year = String(state.restaurant.seasonalYear || "2027").trim() || "2027";
       if (themeKey === "none" || !menuActive) {
         document.body.removeAttribute("data-seasonal");
         if ($("seasonalLayer")) $("seasonalLayer").innerHTML = "";
@@ -1118,261 +822,90 @@
       document.body.setAttribute("data-seasonal", themeKey);
       document.documentElement.style.setProperty("--accent", cfg.accent);
       document.documentElement.style.setProperty("--accent-soft", `${cfg.accent}22`);
-      if ($("seasonalText")) $("seasonalText").textContent = cfg.label;
+      if ($("seasonalText")) $("seasonalText").textContent = `${cfg.label} ${year}`;
+      if ($("seasonalYearPill")) $("seasonalYearPill").textContent = year;
       if ($("seasonalBadge")) $("seasonalBadge").textContent = cfg.badge;
       syncSeasonalSoundBtn();
       const layer = $("seasonalLayer");
       if (layer) {
         const isSmall = window.innerWidth < 560;
-        const intensity = state.restaurant.seasonalFxIntensity === "balanced" ? 1.35 : 1;
-        const baseCount = themeKey === "christmas" ? 14 : 9;
-        const count = Math.round(baseCount * intensity * (isSmall ? 0.65 : 1));
-        layer.innerHTML = Array.from({ length: count }, (_, i) => {
-          const glyph = cfg.particles[i % cfg.particles.length];
-          const left = ((i * 19 + (i % 5) * 7) % 98);
-          const dur = (8.5 + (i % 6) * 1.8).toFixed(1);
-          const delay = -((i * 1.4) % 9).toFixed(1);
-          const size = 12 + (i % 3) * 3;
-          return `<span class="flake" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">${glyph}</span>`;
-        }).join("");
+        const intensity = state.restaurant.seasonalFxIntensity === "balanced" ? 1.45 : 1;
+        const baseCount = themeKey === "christmas" ? 18 : 11;
+        const count = Math.round(baseCount * intensity * (isSmall ? 0.72 : 1));
+        const nodes = [];
+        for (let i = 0; i < count; i++) {
+          const isProp = cfg.props?.length && (i % 3 === 0);
+          const glyph = isProp ? cfg.props[(i / 3) % cfg.props.length] : cfg.particles[i % cfg.particles.length];
+          const left = ((i * 19 + (i % 5) * 7) % 97);
+          const dur = (7.5 + (i % 6) * 1.6).toFixed(1);
+          const delay = -((i * 1.3) % 9).toFixed(1);
+          const size = isProp ? (21 + (i % 3) * 4) : (13 + (i % 3) * 3);
+          nodes.push(`<span class="flake ${isProp ? "prop" : ""}" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">${glyph}</span>`);
+        }
+        layer.innerHTML = nodes.join("");
       }
     }
 
     async function computeAutoHotItems(restaurantId) {
-      autoHotItemIds = new Set();
-      if (state.restaurant.autoHotEnabled === false || !restaurantId) return;
+      autoHotItemIds = new Set(); if (state.restaurant.autoHotEnabled === false || !restaurantId) return;
       try {
         const { data: orders } = await supabase.from("restaurant_orders").select("items").eq("restaurant_id", restaurantId).neq("status", "cancelled").limit(300);
         const countsById = new Map(), countsByName = new Map();
-        (orders || []).forEach(o => {
-          (Array.isArray(o.items) ? o.items : []).forEach(it => {
-            const qty = Math.max(1, Number(it?.qty || 1));
-            if (it?.id != null) countsById.set(String(it.id), (countsById.get(String(it.id)) || 0) + qty);
-            if (it?.name) countsByName.set(normalizeAr(it.name), (countsByName.get(normalizeAr(it.name)) || 0) + qty);
-          });
-        });
-        const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
-        const pool = scopeCatId ? state.items.filter(i => String(i.categoryId) === scopeCatId) : state.items;
+        (orders || []).forEach(o => (Array.isArray(o.items) ? o.items : []).forEach(it => { const qty = Math.max(1, Number(it?.qty || 1)); if (it?.id != null) countsById.set(String(it.id), (countsById.get(String(it.id)) || 0) + qty); if (it?.name) countsByName.set(normalizeAr(it.name), (countsByName.get(normalizeAr(it.name)) || 0) + qty); }));
+        const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim(), pool = scopeCatId ? state.items.filter(i => String(i.categoryId) === scopeCatId) : state.items;
         let bestItem = null, bestScore = 0;
-        pool.forEach(it => {
-          const score = (countsById.get(String(it.id)) || 0) || (countsByName.get(normalizeAr(it.name)) || 0);
-          if (score > bestScore) { bestScore = score; bestItem = it; }
-        });
+        pool.forEach(it => { const score = (countsById.get(String(it.id)) || 0) || (countsByName.get(normalizeAr(it.name)) || 0); if (score > bestScore) { bestScore = score; bestItem = it; } });
         if (bestItem && bestScore > 0) autoHotItemIds.add(String(bestItem.id));
       } catch {}
     }
-
-    function isItemHot(item) {
-      if (item?.hotPin) return true;
-      if (state.restaurant.autoHotEnabled === false) return false;
-      const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
-      const inScope = !scopeCatId || String(item.categoryId) === scopeCatId;
-      if (!inScope) return false;
-      return autoHotItemIds.has(String(item.id)) || item.tag === "الأكثر طلباً";
-    }
-    function isCategoryHot(cat) {
-      if (cat?.hotBadge) return true;
-      const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim();
-      if (scopeCatId && String(cat.id) === scopeCatId && state.restaurant.autoHotEnabled !== false) return true;
-      const pool = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat.id));
-      return pool.some(i => isItemHot(i));
-    }
-    async function checkTrackedOrderStatus() {
-      const banner = $("orderStatusBanner"); if (!banner) return;
-      if (!activeEditOrderCode || !currentRestaurantId) { banner.classList.remove("show"); return; }
-      try {
-        const { data: ord } = await supabase.from("restaurant_orders").select("status, eta_minutes").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        if (!ord) { banner.classList.remove("show"); return; }
-        const map = { pending: "بانتظار تأكيد المطعم", confirmed: `مؤكد — التوصيل خلال ${Number(ord.eta_minutes || 30)} دقيقة`, cancelled: "ملغى" };
-        $("orderStatusText").textContent = `حالة طلب رقم ${activeEditOrderCode}: ${map[ord.status] || ord.status}`;
-        banner.classList.add("show");
-      } catch { banner.classList.remove("show"); }
-    }
-    window.setPhoneTab = (tab) => {
-      phoneTab = tab;
-      document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab));
-      const inp = $("custPhone"); if (!inp) return;
-      inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150...";
-    };
-    function updateHoursStatus() {
-      if (!menuActive) { $("openStatus").textContent = "متوقف حالياً"; return; }
-      const raw = (state.restaurant.hours || "").trim(), parts = raw.split("-");
-      if (parts.length !== 2) { $("openStatus").textContent = "مفتوح الآن"; return; }
-      const toMin = s => { const [h, m] = s.trim().split(":").map(Number); return (h || 0) * 60 + (m || 0); };
-      const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
-      const start = toMin(parts[0]), end = toMin(parts[1]);
-      const isOpen = end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
-      $("openStatus").textContent = isOpen ? `مفتوح الآن (${raw})` : `مغلق حالياً (${raw})`;
-    }
+    function isItemHot(item) { if (item?.hotPin) return true; if (state.restaurant.autoHotEnabled === false) return false; const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim(); if (scopeCatId && String(item.categoryId) !== scopeCatId) return false; return autoHotItemIds.has(String(item.id)) || item.tag === "الأكثر طلباً"; }
+    function isCategoryHot(cat) { if (cat?.hotBadge) return true; const scopeCatId = (state.restaurant.autoHotCategoryId || "").trim(); if (scopeCatId && String(cat.id) === scopeCatId && state.restaurant.autoHotEnabled !== false) return true; const pool = cat?._isVirtual ? (cat._items || []) : state.items.filter(i => String(i.categoryId) === String(cat.id)); return pool.some(i => isItemHot(i)); }
+    async function checkTrackedOrderStatus() { const banner = $("orderStatusBanner"); if (!banner) return; if (!activeEditOrderCode || !currentRestaurantId) { banner.classList.remove("show"); return; } try { const { data: ord } = await supabase.from("restaurant_orders").select("status, eta_minutes").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle(); if (!ord) { banner.classList.remove("show"); return; } const map = { pending: "بانتظار تأكيد المطعم", confirmed: `مؤكد — التوصيل خلال ${Number(ord.eta_minutes || 30)} دقيقة`, cancelled: "ملغى" }; $("orderStatusText").textContent = `حالة طلب رقم ${activeEditOrderCode}: ${map[ord.status] || ord.status}`; banner.classList.add("show"); } catch { banner.classList.remove("show"); } }
+    window.setPhoneTab = (tab) => { phoneTab = tab; document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab)); const inp = $("custPhone"); if (inp) inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150..."; };
+    function updateHoursStatus() { if (!menuActive) { $("openStatus").textContent = "متوقف حالياً"; return; } const raw = (state.restaurant.hours || "").trim(), parts = raw.split("-"); if (parts.length !== 2) { $("openStatus").textContent = "مفتوح الآن"; return; } const toMin = s => { const [h, m] = s.trim().split(":").map(Number); return (h || 0) * 60 + (m || 0); }; const now = new Date(), cur = now.getHours() * 60 + now.getMinutes(), start = toMin(parts[0]), end = toMin(parts[1]); const isOpen = end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end); $("openStatus").textContent = isOpen ? `مفتوح الآن (${raw})` : `مغلق حالياً (${raw})`; }
     function applyPalette() {
-      const r = state.restaurant;
-      const th = SITE_THEMES[r.siteTheme] || SITE_THEMES["linen-luxury"];
-      const pal = PALETTES.find(p => p.id === r.paletteId) || PALETTES[0];
-      const cfg = r.customerThemeConfig || {};
-      const root = document.documentElement.style;
-      const bg = cfg.bg || (r.siteTheme ? th.bg : pal.bg);
-      const surface = cfg.surface || (r.siteTheme ? th.surface : pal.surface);
-      const ink = cfg.ink || (r.siteTheme ? th.ink : pal.ink);
-      const dark = cfg.dark || (r.siteTheme ? th.dark : pal.dark);
-      const accent = r.accent || cfg.accent || th.accent || pal.accent;
-      root.setProperty("--font", cfg.font || th.font); root.setProperty("--radius", cfg.radius || th.radius);
-      root.setProperty("--bg", bg); root.setProperty("--surface", surface); root.setProperty("--ink", ink);
-      root.setProperty("--muted", cfg.muted || th.muted || "#6c635b"); root.setProperty("--dark", dark);
-      root.setProperty("--accent", accent); root.setProperty("--accent-soft", `${accent}22`);
-      root.setProperty("--border", cfg.border || (bg === "#121316" || bg === "#0d0f13" ? "rgba(255,255,255,0.12)" : "rgba(23,20,18,0.08)"));
-      root.setProperty("--card-border", cfg.cardBorder || "1px solid var(--border)");
-      root.setProperty("--card-bg-grad", cfg.cardGrad || "none");
-      $("catsGrid").setAttribute("data-cat-tpl", r.catTemplate || "grid2");
-      const enabled = menuActive && r.orderingEnabled !== false;
-      $("cartDock").classList.toggle("hidden", !enabled);
-      if ($("topCartBtn")) $("topCartBtn").style.display = enabled ? "grid" : "none";
-      syncRepeatLastBtn();
-      $("searchInput").style.display = menuActive ? "block" : "none";
-      $("chipStrip").style.display = menuActive ? "flex" : "none";
-      updateHoursStatus();
-      applySeasonalTheme();
+      const r = state.restaurant, th = SITE_THEMES[r.siteTheme] || SITE_THEMES["linen-luxury"], pal = PALETTES.find(p => p.id === r.paletteId) || PALETTES[0], cfg = r.customerThemeConfig || {}, root = document.documentElement.style;
+      const bg = cfg.bg || (r.siteTheme ? th.bg : pal.bg), surface = cfg.surface || (r.siteTheme ? th.surface : pal.surface), ink = cfg.ink || (r.siteTheme ? th.ink : pal.ink), dark = cfg.dark || (r.siteTheme ? th.dark : pal.dark), accent = r.accent || cfg.accent || th.accent || pal.accent;
+      root.setProperty("--font", cfg.font || th.font); root.setProperty("--radius", cfg.radius || th.radius); root.setProperty("--bg", bg); root.setProperty("--surface", surface); root.setProperty("--ink", ink); root.setProperty("--muted", cfg.muted || th.muted || "#6c635b"); root.setProperty("--dark", dark); root.setProperty("--accent", accent); root.setProperty("--accent-soft", `${accent}22`); root.setProperty("--border", cfg.border || (bg === "#121316" || bg === "#0d0f13" ? "rgba(255,255,255,0.12)" : "rgba(23,20,18,0.08)")); root.setProperty("--card-border", cfg.cardBorder || "1px solid var(--border)"); root.setProperty("--card-bg-grad", cfg.cardGrad || "none");
+      $("catsGrid").setAttribute("data-cat-tpl", r.catTemplate || "grid2"); const enabled = menuActive && r.orderingEnabled !== false; $("cartDock").classList.toggle("hidden", !enabled); if ($("topCartBtn")) $("topCartBtn").style.display = enabled ? "grid" : "none"; syncRepeatLastBtn(); $("searchInput").style.display = menuActive ? "block" : "none"; $("chipStrip").style.display = menuActive ? "flex" : "none"; updateHoursStatus(); applySeasonalTheme();
     }
     function setSocial(el, url) { if (!el) return false; const safe = safeUrl(url, ""); el.classList.toggle("show", Boolean(safe)); if (safe) el.href = safe; return Boolean(safe); }
     function renderRestaurant() {
-      const r = state.restaurant;
-      const waDigits = toIntlWhatsapp(r.whatsapp || r.phone);
-      const telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`;
-      const mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
-      document.title = `${r.name} | AMEER RESTAURANTS`;
-      $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
-      $("coverImg").src = safeUrl(r.heroImage, FALLBACK_IMG);
-      $("callLink").href = telHref; $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#"; $("mapLink").href = mapHref;
-      if ($("drawerMapLink")) $("drawerMapLink").href = mapHref;
-      if ($("drawerCallLink")) $("drawerCallLink").href = telHref;
-      const hasFb = setSocial($("fbLink"), r.facebook), hasIg = setSocial($("igLink"), r.instagram), hasTt = setSocial($("ttLink"), r.tiktok);
-      $("socialRow")?.classList.toggle("show", hasFb || hasIg || hasTt);
+      const r = state.restaurant, waDigits = toIntlWhatsapp(r.whatsapp || r.phone), telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`, mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
+      document.title = `${r.name} | AMEER RESTAURANTS`; $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || ""; $("coverImg").src = safeUrl(r.heroImage, FALLBACK_IMG); $("callLink").href = telHref; $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#"; $("mapLink").href = mapHref; if ($("drawerMapLink")) $("drawerMapLink").href = mapHref; if ($("drawerCallLink")) $("drawerCallLink").href = telHref;
+      const hasFb = setSocial($("fbLink"), r.facebook), hasIg = setSocial($("igLink"), r.instagram), hasTt = setSocial($("ttLink"), r.tiktok); $("socialRow")?.classList.toggle("show", hasFb || hasIg || hasTt);
       $("logoFrame").innerHTML = r.logoImage ? `<img src="${escapeHtml(safeUrl(r.logoImage, FALLBACK_IMG))}" alt="شعار" decoding="async" onerror="this.parentElement.textContent='م'">` : escapeHtml((r.name || "م").trim().slice(0, 1));
     }
-    function renderChipStrip() {
-      if (!menuActive) { $("chipStrip").innerHTML = ""; return; }
-      const cats = buildEffectiveCategories().filter(c => !c.comingSoon);
-      const hasPopular = state.items.some(i => isItemHot(i));
-      $("chipStrip").innerHTML = [
-        `<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`,
-        ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []),
-        ...cats.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)
-      ].join("");
-    }
-    window.showCategories = () => {
-      favOnlyView = false; activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip();
-      const cats = buildEffectiveCategories();
-      $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو";
-      $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none";
-      $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid";
-      $("catsGrid").innerHTML = cats.length ? cats.map((c, idx) => {
-        const count = getItemsForCategory(c.id).length, catHot = isCategoryHot(c), catImg = getCategoryImage(c);
-        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(catImg)}" alt="${escapeHtml(c.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
-      }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
-    };
+    function renderChipStrip() { if (!menuActive) { $("chipStrip").innerHTML = ""; return; } const cats = buildEffectiveCategories().filter(c => !c.comingSoon), hasPopular = state.items.some(i => isItemHot(i)); $("chipStrip").innerHTML = [`<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`, ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []), ...cats.map(c => `<button class="chip ${c.id === activeCatId ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)].join(""); }
+    window.showCategories = () => { favOnlyView = false; activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip(); const cats = buildEffectiveCategories(); $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو"; $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none"; $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid"; $("catsGrid").innerHTML = cats.length ? cats.map((c, idx) => `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(getCategoryImage(c))}" alt="${escapeHtml(c.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : getItemsForCategory(c.id).length + " صنف"}</span>${isCategoryHot(c) ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`; };
     window.showPopular = () => { if (!menuActive) return; favOnlyView = false; activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => isItemHot(i))); };
-    window.openCategory = (catId, comingSoon) => {
-      if (!menuActive) return; if (comingSoon) { showToast("هذا القسم قريباً"); return; }
-      favOnlyView = false; activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip();
-      const cat = buildEffectiveCategories().find(c => c.id === catId);
-      $("sectionTitle").textContent = cat ? cat.name : "الأصناف"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
-      renderItems(getItemsForCategory(catId));
-    };
-    window.handleSearch = (q) => {
-      if (!menuActive) return; const norm = normalizeAr(q); if (!norm) { showCategories(); return; }
-      favOnlyView = false; activeCatId = null; $("sectionTitle").textContent = `نتائج البحث: ${q}`; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
-      const cats = buildEffectiveCategories();
-      const matches = state.items.filter(i => { const cat = cats.find(c => c.id === i.categoryId); const hay = normalizeAr(`${i.name} ${i.desc || ""} ${i.tag || ""} ${cat ? cat.name : ""}`); return hay.includes(norm) || hay.split(" ").some(t => levenshtein(t, norm) <= Math.max(1, Math.floor(norm.length * 0.38))); });
-      if (!matches.length) {
-        let best = null, bestScore = Infinity;
-        state.items.forEach(i => { const d = levenshtein(normalizeAr(i.name), norm); if (d < bestScore) { bestScore = d; best = i; } });
-        if (best) { $("suggestionText").textContent = `هل تقصد: ${best.name}؟`; $("suggestionBtn").onclick = () => { $("searchInput").value = best.name; handleSearch(best.name); }; $("suggestionBar").classList.add("show"); }
-      } else $("suggestionBar").classList.remove("show");
-      renderItems(matches);
-    };
+    window.openCategory = (catId, comingSoon) => { if (!menuActive) return; if (comingSoon) { showToast("هذا القسم قريباً"); return; } favOnlyView = false; activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip(); const cat = buildEffectiveCategories().find(c => c.id === catId); $("sectionTitle").textContent = cat ? cat.name : "الأصناف"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(getItemsForCategory(catId)); };
+    window.handleSearch = (q) => { if (!menuActive) return; const norm = normalizeAr(q); if (!norm) { showCategories(); return; } favOnlyView = false; activeCatId = null; $("sectionTitle").textContent = `نتائج البحث: ${q}`; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; const cats = buildEffectiveCategories(); const matches = state.items.filter(i => { const cat = cats.find(c => c.id === i.categoryId); const hay = normalizeAr(`${i.name} ${i.desc || ""} ${i.tag || ""} ${cat ? cat.name : ""}`); return hay.includes(norm) || hay.split(" ").some(t => levenshtein(t, norm) <= Math.max(1, Math.floor(norm.length * 0.38))); }); if (!matches.length) { let best = null, bestScore = Infinity; state.items.forEach(i => { const d = levenshtein(normalizeAr(i.name), norm); if (d < bestScore) { bestScore = d; best = i; } }); if (best) { $("suggestionText").textContent = `هل تقصد: ${best.name}؟`; $("suggestionBtn").onclick = () => { $("searchInput").value = best.name; handleSearch(best.name); }; $("suggestionBar").classList.add("show"); } } else $("suggestionBar").classList.remove("show"); renderItems(matches); };
     window.pickVariant = (itemId, idx) => { selectedVariantIdx[itemId] = idx; renderItems(lastRenderedRows); };
-    function renderItems(rows) {
-      lastRenderedRows = rows; const canOrder = menuActive && state.restaurant.orderingEnabled !== false;
-      $("itemsGrid").innerHTML = rows.length ? rows.map(item => {
-        const idx = selectedVariantIdx[item.id] || 0, info = getItemPriceAndLabel(item, idx), hot = isItemHot(item), isFav = favorites.has(String(item.id));
-        const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${Number(item.id)}, ${i})">${escapeHtml(v.label)} · ${fmt(v.price)}</button>`).join("")}</div>` : "";
-        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span><button type="button" class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite(${Number(item.id)})" aria-label="مفضلة">★</button>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
-      }).join("") : `<p style="color:var(--muted)">${favOnlyView ? "لا توجد وجبات في المفضلة بعد." : "لا توجد وجبات مطابقة."}</p>`;
-    }
+    function renderItems(rows) { lastRenderedRows = rows; const canOrder = menuActive && state.restaurant.orderingEnabled !== false; $("itemsGrid").innerHTML = rows.length ? rows.map(item => { const idx = selectedVariantIdx[item.id] || 0, info = getItemPriceAndLabel(item, idx), hot = isItemHot(item), isFav = favorites.has(String(item.id)); const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${Number(item.id)}, ${i})">${escapeHtml(v.label)} · ${fmt(v.price)}</button>`).join("")}</div>` : ""; return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span><button type="button" class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite(${Number(item.id)})" aria-label="مفضلة">★</button>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`; }).join("") : `<p style="color:var(--muted)">${favOnlyView ? "لا توجد وجبات في المفضلة بعد." : "لا توجد وجبات مطابقة."}</p>`; }
     function askConfirm(title, msg) { return new Promise(resolve => { confirmResolver = resolve; $("confirmTitle").textContent = title; $("confirmMsg").textContent = msg; $("confirmOkBtn").onclick = () => closeConfirmModal(true); $("confirmModal").classList.add("open"); }); }
     window.closeConfirmModal = (ok) => { $("confirmModal").classList.remove("open"); if (confirmResolver) { confirmResolver(ok); confirmResolver = null; } };
     window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); $("deliveryBox").style.display = m === "توصيل" ? "block" : "none"; updateCart(); };
-    window.addToCart = (id) => {
-      if (!menuActive) return; const item = state.items.find(i => i.id === Number(id)); if (!item) return;
-      const info = getItemPriceAndLabel(item, selectedVariantIdx[item.id] || 0), key = `${item.id}::${info.label}`;
-      cart[key] = (cart[key] || 0) + 1;
-      if (activeEditOrderCode) localStorage.removeItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode);
-      updateCart(); showToast(info.label ? `أُضيفت ${item.name} (${info.label})` : "أُضيفت إلى سلتك");
-    };
+    window.addToCart = (id) => { if (!menuActive) return; const item = state.items.find(i => i.id === Number(id)); if (!item) return; const info = getItemPriceAndLabel(item, selectedVariantIdx[item.id] || 0), key = `${item.id}::${info.label}`; cart[key] = (cart[key] || 0) + 1; if (activeEditOrderCode) localStorage.removeItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode); updateCart(); showToast(info.label ? `أُضيفت ${item.name} (${info.label})` : "أُضيفت إلى سلتك"); };
     window.changeQty = (key, d) => { cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; if (activeEditOrderCode && Object.keys(cart).length) localStorage.removeItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode); updateCart(); renderCartModal(); };
-    window.clearCart = async () => {
-      if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return;
-      try { localStorage.removeItem(LAST_ORDER_KEY); } catch {}
-      if (activeEditOrderCode) {
-        try { localStorage.removeItem(DRAFT_ORDER_PREFIX + activeEditOrderCode); localStorage.setItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode, "1"); } catch {}
-        activeEditOrderCode = ""; const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString());
-        if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show");
-      }
-      wipeCartCompletely(); syncRepeatLastBtn(); syncEditModeButtons(); renderCartModal(); showToast("تم تفريغ السلة");
-    };
+    window.clearCart = async () => { if (!await askConfirm("تفريغ السلة", "تفريغ جميع الأصناف من السلة؟")) return; try { localStorage.removeItem(LAST_ORDER_KEY); } catch {} if (activeEditOrderCode) { try { localStorage.removeItem(DRAFT_ORDER_PREFIX + activeEditOrderCode); localStorage.setItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode, "1"); } catch {} activeEditOrderCode = ""; const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString()); if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show"); } wipeCartCompletely(); syncRepeatLastBtn(); syncEditModeButtons(); renderCartModal(); showToast("تم تفريغ السلة"); };
     window.openCartModal = () => { if (!menuActive) return; const nextNum = activeEditOrderCode || (Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1); $("cartTitle").textContent = `سلة الطلب — طلب رقم ${nextNum}`; $("deliveryBox").style.display = orderMode === "توصيل" ? "block" : "none"; loadCustomerProfile(); syncEditModeButtons(); renderCartModal(); $("cartModal").classList.add("open"); };
     window.closeCartModal = () => { saveCustomerProfile(); $("cartModal").classList.remove("open"); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available) || state.items[0]; if (extra) addToCart(extra.id); renderCartModal(); };
-    window.repeatLastOrder = () => {
-      if (!menuActive) return;
-      try { const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}"); const entries = Object.entries(last).filter(([, q]) => Number(q) > 0); if (!entries.length) { showToast("لا يوجد طلب سابق محفوظ"); syncRepeatLastBtn(); return; } Object.keys(cart).forEach(k => delete cart[k]); entries.forEach(([key, qty]) => { cart[key] = Number(qty); }); updateCart(); openCartModal(); } catch { showToast("تعذر تكرار الطلب"); }
-    };
+    window.repeatLastOrder = () => { if (!menuActive) return; try { const last = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}"); const entries = Object.entries(last).filter(([, q]) => Number(q) > 0); if (!entries.length) { showToast("لا يوجد طلب سابق محفوظ"); syncRepeatLastBtn(); return; } Object.keys(cart).forEach(k => delete cart[k]); entries.forEach(([key, qty]) => { cart[key] = Number(qty); }); updateCart(); openCartModal(); } catch { showToast("تعذر تكرار الطلب"); } };
     function resolveCartEntry(key) { const [idStr, ...rest] = String(key).split("::"); const label = rest.join("::"); const item = state.items.find(i => i.id === Number(idStr)); if (!item) return null; const vars = normalizeVariants(item.variants); const found = label ? vars.find(v => v.label === label) : null; return { item, label, unitPrice: found ? Number(found.price) : Number(item.price || 0) }; }
-    function renderCartModal() {
-      const entries = Object.entries(cart); $("upsellBox").style.display = entries.length ? "flex" : "none";
-      const fee = orderMode === "توصيل" ? Number(state.restaurant.deliveryFee || 0) : 0, feeHint = $("deliveryFeeHint");
-      if (feeHint) { feeHint.style.display = fee > 0 ? "block" : "none"; feeHint.textContent = `أجرة التوصيل: ${fmt(fee)}`; }
-      $("cartItemsList").innerHTML = entries.length ? entries.map(([key, qty]) => { const resolved = resolveCartEntry(key); if (!resolved) return ""; const { item, label, unitPrice } = resolved; return `<div class="row"><div><strong>${escapeHtml(label ? `${item.name} (${label})` : item.name)}</strong><div style="font-size:12px;color:var(--muted)">${fmt(unitPrice * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty('${escapeJsAttr(key)}', -1)">-</button><strong>${Number(qty)}</strong><button class="btn" onclick="changeQty('${escapeJsAttr(key)}', 1)">+</button></div></div>`; }).join("") : `<p style="color:var(--muted)">السلة فارغة.</p>`;
-    }
-    function updateCart() {
-      let count = 0, subtotal = 0;
-      for (const [key, qty] of Object.entries(cart)) { const resolved = resolveCartEntry(key); if (resolved) { count += qty; subtotal += resolved.unitPrice * qty; } }
-      const fee = (count > 0 && orderMode === "توصيل") ? Number(state.restaurant.deliveryFee || 0) : 0, total = subtotal + fee;
-      saveCartToStorage(); syncRepeatLastBtn();
-      $("dockTotal").textContent = fmt(total); $("dockCount").textContent = count ? (fee > 0 ? `${count} أصناف (+${fmt(fee)} توصيل)` : `${count} أصناف في السلة`) : "السلة فارغة"; $("topCartCount").textContent = count;
-    }
-    function applyOrderDraftObject(draft) {
-      if (!draft) return false; let restored = false;
-      if (draft.cart && typeof draft.cart === "object") { Object.keys(cart).forEach(k => delete cart[k]); Object.entries(draft.cart).forEach(([k, q]) => { if (Number(q) > 0) { cart[k] = Number(q); restored = true; } }); }
-      if (draft.mode) setOrderMode(draft.mode); if (draft.phoneTab) setPhoneTab(draft.phoneTab);
-      if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name; if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone;
-      if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address; if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes;
-      return restored;
-    }
-    async function restoreDraftOrderIfPresent() {
-      if (!activeEditOrderCode || localStorage.getItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode) === "1") return;
-      try { const raw = localStorage.getItem(DRAFT_ORDER_PREFIX + activeEditOrderCode); if (raw && applyOrderDraftObject(JSON.parse(raw))) { updateCart(); syncEditModeButtons(); showToast(`تم تحميل طلب رقم ${activeEditOrderCode} للتعديل`); openCartModal(); return; } } catch {}
-      if (!currentRestaurantId) return;
-      try {
-        const { data: ord } = await supabase.from("restaurant_orders").select("customer_name, customer_phone, customer_address, notes, items").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        if (!ord || !Array.isArray(ord.items) || !ord.items.length) return;
-        const rebuiltCart = {};
-        ord.items.forEach(it => { const matched = state.items.find(x => String(x.id) === String(it.id)) || state.items.find(x => x.name === it.name); rebuiltCart[`${matched ? matched.id : (it.id || Date.now())}::${String(it.variant || "").trim()}`] = Math.max(1, Number(it.qty || 1)); });
-        const notesRaw = String(ord.notes || ""), modeMatch = notesRaw.match(/نوع الطلب:\s*(توصيل|استلام|طاولة)/);
-        const draft = { cart: rebuiltCart, mode: modeMatch ? modeMatch[1] : "توصيل", customer_name: ord.customer_name || "", customer_phone: ord.customer_phone || "", customer_address: ord.customer_address || "", notes: notesRaw.replace(/نوع الطلب:\s*(توصيل|استلام|طاولة)\s*\|?\s*/g, "").replace(/تعديل على طلب رقم\s*\S+\s*\|?\s*/g, "").trim() };
-        if (applyOrderDraftObject(draft)) { localStorage.setItem(DRAFT_ORDER_PREFIX + activeEditOrderCode, JSON.stringify(draft)); updateCart(); syncEditModeButtons(); showToast(`تم استرجاع طلب رقم ${activeEditOrderCode} من السحابة`); openCartModal(); }
-      } catch {}
-    }
+    function renderCartModal() { const entries = Object.entries(cart); $("upsellBox").style.display = entries.length ? "flex" : "none"; const fee = orderMode === "توصيل" ? Number(state.restaurant.deliveryFee || 0) : 0, feeHint = $("deliveryFeeHint"); if (feeHint) { feeHint.style.display = fee > 0 ? "block" : "none"; feeHint.textContent = `أجرة التوصيل: ${fmt(fee)}`; } $("cartItemsList").innerHTML = entries.length ? entries.map(([key, qty]) => { const resolved = resolveCartEntry(key); if (!resolved) return ""; const { item, label, unitPrice } = resolved; return `<div class="row"><div><strong>${escapeHtml(label ? `${item.name} (${label})` : item.name)}</strong><div style="font-size:12px;color:var(--muted)">${fmt(unitPrice * qty)}</div></div><div class="actions"><button class="btn ghost" onclick="changeQty('${escapeJsAttr(key)}', -1)">-</button><strong>${Number(qty)}</strong><button class="btn" onclick="changeQty('${escapeJsAttr(key)}', 1)">+</button></div></div>`; }).join("") : `<p style="color:var(--muted)">السلة فارغة.</p>`; }
+    function updateCart() { let count = 0, subtotal = 0; for (const [key, qty] of Object.entries(cart)) { const resolved = resolveCartEntry(key); if (resolved) { count += qty; subtotal += resolved.unitPrice * qty; } } const fee = (count > 0 && orderMode === "توصيل") ? Number(state.restaurant.deliveryFee || 0) : 0, total = subtotal + fee; saveCartToStorage(); syncRepeatLastBtn(); $("dockTotal").textContent = fmt(total); $("dockCount").textContent = count ? (fee > 0 ? `${count} أصناف (+${fmt(fee)} توصيل)` : `${count} أصناف في السلة`) : "السلة فارغة"; $("topCartCount").textContent = count; }
+    function applyOrderDraftObject(draft) { if (!draft) return false; let restored = false; if (draft.cart && typeof draft.cart === "object") { Object.keys(cart).forEach(k => delete cart[k]); Object.entries(draft.cart).forEach(([k, q]) => { if (Number(q) > 0) { cart[k] = Number(q); restored = true; } }); } if (draft.mode) setOrderMode(draft.mode); if (draft.phoneTab) setPhoneTab(draft.phoneTab); if ($("custName") && draft.customer_name) $("custName").value = draft.customer_name; if ($("custPhone") && draft.customer_phone) $("custPhone").value = draft.customer_phone; if ($("custAddress") && draft.customer_address) $("custAddress").value = draft.customer_address; if ($("orderNote") && draft.notes) $("orderNote").value = draft.notes; return restored; }
+    async function restoreDraftOrderIfPresent() { if (!activeEditOrderCode || localStorage.getItem(CLEARED_DRAFT_PREFIX + activeEditOrderCode) === "1") return; try { const raw = localStorage.getItem(DRAFT_ORDER_PREFIX + activeEditOrderCode); if (raw && applyOrderDraftObject(JSON.parse(raw))) { updateCart(); syncEditModeButtons(); showToast(`تم تحميل طلب رقم ${activeEditOrderCode} للتعديل`); openCartModal(); return; } } catch {} if (!currentRestaurantId) return; try { const { data: ord } = await supabase.from("restaurant_orders").select("customer_name, customer_phone, customer_address, notes, items").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle(); if (!ord || !Array.isArray(ord.items) || !ord.items.length) return; const rebuiltCart = {}; ord.items.forEach(it => { const matched = state.items.find(x => String(x.id) === String(it.id)) || state.items.find(x => x.name === it.name); rebuiltCart[`${matched ? matched.id : (it.id || Date.now())}::${String(it.variant || "").trim()}`] = Math.max(1, Number(it.qty || 1)); }); const notesRaw = String(ord.notes || ""), modeMatch = notesRaw.match(/نوع الطلب:\s*(توصيل|استلام|طاولة)/); const draft = { cart: rebuiltCart, mode: modeMatch ? modeMatch[1] : "توصيل", customer_name: ord.customer_name || "", customer_phone: ord.customer_phone || "", customer_address: ord.customer_address || "", notes: notesRaw.replace(/نوع الطلب:\s*(توصيل|استلام|طاولة)\s*\|?\s*/g, "").replace(/تعديل على طلب رقم\s*\S+\s*\|?\s*/g, "").trim() }; if (applyOrderDraftObject(draft)) { localStorage.setItem(DRAFT_ORDER_PREFIX + activeEditOrderCode, JSON.stringify(draft)); updateCart(); syncEditModeButtons(); showToast(`تم استرجاع طلب رقم ${activeEditOrderCode} من السحابة`); openCartModal(); } } catch {} }
     window.sendWhatsApp = async (replacePrevious = false) => {
       if (!menuActive) return; const entries = Object.entries(cart); if (!entries.length) { showToast("اختر وجبة واحدة على الأقل"); return; }
       const sendBtn = $("sendOrderBtn"), repBtn = $("replaceOrderBtn"); if (sendBtn) sendBtn.disabled = true; if (repBtn) repBtn.disabled = true;
       try {
-        saveCustomerProfile(); const previousOrderCode = activeEditOrderCode, cartSnapshot = { ...cart };
-        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cartSnapshot)); syncRepeatLastBtn();
-        let subtotal = 0; const orderItems = [];
-        const lines = entries.map(([key, qty]) => { const resolved = resolveCartEntry(key); if (!resolved) return ""; const { item, label, unitPrice } = resolved; subtotal += unitPrice * qty; orderItems.push({ id: item.id, name: item.name, variant: label || "", qty: Number(qty), price: Number(unitPrice) }); return `• ${label ? `${item.name} (${label})` : item.name} × ${qty} = ${fmt(unitPrice * qty)}`; }).filter(Boolean);
+        saveCustomerProfile(); const previousOrderCode = activeEditOrderCode, cartSnapshot = { ...cart }; localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cartSnapshot)); syncRepeatLastBtn();
+        let subtotal = 0; const orderItems = []; const lines = entries.map(([key, qty]) => { const resolved = resolveCartEntry(key); if (!resolved) return ""; const { item, label, unitPrice } = resolved; subtotal += unitPrice * qty; orderItems.push({ id: item.id, name: item.name, variant: label || "", qty: Number(qty), price: Number(unitPrice) }); return `• ${label ? `${item.name} (${label})` : item.name} × ${qty} = ${fmt(unitPrice * qty)}`; }).filter(Boolean);
         const fee = orderMode === "توصيل" ? Number(state.restaurant.deliveryFee || 0) : 0, total = subtotal + fee;
-        const custName = ($("custName")?.value || "").trim() || "زبون", custPhoneRaw = ($("custPhone")?.value || "").trim(), custPhoneFormatted = phoneTab === "local" ? custPhoneRaw.replace(/\D/g, "") : custPhoneRaw;
-        const custAddress = ($("custAddress")?.value || "").trim(), note = ($("orderNote")?.value || "").trim();
+        const custName = ($("custName")?.value || "").trim() || "زبون", custPhoneRaw = ($("custPhone")?.value || "").trim(), custPhoneFormatted = phoneTab === "local" ? custPhoneRaw.replace(/\D/g, "") : custPhoneRaw, custAddress = ($("custAddress")?.value || "").trim(), note = ($("orderNote")?.value || "").trim();
         const orderCode = (replacePrevious && previousOrderCode) ? previousOrderCode : nextOrderNumber();
         if (currentRestaurantId) {
           if (replacePrevious && previousOrderCode) { await supabase.from("restaurant_orders").delete().eq("restaurant_id", currentRestaurantId).eq("order_code", previousOrderCode); try { localStorage.removeItem(DRAFT_ORDER_PREFIX + previousOrderCode); } catch {} }
@@ -1384,52 +917,30 @@
         const deliveryLines = orderMode === "توصيل" ? [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n") : [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`].filter(Boolean).join("\n");
         const msg = `طلب رقم ${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}${fee > 0 ? `\nأجرة التوصيل: ${fmt(fee)}` : ""}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط المنيو: ${editUrl.toString()}`;
         const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); if (!waDigits) { showToast("رقم واتساب المطعم غير مضبوط في الإعدادات"); return; }
-        wipeCartCompletely(); activeEditOrderCode = ""; const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString());
-        if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show"); syncEditModeButtons(); closeCartModal();
+        wipeCartCompletely(); activeEditOrderCode = ""; const cleanUrl = new URL(location.href); cleanUrl.searchParams.delete("edit_order"); history.replaceState({}, "", cleanUrl.toString()); if ($("orderStatusBanner")) $("orderStatusBanner").classList.remove("show"); syncEditModeButtons(); closeCartModal();
         window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
         showToast(replacePrevious ? `تم إلغاء الطلب السابق وتحديث طلب رقم ${orderCode}` : `تم إرسال طلب رقم ${orderCode} وتفريغ السلة`);
       } finally { if (sendBtn) sendBtn.disabled = false; if (repBtn) repBtn.disabled = false; }
     };
     function showNotice(msg) { menuActive = false; const box = $("noticeBox"); if (box) { box.textContent = msg; box.classList.add("show"); } state.categories = []; state.items = []; }
     function parseSubDateMs(val) { if (!val) return NaN; const ms = new Date(val).getTime(); return Number.isFinite(ms) ? ms : NaN; }
-    function isSubscriptionActive(sub) {
-      if (!sub) return false; const status = String(sub.status || "").toLowerCase().trim();
-      if (["suspended", "cancelled", "canceled", "expired"].includes(status)) return false;
-      if (status !== "active" && status !== "trialing") return false;
-      const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
-      if (!targetDate) return true; const ms = parseSubDateMs(targetDate); return Number.isFinite(ms) ? ms > Date.now() : true;
-    }
+    function isSubscriptionActive(sub) { if (!sub) return false; const status = String(sub.status || "").toLowerCase().trim(); if (["suspended", "cancelled", "canceled", "expired"].includes(status)) return false; if (status !== "active" && status !== "trialing") return false; const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at; if (!targetDate) return true; const ms = parseSubDateMs(targetDate); return Number.isFinite(ms) ? ms > Date.now() : true; }
     async function init() {
       setupAutoErrorTracking(); loadFavorites(); loadCartFromStorage(); loadCustomerProfile(); syncRepeatLastBtn(); syncEditModeButtons();
       try {
         const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, name, slug").eq("slug", RESTAURANT_SLUG).maybeSingle();
         if (rErr || !rest) { showNotice("هذا المنيو غير متاح أو انتهى اشتراكه."); state.restaurant.name = RESTAURANT_SLUG; applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
         currentRestaurantId = rest.id; await loadReviews();
-        const [{ data: subRow, error: sErr }, { data: menuRow, error: mErr }] = await Promise.all([
-          supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle(),
-          supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle()
-        ]);
+        const [{ data: subRow, error: sErr }, { data: menuRow, error: mErr }] = await Promise.all([supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle(), supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle()]);
         if (mErr || !menuRow?.data) { showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه."); state.restaurant.name = rest.name; applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
-        const d = menuRow.data;
-        state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(d.restaurant || {}), name: (d.restaurant?.name || rest.name) }, categories: Array.isArray(d.categories) ? d.categories : [], items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
+        const d = menuRow.data; state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(d.restaurant || {}), name: (d.restaurant?.name || rest.name) }, categories: Array.isArray(d.categories) ? d.categories : [], items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
         if (subRow?.status === "suspended") { showNotice("هذا المنيو متوقف مؤقتاً من الإدارة."); applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
         if (!sErr && subRow && !isSubscriptionActive(subRow)) { showNotice("انتهى اشتراك هذا المنيو — يرجى مراجعة الإدارة للتجديد."); applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
-        menuActive = true; $("noticeBox")?.classList.remove("show");
-        await computeAutoHotItems(rest.id); await checkTrackedOrderStatus();
-        Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
+        menuActive = true; $("noticeBox")?.classList.remove("show"); await computeAutoHotItems(rest.id); await checkTrackedOrderStatus(); Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
       } catch { if (!state.items.length) { showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة."); state.restaurant.name = RESTAURANT_SLUG; } }
-      applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
-      await restoreDraftOrderIfPresent();
+      applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); await restoreDraftOrderIfPresent();
     }
-    window.addEventListener("pageshow", async (event) => {
-      syncRepeatLastBtn();
-      if (event.persisted && currentRestaurantId) {
-        try {
-          const { data: subRow, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", currentRestaurantId).maybeSingle();
-          if (!sErr && subRow) { if (subRow.status === "suspended") showNotice("هذا المنيو متوقف مؤقتاً من الإدارة."); else if (isSubscriptionActive(subRow)) { menuActive = true; $("noticeBox")?.classList.remove("show"); } applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); }
-        } catch {}
-      }
-    });
+    window.addEventListener("pageshow", async (event) => { syncRepeatLastBtn(); if (event.persisted && currentRestaurantId) { try { const { data: subRow, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", currentRestaurantId).maybeSingle(); if (!sErr && subRow) { if (subRow.status === "suspended") showNotice("هذا المنيو متوقف مؤقتاً من الإدارة."); else if (isSubscriptionActive(subRow)) { menuActive = true; $("noticeBox")?.classList.remove("show"); } applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); } } catch {} } });
     init();
   </script>
 </body>

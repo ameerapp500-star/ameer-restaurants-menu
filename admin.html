@@ -35,6 +35,8 @@
     .palette-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     .palette-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: calc(var(--radius) * 0.65); border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: right; }
     .palette-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .seasonal-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .seasonal-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
     .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--card-bg-grad); color: var(--ink); cursor: pointer; text-align: right; position: relative; overflow: hidden; }
     .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-1px); }
     .theme-swatches { display: flex; gap: 5px; align-items: center; }
@@ -306,8 +308,29 @@
         <div class="tab-pane" id="t-colors">
           <div class="palette-grid" id="paletteGrid"></div>
           <div style="margin-top:14px">
-            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية (تُطبق مباشرة على موقع الزبائن):</div>
+            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية (فخمة وهادئة للزبون أثناء التصفح):</div>
             <div class="palette-grid" id="seasonalGrid"></div>
+            <div class="pay-box" style="margin-top:10px">
+              <div class="pay-title">إعدادات الصوت والراحة البصرية للثيم الموسمي</div>
+              <div class="form-grid" style="margin-top:2px">
+                <select id="cfgSeasonalSound" onchange="updateSeasonalSettings()">
+                  <option value="true">صوت خفيف للثيم الموسمي: تشغيل (اختياري للزبون)</option>
+                  <option value="false">صوت الثيم الموسمي: إيقاف</option>
+                </select>
+                <select id="cfgSeasonalFx" onchange="updateSeasonalSettings()">
+                  <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option>
+                  <option value="balanced">المؤثرات: متوازنة (فخامة إضافية)</option>
+                </select>
+                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
+                  مستوى الصوت الخفيف: <span id="seasonalVolLabel">8%</span>
+                  <input id="cfgSeasonalVol" type="range" min="2" max="20" step="1" value="8" oninput="updateSeasonalSettings()" style="padding:0">
+                </label>
+              </div>
+              <div class="actions">
+                <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة صوت الثيم الحالي</button>
+                <button class="btn accent" data-lock="1" type="button" onclick="publishToCloud()">حفظ ونشر الثيم الموسمي</button>
+              </div>
+            </div>
           </div>
           <div class="picker-row" style="margin-top:10px">
             <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
@@ -419,9 +442,13 @@
       { id: "berry", name: "توتي راقي", accent: "#7c3f6a" }, { id: "matte", name: "مات حديث", accent: "#d4af37" }
     ];
     const SEASONAL_THEMES = [
-      { id: "none", name: "بدون ثيم موسمي", badge: "—" }, { id: "christmas", name: "ثيم الكرسمس (ثلوج)", badge: "🎄 ❄️" },
-      { id: "ramadan", name: "ثيم رمضان", badge: "🌙 ✨" }, { id: "eid", name: "ثيم العيد", badge: "🎉 🕌" },
-      { id: "summer", name: "ثيم الصيف", badge: "☀️ 🍹" }
+      { id: "none", name: "بدون ثيم موسمي", badge: "—", desc: "الهوية الافتراضية للمطعم" },
+      { id: "christmas", name: "كرسمس ملكي فخم", badge: "🎄 ✨", desc: "ذهبي + أحمر مخملي + أجراس خفيفة" },
+      { id: "winter", name: "شتاء هادئ", badge: "❄️ 🤍", desc: "أزرق جليدي ناعم + ثلج خفيف جداً" },
+      { id: "newyear", name: "رأس السنة الذهبي", badge: "🥂 ✨", desc: "أسود راقٍ + بريق ذهبي خفيف" },
+      { id: "ramadan", name: "ليالي رمضان", badge: "🌙 🏮", desc: "زمردي + ذهبي + نغمة عود خفيفة" },
+      { id: "eid", name: "بهجة العيد", badge: "🎉 🕌", desc: "ألوان احتفالية ناعمة + رنة ترحيب" },
+      { id: "summer", name: "نسيم الصيف", badge: "☀️ 🍋", desc: "فيروزي ومشمشي منعش بدون إزعاج" }
     ];
     const CAT_TEMPLATES = [
       { id: "grid2", name: "شبكة 2 عمود" }, { id: "single", name: "عمود عريض" }, { id: "grid3", name: "شبكة 3 عمود" },
@@ -438,7 +465,8 @@
         siteTheme: "linen-luxury", customerThemeConfig: null, paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
-        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none"
+        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none",
+        seasonalSoundEnabled: true, seasonalSoundVolume: 0.08, seasonalFxIntensity: "soft"
       },
       categories: [
         { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false, hotBadge: false },
@@ -734,6 +762,35 @@
       }
     }
 
+    function playSeasonalChime(themeId, volume = 0.08) {
+      if (!themeId || themeId === "none") return;
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notesMap = {
+          christmas: [[1046.5, 0, 0.22], [1318.5, 0.16, 0.24], [1567.98, 0.32, 0.32]],
+          winter: [[987.77, 0, 0.25], [1318.5, 0.22, 0.35]],
+          newyear: [[880, 0, 0.18], [1174.66, 0.14, 0.2], [1760, 0.28, 0.3]],
+          ramadan: [[587.33, 0, 0.28], [783.99, 0.22, 0.35]],
+          eid: [[783.99, 0, 0.18], [987.77, 0.15, 0.2], [1174.66, 0.30, 0.28]],
+          summer: [[659.25, 0, 0.18], [880, 0.16, 0.24]]
+        };
+        const notes = notesMap[themeId] || notesMap.christmas;
+        const peak = Math.max(0.015, Math.min(0.22, Number(volume || 0.08)));
+        notes.forEach(([freq, start, dur]) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(0.0008, now + start);
+          gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + start + dur);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + start); osc.stop(now + start + dur + 0.03);
+        });
+      } catch {}
+    }
+
     function restoreSoundPreference() {
       soundEnabled = localStorage.getItem(soundStorageKey()) === "1";
       if (soundEnabled) ensureAudioContext();
@@ -825,7 +882,6 @@
     };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
-    /* مشاكل الزبائن والتقييمات في لوحة الإدارة */
     window.loadIssuesAndReviews = async () => {
       if (!currentRestaurantId) return;
       const [issRes, revRes] = await Promise.all([
@@ -1079,6 +1135,11 @@
       if (hotCatSel) { hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = r.autoHotCategoryId || ""; }
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || "";
       $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
+      if ($("cfgSeasonalSound")) $("cfgSeasonalSound").value = String(r.seasonalSoundEnabled !== false);
+      if ($("cfgSeasonalFx")) $("cfgSeasonalFx").value = r.seasonalFxIntensity || "soft";
+      const volPct = Math.round(Math.max(0.02, Math.min(0.20, Number(r.seasonalSoundVolume ?? 0.08))) * 100);
+      if ($("cfgSeasonalVol")) $("cfgSeasonalVol").value = String(volPct);
+      setText("seasonalVolLabel", `${volPct}%`);
     }
 
     window.saveConfig = async () => {
@@ -1088,7 +1149,11 @@
         hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍",
         orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "",
         instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage,
-        logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none"
+        logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury",
+        seasonalTheme: state.restaurant.seasonalTheme || "none",
+        seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",
+        seasonalSoundVolume: Math.max(0.02, Math.min(0.20, Number($("cfgSeasonalVol")?.value || 8) / 100)),
+        seasonalFxIntensity: $("cfgSeasonalFx")?.value || "soft"
       };
       await publishToCloud();
     };
@@ -1105,8 +1170,35 @@
     function renderPalettes() { $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join(""); applyLockUi(); }
     window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = hex; };
-    function renderSeasonalThemes() { const grid = $("seasonalGrid"); if (!grid) return; const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none"; grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><span>${t.badge}</span><span>${t.name}</span></button>`).join(""); applyLockUi(); }
-    window.selectSeasonalTheme = (id) => { if (!SEASONAL_THEMES.some(t => t.id === id)) return; state.restaurant.seasonalTheme = id; renderSeasonalThemes(); publishToCloud(); };
+
+    function renderSeasonalThemes() {
+      const grid = $("seasonalGrid"); if (!grid) return;
+      const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none";
+      grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn seasonal-card ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><div style="display:flex;align-items:center;gap:6px"><span>${t.badge}</span><span>${t.name}</span></div><span class="seasonal-sub">${t.desc}</span></button>`).join("");
+      applyLockUi();
+    }
+    window.selectSeasonalTheme = (id) => {
+      if (!SEASONAL_THEMES.some(t => t.id === id)) return;
+      state.restaurant.seasonalTheme = id;
+      renderSeasonalThemes();
+      const vol = Number(state.restaurant.seasonalSoundVolume ?? 0.08);
+      if (id !== "none" && state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol);
+      publishToCloud();
+    };
+    window.updateSeasonalSettings = () => {
+      const volPct = Number($("cfgSeasonalVol")?.value || 8);
+      setText("seasonalVolLabel", `${volPct}%`);
+      state.restaurant.seasonalSoundEnabled = $("cfgSeasonalSound")?.value !== "false";
+      state.restaurant.seasonalSoundVolume = Math.max(0.02, Math.min(0.20, volPct / 100));
+      state.restaurant.seasonalFxIntensity = $("cfgSeasonalFx")?.value || "soft";
+    };
+    window.previewSeasonalSound = () => {
+      updateSeasonalSettings();
+      const cur = state.restaurant.seasonalTheme || "christmas";
+      playSeasonalChime(cur === "none" ? "christmas" : cur, state.restaurant.seasonalSoundVolume);
+      showToast("معاينة صوت خفيف للثيم الموسمي");
+    };
+
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
 

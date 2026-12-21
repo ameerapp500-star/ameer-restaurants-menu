@@ -197,7 +197,7 @@
               <button class="btn ghost" onclick="loadOrders()">تحديث الطلبات</button>
             </div>
           </div>
-          <div class="hint" style="margin-bottom:8px">الصوت والإشعار اللحظي يعملان طالما الصفحة مفتوحة في المتصفح.</div>
+          <div class="hint" style="margin-bottom:8px">الصوت والإشعار اللحظي يعملان طالما الصفحة مفتوحة في المتصفح (مع فحص احتياطي تلقائي).</div>
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
         </div>
 
@@ -422,7 +422,7 @@
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", confirmed: "تم تأكيد الطلب ✅", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
-    let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
+    let orders = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
     let activePanelThemeId = "linen-luxury";
 
@@ -642,21 +642,82 @@
     }
     function sendWhatsappForOrder(order, orderTitle, status, extra = {}) { const cust = getCustomerInfo(order), intlPhone = toIntlWhatsapp(cust.phone); if (!intlPhone) { showToast("تم التحديث (رقم هاتف الزبون غير متوفر)"); return; } window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(buildWaMessage(order, orderTitle, status, extra))}`, "_blank"); }
 
-    function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓" : "تفعيل صوت الإشعارات"; }
-    function ensureAudioContext() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
+    function buildChimeWavDataUri() {
+      const sampleRate = 22050, duration = 0.55, numSamples = Math.floor(sampleRate * duration);
+      const buffer = new ArrayBuffer(44 + numSamples * 2), view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + numSamples * 2, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, numSamples * 2, true);
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const n1 = t < 0.22 ? Math.sin(2 * Math.PI * 880 * t) * Math.exp(-t * 9) : 0;
+        const n2 = t >= 0.20 ? Math.sin(2 * Math.PI * 1174.66 * (t - 0.20)) * Math.exp(-(t - 0.20) * 8) : 0;
+        const sample = Math.max(-1, Math.min(1, (n1 + n2) * 0.7));
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+      let bin = ""; const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return "data:audio/wav;base64," + btoa(bin);
+    }
+
+    function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓ (اختبار)" : "تفعيل صوت الإشعارات"; }
+    function ensureAudioContext() {
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (!fallbackAudioEl) { fallbackAudioEl = new Audio(buildChimeWavDataUri()); fallbackAudioEl.preload = "auto"; }
+      return audioCtx;
+    }
+
     function playAlertSound() {
       if (!soundEnabled) return;
+      let playedWebAudio = false;
       try {
-        const ctx = ensureAudioContext(); if (!ctx) return;
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "triangle"; osc.frequency.setValueAtTime(780, ctx.currentTime); osc.frequency.setValueAtTime(1040, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.46);
+        const ctx = ensureAudioContext();
+        if (ctx && ctx.state === "running") {
+          const now = ctx.currentTime;
+          const tone = (freq, start, dur) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(0.001, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now + start); osc.stop(now + start + dur + 0.02);
+          };
+          tone(880, 0, 0.18);
+          tone(1174.66, 0.21, 0.26);
+          playedWebAudio = true;
+        }
       } catch {}
+      if (!playedWebAudio) {
+        try {
+          ensureAudioContext();
+          fallbackAudioEl.currentTime = 0;
+          fallbackAudioEl.volume = 0.9;
+          fallbackAudioEl.play().catch(() => {});
+        } catch {}
+      }
     }
-    function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; syncSoundUi(); }
+
+    function restoreSoundPreference() {
+      soundEnabled = localStorage.getItem(soundStorageKey()) === "1";
+      if (soundEnabled) ensureAudioContext();
+      syncSoundUi();
+    }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
-    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); showToast("تم تفعيل صوت الإشعارات وحفظه تلقائياً"); };
+    window.enableSoundAndPush = async () => {
+      soundEnabled = true;
+      localStorage.setItem(soundStorageKey(), "1");
+      ensureAudioContext();
+      syncSoundUi();
+      playAlertSound();
+      if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+      showToast("تم تفعيل صوت الإشعارات (طن طن) واختباره");
+    };
+
     function applyLockUi() { if ($("publishBtn")) $("publishBtn").disabled = !isSubActive; document.querySelectorAll("[data-lock='1']").forEach(el => { el.disabled = !isSubActive; }); }
     function setSub(msg, mode = "ok") { const el = $("subBanner"); if (!el) return; el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : ""); el.textContent = msg; }
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
@@ -685,26 +746,50 @@
     }
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
+
+    function notifyNewOrder(order) {
+      if (!order?.id || alertedOrderIds.has(order.id)) return;
+      alertedOrderIds.add(order.id);
+      playAlertSound();
+      const custName = order.customer_name || "زبون";
+      showToast(`🔔 طلب جديد من ${custName}`);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}` });
+      }
+    }
+
     function subscribeOrdersRealtime(restaurantId) {
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
+      if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; }
       setRealtimePill(false);
       ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => {
         const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id);
-        await loadOrders();
-        if (isNew) {
-          playAlertSound(); const custName = payload.new.customer_name || "زبون";
-          showToast(`🔔 طلب جديد من ${custName}`);
-          if ("Notification" in window && Notification.permission === "granted") new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(payload.new.total)}` });
-        }
+        await loadOrders({ alertNew: false });
+        if (isNew) notifyNewOrder(payload.new);
       }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED"));
+
+      ordersPollTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && currentRestaurantId) {
+          loadOrders({ alertNew: true }).catch(() => {});
+        }
+      }, 12000);
     }
 
-    window.loadOrders = async () => {
+    window.loadOrders = async (opts = {}) => {
+      const alertNew = Boolean(opts?.alertNew);
       if (!currentRestaurantId) return;
       const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80);
       if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; }
-      orders = Array.isArray(data) ? data : []; knownOrderIds = new Set(orders.map(o => o.id));
-      updateOrdersBadge(); renderOrders();
+      const nextOrders = Array.isArray(data) ? data : [];
+      const hadBaseline = knownOrderIds.size > 0;
+      const newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : [];
+      orders = nextOrders;
+      knownOrderIds = new Set(orders.map(o => o.id));
+      updateOrdersBadge();
+      renderOrders();
+      if (alertNew && newlyArrived.length) {
+        newlyArrived.forEach(o => notifyNewOrder(o));
+      }
     };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
@@ -799,7 +884,9 @@
     };
 
     window.logout = async () => {
-      const slug = getSlug(); if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
+      const slug = getSlug();
+      if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
+      if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; }
       setRealtimePill(false); clearSlugSessions(slug); pinPassedForSlug = null; authPassedForSlug = null;
       await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields();
       const rest = await fetchRestaurantRecord(); if (rest) { const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); }
@@ -812,7 +899,7 @@
       if ($("reloadBtn")) $("reloadBtn").disabled = true; if (!silent) setStatus("جاري التحميل...");
       try {
         const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
-        await loadOrders(); subscribeOrdersRealtime(rest.id);
+        await loadOrders({ alertNew: false }); subscribeOrdersRealtime(rest.id);
         const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
         if (error) setStatus("خطأ التحميل: " + error.message);
         else if (data?.data && Object.keys(data.data).length) {

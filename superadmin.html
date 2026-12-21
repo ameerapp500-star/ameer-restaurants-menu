@@ -16,6 +16,7 @@
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 980px; margin: 0 auto; }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .boot-overlay { min-height: 68vh; display: flex; align-items: center; justify-content: center; text-align: center; }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
     .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
@@ -59,7 +60,14 @@
 <body>
   <div class="toast" id="toast"></div>
   <div class="wrap">
-    <div class="panel" id="authPanel">
+    <div class="panel boot-overlay" id="bootOverlay">
+      <div>
+        <div style="font-size:19px;font-weight:900;margin-bottom:4px">لوحة الإدارة العليا</div>
+        <div class="slug">جاري التحقق من الجلسة...</div>
+      </div>
+    </div>
+
+    <div class="panel" id="authPanel" style="display:none">
       <h2 style="margin-bottom:8px">دخول الإدارة العليا (Super Admin)</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
         <input id="email" type="email" placeholder="بريد الإدارة (cgjkjuvb@gmail.com)" autocomplete="email" />
@@ -173,6 +181,19 @@
     let toastTimer = null;
     let pendingDeleteId = null;
     let enteringPanel = false;
+    let panelOpenedOnce = false;
+
+    function hideBoot() {
+      if ($("bootOverlay")) $("bootOverlay").style.display = "none";
+    }
+
+    function showAuthView(message = "") {
+      hideBoot();
+      panelOpenedOnce = false;
+      $("superApp").style.display = "none";
+      $("authPanel").style.display = "block";
+      if (message) $("authStatus").textContent = message;
+    }
 
     function toast(msg) {
       const t = $("toast");
@@ -252,30 +273,32 @@
         if (!sErr && row) return true;
       } catch (_) {}
 
-      return null; // تعذر التحقق مؤقتاً (لا نطرد الجلسة)
+      return null;
     }
 
-    async function enterSuperPanel(session, fromManualLogin = false) {
+    async function enterSuperPanel(session, fromManualLogin = false, silentRefresh = false) {
       if (enteringPanel) return;
       enteringPanel = true;
       try {
         const userId = session?.user?.id;
-        if (!userId) return;
+        if (!userId) { showAuthView(); return; }
 
         const isAdmin = await verifySuperAdminOnServer(userId);
         if (isAdmin === false) {
           await supabase.auth.signOut();
-          $("superApp").style.display = "none";
-          $("authPanel").style.display = "block";
-          $("authStatus").textContent = "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).";
+          showAuthView("هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).");
           return;
         }
 
         if (fromManualLogin) clearAuthInputs();
+        hideBoot();
         $("authPanel").style.display = "none";
         $("superApp").style.display = "block";
-        syncPreviewLinks();
-        await loadAll();
+        if (!panelOpenedOnce) {
+          panelOpenedOnce = true;
+          syncPreviewLinks();
+        }
+        await loadAll(silentRefresh);
         if (isAdmin === null) {
           $("status").textContent += " (تنبيه: تعذر التحقق من RPC مؤقتاً، الجلسة محفوظة)";
         }
@@ -291,18 +314,17 @@
         password: $("password").value
       });
       if (error) { $("authStatus").textContent = error.message; return; }
-      await enterSuperPanel(data.session, true);
+      await enterSuperPanel(data.session, true, false);
     };
 
     window.logout = async () => {
       await supabase.auth.signOut();
       clearAuthInputs();
-      $("superApp").style.display = "none";
-      $("authPanel").style.display = "block";
+      showAuthView();
     };
 
-    window.loadAll = async () => {
-      $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
+    window.loadAll = async (silent = false) => {
+      if (!silent) $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
       const [{ data: rests, error: rErr }, { data: subs }, { data: stats }, { data: menus }] = await Promise.all([
         supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: true }),
         supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note"),
@@ -544,18 +566,23 @@
 
     supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT" || !session?.user) {
-        $("superApp").style.display = "none";
-        $("authPanel").style.display = "block";
+        showAuthView();
         return;
       }
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
-        enterSuperPanel(session, false);
+      if (event === "TOKEN_REFRESHED") {
+        if (panelOpenedOnce) loadAll(true);
+        return;
+      }
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        enterSuperPanel(session, false, panelOpenedOnce);
       }
     });
 
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
-      await enterSuperPanel(session, false);
+      await enterSuperPanel(session, false, false);
+    } else {
+      showAuthView();
     }
   </script>
 </body>

@@ -79,6 +79,11 @@
     .editor-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.72); padding: 12px; margin-top: 8px; }
     .editor-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
     .editor-row:last-child { border-bottom: 0; }
+    .size-builder { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.7); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
+    .size-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 6px; align-items: center; }
+    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-chip { padding: 5px 10px; border-radius: 999px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -284,8 +289,8 @@
 
         <div class="tab-pane" id="t-cats">
           <div class="form-grid">
-            <input id="catName" placeholder="اسم القسم (مثال: البيتزا)">
-            <div class="picker-row"><input id="catImg" placeholder="رابط أو صورة القسم"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('cat')">المعرض</button></div>
+            <input id="catName" placeholder="اسم القسم (مثال: مقبلات، مندي، كباب)">
+            <div class="picker-row"><input id="catImg" placeholder="رابط أو صورة القسم (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('cat')">المعرض</button></div>
             <select id="catSoon"><option value="false">متاح الآن</option><option value="true">قريباً</option></select>
             <button class="btn" data-lock="1" onclick="addCategory()">إضافة قسم</button>
           </div>
@@ -295,13 +300,32 @@
 
         <div class="tab-pane" id="t-items">
           <div class="form-grid">
-            <select id="itemCat"></select><input id="itemName" placeholder="اسم الوجبة (مثال: بيتزا ببروني)"><input id="itemPrice" type="number" placeholder="السعر (إذا سعر واحد)">
-            <input id="itemSizes" placeholder="الأحجام (مثال: صغير 7000, وسط 10000, كبير 13000)">
+            <select id="itemCat" onchange="onItemCatChange()"></select>
+            <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
+            <input id="itemPrice" type="number" placeholder="السعر الأساسي (اختياري إذا توجد أحجام)">
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
-            <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
+            <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
             <input id="itemDesc" placeholder="وصف مختصر">
           </div>
-          <div class="hint">للسعر الواحد اكتب «السعر» فقط. للأحجام اكتبهم بفاصلة: صغير 7000, وسط 10000, كبير 13000, عائلي 17000</div>
+
+          <div class="size-builder">
+            <div class="sec-head" style="margin-bottom:0">
+              <strong style="font-size:13px">الأحجام والأسعار (كل حجم بحقل مستقل)</strong>
+              <div class="actions">
+                <button type="button" class="btn ghost" onclick="addDraftSizeRow('', '')">+ إضافة حجم</button>
+                <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">مسح الأحجام</button>
+              </div>
+            </div>
+            <div class="preset-chips">
+              <button type="button" class="preset-chip" onclick="applySizePreset('sizes')">مقبلات: صغير / وسط / كبير / عائلي</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('mandi')">مندي: نص حبة / حبة كاملة / نص فخذ</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('kebab')">كباب: نص نفر / نفر / كيلو</button>
+              <button type="button" class="preset-chip" onclick="applySizePreset('pizza')">بيتزا: صغير / وسط / كبير</button>
+            </div>
+            <div id="draftSizesList"></div>
+            <input id="itemSizes" type="hidden" />
+          </div>
+
           <div class="actions" style="margin-top:12px"><button class="btn accent" data-lock="1" onclick="addItem()">إضافة وجبة</button></div>
           <div id="adminItems" style="margin-top:10px"></div>
         </div>
@@ -355,66 +379,13 @@
       { id: "berry", name: "توتي راقي", accent: "#7c3f6a" }, { id: "matte", name: "مات حديث", accent: "#d4af37" }
     ];
 
-    // كل ثيم موسمي واسمه ولحنه الخاص (تردد بالهرتز، مدة بالثواني)
     const SEASONAL_MELODIES = {
-      christmas: {
-        musicName: "Jingle Bells",
-        wave: "triangle",
-        loop: true,
-        notes: [
-          [659.25, 0.34], [659.25, 0.34], [659.25, 0.68],
-          [659.25, 0.34], [659.25, 0.34], [659.25, 0.68],
-          [659.25, 0.34], [783.99, 0.34], [523.25, 0.44], [587.33, 0.24], [659.25, 0.90],
-          [698.46, 0.34], [698.46, 0.34], [698.46, 0.44], [698.46, 0.24],
-          [698.46, 0.34], [659.25, 0.34], [659.25, 0.34], [659.25, 0.18], [659.25, 0.18],
-          [783.99, 0.34], [783.99, 0.34], [698.46, 0.34], [587.33, 0.34], [523.25, 0.95]
-        ]
-      },
-      winter: {
-        musicName: "Frosty Calm",
-        wave: "sine",
-        loop: true,
-        notes: [
-          [523.25, 0.55], [659.25, 0.55], [783.99, 0.70], [659.25, 0.45],
-          [587.33, 0.55], [698.46, 0.55], [880.00, 0.85], [0, 0.25]
-        ]
-      },
-      newyear: {
-        musicName: "Auld Spark",
-        wave: "triangle",
-        loop: true,
-        notes: [
-          [440.00, 0.40], [587.33, 0.55], [587.33, 0.35], [783.99, 0.65],
-          [739.99, 0.45], [587.33, 0.45], [659.25, 0.45], [880.00, 0.85]
-        ]
-      },
-      ramadan: {
-        musicName: "Layali Oud",
-        wave: "sine",
-        loop: true,
-        notes: [
-          [440.00, 0.50], [466.16, 0.45], [554.37, 0.55], [587.33, 0.75],
-          [659.25, 0.45], [587.33, 0.45], [554.37, 0.50], [440.00, 0.95]
-        ]
-      },
-      eid: {
-        musicName: "Eid Joy",
-        wave: "triangle",
-        loop: true,
-        notes: [
-          [587.33, 0.32], [783.99, 0.32], [880.00, 0.45], [783.99, 0.35],
-          [659.25, 0.35], [783.99, 0.45], [987.77, 0.65], [0, 0.25]
-        ]
-      },
-      summer: {
-        musicName: "Sunny Breeze",
-        wave: "sine",
-        loop: true,
-        notes: [
-          [523.25, 0.35], [659.25, 0.35], [783.99, 0.40], [1046.50, 0.55],
-          [783.99, 0.35], [659.25, 0.35], [587.33, 0.65], [0, 0.25]
-        ]
-      }
+      christmas: { musicName: "Jingle Bells", wave: "triangle", loop: true, notes: [[659.25, 0.34], [659.25, 0.34], [659.25, 0.68], [659.25, 0.34], [659.25, 0.34], [659.25, 0.68], [659.25, 0.34], [783.99, 0.34], [523.25, 0.44], [587.33, 0.24], [659.25, 0.90], [698.46, 0.34], [698.46, 0.34], [698.46, 0.44], [698.46, 0.24], [698.46, 0.34], [659.25, 0.34], [659.25, 0.34], [659.25, 0.18], [659.25, 0.18], [783.99, 0.34], [783.99, 0.34], [698.46, 0.34], [587.33, 0.34], [523.25, 0.95]] },
+      winter: { musicName: "Frosty Calm", wave: "sine", loop: true, notes: [[523.25, 0.55], [659.25, 0.55], [783.99, 0.70], [659.25, 0.45], [587.33, 0.55], [698.46, 0.55], [880.00, 0.85], [0, 0.25]] },
+      newyear: { musicName: "Auld Spark", wave: "triangle", loop: true, notes: [[440.00, 0.40], [587.33, 0.55], [587.33, 0.35], [783.99, 0.65], [739.99, 0.45], [587.33, 0.45], [659.25, 0.45], [880.00, 0.85]] },
+      ramadan: { musicName: "Layali Oud", wave: "sine", loop: true, notes: [[440.00, 0.50], [466.16, 0.45], [554.37, 0.55], [587.33, 0.75], [659.25, 0.45], [587.33, 0.45], [554.37, 0.50], [440.00, 0.95]] },
+      eid: { musicName: "Eid Joy", wave: "triangle", loop: true, notes: [[587.33, 0.32], [783.99, 0.32], [880.00, 0.45], [783.99, 0.35], [659.25, 0.35], [783.99, 0.45], [987.77, 0.65], [0, 0.25]] },
+      summer: { musicName: "Sunny Breeze", wave: "sine", loop: true, notes: [[523.25, 0.35], [659.25, 0.35], [783.99, 0.40], [1046.50, 0.55], [783.99, 0.35], [659.25, 0.35], [587.33, 0.65], [0, 0.25]] }
     };
 
     const SEASONAL_THEMES = [
@@ -433,6 +404,13 @@
       { id: "soft", name: "زوايا دائرية ناعمة" }, { id: "sharp", name: "حواف حادة مودرن" }, { id: "scroll", name: "شريط تمرير أفقي" },
       { id: "list", name: "قائمة أيقونات مختصرة" }
     ];
+
+    const SIZE_PRESETS = {
+      sizes: [["صغير", ""], ["وسط", ""], ["كبير", ""], ["عائلي", ""]],
+      mandi: [["نصف حبة", ""], ["حبة كاملة", ""], ["نصف فخذ", ""]],
+      kebab: [["نصف نفر", ""], ["نفر", ""], ["كيلو", ""]],
+      pizza: [["صغير", ""], ["وسط", ""], ["كبير", ""]]
+    };
 
     const DEFAULT_DATA = {
       restaurant: {
@@ -463,6 +441,7 @@
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
+    let draftSizes = [];
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -555,38 +534,21 @@
       if (!playedWebAudio) { try { ensureAudioContext(); fallbackAudioEl.currentTime = 0; fallbackAudioEl.volume = 0.9; fallbackAudioEl.play().catch(() => {}); } catch {} }
     }
 
-    function stopSeasonalPreview() {
-      if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
-      previewNoteIdx = 0;
-    }
-
+    function stopSeasonalPreview() { if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; } previewNoteIdx = 0; }
     function playSeasonalChime(themeId, volume = 0.25) {
-      stopSeasonalPreview();
-      const mel = SEASONAL_MELODIES[themeId];
-      if (!mel || !mel.notes?.length) return;
+      stopSeasonalPreview(); const mel = SEASONAL_MELODIES[themeId]; if (!mel || !mel.notes?.length) return;
       try {
-        const ctx = ensureAudioContext();
-        if (!ctx) return;
-        const peak = Math.max(0.08, Math.min(0.65, Number(volume || 0.25)));
+        const ctx = ensureAudioContext(); if (!ctx) return; const peak = Math.max(0.08, Math.min(0.65, Number(volume || 0.25)));
         const playStep = () => {
-          const [freq, dur] = mel.notes[previewNoteIdx % mel.notes.length];
-          previewNoteIdx += 1;
+          const [freq, dur] = mel.notes[previewNoteIdx % mel.notes.length]; previewNoteIdx += 1;
           if (freq > 0 && ctx.state === "running") {
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator(), gain = ctx.createGain();
-            osc.type = mel.wave || "triangle";
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.0008, now);
-            gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.92);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + dur + 0.03);
+            const now = ctx.currentTime; const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = mel.wave || "triangle"; osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0008, now); gain.gain.exponentialRampToValueAtTime(peak, now + 0.025); gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.92);
+            osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + dur + 0.03);
           }
-          if (previewNoteIdx < mel.notes.length * 2) {
-            previewTimer = setTimeout(playStep, dur * 1000);
-          } else {
-            stopSeasonalPreview();
-          }
+          if (previewNoteIdx < mel.notes.length * 2) previewTimer = setTimeout(playStep, dur * 1000);
+          else stopSeasonalPreview();
         };
         playStep();
       } catch {}
@@ -599,8 +561,55 @@
     function applyLockUi() { if ($("publishBtn")) $("publishBtn").disabled = !isSubActive; document.querySelectorAll("[data-lock='1']").forEach(el => { el.disabled = !isSubActive; }); }
     function setSub(msg, mode = "ok") { const el = $("subBanner"); if (!el) return; el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : ""); el.textContent = msg; }
     function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
-    function parseSizesText(raw) { return String(raw || "").split(/[،,\n]+/).map(part => { const cleaned = part.trim(); if (!cleaned) return null; const m = cleaned.match(/^(.+?)[\s:\-]+(\d[\d,]*)$/); if (m) return { label: m[1].trim(), price: Number(m[2].replace(/,/g, "")) }; return { label: cleaned, price: 0 }; }).filter(Boolean); }
-    function normalizeVariants(v) { if (!Array.isArray(v)) return []; return v.map(x => ({ label: String(x?.label || "").trim(), price: Number(x?.price || 0) })).filter(x => x.label); }
+
+    function parseSizesText(raw) {
+      return String(raw || "").split(/[،,\n]+/).map(part => {
+        const cleaned = part.trim(); if (!cleaned) return null;
+        const m = cleaned.match(/^(.+?)[\s:\-]+(\d[\d,]*)$/);
+        if (m) return { label: m[1].trim(), price: Number(m[2].replace(/,/g, "")) };
+        return { label: cleaned, price: 0 };
+      }).filter(Boolean);
+    }
+    function normalizeVariants(v) {
+      if (!Array.isArray(v)) return [];
+      return v.map(x => ({ label: String(x?.label || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label);
+    }
+
+    function renderDraftSizes() {
+      const box = $("draftSizesList"); if (!box) return;
+      if (!draftSizes.length) {
+        box.innerHTML = `<div class="hint" style="margin-top:0">بدون أحجام — سيتم اعتماد السعر الأساسي فقط.</div>`;
+        if ($("itemSizes")) $("itemSizes").value = "";
+        return;
+      }
+      box.innerHTML = draftSizes.map((row, i) => `
+        <div class="size-row">
+          <input type="text" placeholder="اسم الحجم (مثال: صغير / نص حبة)" value="${escapeHtml(row.label)}" oninput="updateDraftSize(${i}, 'label', this.value)" />
+          <input type="number" min="0" placeholder="السعر" value="${escapeHtml(row.price)}" oninput="updateDraftSize(${i}, 'price', this.value)" />
+          <button type="button" class="btn danger" onclick="removeDraftSize(${i})">✕</button>
+        </div>
+      `).join("");
+      if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", ");
+    }
+    window.addDraftSizeRow = (label = "", price = "") => { draftSizes.push({ label, price }); renderDraftSizes(); };
+    window.updateDraftSize = (i, key, val) => { if (!draftSizes[i]) return; draftSizes[i][key] = val; if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", "); };
+    window.removeDraftSize = (i) => { draftSizes.splice(i, 1); renderDraftSizes(); };
+    window.clearDraftSizeRows = () => { draftSizes = []; renderDraftSizes(); };
+    window.applySizePreset = (presetKey) => {
+      const rows = SIZE_PRESETS[presetKey] || [];
+      draftSizes = rows.map(([label, price]) => ({ label, price }));
+      renderDraftSizes();
+      showToast("تم تطبيق قالب الأحجام");
+    };
+    window.onItemCatChange = () => {
+      const cat = state.categories.find(c => c.id === $("itemCat")?.value);
+      const name = (cat?.name || "").toLowerCase();
+      if (!draftSizes.length && name) {
+        if (name.includes("مندي")) applySizePreset("mandi");
+        else if (name.includes("كباب") || name.includes("مشاو")) applySizePreset("kebab");
+        else if (name.includes("بيتزا")) applySizePreset("pizza");
+      }
+    };
 
     async function resolveRestaurantAndSubscription() {
       restoreSoundPreference(); syncCustomerLink(); const rest = await fetchRestaurantRecord();
@@ -660,7 +669,7 @@
         if (error) setStatus("خطأ التحميل: " + error.message);
         else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
         else setStatus("لا يوجد منيو منشور بعد");
-        applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
+        applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
@@ -710,18 +719,13 @@
     }
     window.selectSeasonalTheme = (id) => {
       const def = SEASONAL_THEMES.find(t => t.id === id); if (!def) return;
-      updateSeasonalSettings();
-      state.restaurant.seasonalTheme = id;
-      state.restaurant.seasonalMusicName = def.musicLabel;
-      renderSeasonalThemes();
+      updateSeasonalSettings(); state.restaurant.seasonalTheme = id; state.restaurant.seasonalMusicName = def.musicLabel; renderSeasonalThemes();
       const vol = Number(state.restaurant.seasonalSoundVolume ?? 0.25);
-      if (id === "none") stopSeasonalPreview();
-      else if (state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol);
+      if (id === "none") stopSeasonalPreview(); else if (state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol);
       publishToCloud();
     };
     window.updateSeasonalSettings = () => {
-      const volPct = Number($("cfgSeasonalVol")?.value || 25);
-      setText("seasonalVolLabel", `${volPct}%`);
+      const volPct = Number($("cfgSeasonalVol")?.value || 25); setText("seasonalVolLabel", `${volPct}%`);
       const curId = state.restaurant.seasonalTheme || "none";
       state.restaurant.seasonalMusicName = SEASONAL_THEMES.find(t => t.id === curId)?.musicLabel || "";
       state.restaurant.seasonalYear = String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027";
@@ -729,14 +733,7 @@
       state.restaurant.seasonalSoundVolume = Math.max(0.08, Math.min(0.65, volPct / 100));
       state.restaurant.seasonalFxIntensity = $("cfgSeasonalFx")?.value || "soft";
     };
-    window.previewSeasonalSound = () => {
-      updateSeasonalSettings();
-      const cur = state.restaurant.seasonalTheme || "christmas";
-      const target = cur === "none" ? "christmas" : cur;
-      const label = SEASONAL_MELODIES[target]?.musicName || target;
-      playSeasonalChime(target, state.restaurant.seasonalSoundVolume);
-      showToast(`معاينة موسيقى: ${label}`);
-    };
+    window.previewSeasonalSound = () => { updateSeasonalSettings(); const cur = state.restaurant.seasonalTheme || "christmas"; const target = cur === "none" ? "christmas" : cur; const label = SEASONAL_MELODIES[target]?.musicName || target; playSeasonalChime(target, state.restaurant.seasonalSoundVolume); showToast(`معاينة موسيقى: ${label}`); };
     window.stopSeasonalPreview = stopSeasonalPreview;
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
@@ -754,12 +751,42 @@
     window.toggleCatHot = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; c.hotBadge = !c.hotBadge; renderAdmin(); };
     window.deleteCategory = (id) => { state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
     window.adjustPrices = (pct) => { state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))), variants: normalizeVariants(i.variants).map(v => ({ ...v, price: Math.max(0, Math.round(v.price * (1 + pct / 100))) })) })); renderAdmin(); };
-    window.addItem = () => { const name = $("itemName").value.trim(); if (!name || !state.categories.length) return; const variants = parseSizesText($("itemSizes").value), rawPrice = Number($("itemPrice").value || 0); state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: rawPrice || (variants[0]?.price ?? 0), variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true }); $("itemName").value = ""; $("itemPrice").value = ""; $("itemSizes").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; renderAdmin(); };
+
+    window.addItem = () => {
+      const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
+      const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
+      const rawPrice = Math.max(0, Number($("itemPrice").value || 0));
+      const minVariantPrice = variants.length ? Math.min(...variants.map(v => v.price).filter(p => p > 0)) : 0;
+      const finalPrice = rawPrice > 0 ? rawPrice : (Number.isFinite(minVariantPrice) ? minVariantPrice : 0);
+      state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
+      draftSizes = []; renderDraftSizes(); renderAdmin();
+      showToast("تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن");
+    };
+
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
     window.toggleHotPin = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.hotPin = !it.hotPin; renderAdmin(); showToast(it.hotPin ? "تم تثبيت HOT 🔥" : "تم إلغاء تثبيت HOT"); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
-    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }], vals => { c.name = vals.name.trim() || c.name; c.comingSoon = !c.comingSoon; renderAdmin(); }); };
-    window.editItem = (id) => { const it = state.items.find(x => x.id === id); if (!it) return; openEditModal("تعديل الوجبة", [{ id: "name", label: "اسم الوجبة", value: it.name }, { id: "price", label: "السعر", type: "number", value: it.price }, { id: "sizes", label: "الأحجام", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join(", ") }, { id: "desc", label: "الوصف", value: it.desc || "" }], vals => { it.name = vals.name.trim() || it.name; it.variants = parseSizesText(vals.sizes); it.price = Number(vals.price || 0) || (it.variants[0]?.price ?? 0); it.desc = vals.desc.trim(); renderAdmin(); }); };
+    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }, { id: "image", label: "رابط أو صورة القسم", value: c.image || "" }], vals => { c.name = vals.name.trim() || c.name; c.image = (vals.image || "").trim(); c.comingSoon = !c.comingSoon; renderAdmin(); }); };
+    window.editItem = (id) => {
+      const it = state.items.find(x => x.id === id); if (!it) return;
+      openEditModal("تعديل الوجبة", [
+        { id: "name", label: "اسم الوجبة", value: it.name },
+        { id: "price", label: "السعر الأساسي (0 إذا تعتمد على الأحجام)", type: "number", value: it.price },
+        { id: "sizes", label: "الأحجام (مثال: صغير 2000, وسط 3000, كبير 4000)", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join(", ") },
+        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
+        { id: "desc", label: "الوصف", value: it.desc || "" }
+      ], vals => {
+        it.name = vals.name.trim() || it.name;
+        it.variants = parseSizesText(vals.sizes);
+        const rawP = Math.max(0, Number(vals.price || 0));
+        const minV = it.variants.length ? Math.min(...it.variants.map(v => v.price).filter(p => p > 0)) : 0;
+        it.price = rawP > 0 ? rawP : (Number.isFinite(minV) ? minV : 0);
+        it.image = (vals.image || "").trim();
+        it.desc = vals.desc.trim();
+        renderAdmin();
+      });
+    };
     function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${escapeHtml(f.label)}<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px"></label>`).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
     window.closeEditModal = () => $("editModal").classList.remove("open");
 
@@ -768,7 +795,7 @@
       $("itemCat").innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"} ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
-      $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : ` — ${fmt(i.price)}`; return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");
+      $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : (Number(i.price || 0) > 0 ? ` — ${fmt(i.price)}` : " — بدون سعر"); return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");
       applyLockUi();
     }
 
@@ -777,7 +804,7 @@
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };
 
-    restoreSoundPreference(); syncCustomerLink(); applyPanelTheme(); renderPanelThemes(); renderSiteThemes();
+    restoreSoundPreference(); syncCustomerLink(); applyPanelTheme(); renderPanelThemes(); renderSiteThemes(); renderDraftSizes();
     await restoreOrRouteAccess();
   </script>
 </body>

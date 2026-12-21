@@ -565,16 +565,7 @@
       return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false
-      },
-      global: {
-        fetch: (url, options = {}) => fetch(url, { ...options, cache: "no-store" })
-      }
-    });
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const SITE_THEMES = {
       "linen-luxury": { bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", accent: "#b47b2b", radius: "22px", font: '"Cairo", system-ui, -apple-system, sans-serif' },
@@ -968,24 +959,19 @@
         subErr = err;
       }
 
-      console.log("SUB CHECK:", { slug: RESTAURANT_SLUG, restId: rest.id, sub, subErr });
+      menuActive = true;
+      $("noticeBox").classList.remove("show");
 
-      const targetDate = sub?.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub?.expires_at;
-      const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
-      const daysLeft = Number.isFinite(expiryMs) ? Math.ceil((expiryMs - Date.now()) / 86400000) : 0;
-      const hasValidStatus = Boolean(sub && (sub.status === "active" || sub.status === "trialing"));
-
-      if (subErr) {
-        menuActive = false;
-        $("noticeBox").textContent = "تعذر التحقق من حالة الاشتراك حالياً (مشكلة صلاحيات أو اتصال).";
-        $("noticeBox").classList.add("show");
-      } else {
-        menuActive = Boolean(hasValidStatus && daysLeft > 0);
-        if (!menuActive) {
+      if (!subErr && sub) {
+        const status = String(sub.status || "").toLowerCase();
+        const isBlockedStatus = ["expired", "cancelled", "canceled", "suspended", "inactive", "past_due"].includes(status);
+        const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
+        const isExpired = Number.isFinite(expiryMs) && expiryMs <= Date.now();
+        if (isBlockedStatus || isExpired) {
+          menuActive = false;
           $("noticeBox").textContent = "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
           $("noticeBox").classList.add("show");
-        } else {
-          $("noticeBox").classList.remove("show");
         }
       }
 

@@ -26,11 +26,13 @@
     input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; outline: none; }
     input:focus, select:focus { border-color: var(--accent); }
     .btn { background: var(--dark); color: #fff; border: 0; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.accent { background: var(--accent); color: #fff; }
     .btn.ok { background: var(--ok); color: #fff; }
     .btn.danger { background: var(--danger); color: #fff; }
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -100,8 +102,8 @@
         </div>
 
         <div class="form-grid">
-          <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="renderCards()" />
-          <select id="filterStatus" onchange="renderCards()">
+          <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="onFilterChange()" />
+          <select id="filterStatus" onchange="onFilterChange()">
             <option value="all">كل الحالات</option>
             <option value="active">فعال</option>
             <option value="soon">ينتهي قريباً (≤7 أيام)</option>
@@ -142,6 +144,14 @@
       </div>
 
       <div class="cards" id="cardsGrid"></div>
+
+      <div class="panel pager" id="pagerBar">
+        <div class="slug" id="pagerInfo">الصفحة 1</div>
+        <div class="actions">
+          <button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button>
+          <button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -167,6 +177,7 @@
     const ADMIN_WA = "9647800492739";
     const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
     const TRIAL_DAYS = 7;
+    const PAGE_SIZE = 12;
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -178,6 +189,9 @@
 
     const $ = (id) => document.getElementById(id);
     let rows = [];
+    let currentPage = 1;
+    let totalCount = 0;
+    let filterTimer = null;
     let toastTimer = null;
     let pendingDeleteId = null;
     let enteringPanel = false;
@@ -242,7 +256,7 @@
       toast("تم نسخ الرابطين معاً");
     };
 
-    function approxImageKb(menuData) {
+    function approxMenuKb(menuData) {
       if (!menuData) return 0;
       return Math.round(new Blob([JSON.stringify(menuData)]).size / 1024);
     }
@@ -323,23 +337,96 @@
       showAuthView();
     };
 
-    window.loadAll = async (silent = false) => {
-      if (!silent) $("status").textContent = "جاري تحميل المطاعم والإحصائيات...";
-      const [{ data: rests, error: rErr }, { data: subs }, { data: stats }, { data: menus }] = await Promise.all([
-        supabase.from("restaurants").select("id, name, slug, owner_id, created_at").order("created_at", { ascending: true }),
-        supabase.from("subscriptions").select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note"),
-        supabase.from("restaurant_stats").select("restaurant_id, visits_count, orders_count"),
-        supabase.from("restaurant_menus").select("restaurant_id, data")
-      ]);
+    window.onFilterChange = () => {
+      currentPage = 1;
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => loadAll(true), 220);
+    };
 
+    window.changePage = async (delta) => {
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+      const next = Math.min(totalPages, Math.max(1, currentPage + delta));
+      if (next === currentPage) return;
+      currentPage = next;
+      await loadAll(false);
+    };
+
+    async function loadKpis() {
+      try {
+        const { data, error } = await supabase.rpc("get_super_admin_kpis");
+        if (!error && data) {
+          const k = Array.isArray(data) ? data[0] : data;
+          if (k) {
+            $("kTotal").textContent = Number(k.total_restaurants || 0);
+            $("kActive").textContent = Number(k.active_subscriptions || 0);
+            $("kSoon").textContent = Number(k.expiring_soon || 0);
+            $("kVisits").textContent = Number(k.total_visits || 0);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      const [{ count: total }, { data: visitsRows }] = await Promise.all([
+        supabase.from("restaurants").select("id", { count: "exact", head: true }),
+        supabase.from("restaurant_stats").select("visits_count")
+      ]);
+      $("kTotal").textContent = total ?? rows.length;
+      $("kActive").textContent = rows.filter(r => r.isActive).length;
+      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 7).length;
+      $("kVisits").textContent = (visitsRows || []).reduce((a, b) => a + Number(b.visits_count || 0), 0);
+    }
+
+    window.loadAll = async (silent = false) => {
+      if (!silent) $("status").textContent = "جاري تحميل الصفحة...";
+
+      const q = ($("searchSlug")?.value || "").trim();
+      const statusFilter = $("filterStatus")?.value || "all";
+      const from = (currentPage - 1) * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      let query = supabase
+        .from("restaurants")
+        .select("id, name, slug, owner_id, created_at", { count: "exact" })
+        .order("created_at", { ascending: true });
+
+      if (q) {
+        const safe = q.replace(/[%_,]/g, "");
+        query = query.or(`name.ilike.%${safe}%,slug.ilike.%${safe}%`);
+      }
+
+      const { data: rests, error: rErr, count } = await query.range(from, to);
       if (rErr) {
-        $("status").textContent = "خطأ الصلاحية: تأكد من تفعيل صلاحية الإدارة العليا في قاعدة البيانات (" + rErr.message + ")";
+        $("status").textContent = "خطأ الصلاحية أو الاستعلام: " + rErr.message;
         return;
       }
 
-      const subMap = Object.fromEntries((subs || []).map(s => [s.restaurant_id, s]));
-      const statMap = Object.fromEntries((stats || []).map(s => [s.restaurant_id, s]));
-      const menuMap = Object.fromEntries((menus || []).map(m => [m.restaurant_id, m.data]));
+      totalCount = Number(count || 0);
+      const ids = (rests || []).map(r => r.id);
+
+      let subs = [], stats = [], menus = [];
+      if (ids.length) {
+        const [subRes, statRes, menuRes] = await Promise.all([
+          supabase.from("subscriptions")
+            .select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
+            .in("restaurant_id", ids),
+          supabase.from("restaurant_stats")
+            .select("restaurant_id, visits_count, orders_count")
+            .in("restaurant_id", ids),
+          supabase.from("restaurant_menus")
+            .select("restaurant_id, data")
+            .in("restaurant_id", ids)
+        ]);
+        if (subRes.error || statRes.error || menuRes.error) {
+          $("status").textContent = "تنبيه: خطأ جزئي في قراءة الجداول المرتبطة.";
+        }
+        subs = subRes.data || [];
+        stats = statRes.data || [];
+        menus = menuRes.data || [];
+      }
+
+      const subMap = Object.fromEntries(subs.map(s => [s.restaurant_id, s]));
+      const statMap = Object.fromEntries(stats.map(s => [s.restaurant_id, s]));
+      const menuMap = Object.fromEntries(menus.map(m => [m.restaurant_id, m.data]));
 
       rows = (rests || []).map((r, idx) => {
         const sub = subMap[r.id] || {
@@ -357,26 +444,42 @@
         const isActive = !isSuspended && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0;
 
         return {
-          ...r, num: idx + 1, phone,
-          plan_type: sub.plan_type || "trial", status: sub.status, expires_at: sub.expires_at,
-          trial_started_at: sub.trial_started_at, trial_ends_at: sub.trial_ends_at,
+          ...r,
+          num: from + idx + 1,
+          phone,
+          plan_type: sub.plan_type || "trial",
+          status: sub.status,
+          expires_at: sub.expires_at,
+          trial_started_at: sub.trial_started_at,
+          trial_ends_at: sub.trial_ends_at,
           isTrial, daysLeft, isSuspended, isActive,
-          payment_status: sub.payment_status || "pending", payment_method: sub.payment_method || "cash", payment_note: sub.payment_note || "",
-          visits_count: Number(st.visits_count || 0), orders_count: Number(st.orders_count || 0), sizeKb: approxImageKb(menuData)
+          payment_status: sub.payment_status || "pending",
+          payment_method: sub.payment_method || "cash",
+          payment_note: sub.payment_note || "",
+          visits_count: Number(st.visits_count || 0),
+          orders_count: Number(st.orders_count || 0),
+          sizeKb: approxMenuKb(menuData)
         };
       });
 
-      $("status").textContent = `تم تحميل ${rows.length} مطعم`;
-      updateKpis();
+      if (statusFilter !== "all") {
+        rows = rows.filter(r => {
+          if (statusFilter === "active") return r.isActive;
+          if (statusFilter === "soon") return r.isActive && r.daysLeft <= 7;
+          if (statusFilter === "expired") return !r.isActive;
+          return true;
+        });
+      }
+
+      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+      $("status").textContent = `إجمالي المطاعم: ${totalCount} | المعروض في الصفحة: ${rows.length}`;
+      $("pagerInfo").textContent = `الصفحة ${currentPage} من ${totalPages}`;
+      $("prevPageBtn").disabled = currentPage <= 1;
+      $("nextPageBtn").disabled = currentPage >= totalPages;
+
+      await loadKpis();
       renderCards();
     };
-
-    function updateKpis() {
-      $("kTotal").textContent = rows.length;
-      $("kActive").textContent = rows.filter(r => r.isActive).length;
-      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 7).length;
-      $("kVisits").textContent = rows.reduce((a, b) => a + b.visits_count, 0);
-    }
 
     window.createRestaurant = async () => {
       const name = $("newName").value.trim();
@@ -515,18 +618,7 @@
     };
 
     function renderCards() {
-      const q = ($("searchSlug").value || "").trim().toLowerCase();
-      const filter = $("filterStatus").value;
-      const filtered = rows.filter(r => {
-        const matchQ = !q || r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q);
-        if (!matchQ) return false;
-        if (filter === "active") return r.isActive;
-        if (filter === "soon") return r.isActive && r.daysLeft <= 7;
-        if (filter === "expired") return !r.isActive;
-        return true;
-      });
-
-      $("cardsGrid").innerHTML = filtered.map(r => {
+      $("cardsGrid").innerHTML = rows.map(r => {
         const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 7 ? "warn" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
         const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`));

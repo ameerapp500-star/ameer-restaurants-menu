@@ -354,7 +354,7 @@
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
     });
 
     const SITE_THEMES = [
@@ -430,8 +430,7 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], ordersChannel = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set();
-    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false;
-    let isRouting = false, isLoadingCloud = false;
+    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false;
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -531,8 +530,8 @@
     }
 
     async function restoreOrRouteAccess() {
-      if (isRouting) return;
-      isRouting = true;
+      if (restoringAccess) return;
+      restoringAccess = true;
       try {
         const rest = await fetchRestaurantRecord();
         if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
@@ -556,14 +555,14 @@
           authPassedForSlug = rest.slug;
           saveAuthSession(rest.slug, sessionUser.id);
           showAdminGate();
-          await loadFromCloud();
+          await loadFromCloud(true);
           return;
         }
 
         authPassedForSlug = null;
         showAuthGate();
       } finally {
-        isRouting = false;
+        restoringAccess = false;
       }
     }
 
@@ -600,7 +599,7 @@
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
         showAdminGate();
-        await loadFromCloud();
+        await loadFromCloud(true);
         return;
       }
 
@@ -753,7 +752,6 @@
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
     function subscribeOrdersRealtime(restaurantId) {
-      if (ordersChannel && ordersChannel.topic === `realtime:orders-${restaurantId}`) return;
       if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
       setRealtimePill(false);
       ordersChannel = supabase.channel(`orders-${restaurantId}`)
@@ -962,13 +960,11 @@
       showPinGate(!currentHasPin ? "setup" : "verify");
     };
 
-    window.loadFromCloud = async () => {
-      if (isLoadingCloud) return;
+    window.loadFromCloud = async (silent = false) => {
       const slug = getSlug();
       if (authPassedForSlug !== slug && !getValidAuthSession(slug)) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
-      isLoadingCloud = true;
       if ($("reloadBtn")) $("reloadBtn").disabled = true;
-      setStatus("جاري التحميل...");
+      if (!silent) setStatus("جاري التحميل...");
       try {
         const rest = await resolveRestaurantAndSubscription();
         if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
@@ -980,10 +976,7 @@
           setStatus("تم تحميل البيانات من السحابة");
         } else setStatus("لا يوجد منيو منشور بعد");
         applyAdminSiteTheme(); fillConfigForm(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin();
-      } finally {
-        isLoadingCloud = false;
-        if ($("reloadBtn")) $("reloadBtn").disabled = false;
-      }
+      } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
     window.publishToCloud = async () => {

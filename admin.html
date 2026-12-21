@@ -242,7 +242,7 @@
         <div class="tab-pane" id="t-colors">
           <div class="palette-grid" id="paletteGrid"></div>
           <div style="margin-top:14px">
-            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية والسنة (فخمة وهادئة للزبون أثناء التصفح):</div>
+            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية والسنة — كل ثيم باسمه وموسيقاه الخاصة:</div>
             <div class="form-grid" style="margin-bottom:8px">
               <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
                 سنة الثيم الموسمي (مثال: 2027)
@@ -251,11 +251,11 @@
             </div>
             <div class="palette-grid" id="seasonalGrid"></div>
             <div class="pay-box" style="margin-top:10px">
-              <div class="pay-title">إعدادات الصوت والراحة البصرية للثيم الموسمي</div>
+              <div class="pay-title">إعدادات الصوت والمؤثرات للثيم الموسمي</div>
               <div class="form-grid" style="margin-top:2px">
                 <select id="cfgSeasonalSound" onchange="updateSeasonalSettings()">
-                  <option value="true">صوت خفيف للثيم الموسمي: تشغيل (اختياري للزبون)</option>
-                  <option value="false">صوت الثيم الموسمي: إيقاف</option>
+                  <option value="true">موسيقى الثيم الموسمي: تشغيل (مع زر كتم/تشغيل للزبون)</option>
+                  <option value="false">موسيقى الثيم الموسمي: إيقاف</option>
                 </select>
                 <select id="cfgSeasonalFx" onchange="updateSeasonalSettings()">
                   <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option>
@@ -267,7 +267,8 @@
                 </label>
               </div>
               <div class="actions">
-                <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة صوت الثيم الحالي</button>
+                <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة موسيقى الثيم الحالي</button>
+                <button class="btn ghost" type="button" onclick="stopSeasonalPreview()">إيقاف المعاينة</button>
                 <button class="btn accent" data-lock="1" type="button" onclick="publishToCloud()">حفظ ونشر الثيم الموسمي</button>
               </div>
             </div>
@@ -353,15 +354,79 @@
       { id: "mocha", name: "موكا كافيه", accent: "#6f4e37" }, { id: "terracotta", name: "تراكوتا دافئ", accent: "#c45c3e" },
       { id: "berry", name: "توتي راقي", accent: "#7c3f6a" }, { id: "matte", name: "مات حديث", accent: "#d4af37" }
     ];
+
+    // كل ثيم موسمي واسمه ولحنه الخاص (تردد بالهرتز، مدة بالثواني)
+    const SEASONAL_MELODIES = {
+      christmas: {
+        musicName: "Jingle Bells",
+        wave: "triangle",
+        loop: true,
+        notes: [
+          [659.25, 0.34], [659.25, 0.34], [659.25, 0.68],
+          [659.25, 0.34], [659.25, 0.34], [659.25, 0.68],
+          [659.25, 0.34], [783.99, 0.34], [523.25, 0.44], [587.33, 0.24], [659.25, 0.90],
+          [698.46, 0.34], [698.46, 0.34], [698.46, 0.44], [698.46, 0.24],
+          [698.46, 0.34], [659.25, 0.34], [659.25, 0.34], [659.25, 0.18], [659.25, 0.18],
+          [783.99, 0.34], [783.99, 0.34], [698.46, 0.34], [587.33, 0.34], [523.25, 0.95]
+        ]
+      },
+      winter: {
+        musicName: "Frosty Calm",
+        wave: "sine",
+        loop: true,
+        notes: [
+          [523.25, 0.55], [659.25, 0.55], [783.99, 0.70], [659.25, 0.45],
+          [587.33, 0.55], [698.46, 0.55], [880.00, 0.85], [0, 0.25]
+        ]
+      },
+      newyear: {
+        musicName: "Auld Spark",
+        wave: "triangle",
+        loop: true,
+        notes: [
+          [440.00, 0.40], [587.33, 0.55], [587.33, 0.35], [783.99, 0.65],
+          [739.99, 0.45], [587.33, 0.45], [659.25, 0.45], [880.00, 0.85]
+        ]
+      },
+      ramadan: {
+        musicName: "Layali Oud",
+        wave: "sine",
+        loop: true,
+        notes: [
+          [440.00, 0.50], [466.16, 0.45], [554.37, 0.55], [587.33, 0.75],
+          [659.25, 0.45], [587.33, 0.45], [554.37, 0.50], [440.00, 0.95]
+        ]
+      },
+      eid: {
+        musicName: "Eid Joy",
+        wave: "triangle",
+        loop: true,
+        notes: [
+          [587.33, 0.32], [783.99, 0.32], [880.00, 0.45], [783.99, 0.35],
+          [659.25, 0.35], [783.99, 0.45], [987.77, 0.65], [0, 0.25]
+        ]
+      },
+      summer: {
+        musicName: "Sunny Breeze",
+        wave: "sine",
+        loop: true,
+        notes: [
+          [523.25, 0.35], [659.25, 0.35], [783.99, 0.40], [1046.50, 0.55],
+          [783.99, 0.35], [659.25, 0.35], [587.33, 0.65], [0, 0.25]
+        ]
+      }
+    };
+
     const SEASONAL_THEMES = [
-      { id: "none", name: "بدون ثيم موسمي", badge: "—", desc: "الهوية الافتراضية للمطعم" },
-      { id: "christmas", name: "كرسمس ملكي ورأس السنة", badge: "🎅 🔔 🎄 🎁", desc: "أشجار، بابا نويل، أجراس، وزينة" },
-      { id: "winter", name: "شتاء هادئ", badge: "❄️ 🤍", desc: "أزرق جليدي ناعم + ثلج خفيف جداً" },
-      { id: "newyear", name: "رأس السنة الذهبي", badge: "🥂 🎆", desc: "أسود راقٍ + بريق ذهبي خفيف" },
-      { id: "ramadan", name: "ليالي رمضان", badge: "🌙 🏮", desc: "زمردي + ذهبي + نغمة عود خفيفة" },
-      { id: "eid", name: "بهجة العيد", badge: "🎉 🕌", desc: "ألوان احتفالية ناعمة + رنة ترحيب" },
-      { id: "summer", name: "نسيم الصيف", badge: "☀️ 🍋", desc: "فيروزي ومشمشي منعش بدون إزعاج" }
+      { id: "none", name: "بدون ثيم موسمي", musicLabel: "بدون موسيقى", badge: "—", desc: "الهوية الافتراضية للمطعم" },
+      { id: "christmas", name: "كرسمس ملكي ورأس السنة", musicLabel: "Jingle Bells", badge: "🎅 🔔 🎄 🎁", desc: "أشجار، بابا نويل، أجراس، وزينة" },
+      { id: "winter", name: "شتاء هادئ", musicLabel: "Frosty Calm", badge: "❄️ 🤍", desc: "أزرق جليدي ناعم + ثلج خفيف جداً" },
+      { id: "newyear", name: "رأس السنة الذهبي", musicLabel: "Auld Spark", badge: "🥂 🎆", desc: "أسود راقٍ + بريق ذهبي خفيف" },
+      { id: "ramadan", name: "ليالي رمضان", musicLabel: "Layali Oud", badge: "🌙 🏮", desc: "زمردي + ذهبي + لحن عود هادئ" },
+      { id: "eid", name: "بهجة العيد", musicLabel: "Eid Joy", badge: "🎉 🕌", desc: "ألوان احتفالية ناعمة + لحن فرح" },
+      { id: "summer", name: "نسيم الصيف", musicLabel: "Sunny Breeze", badge: "☀️ 🍋", desc: "فيروزي ومشمشي منعش بدون إزعاج" }
     ];
+
     const CAT_TEMPLATES = [
       { id: "grid2", name: "شبكة 2 عمود" }, { id: "single", name: "عمود عريض" }, { id: "grid3", name: "شبكة 3 عمود" },
       { id: "double", name: "إطار مزدوج فاخر" }, { id: "bottom", name: "بطاقة سفلية مفصولة" }, { id: "cinema", name: "أفقي سينمائي" },
@@ -377,7 +442,7 @@
         siteTheme: "linen-luxury", customerThemeConfig: null, paletteId: "royal-gold", catTemplate: "grid2", accent: "#b47b2b", orderingEnabled: true,
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
-        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalYear: "2027",
+        autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalMusicName: "", seasonalYear: "2027",
         seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft"
       },
       categories: [
@@ -397,6 +462,7 @@
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
     let activePanelThemeId = "linen-luxury";
+    let previewTimer = null, previewNoteIdx = 0;
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
@@ -456,7 +522,7 @@
       if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
       showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور"); showAuthGate();
     };
-    window.lockPinPanel = () => { localStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN."); };
+    window.lockPinPanel = () => { stopSeasonalPreview(); localStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN."); };
     window.openPinSetupModal = () => {
       const rest = currentRestaurant; if (!rest) return;
       openEditModal(`تغيير رمز PIN الخاص بـ (${rest.slug})`, [{ id: "curPin", label: "الرمز الحالي للمطعم", type: "password", value: "" }, { id: "newPin", label: "الرمز الجديد (4+ حروف وأرقام)", type: "text", value: "" }], async (vals) => {
@@ -488,14 +554,41 @@
       try { const ctx = ensureAudioContext(); if (ctx && ctx.state === "running") { const now = ctx.currentTime; const tone = (freq, start, dur) => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + start); gain.gain.setValueAtTime(0.001, now + start); gain.gain.exponentialRampToValueAtTime(0.28, now + start + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur); osc.connect(gain); gain.connect(ctx.destination); osc.start(now + start); osc.stop(now + start + dur + 0.02); }; tone(880, 0, 0.18); tone(1174.66, 0.21, 0.26); playedWebAudio = true; } } catch {}
       if (!playedWebAudio) { try { ensureAudioContext(); fallbackAudioEl.currentTime = 0; fallbackAudioEl.volume = 0.9; fallbackAudioEl.play().catch(() => {}); } catch {} }
     }
+
+    function stopSeasonalPreview() {
+      if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
+      previewNoteIdx = 0;
+    }
+
     function playSeasonalChime(themeId, volume = 0.25) {
-      if (!themeId || themeId === "none") return;
+      stopSeasonalPreview();
+      const mel = SEASONAL_MELODIES[themeId];
+      if (!mel || !mel.notes?.length) return;
       try {
-        const ctx = ensureAudioContext(); if (!ctx) return;
-        const now = ctx.currentTime;
-        const notesMap = { christmas: [[1046.5, 0, 0.24], [1318.5, 0.14, 0.24], [1567.98, 0.28, 0.28], [2093, 0.42, 0.35]], winter: [[987.77, 0, 0.25], [1318.5, 0.22, 0.35]], newyear: [[880, 0, 0.18], [1174.66, 0.14, 0.2], [1760, 0.28, 0.32]], ramadan: [[587.33, 0, 0.28], [783.99, 0.22, 0.35]], eid: [[783.99, 0, 0.18], [987.77, 0.15, 0.2], [1174.66, 0.30, 0.28]], summer: [[659.25, 0, 0.18], [880, 0.16, 0.24]] };
-        const notes = notesMap[themeId] || notesMap.christmas, peak = Math.max(0.08, Math.min(0.65, Number(volume || 0.25)));
-        notes.forEach(([freq, start, dur]) => { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + start); gain.gain.setValueAtTime(0.001, now + start); gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.03); gain.gain.exponentialRampToValueAtTime(0.0008, now + start + dur); osc.connect(gain); gain.connect(ctx.destination); osc.start(now + start); osc.stop(now + start + dur + 0.04); });
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const peak = Math.max(0.08, Math.min(0.65, Number(volume || 0.25)));
+        const playStep = () => {
+          const [freq, dur] = mel.notes[previewNoteIdx % mel.notes.length];
+          previewNoteIdx += 1;
+          if (freq > 0 && ctx.state === "running") {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = mel.wave || "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0008, now);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 0.92);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(now); osc.stop(now + dur + 0.03);
+          }
+          if (previewNoteIdx < mel.notes.length * 2) {
+            previewTimer = setTimeout(playStep, dur * 1000);
+          } else {
+            stopSeasonalPreview();
+          }
+        };
+        playStep();
       } catch {}
     }
 
@@ -555,7 +648,7 @@
     window.deleteOrder = async (orderId) => { const { data, error } = await supabase.from("restaurant_orders").delete().eq("id", orderId).select("id"); if (error || !data?.length) { showToast("تعذر الحذف"); return; } showToast("تم حذف الطلب نهائياً"); await loadOrders(); };
 
     window.login = async () => { const loginBtn = $("loginBtn"); if (loginBtn) loginBtn.disabled = true; setAuthStatus("جاري التحقق..."); try { const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" }); if (error) { setAuthStatus(error.message); return; } const slug = getSlug(); currentUserId = data.user?.id || null; authPassedForSlug = slug; savePinSession(slug); saveAuthSession(slug, currentUserId); applyPanelTheme(); showAdminGate(); await loadFromCloud(); } finally { if (loginBtn) loginBtn.disabled = false; } };
-    window.logout = async () => { const slug = getSlug(); if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); clearSlugSessions(slug); pinPassedForSlug = null; authPassedForSlug = null; await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields(); const rest = await fetchRestaurantRecord(); if (rest) { const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); } showPinGate(!currentHasPin ? "setup" : "verify"); };
+    window.logout = async () => { stopSeasonalPreview(); const slug = getSlug(); if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); clearSlugSessions(slug); pinPassedForSlug = null; authPassedForSlug = null; await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields(); const rest = await fetchRestaurantRecord(); if (rest) { const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); } showPinGate(!currentHasPin ? "setup" : "verify"); };
 
     window.loadFromCloud = async (silent = false) => {
       const slug = getSlug(); if (authPassedForSlug !== slug && !getValidAuthSession(slug)) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }
@@ -571,7 +664,7 @@
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
-    window.publishToCloud = async () => { if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; } if ($("publishBtn")) $("publishBtn").disabled = true; setStatus("جاري النشر..."); try { const rest = await resolveRestaurantAndSubscription(); if (!rest || !isSubActive) return; const { error } = await supabase.from("restaurant_menus").upsert({ restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() }, { onConflict: "restaurant_id" }); setStatus(error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح"); if (!error) showToast("تم النشر بنجاح"); } finally { applyLockUi(); } };
+    window.publishToCloud = async () => { if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; } if ($("publishBtn")) $("publishBtn").disabled = true; setStatus("جاري النشر..."); try { const rest = await resolveRestaurantAndSubscription(); if (!rest || !isSubActive) return; updateSeasonalSettings(); const { error } = await supabase.from("restaurant_menus").upsert({ restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() }, { onConflict: "restaurant_id" }); setStatus(error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح"); if (!error) showToast("تم النشر بنجاح"); } finally { applyLockUi(); } };
     window.switchTab = (tabId) => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId)); document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId)); };
 
     function fillConfigForm() {
@@ -590,6 +683,7 @@
     window.saveConfig = async () => {
       state.restaurant = {
         ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
+        seasonalMusicName: SEASONAL_THEMES.find(t => t.id === (state.restaurant.seasonalTheme || "none"))?.musicLabel || "",
         seasonalYear: String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027",
         seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",
         seasonalSoundVolume: Math.max(0.08, Math.min(0.65, Number($("cfgSeasonalVol")?.value || 25) / 100)),
@@ -608,17 +702,42 @@
     window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = hex; };
 
-    function renderSeasonalThemes() { const grid = $("seasonalGrid"); if (!grid) return; const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none"; grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn seasonal-card ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><div style="display:flex;align-items:center;gap:6px"><span>${t.badge}</span><span>${t.name}</span></div><span class="seasonal-sub">${t.desc}</span></button>`).join(""); applyLockUi(); }
-    window.selectSeasonalTheme = (id) => { if (!SEASONAL_THEMES.some(t => t.id === id)) return; updateSeasonalSettings(); state.restaurant.seasonalTheme = id; renderSeasonalThemes(); const vol = Number(state.restaurant.seasonalSoundVolume ?? 0.25); if (id !== "none" && state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol); publishToCloud(); };
+    function renderSeasonalThemes() {
+      const grid = $("seasonalGrid"); if (!grid) return;
+      const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none";
+      grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn seasonal-card ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><div style="display:flex;align-items:center;gap:6px"><span>${t.badge}</span><span>${t.name}</span></div><span class="seasonal-sub">🎵 ${t.musicLabel} · ${t.desc}</span></button>`).join("");
+      applyLockUi();
+    }
+    window.selectSeasonalTheme = (id) => {
+      const def = SEASONAL_THEMES.find(t => t.id === id); if (!def) return;
+      updateSeasonalSettings();
+      state.restaurant.seasonalTheme = id;
+      state.restaurant.seasonalMusicName = def.musicLabel;
+      renderSeasonalThemes();
+      const vol = Number(state.restaurant.seasonalSoundVolume ?? 0.25);
+      if (id === "none") stopSeasonalPreview();
+      else if (state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol);
+      publishToCloud();
+    };
     window.updateSeasonalSettings = () => {
       const volPct = Number($("cfgSeasonalVol")?.value || 25);
       setText("seasonalVolLabel", `${volPct}%`);
+      const curId = state.restaurant.seasonalTheme || "none";
+      state.restaurant.seasonalMusicName = SEASONAL_THEMES.find(t => t.id === curId)?.musicLabel || "";
       state.restaurant.seasonalYear = String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027";
       state.restaurant.seasonalSoundEnabled = $("cfgSeasonalSound")?.value !== "false";
       state.restaurant.seasonalSoundVolume = Math.max(0.08, Math.min(0.65, volPct / 100));
       state.restaurant.seasonalFxIntensity = $("cfgSeasonalFx")?.value || "soft";
     };
-    window.previewSeasonalSound = () => { updateSeasonalSettings(); const cur = state.restaurant.seasonalTheme || "christmas"; playSeasonalChime(cur === "none" ? "christmas" : cur, state.restaurant.seasonalSoundVolume); showToast("معاينة صوت الثيم الموسمي"); };
+    window.previewSeasonalSound = () => {
+      updateSeasonalSettings();
+      const cur = state.restaurant.seasonalTheme || "christmas";
+      const target = cur === "none" ? "christmas" : cur;
+      const label = SEASONAL_MELODIES[target]?.musicName || target;
+      playSeasonalChime(target, state.restaurant.seasonalSoundVolume);
+      showToast(`معاينة موسيقى: ${label}`);
+    };
+    window.stopSeasonalPreview = stopSeasonalPreview;
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };

@@ -53,9 +53,9 @@
       100% { transform: translateY(105vh) translateX(26px) rotate(360deg); opacity: 0.15; }
     }
 
-    .hero { position: relative; height: 240px; background: var(--dark); overflow: hidden; }
-    .hero img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transform: scale(1.03); }
-    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,10,8,0.48) 0%, rgba(12,10,8,0.12) 48%, var(--bg) 100%); }
+    .hero { position: relative; height: clamp(230px, 36vw, 340px); background: var(--dark); overflow: hidden; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0.96; transform: none; display: block; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,10,8,0.42) 0%, rgba(12,10,8,0.08) 52%, var(--bg) 100%); }
     .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; justify-content: flex-start; gap: 8px; }
     .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.62); backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
     .wrap { max-width: 780px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 16; }
@@ -357,6 +357,20 @@
     const CLEARED_DRAFT_PREFIX = "ameer_order_cleared_" + RESTAURANT_SLUG + "_";
     const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80";
 
+    const AUTO_CATEGORY_IMAGES = [
+      { keywords: ["مشروبات", "غازية", "عصائر", "عصير", "مشروب", "كولا", "بيبسي", "باردة", "drinks", "soda", "juice"], url: "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=800&q=80" },
+      { keywords: ["مشاوي", "كباب", "تكة", "شواء", "فحم", "grill", "bbq", "kebab"], url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80" },
+      { keywords: ["غربية", "اكلات غربية", "ستيك", "باستا", "معكرونة", "western", "steak", "pasta"], url: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800&q=80" },
+      { keywords: ["برغر", "برجر", "burger"], url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80" },
+      { keywords: ["بيتزا", "pizza"], url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&q=80" },
+      { keywords: ["شاورما", "shawarma", "لفات", "سندويش"], url: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=800&q=80" },
+      { keywords: ["مقبلات", "سلطات", "سلطة", "appetizer", "salad"], url: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80" },
+      { keywords: ["حلويات", "حلى", "كيك", "dessert", "cake", "sweet"], url: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=800&q=80" },
+      { keywords: ["قهوة", "كافيه", "ساخنة", "coffee", "cafe"], url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80" },
+      { keywords: ["بحرية", "سمك", "روبيان", "seafood", "fish"], url: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&q=80" },
+      { keywords: ["فطور", "ريوك", "معجنات", "فطائر", "breakfast", "bakery"], url: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&q=80" }
+    ];
+
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const SITE_THEMES = {
@@ -418,6 +432,18 @@
       return fallback;
     };
 
+    function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
+
+    function getCategoryImage(cat) {
+      const manual = safeUrl(cat?.image, "");
+      if (manual) return manual;
+      const nameNorm = normalizeAr(cat?.name || "");
+      for (const entry of AUTO_CATEGORY_IMAGES) {
+        if (entry.keywords.some(k => nameNorm.includes(normalizeAr(k)))) return entry.url;
+      }
+      return FALLBACK_IMG;
+    }
+
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
     function loadCartFromStorage() {
       try {
@@ -437,7 +463,6 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
     }
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
-    function normalizeAr(str) { return (str || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim(); }
     function levenshtein(a, b) {
       const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]);
       for (let j = 1; j <= n; j++) dp[0][j] = j;
@@ -635,7 +660,8 @@
       $("catsGrid").innerHTML = state.categories.length ? state.categories.map((c, idx) => {
         const count = state.items.filter(i => i.categoryId === c.id).length;
         const catHot = isCategoryHot(c);
-        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(safeUrl(c.image, FALLBACK_IMG))}" alt="${escapeHtml(c.name)}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
+        const catImg = getCategoryImage(c);
+        return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(catImg)}" alt="${escapeHtml(c.name)}" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : count + " صنف"}</span>${catHot ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`;
       }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`;
     };
     window.showPopular = () => {

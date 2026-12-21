@@ -84,7 +84,14 @@
     .brand-meta { flex: 1; min-width: 0; background: var(--surface); padding: 10px 14px; border-radius: 16px; border: var(--card-border); box-shadow: 0 8px 20px rgba(0,0,0,0.04); }
     .brand-meta h1 { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); overflow-wrap: anywhere; }
     .brand-meta p { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+    .meta-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+    .rating-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 999px;
+      border: 1px solid rgba(217, 155, 30, 0.35); background: rgba(245, 185, 53, 0.14);
+      color: var(--ink); font-size: 11.5px; font-weight: 900; cursor: pointer;
+    }
+    .rating-pill:hover { background: rgba(245, 185, 53, 0.24); }
     .notice-box { display: none; margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: rgba(185,28,28,0.08); border: 1px solid rgba(185,28,28,0.28); color: var(--danger); font-size: 13.5px; font-weight: 800; }
     .notice-box.show { display: block; }
     .order-status-banner { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 16px; background: var(--surface); border: var(--card-border); font-size: 12.5px; font-weight: 800; color: var(--ink); }
@@ -114,8 +121,8 @@
     .social-icon-btn.tt:hover svg { color: #fff; }
 
     .search-wrap { margin-top: 14px; position: relative; }
-    input, textarea { width: 100%; padding: 10px 12px; border-radius: 13px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 13px; outline: none; }
-    input:focus, textarea:focus { border-color: var(--accent); }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 13px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 13px; outline: none; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
     .delivery-box { margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--bg); border: var(--card-border); }
     .delivery-title { font-size: 12.5px; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
     .delivery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -225,20 +232,30 @@
     }
     .drawer-link:hover { border-color: rgba(212, 175, 55, 0.65); background: rgba(255,255,255,0.08); }
 
-    /* نافذة التقييم بالنجوم */
+    /* نافذة التقييم بالنجوم + عرض الآراء */
     .rating-card {
-      width: 100%; max-width: 440px; background: #fff; color: #171412;
+      width: 100%; max-width: 470px; max-height: 88vh; overflow-y: auto; background: #fff; color: #171412;
       border-radius: 26px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
     }
-    .rating-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .rating-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .rating-close { width: 38px; height: 38px; border-radius: 999px; border: 0; background: #f3f4f6; color: #171412; font-size: 18px; cursor: pointer; }
-    .stars-row { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; }
+    .rating-summary-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 16px; background: #faf6ef; border: 1px solid rgba(180,123,43,0.25);
+      margin-bottom: 10px; font-size: 13px; font-weight: 800;
+    }
+    .stars-row { display: flex; justify-content: center; gap: 10px; margin: 10px 0 14px; }
     .star-btn { border: 0; background: transparent; font-size: 36px; line-height: 1; color: #d1d5db; cursor: pointer; transition: transform 0.14s ease, color 0.14s ease; }
     .star-btn.active { color: #f5b935; transform: scale(1.08); }
     .rating-field { margin-bottom: 12px; }
     .rating-field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #171412; }
-    .rating-field input, .rating-field textarea { border: 1px solid #d1d5db; background: #fff; color: #171412; border-radius: 14px; }
+    .rating-field input, .rating-field textarea, .rating-field select { border: 1px solid #d1d5db; background: #fff; color: #171412; border-radius: 14px; }
     .rating-submit { width: 100%; padding: 13px; border-radius: 16px; border: 0; background: #26160e; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .reviews-list { margin-top: 16px; border-top: 1px solid #ece7df; padding-top: 12px; display: grid; gap: 8px; }
+    .review-item { padding: 10px 12px; border-radius: 14px; background: #f9f7f3; border: 1px solid #ece7df; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; }
+    .review-stars { color: #d99b1e; font-size: 13px; }
+    .review-comment { font-size: 12.5px; color: #3b3530; margin-top: 4px; overflow-wrap: anywhere; }
 
     .mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .mode-pill { padding: 8px; border-radius: 12px; border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
@@ -299,7 +316,10 @@
       <div class="brand-meta">
         <h1 id="rName">جاري تحميل المنيو...</h1>
         <p id="rSub">تجربة مذاق عصرية</p>
-        <span class="status-pill" id="openStatus">مفتوح الآن</span>
+        <div class="meta-badges">
+          <span class="status-pill" id="openStatus">مفتوح الآن</span>
+          <button class="rating-pill" id="ratingSummaryBtn" type="button" onclick="openRatingModal()">⭐ قيّمنا أولاً</button>
+        </div>
       </div>
     </section>
 
@@ -403,6 +423,10 @@
         <span id="drawerRateLabel">تقييم المطعم</span>
         <span>⭐</span>
       </button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); openIssueModal();">
+        <span id="drawerIssueLabel">واجهتك مشكلة؟</span>
+        <span>🛠️</span>
+      </button>
       <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();">
         <span id="drawerShareLabel">مشاركة المنيو</span>
         <span>🔗</span>
@@ -410,13 +434,15 @@
     </aside>
   </div>
 
-  <!-- نافذة التقييم -->
+  <!-- نافذة التقييم + آراء الزبائن -->
   <div class="modal-backdrop center" id="ratingModal" onclick="if(event.target===this)closeRatingModal()">
     <div class="rating-card">
       <div class="rating-top">
         <h3 id="ratingTitle">التقييم</h3>
         <button class="rating-close" type="button" onclick="closeRatingModal()">✕</button>
       </div>
+
+      <div class="rating-summary-box" id="ratingModalSummary">⭐ قيّمنا أولاً</div>
 
       <div class="stars-row" id="starsRow">
         <button class="star-btn" type="button" data-star="1" onclick="setRatingStars(1)">★</button>
@@ -436,9 +462,35 @@
       </div>
       <div class="rating-field">
         <label id="rateCommentLabel" for="rateComment">التعليق (إجباري)</label>
-        <textarea id="rateComment" rows="4" placeholder="اكتب رأيك بالخدمة والأكل..."></textarea>
+        <textarea id="rateComment" rows="3" placeholder="اكتب رأيك بالخدمة والأكل..."></textarea>
       </div>
       <button class="rating-submit" id="rateSubmitBtn" type="button" onclick="submitRating()">إرسال</button>
+
+      <div class="reviews-list" id="reviewsList"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الإبلاغ عن مشكلة في الموقع -->
+  <div class="modal-backdrop center" id="issueModal" onclick="if(event.target===this)closeIssueModal()">
+    <div class="rating-card">
+      <div class="rating-top">
+        <h3 id="issueTitle">إبلاغ عن مشكلة</h3>
+        <button class="rating-close" type="button" onclick="closeIssueModal()">✕</button>
+      </div>
+      <div class="rating-field">
+        <label for="issueType">نوع المشكلة</label>
+        <select id="issueType">
+          <option value="cart_order">مشكلة في السلة أو إرسال الطلب</option>
+          <option value="images_slow">الصور لا تظهر أو بطيئة</option>
+          <option value="prices_menu">خطأ في الأسعار أو الأقسام</option>
+          <option value="other">مشكلة أخرى</option>
+        </select>
+      </div>
+      <div class="rating-field">
+        <label for="issueMessage">وصف المشكلة (إجباري)</label>
+        <textarea id="issueMessage" rows="4" placeholder="اشرح شنو صار وياك بالمختصر..."></textarea>
+      </div>
+      <button class="rating-submit" id="issueSubmitBtn" type="button" onclick="submitSiteIssue()">إرسال البلاغ</button>
     </div>
   </div>
 
@@ -628,10 +680,12 @@
     let favorites = new Set();
     let favOnlyView = false;
     let ratingStars = 0;
+    let reviewsCache = [];
     let uiLang = "ar";
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set();
     let virtualCategories = [];
+    const loggedAutoErrors = new Set();
 
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -759,7 +813,7 @@
       setTimeout(() => inp.focus(), 180);
     };
 
-    /* القائمة المنبثقة واللغة والتقييم */
+    /* القائمة المنبثقة واللغة والتقييم ومشاكل الزبائن */
     window.openDrawer = () => $("drawerBackdrop")?.classList.add("open");
     window.closeDrawer = () => $("drawerBackdrop")?.classList.remove("open");
     window.setUiLang = (lang) => {
@@ -769,11 +823,11 @@
       $("langEnBtn")?.classList.toggle("active", uiLang === "en");
       $("langArBtn")?.classList.toggle("active", uiLang === "ar");
       const t = uiLang === "en" ? {
-        drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", share: "Share Menu",
+        drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu",
         ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send",
         searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories"
       } : {
-        drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", share: "مشاركة المنيو",
+        drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو",
         ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال",
         searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام"
       };
@@ -782,6 +836,7 @@
       if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map;
       if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call;
       if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate;
+      if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue;
       if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share;
       if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle;
       if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone;
@@ -791,11 +846,64 @@
       if ($("searchInput")) $("searchInput").placeholder = t.searchPh;
       if ($("backBtn")) $("backBtn").textContent = t.back;
       if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+      renderRatingSummary();
     };
+
+    function renderRatingSummary() {
+      const count = reviewsCache.length;
+      if (!count) {
+        const txt = uiLang === "en" ? "⭐ Rate us first" : "⭐ قيّمنا أولاً";
+        if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt;
+        if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt;
+        if ($("reviewsList")) $("reviewsList").innerHTML = `<p style="font-size:12.5px;color:#6c635b">${uiLang === "en" ? "No reviews yet." : "لا توجد تعليقات منشورة بعد."}</p>`;
+        return;
+      }
+      const sum = reviewsCache.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+      const avg = (sum / count).toFixed(1);
+      const txt = uiLang === "en" ? `⭐ ${avg} (${count} reviews)` : `⭐ ${avg} (${count} تقييم)`;
+      if ($("ratingSummaryBtn")) $("ratingSummaryBtn").textContent = txt;
+      if ($("ratingModalSummary")) $("ratingModalSummary").textContent = txt;
+      if ($("reviewsList")) {
+        $("reviewsList").innerHTML = reviewsCache.slice(0, 12).map(r => {
+          const stars = "★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))));
+          return `<div class="review-item"><div class="review-head"><span>${escapeHtml(r.customer_name || "زبون")}</span><span class="review-stars">${stars}</span></div><div class="review-comment">${escapeHtml(r.comment || "")}</div></div>`;
+        }).join("");
+      }
+    }
+
+    async function loadReviews() {
+      let localList = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]");
+        if (Array.isArray(raw)) localList = raw.map(x => ({ rating: Number(x.stars || x.rating || 5), customer_name: x.name || "زبون", comment: x.comment || "" }));
+      } catch {}
+      if (!currentRestaurantId) {
+        reviewsCache = localList;
+        renderRatingSummary();
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from("restaurant_reviews")
+          .select("rating, customer_name, comment, created_at")
+          .eq("restaurant_id", currentRestaurantId)
+          .eq("is_approved", true)
+          .order("created_at", { ascending: false })
+          .limit(100);
+        if (!error && Array.isArray(data)) {
+          reviewsCache = data;
+          renderRatingSummary();
+          return;
+        }
+      } catch {}
+      reviewsCache = localList;
+      renderRatingSummary();
+    }
 
     window.openRatingModal = () => {
       ratingStars = 0;
       document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
+      renderRatingSummary();
       $("ratingModal")?.classList.add("open");
     };
     window.closeRatingModal = () => $("ratingModal")?.classList.remove("open");
@@ -803,27 +911,95 @@
       ratingStars = Number(n) || 0;
       document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= ratingStars));
     };
-    window.submitRating = () => {
+    window.submitRating = async () => {
       const phone = ($("ratePhone")?.value || "").trim();
       const name = ($("rateName")?.value || "").trim() || "زبون";
       const comment = ($("rateComment")?.value || "").trim();
       if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; }
       if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
+      const btn = $("rateSubmitBtn");
+      if (btn) btn.disabled = true;
+      let savedInDb = false;
       try {
         const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]");
         prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() });
         localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50)));
       } catch {}
-      const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
-      const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars);
-      const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`;
-      closeRatingModal();
-      if ($("rateComment")) $("rateComment").value = "";
-      if (waDigits) {
-        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+      if (currentRestaurantId) {
+        try {
+          const { error } = await supabase.from("restaurant_reviews").insert({
+            restaurant_id: currentRestaurantId,
+            rating: ratingStars,
+            customer_name: name,
+            customer_phone: phone || null,
+            comment,
+            is_approved: true
+          });
+          if (!error) savedInDb = true;
+        } catch {}
       }
-      showToast("شكراً لتقييمك!");
+      if ($("rateComment")) $("rateComment").value = "";
+      closeRatingModal();
+      await loadReviews();
+      if (savedInDb) {
+        showToast("تم حفظ تقييمك وتحديث المتوسط!");
+      } else {
+        const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
+        const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars);
+        const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`;
+        if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+        showToast("شكراً لتقييمك!");
+      }
+      if (btn) btn.disabled = false;
     };
+
+    /* مشاكل الزبائن والتقاط الأخطاء التلقائي */
+    window.openIssueModal = () => $("issueModal")?.classList.add("open");
+    window.closeIssueModal = () => $("issueModal")?.classList.remove("open");
+    async function logSiteIssue({ source = "manual", issue_type = "general", message = "" }) {
+      const cleanMsg = String(message || "").trim();
+      if (!cleanMsg || !currentRestaurantId) return false;
+      try {
+        const { error } = await supabase.from("site_issues").insert({
+          restaurant_id: currentRestaurantId,
+          source,
+          issue_type,
+          message: cleanMsg.slice(0, 1000),
+          page_url: location.href.slice(0, 500),
+          device_info: `${navigator.platform || ""} | ${navigator.userAgent || ""}`.slice(0, 300),
+          status: "open"
+        });
+        return !error;
+      } catch {
+        return false;
+      }
+    }
+    window.submitSiteIssue = async () => {
+      const issueType = ($("issueType")?.value || "other").trim();
+      const message = ($("issueMessage")?.value || "").trim();
+      if (!message) { showToast("اكتب وصف المشكلة أولاً"); return; }
+      const btn = $("issueSubmitBtn");
+      if (btn) btn.disabled = true;
+      const ok = await logSiteIssue({ source: "manual", issue_type: issueType, message });
+      if (btn) btn.disabled = false;
+      if (ok) {
+        if ($("issueMessage")) $("issueMessage").value = "";
+        closeIssueModal();
+        showToast("تم إرسال البلاغ للإدارة بنجاح");
+      } else {
+        showToast("تعذر إرسال البلاغ حالياً");
+      }
+    };
+    function setupAutoErrorTracking() {
+      const track = (type, msg) => {
+        const key = `${type}:${String(msg || "").slice(0, 120)}`;
+        if (loggedAutoErrors.has(key) || loggedAutoErrors.size > 15) return;
+        loggedAutoErrors.add(key);
+        logSiteIssue({ source: "auto", issue_type: type, message: String(msg || "Unknown error") });
+      };
+      window.addEventListener("error", (e) => track("js_error", e?.message || e?.filename || "error"));
+      window.addEventListener("unhandledrejection", (e) => track("promise_rejection", e?.reason?.message || String(e?.reason || "rejection")));
+    }
 
     function hasLastOrder() {
       try {
@@ -1379,6 +1555,7 @@
       return Number.isFinite(ms) ? ms > Date.now() : true;
     }
     async function init() {
+      setupAutoErrorTracking();
       loadFavorites();
       loadCartFromStorage();
       loadCustomerProfile();
@@ -1388,6 +1565,7 @@
         const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, name, slug").eq("slug", RESTAURANT_SLUG).maybeSingle();
         if (rErr || !rest) { showNotice("هذا المنيو غير متاح أو انتهى اشتراكه."); state.restaurant.name = RESTAURANT_SLUG; applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
         currentRestaurantId = rest.id;
+        await loadReviews();
         const [{ data: subRow, error: sErr }, { data: menuRow, error: mErr }] = await Promise.all([
           supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle(),
           supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle()

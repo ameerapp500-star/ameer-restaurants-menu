@@ -168,6 +168,8 @@
       <div class="panel">
         <div class="tabs">
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
+          <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>
+          <button class="tab-btn" data-tab="t-reviews" onclick="switchTab('t-reviews')">التقييمات <span class="hint" id="reviewsCountTag" style="margin:0"></span></button>
           <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
           <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
@@ -199,6 +201,36 @@
           </div>
           <div class="hint" style="margin-bottom:8px">الصوت والإشعار اللحظي يعملان طالما الصفحة مفتوحة في المتصفح (مع فحص احتياطي تلقائي).</div>
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
+        </div>
+
+        <div class="tab-pane" id="t-issues">
+          <div class="sec-head">
+            <div>
+              <h3>مشاكل زبائن الموقع والأخطاء التلقائية</h3>
+              <div class="hint" style="margin-top:2px" id="issuesSummary">مفتوحة: 0 | قيد المعالجة: 0 | محلولة: 0</div>
+            </div>
+            <div class="actions">
+              <select id="issueFilter" onchange="renderIssues()" style="width:auto;padding:7px 12px">
+                <option value="all">الكل</option>
+                <option value="open">مفتوحة</option>
+                <option value="in_progress">قيد المعالجة</option>
+                <option value="resolved">محلولة</option>
+              </select>
+              <button class="btn ghost" onclick="loadIssuesAndReviews()">تحديث</button>
+            </div>
+          </div>
+          <div id="issuesList"><div class="hint">لا توجد مشاكل مسجلة.</div></div>
+        </div>
+
+        <div class="tab-pane" id="t-reviews">
+          <div class="sec-head">
+            <div>
+              <h3>إدارة تقييمات الزبائن</h3>
+              <div class="hint" style="margin-top:2px" id="reviewsSummary">المتوسط: —</div>
+            </div>
+            <button class="btn ghost" onclick="loadIssuesAndReviews()">تحديث</button>
+          </div>
+          <div id="reviewsList"><div class="hint">لا توجد تقييمات بعد.</div></div>
         </div>
 
         <div class="tab-pane" id="t-panel-theme">
@@ -422,7 +454,7 @@
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", confirmed: "تم تأكيد الطلب ✅", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
-    let orders = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
+    let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
     let activePanelThemeId = "linen-luxury";
 
@@ -793,6 +825,118 @@
     };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
+    /* مشاكل الزبائن والتقييمات في لوحة الإدارة */
+    window.loadIssuesAndReviews = async () => {
+      if (!currentRestaurantId) return;
+      const [issRes, revRes] = await Promise.all([
+        supabase.from("site_issues").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100),
+        supabase.from("restaurant_reviews").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100)
+      ]);
+      siteIssues = Array.isArray(issRes.data) ? issRes.data : [];
+      reviews = Array.isArray(revRes.data) ? revRes.data : [];
+      updateIssuesAndReviewsMeta();
+      renderIssues();
+      renderReviews();
+    };
+
+    function updateIssuesAndReviewsMeta() {
+      const openCount = siteIssues.filter(i => i.status === "open").length;
+      const progCount = siteIssues.filter(i => i.status === "in_progress").length;
+      const resCount = siteIssues.filter(i => i.status === "resolved").length;
+      const badge = $("issuesBadge");
+      if (badge) { badge.textContent = String(openCount); badge.style.display = openCount > 0 ? "inline-block" : "none"; }
+      setText("issuesSummary", `مفتوحة: ${openCount} | قيد المعالجة: ${progCount} | محلولة: ${resCount}`);
+
+      const approved = reviews.filter(r => r.is_approved !== false);
+      const countTag = $("reviewsCountTag");
+      if (countTag) countTag.textContent = approved.length ? `(${approved.length})` : "";
+      if (!approved.length) {
+        setText("reviewsSummary", `المتوسط: — (إجمالي السجلات: ${reviews.length})`);
+      } else {
+        const avg = (approved.reduce((a, b) => a + Number(b.rating || 0), 0) / approved.length).toFixed(1);
+        setText("reviewsSummary", `المتوسط: ⭐ ${avg} من 5 (${approved.length} تقييم ظاهر)`);
+      }
+    }
+
+    window.renderIssues = () => {
+      const filter = $("issueFilter")?.value || "all";
+      const rows = filter === "all" ? siteIssues : siteIssues.filter(i => i.status === filter);
+      if (!rows.length) { $("issuesList").innerHTML = `<div class="hint">لا توجد مشاكل مطابقة للفلتر.</div>`; return; }
+      $("issuesList").innerHTML = rows.map(it => {
+        const st = it.status || "open";
+        const stLabel = st === "resolved" ? "محلولة" : st === "in_progress" ? "قيد المعالجة" : "مفتوحة";
+        const chipCls = st === "resolved" ? "confirmed" : st === "in_progress" ? "preparing" : "cancelled";
+        const srcLabel = it.source === "auto" ? "تلقائي" : "بلاغ زبون";
+        const created = it.created_at ? new Date(it.created_at).toLocaleString("ar-IQ") : "";
+        return `<div class="order-card ${st === "open" ? "cancelled" : st === "resolved" ? "confirmed" : "preparing"}">
+          <div class="order-top">
+            <div class="actions">
+              <span class="chip ${chipCls}">${stLabel}</span>
+              <span class="chip pending">${escapeHtml(srcLabel)} · ${escapeHtml(it.issue_type || "general")}</span>
+            </div>
+            <span class="hint" style="margin:0">${escapeHtml(created)}</span>
+          </div>
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${escapeHtml(it.message || "")}</div>
+          ${it.device_info ? `<div class="hint" style="margin:0 0 8px">${escapeHtml(it.device_info)}</div>` : ""}
+          <div class="actions">
+            <button class="btn ghost" onclick="setIssueStatus('${it.id}','in_progress')">قيد المعالجة</button>
+            <button class="btn ok" onclick="setIssueStatus('${it.id}','resolved')">تم الحل</button>
+            <button class="btn ghost" onclick="setIssueStatus('${it.id}','open')">إعادة فتح</button>
+            <button class="btn danger" onclick="deleteIssue('${it.id}')">حذف</button>
+          </div>
+        </div>`;
+      }).join("");
+    };
+
+    window.setIssueStatus = async (id, status) => {
+      const { error } = await supabase.from("site_issues").update({ status }).eq("id", id);
+      if (error) { showToast("تعذر التحديث: " + error.message); return; }
+      showToast("تم تحديث حالة المشكلة");
+      await loadIssuesAndReviews();
+    };
+    window.deleteIssue = async (id) => {
+      const { error } = await supabase.from("site_issues").delete().eq("id", id);
+      if (error) { showToast("تعذر الحذف: " + error.message); return; }
+      showToast("تم حذف البلاغ");
+      await loadIssuesAndReviews();
+    };
+
+    function renderReviews() {
+      if (!reviews.length) { $("reviewsList").innerHTML = `<div class="hint">لا توجد تقييمات بعد.</div>`; return; }
+      $("reviewsList").innerHTML = reviews.map(r => {
+        const stars = "★".repeat(Math.max(1, Math.min(5, Number(r.rating || 5))));
+        const created = r.created_at ? new Date(r.created_at).toLocaleString("ar-IQ") : "";
+        const approved = r.is_approved !== false;
+        return `<div class="order-card ${approved ? "confirmed" : "cancelled"}">
+          <div class="order-top">
+            <div><strong>${escapeHtml(r.customer_name || "زبون")}</strong> <span style="color:#d99b1e;font-weight:900">${stars} (${Number(r.rating || 5)}/5)</span></div>
+            <span class="chip ${approved ? "confirmed" : "cancelled"}">${approved ? "ظاهر للزوار" : "مخفي"}</span>
+          </div>
+          <div style="font-size:13.5px;margin-bottom:6px">${escapeHtml(r.comment || "")}</div>
+          <div class="order-top" style="margin-bottom:0">
+            <span class="hint" style="margin:0">${escapeHtml(r.customer_phone || "")} ${created ? "· " + escapeHtml(created) : ""}</span>
+            <div class="actions">
+              <button class="btn ghost" onclick="toggleReviewApproval('${r.id}', ${!approved})">${approved ? "إخفاء" : "إظهار"}</button>
+              <button class="btn danger" onclick="deleteReview('${r.id}')">حذف</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.toggleReviewApproval = async (id, is_approved) => {
+      const { error } = await supabase.from("restaurant_reviews").update({ is_approved }).eq("id", id);
+      if (error) { showToast("تعذر التحديث: " + error.message); return; }
+      showToast(is_approved ? "تم إظهار التقييم للزوار" : "تم إخفاء التقييم");
+      await loadIssuesAndReviews();
+    };
+    window.deleteReview = async (id) => {
+      const { error } = await supabase.from("restaurant_reviews").delete().eq("id", id);
+      if (error) { showToast("تعذر الحذف: " + error.message); return; }
+      showToast("تم حذف التقييم");
+      await loadIssuesAndReviews();
+    };
+
     window.renderOrders = () => {
       const filter = $("orderFilter")?.value || "all", totalCount = orders.length;
       const indexed = orders.map((o, i) => ({ order: o, seq: totalCount - i }));
@@ -899,7 +1043,8 @@
       if ($("reloadBtn")) $("reloadBtn").disabled = true; if (!silent) setStatus("جاري التحميل...");
       try {
         const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
-        await loadOrders({ alertNew: false }); subscribeOrdersRealtime(rest.id);
+        await Promise.all([loadOrders({ alertNew: false }), loadIssuesAndReviews()]);
+        subscribeOrdersRealtime(rest.id);
         const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
         if (error) setStatus("خطأ التحميل: " + error.message);
         else if (data?.data && Object.keys(data.data).length) {

@@ -1002,9 +1002,11 @@
           }
         }
 
-        const editUrl = new URL(location.href); editUrl.searchParams.set("r", RESTAURANT_SLUG); editUrl.searchParams.set("edit_order", orderCode);
+        const editUrl = new URL(location.href);
+        editUrl.searchParams.set("r", RESTAURANT_SLUG);
+        editUrl.searchParams.delete("edit_order");
         const deliveryLines = orderMode === "توصيل" ? [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`, custAddress && `العنوان: ${custAddress}`].filter(Boolean).join("\n") : [custName && `الاسم: ${custName}`, custPhoneFormatted && `الهاتف: ${custPhoneFormatted}`].filter(Boolean).join("\n");
-        const msg = `طلب رقم ${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}${fee > 0 ? `\nأجرة التوصيل: ${fmt(fee)}` : ""}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط تعديل الطلب: ${editUrl.toString()}`;
+        const msg = `طلب رقم ${orderCode} (${orderMode}) — ${state.restaurant.name}\n\n${lines.join("\n")}${fee > 0 ? `\nأجرة التوصيل: ${fmt(fee)}` : ""}\n\nالمجموع: ${fmt(total)}${deliveryLines ? `\n\n${deliveryLines}` : ""}${note ? `\nملاحظات: ${note}` : ""}\n\nرابط المنيو: ${editUrl.toString()}`;
         const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
         if (!waDigits) { showToast("رقم واتساب المطعم غير مضبوط في الإعدادات"); return; }
 
@@ -1023,10 +1025,20 @@
       }
     };
     function showNotice(msg) { menuActive = false; const box = $("noticeBox"); if (box) { box.textContent = msg; box.classList.add("show"); } state.categories = []; state.items = []; }
+    function parseSubDateMs(val) {
+      if (!val) return NaN;
+      const ms = new Date(val).getTime();
+      return Number.isFinite(ms) ? ms : NaN;
+    }
     function isSubscriptionActive(sub) {
-      if (!sub || sub.status === "suspended" || (sub.status !== "active" && sub.status !== "trialing")) return false;
+      if (!sub) return false;
+      const status = String(sub.status || "").toLowerCase().trim();
+      if (status === "suspended" || status === "cancelled" || status === "canceled" || status === "expired") return false;
+      if (status !== "active" && status !== "trialing") return false;
       const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
-      return targetDate ? new Date(targetDate).getTime() > Date.now() : false;
+      if (!targetDate) return true;
+      const ms = parseSubDateMs(targetDate);
+      return Number.isFinite(ms) ? ms > Date.now() : true;
     }
     async function init() {
       loadCartFromStorage();
@@ -1043,17 +1055,40 @@
         if (mErr || !menuRow?.data) { showNotice("هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه."); state.restaurant.name = rest.name; applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return; }
         const d = menuRow.data;
         state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(d.restaurant || {}), name: (d.restaurant?.name || rest.name) }, categories: Array.isArray(d.categories) ? d.categories : [], items: Array.isArray(d.items) ? d.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] };
-        if (sErr || !isSubscriptionActive(subRow)) {
-          showNotice(subRow?.status === "suspended" ? "هذا المنيو متوقف مؤقتاً من الإدارة." : "انتهى اشتراك هذا المنيو — يرجى مراجعة الإدارة للتجديد.");
+        if (subRow?.status === "suspended") {
+          showNotice("هذا المنيو متوقف مؤقتاً من الإدارة.");
           applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return;
         }
+        if (!sErr && subRow && !isSubscriptionActive(subRow)) {
+          showNotice("انتهى اشتراك هذا المنيو — يرجى مراجعة الإدارة للتجديد.");
+          applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart(); return;
+        }
+        menuActive = true;
+        $("noticeBox")?.classList.remove("show");
         await computeAutoHotItems(rest.id);
         await checkTrackedOrderStatus();
         Promise.resolve(supabase.rpc("increment_visit", { p_restaurant_id: rest.id })).catch(() => {});
-      } catch { showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة."); state.restaurant.name = RESTAURANT_SLUG; }
+      } catch {
+        if (!state.items.length) {
+          showNotice("تعذر الاتصال بالمنيو حالياً — حدّث الصفحة.");
+          state.restaurant.name = RESTAURANT_SLUG;
+        }
+      }
       applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
       await restoreDraftOrderIfPresent();
     }
+    window.addEventListener("pageshow", async (event) => {
+      if (event.persisted && currentRestaurantId) {
+        try {
+          const { data: subRow, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", currentRestaurantId).maybeSingle();
+          if (!sErr && subRow) {
+            if (subRow.status === "suspended") showNotice("هذا المنيو متوقف مؤقتاً من الإدارة.");
+            else if (isSubscriptionActive(subRow)) { menuActive = true; $("noticeBox")?.classList.remove("show"); }
+            applyPalette(); renderRestaurant(); renderChipStrip(); showCategories(); updateCart();
+          }
+        } catch {}
+      }
+    });
     init();
   </script>
 </body>

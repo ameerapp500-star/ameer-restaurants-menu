@@ -53,13 +53,32 @@
       100% { transform: translateY(105vh) translateX(26px) rotate(360deg); opacity: 0.15; }
     }
 
-    .hero { position: relative; height: clamp(230px, 34vw, 340px); background: #f5f1ea; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .hero { position: relative; height: clamp(230px, 34vw, 340px); background: #f5f1ea; overflow: hidden; border-bottom: 1px solid rgba(23, 20, 18, 0.12); box-shadow: 0 10px 26px rgba(18, 16, 14, 0.06); }
     .hero img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; transform: none; display: block; padding: 12px 16px; }
     .hero::after { content: none; }
-    .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; justify-content: flex-start; gap: 8px; }
-    .pill-btn { height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,16,14,0.72); backdrop-filter: blur(12px); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+    /* شريط الأيقونات الدائرية العلوية (سلة، بحث، مفضلة، ثلاث شخوط) */
+    .top-bar { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .top-bar-group { display: flex; align-items: center; gap: 8px; }
+    .icon-circle-btn {
+      position: relative; width: 44px; height: 44px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.34); background: rgba(29, 22, 16, 0.72);
+      backdrop-filter: blur(12px); color: #fff; display: grid; place-items: center;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .icon-circle-btn:hover { transform: translateY(-1px); background: rgba(29, 22, 16, 0.88); }
+    .icon-circle-btn svg { width: 20px; height: 20px; }
+    .icon-circle-btn.fav-btn svg { color: #e5b84b; }
+    .badge-dot {
+      position: absolute; top: -4px; left: -4px; min-width: 19px; height: 19px;
+      padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff;
+      font-size: 10.5px; font-weight: 900; display: grid; place-items: center;
+      border: 2px solid rgba(18,16,14,0.85);
+    }
+
     .wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 16; }
-    .brand-head { margin-top: 10px; position: relative; z-index: 22; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
+    .brand-head { margin-top: 12px; position: relative; z-index: 22; display: flex; align-items: center; gap: 14px; padding: 4px 2px 12px; }
     .logo-ring { width: 72px; height: 72px; border-radius: var(--radius); background: var(--surface); border: 3px solid var(--surface); box-shadow: var(--shadow); overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-size: 26px; font-weight: 900; color: var(--accent); }
     .logo-ring img { width: 100%; height: 100%; object-fit: cover; }
     .brand-meta { flex: 1; min-width: 0; background: var(--surface); padding: 10px 14px; border-radius: 16px; border: var(--card-border); box-shadow: 0 8px 20px rgba(0,0,0,0.04); }
@@ -101,6 +120,9 @@
     .delivery-title { font-size: 12.5px; font-weight: 900; color: var(--ink); margin-bottom: 8px; }
     .delivery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .delivery-grid .full { grid-column: 1 / -1; }
+    .quick-notes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .quick-note-btn { padding: 5px 10px; border-radius: 999px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .quick-note-btn:hover { border-color: var(--accent); color: var(--accent); }
     .phone-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
     .phone-tab { padding: 7px 10px; border-radius: 11px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
     .phone-tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
@@ -159,6 +181,8 @@
     .dish-info { flex: 1; min-width: 0; }
     .dish-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+    .fav-toggle { border: 0; background: transparent; cursor: pointer; font-size: 16px; line-height: 1; color: #b4a99d; }
+    .fav-toggle.active { color: #d99b1e; }
     .dish-desc { font-size: 12px; color: var(--muted); margin: 3px 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .size-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
     .size-pill { padding: 4px 10px; border-radius: 999px; border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
@@ -174,6 +198,48 @@
     .dialog-card { width: 100%; max-width: 420px; background: var(--surface); border-radius: 24px; padding: 20px; border: var(--card-border); box-shadow: var(--shadow); }
     .dialog-title { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
     .dialog-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+    /* قائمة الثلاث شخوط المنبثقة */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.58); backdrop-filter: blur(6px); z-index: 60; justify-content: flex-start; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(360px, 88vw); height: 100%; background: linear-gradient(180deg, #271b12 0%, #15100c 100%);
+      color: #fff; padding: 22px 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow-y: auto;
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .drawer-head h3 { font-size: 19px; font-weight: 900; }
+    .drawer-head small { color: #d6c5b3; font-size: 12px; }
+    .drawer-close { width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-size: 16px; cursor: pointer; }
+    .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .lang-btn {
+      padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04); color: #fff; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .lang-btn.active { border-color: #d4af37; background: rgba(212, 175, 55, 0.14); }
+    .drawer-link {
+      width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.03); color: #fff; text-decoration: none; font-size: 14.5px;
+      font-weight: 800; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .drawer-link:hover { border-color: rgba(212, 175, 55, 0.65); background: rgba(255,255,255,0.08); }
+
+    /* نافذة التقييم بالنجوم */
+    .rating-card {
+      width: 100%; max-width: 440px; background: #fff; color: #171412;
+      border-radius: 26px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .rating-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .rating-close { width: 38px; height: 38px; border-radius: 999px; border: 0; background: #f3f4f6; color: #171412; font-size: 18px; cursor: pointer; }
+    .stars-row { display: flex; justify-content: center; gap: 10px; margin: 12px 0 18px; }
+    .star-btn { border: 0; background: transparent; font-size: 36px; line-height: 1; color: #d1d5db; cursor: pointer; transition: transform 0.14s ease, color 0.14s ease; }
+    .star-btn.active { color: #f5b935; transform: scale(1.08); }
+    .rating-field { margin-bottom: 12px; }
+    .rating-field label { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #171412; }
+    .rating-field input, .rating-field textarea { border: 1px solid #d1d5db; background: #fff; color: #171412; border-radius: 14px; }
+    .rating-submit { width: 100%; padding: 13px; border-radius: 16px; border: 0; background: #26160e; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+
     .mode-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
     .mode-pill { padding: 8px; border-radius: 12px; border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; }
     .mode-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -182,7 +248,7 @@
     .toast.show { transform: translateX(-50%) translateY(0); }
     .dock { position: fixed; bottom: 12px; left: 14px; right: 14px; z-index: 25; }
     .dock.hidden { display: none; }
-    .dock-inner { max-width: 820px; margin: 0 auto; background: var(--dark); color: #fff; padding: 12px 16px; border-radius: 22px; box-shadow: 0 16px 34px rgba(0,0,0,0.24); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .dock-inner { max-width: 820px; margin: 0 auto; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 22px; box-shadow: 0 16px 34px rgba(0,0,0,0.24); display: flex; justify-content: space-between; align-items: center; gap: 14px; }
     .brand-footer { margin: 32px auto 14px; padding: 16px 20px; background: var(--surface); border: var(--card-border); border-radius: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; direction: rtl; }
     .brand-right { display: flex; align-items: center; gap: 10px; direction: ltr; }
     .brand-mark { font-size: 28px; font-weight: 900; color: var(--ink); line-height: 1; }
@@ -199,7 +265,31 @@
   <header class="hero">
     <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" decoding="async" />
     <div class="top-bar">
-      <button class="pill-btn" id="topCartBtn" onclick="openCartModal()">السلة (<span id="topCartCount">0</span>)</button>
+      <div class="top-bar-group">
+        <button class="icon-circle-btn" id="topCartBtn" type="button" onclick="openCartModal()" aria-label="السلة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span class="badge-dot" id="topCartCount">0</span>
+        </button>
+        <button class="icon-circle-btn" id="topSearchBtn" type="button" onclick="focusSearch()" aria-label="بحث">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+        <button class="icon-circle-btn fav-btn" id="topFavBtn" type="button" onclick="toggleFavoritesView()" aria-label="المفضلة">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.6l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.77l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.6z"/>
+          </svg>
+          <span class="badge-dot" id="topFavCount">0</span>
+        </button>
+      </div>
+      <button class="icon-circle-btn" id="drawerBtn" type="button" onclick="openDrawer()" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -285,6 +375,73 @@
     </footer>
   </main>
 
+  <!-- قائمة الثلاث شخوط -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this)closeDrawer()">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h3 id="drawerTitle">القائمة</h3>
+          <small id="drawerSub">روابط سريعة</small>
+        </div>
+        <button class="drawer-close" type="button" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="lang-grid">
+        <button class="lang-btn active" id="langEnBtn" type="button" onclick="setUiLang('en')">English</button>
+        <button class="lang-btn" id="langArBtn" type="button" onclick="setUiLang('ar')">العربية</button>
+      </div>
+
+      <a class="drawer-link" id="drawerMapLink" href="https://maps.google.com" target="_blank" rel="noopener">
+        <span id="drawerMapLabel">الطريق إلينا</span>
+        <span>📍</span>
+      </a>
+      <a class="drawer-link" id="drawerCallLink" href="tel:07800492739">
+        <span id="drawerCallLabel">اتصال</span>
+        <span>📞</span>
+      </a>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); openRatingModal();">
+        <span id="drawerRateLabel">تقييم المطعم</span>
+        <span>⭐</span>
+      </button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();">
+        <span id="drawerShareLabel">مشاركة المنيو</span>
+        <span>🔗</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- نافذة التقييم -->
+  <div class="modal-backdrop center" id="ratingModal" onclick="if(event.target===this)closeRatingModal()">
+    <div class="rating-card">
+      <div class="rating-top">
+        <h3 id="ratingTitle">التقييم</h3>
+        <button class="rating-close" type="button" onclick="closeRatingModal()">✕</button>
+      </div>
+
+      <div class="stars-row" id="starsRow">
+        <button class="star-btn" type="button" data-star="1" onclick="setRatingStars(1)">★</button>
+        <button class="star-btn" type="button" data-star="2" onclick="setRatingStars(2)">★</button>
+        <button class="star-btn" type="button" data-star="3" onclick="setRatingStars(3)">★</button>
+        <button class="star-btn" type="button" data-star="4" onclick="setRatingStars(4)">★</button>
+        <button class="star-btn" type="button" data-star="5" onclick="setRatingStars(5)">★</button>
+      </div>
+
+      <div class="rating-field">
+        <label id="ratePhoneLabel" for="ratePhone">الرقم</label>
+        <input id="ratePhone" type="tel" placeholder="07800000000" />
+      </div>
+      <div class="rating-field">
+        <label id="rateNameLabel" for="rateName">الاسم</label>
+        <input id="rateName" type="text" placeholder="اكتب اسمك" />
+      </div>
+      <div class="rating-field">
+        <label id="rateCommentLabel" for="rateComment">التعليق (إجباري)</label>
+        <textarea id="rateComment" rows="4" placeholder="اكتب رأيك بالخدمة والأكل..."></textarea>
+      </div>
+      <button class="rating-submit" id="rateSubmitBtn" type="button" onclick="submitRating()">إرسال</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop center" id="confirmModal" onclick="if(event.target===this)closeConfirmModal(false)">
     <div class="dialog-card">
       <div class="dialog-title" id="confirmTitle">تأكيد</div>
@@ -321,6 +478,12 @@
           </div>
           <input class="full" id="custAddress" type="text" placeholder="العنوان (المنطقة / أقرب نقطة دالة)" />
           <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
+          <div class="full quick-notes">
+            <button type="button" class="quick-note-btn" onclick="appendQuickNote('بدون بصل')">+ بدون بصل</button>
+            <button type="button" class="quick-note-btn" onclick="appendQuickNote('حار')">+ حار</button>
+            <button type="button" class="quick-note-btn" onclick="appendQuickNote('ملاعق ومناديل')">+ ملاعق ومناديل</button>
+            <button type="button" class="quick-note-btn" onclick="appendQuickNote('توصيل سريع')">+ توصيل سريع</button>
+          </div>
         </div>
       </div>
 
@@ -358,6 +521,8 @@
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
     let activeEditOrderCode = (params.get("edit_order") || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
+    const FAV_KEY = "ameer_fav_" + RESTAURANT_SLUG;
+    const RATINGS_KEY = "ameer_ratings_" + RESTAURANT_SLUG;
     const LAST_ORDER_KEY = "ameer_last_order_" + RESTAURANT_SLUG;
     const CUSTOMER_PROFILE_KEY = "ameer_customer_" + RESTAURANT_SLUG;
     const ORDER_SEQ_KEY = "ameer_order_seq_" + RESTAURANT_SLUG;
@@ -460,6 +625,10 @@
     let state = structuredClone(DEFAULT_DATA);
     const cart = {};
     const selectedVariantIdx = {};
+    let favorites = new Set();
+    let favOnlyView = false;
+    let ratingStars = 0;
+    let uiLang = "ar";
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set();
     let virtualCategories = [];
@@ -550,6 +719,112 @@
       return FALLBACK_IMG;
     }
 
+    function loadFavorites() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+        favorites = new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch { favorites = new Set(); }
+      syncFavCount();
+    }
+    function syncFavCount() {
+      if ($("topFavCount")) $("topFavCount").textContent = String(favorites.size);
+    }
+    window.toggleFavorite = (id) => {
+      const key = String(id);
+      if (favorites.has(key)) favorites.delete(key); else favorites.add(key);
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites))); } catch {}
+      syncFavCount();
+      if (favOnlyView) renderItems(state.items.filter(i => favorites.has(String(i.id))));
+      else if (lastRenderedRows.length) renderItems(lastRenderedRows);
+      showToast(favorites.has(key) ? "أُضيف إلى المفضلة" : "أُزيل من المفضلة");
+    };
+    window.toggleFavoritesView = () => {
+      if (!menuActive) return;
+      favOnlyView = !favOnlyView;
+      if (favOnlyView) {
+        activeCatId = null;
+        $("sectionTitle").textContent = "المفضلة";
+        $("backBtn").style.display = "inline-block";
+        $("catsGrid").style.display = "none";
+        $("itemsGrid").style.display = "grid";
+        renderItems(state.items.filter(i => favorites.has(String(i.id))));
+      } else {
+        showCategories();
+      }
+    };
+    window.focusSearch = () => {
+      const inp = $("searchInput");
+      if (!inp || !menuActive) return;
+      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => inp.focus(), 180);
+    };
+
+    /* القائمة المنبثقة واللغة والتقييم */
+    window.openDrawer = () => $("drawerBackdrop")?.classList.add("open");
+    window.closeDrawer = () => $("drawerBackdrop")?.classList.remove("open");
+    window.setUiLang = (lang) => {
+      uiLang = lang === "en" ? "en" : "ar";
+      document.documentElement.lang = uiLang;
+      document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
+      $("langEnBtn")?.classList.toggle("active", uiLang === "en");
+      $("langArBtn")?.classList.toggle("active", uiLang === "ar");
+      const t = uiLang === "en" ? {
+        drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", share: "Share Menu",
+        ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send",
+        searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories"
+      } : {
+        drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", share: "مشاركة المنيو",
+        ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال",
+        searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام"
+      };
+      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle;
+      if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub;
+      if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map;
+      if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call;
+      if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate;
+      if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share;
+      if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle;
+      if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone;
+      if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name;
+      if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment;
+      if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit;
+      if ($("searchInput")) $("searchInput").placeholder = t.searchPh;
+      if ($("backBtn")) $("backBtn").textContent = t.back;
+      if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+    };
+
+    window.openRatingModal = () => {
+      ratingStars = 0;
+      document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active"));
+      $("ratingModal")?.classList.add("open");
+    };
+    window.closeRatingModal = () => $("ratingModal")?.classList.remove("open");
+    window.setRatingStars = (n) => {
+      ratingStars = Number(n) || 0;
+      document.querySelectorAll(".star-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= ratingStars));
+    };
+    window.submitRating = () => {
+      const phone = ($("ratePhone")?.value || "").trim();
+      const name = ($("rateName")?.value || "").trim() || "زبون";
+      const comment = ($("rateComment")?.value || "").trim();
+      if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; }
+      if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
+      try {
+        const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]");
+        prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() });
+        localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50)));
+      } catch {}
+      const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
+      const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars);
+      const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`;
+      closeRatingModal();
+      if ($("rateComment")) $("rateComment").value = "";
+      if (waDigits) {
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank");
+      }
+      showToast("شكراً لتقييمك!");
+    };
+
     function hasLastOrder() {
       try {
         const raw = localStorage.getItem(LAST_ORDER_KEY);
@@ -606,6 +881,31 @@
       t.textContent = msg; t.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
     }
+    window.appendQuickNote = (text) => {
+      const inp = $("orderNote"); if (!inp) return;
+      const cur = inp.value.trim();
+      if (cur.includes(text)) return;
+      inp.value = cur ? `${cur}، ${text}` : text;
+      inp.focus();
+    };
+    window.shareMenu = async () => {
+      const shareUrl = location.href;
+      const shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl });
+          return;
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("تم نسخ رابط المنيو");
+      } catch {
+        showToast("تعذر نسخ الرابط تلقائياً");
+      }
+    };
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
     function levenshtein(a, b) {
       const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]);
@@ -759,7 +1059,7 @@
       $("catsGrid").setAttribute("data-cat-tpl", r.catTemplate || "grid2");
       const enabled = menuActive && r.orderingEnabled !== false;
       $("cartDock").classList.toggle("hidden", !enabled);
-      $("topCartBtn").style.display = enabled ? "inline-block" : "none";
+      if ($("topCartBtn")) $("topCartBtn").style.display = enabled ? "grid" : "none";
       syncRepeatLastBtn();
       $("searchInput").style.display = menuActive ? "block" : "none";
       $("chipStrip").style.display = menuActive ? "flex" : "none";
@@ -776,12 +1076,16 @@
     function renderRestaurant() {
       const r = state.restaurant;
       const waDigits = toIntlWhatsapp(r.whatsapp || r.phone);
+      const telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`;
+      const mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
       document.title = `${r.name} | AMEER RESTAURANTS`;
       $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
       $("coverImg").src = safeUrl(r.heroImage, FALLBACK_IMG);
-      $("callLink").href = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`;
+      $("callLink").href = telHref;
       $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#";
-      $("mapLink").href = safeUrl(r.mapUrl, "https://maps.google.com");
+      $("mapLink").href = mapHref;
+      if ($("drawerMapLink")) $("drawerMapLink").href = mapHref;
+      if ($("drawerCallLink")) $("drawerCallLink").href = telHref;
       const hasFb = setSocial($("fbLink"), r.facebook);
       const hasIg = setSocial($("igLink"), r.instagram);
       const hasTt = setSocial($("ttLink"), r.tiktok);
@@ -799,6 +1103,7 @@
       ].join("");
     }
     window.showCategories = () => {
+      favOnlyView = false;
       activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip();
       const cats = buildEffectiveCategories();
       $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو";
@@ -813,6 +1118,7 @@
     };
     window.showPopular = () => {
       if (!menuActive) return;
+      favOnlyView = false;
       activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block";
       $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
       renderItems(state.items.filter(i => isItemHot(i)));
@@ -820,6 +1126,7 @@
     window.openCategory = (catId, comingSoon) => {
       if (!menuActive) return;
       if (comingSoon) { showToast("هذا القسم قريباً"); return; }
+      favOnlyView = false;
       activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip();
       const cats = buildEffectiveCategories();
       const cat = cats.find(c => c.id === catId);
@@ -831,6 +1138,7 @@
       if (!menuActive) return;
       const norm = normalizeAr(q);
       if (!norm) { showCategories(); return; }
+      favOnlyView = false;
       activeCatId = null; $("sectionTitle").textContent = `نتائج البحث: ${q}`; $("backBtn").style.display = "inline-block";
       $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid";
       const cats = buildEffectiveCategories();
@@ -859,9 +1167,10 @@
         const idx = selectedVariantIdx[item.id] || 0;
         const info = getItemPriceAndLabel(item, idx);
         const hot = isItemHot(item);
+        const isFav = favorites.has(String(item.id));
         const sizesHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, i) => `<button type="button" class="size-pill ${i === idx ? "active" : ""}" onclick="pickVariant(${Number(item.id)}, ${i})">${escapeHtml(v.label)} · ${fmt(v.price)}</button>`).join("")}</div>` : "";
-        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
-      }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
+        return `<div class="dish-card"><div class="dish-thumb"><img src="${escapeHtml(getItemImage(item))}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'">${hot ? `<span class="hot-photo-badge">HOT 🔥</span>` : ""}</div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(item.name)}</span><button type="button" class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite(${Number(item.id)})" aria-label="مفضلة">★</button>${item.tag ? `<span class="tag">${escapeHtml(item.tag)}</span>` : ""}${!item.available ? `<small style="color:#b91c1c">(نفد)</small>` : ""}</div><div class="dish-desc">${escapeHtml(item.desc || "")}</div>${sizesHtml}<div class="dish-foot"><span class="price">${fmt(info.price)}</span>${canOrder ? `<button class="btn" ${!item.available ? "disabled" : ""} onclick="addToCart(${Number(item.id)})">+ أضف</button>` : ""}</div></div></div>`;
+      }).join("") : `<p style="color:var(--muted)">${favOnlyView ? "لا توجد وجبات في المفضلة بعد." : "لا توجد وجبات مطابقة."}</p>`;
     }
     function askConfirm(title, msg) { return new Promise(resolve => { confirmResolver = resolve; $("confirmTitle").textContent = title; $("confirmMsg").textContent = msg; $("confirmOkBtn").onclick = () => closeConfirmModal(true); $("confirmModal").classList.add("open"); }); }
     window.closeConfirmModal = (ok) => { $("confirmModal").classList.remove("open"); if (confirmResolver) { confirmResolver(ok); confirmResolver = null; } };
@@ -1070,6 +1379,7 @@
       return Number.isFinite(ms) ? ms > Date.now() : true;
     }
     async function init() {
+      loadFavorites();
       loadCartFromStorage();
       loadCustomerProfile();
       syncRepeatLastBtn();

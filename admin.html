@@ -84,6 +84,7 @@
     .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .preset-chip { padding: 5px 10px; border-radius: 999px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
     .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .warn-list { background: rgba(180,83,9,0.08); border: 1px solid rgba(180,83,9,0.28); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 12.5px; font-weight: 800; color: var(--warn); display: grid; gap: 4px; max-height: 220px; overflow: auto; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -302,7 +303,7 @@
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
-            <input id="itemPrice" type="number" placeholder="السعر الأساسي (اختياري إذا توجد أحجام)">
+            <input id="itemPrice" type="number" min="0" placeholder="السعر الأساسي (اختياري إذا توجد أحجام)">
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
             <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
             <input id="itemDesc" placeholder="وصف مختصر">
@@ -515,7 +516,7 @@
 
     function toIntlWhatsapp(raw) { const digits = String(raw || "").replace(/\D/g, ""); if (!digits) return ""; if (digits.startsWith("00")) return digits.slice(2); if (digits.startsWith("07")) return "964" + digits.slice(1); return digits; }
     function formatOrderNumber(order, indexFromOldest) { const code = String(order?.order_code || "").trim(); return /^\d{1,4}$/.test(code) ? `طلب رقم ${code}` : `طلب رقم ${indexFromOldest}`; }
-    function getCustomerInfo(order) { const name = String(order?.customer_name || order?.name || "").trim(), phone = String(order?.customer_phone || order?.phone || "").trim(), address = String(order?.customer_address || order?.address || "").trim(), typeRaw = String(order?.order_type || order?.delivery_type || "").trim().toLowerCase(); const typeLabel = typeRaw === "pickup" || typeRaw === "takeaway" ? "استلام من المطعم" : (typeRaw ? "توصيل" : (address ? "توصيل" : "غير محدد")); return { name: name || "زبون غير مسجل", phone, address, typeLabel }; }
+    function getCustomerInfo(order) { const name = String(order?.customer_name || order?.name || "").trim(), phone = String(order?.customer_phone || order?.phone || "").trim(), address = String(order?.customer_address || order?.address || "").trim(), typeRaw = String(order?.order_type || order?.delivery_type || "").trim().toLowerCase(); const typeLabel = typeRaw === "pickup" || typeRaw === "takeaway" ? "استلام من المطعم" : (typeRaw === "dine_in" ? "طاولة" : (typeRaw ? "توصيل" : (address ? "توصيل" : "غير محدد"))); return { name: name || "زبون غير مسجل", phone, address, typeLabel }; }
     function buildWaMessage(order, orderTitle, status, extra = {}) { const cust = getCustomerInfo(order), restName = state.restaurant.name || currentRestaurant?.name || "مطعمنا", footer = (state.restaurant.waFooter || "شكراً لاختياركم مطعمنا 🤍").trim(); const itemsLines = (Array.isArray(order.items) ? order.items : []).map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty || 1}`).join("\n"); return [`🍽️ ${restName}`, `مرحباً ${cust.name}، ${STATUS_WA_HEADER[status] || STATUS_LABELS[status] || status} (${orderTitle})`, `النوع: ${cust.typeLabel}`, cust.phone ? `الهاتف: ${cust.phone}` : "", cust.address ? `العنوان: ${cust.address}` : "", itemsLines, `الإجمالي: ${fmt(order.total)}`, status === "confirmed" && extra.eta ? `سيصلك الطلب خلال: ${extra.eta} دقيقة 🛵` : "", extra.note ? `ملاحظة: ${extra.note}` : "", footer].filter(Boolean).join("\n"); }
     function sendWhatsappForOrder(order, orderTitle, status, extra = {}) { const cust = getCustomerInfo(order), intlPhone = toIntlWhatsapp(cust.phone); if (!intlPhone) { showToast("تم التحديث (رقم هاتف الزبون غير متوفر)"); return; } window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(buildWaMessage(order, orderTitle, status, extra))}`, "_blank"); }
 
@@ -565,7 +566,7 @@
     function parseSizesText(raw) {
       return String(raw || "").split(/[،,\n]+/).map(part => {
         const cleaned = part.trim(); if (!cleaned) return null;
-        const m = cleaned.match(/^(.+?)[\s:\-]+(\d[\d,]*)$/);
+        const m = cleaned.match(/^(.+?)[\s:\-()]+(\d[\d,]*)\)?$/);
         if (m) return { label: m[1].trim(), price: Number(m[2].replace(/,/g, "")) };
         return { label: cleaned, price: 0 };
       }).filter(Boolean);
@@ -573,6 +574,52 @@
     function normalizeVariants(v) {
       if (!Array.isArray(v)) return [];
       return v.map(x => ({ label: String(x?.label || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label);
+    }
+
+    function findZeroPriceWarnings() {
+      const warnings = [];
+      for (const it of state.items) {
+        const vars = normalizeVariants(it.variants);
+        const zeroVars = vars.filter(v => Number(v.price || 0) <= 0);
+        if (vars.length) {
+          if (zeroVars.length === vars.length && Number(it.price || 0) <= 0) {
+            warnings.push(`الوجبة "${it.name}" بدون سعر في كل الأحجام.`);
+          } else if (zeroVars.length) {
+            warnings.push(`الوجبة "${it.name}" فيها أحجام بسعر 0: ${zeroVars.map(v => v.label).join("، ")}`);
+          }
+        } else if (Number(it.price || 0) <= 0) {
+          warnings.push(`الوجبة "${it.name}" سعرها 0.`);
+        }
+      }
+      return warnings;
+    }
+
+    function confirmZeroPricePublish(warnings) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (val) => { if (settled) return; settled = true; closeEditModal(); resolve(val); };
+        $("editTitle").textContent = `تنبيه: توجد ${warnings.length} ملاحظة سعر صفري`;
+        $("editFields").innerHTML = `<div class="warn-list">${warnings.slice(0, 25).map(w => `<div>• ${escapeHtml(w)}</div>`).join("")}${warnings.length > 25 ? `<div>... و${warnings.length - 25} أخرى</div>` : ""}</div><div class="hint">يُفضل تعديل الأسعار قبل النشر حتى لا يظهر صنف بدون سعر للزبون.</div>`;
+        const saveBtn = $("editSaveBtn");
+        saveBtn.textContent = "نشر رغم التنبيه";
+        saveBtn.onclick = () => finish(true);
+        const modal = $("editModal");
+        const prevBackdropClick = modal.onclick;
+        modal.onclick = (e) => { if (e.target === modal) finish(false); };
+        const cancelBtn = modal.querySelector(".btn.ghost");
+        const prevCancelClick = cancelBtn.onclick;
+        cancelBtn.onclick = () => finish(false);
+        const origClose = window.closeEditModal;
+        window.closeEditModal = () => {
+          saveBtn.textContent = "حفظ";
+          modal.onclick = prevBackdropClick;
+          cancelBtn.onclick = prevCancelClick;
+          window.closeEditModal = origClose;
+          modal.classList.remove("open");
+          if (!settled) { settled = true; resolve(false); }
+        };
+        modal.classList.add("open");
+      });
     }
 
     function renderDraftSizes() {
@@ -636,21 +683,33 @@
     window.toggleReviewApproval = async (id, is_approved) => { const { error } = await supabase.from("restaurant_reviews").update({ is_approved }).eq("id", id); if (error) { showToast("تعذر التحديث: " + error.message); return; } showToast(is_approved ? "تم إظهار التقييم للزوار" : "تم إخفاء التقييم"); await loadIssuesAndReviews(); };
     window.deleteReview = async (id) => { const { error } = await supabase.from("restaurant_reviews").delete().eq("id", id); if (error) { showToast("تعذر الحذف: " + error.message); return; } showToast("تم حذف التقييم"); await loadIssuesAndReviews(); };
 
-    window.renderOrders = () => { const filter = $("orderFilter")?.value || "all", totalCount = orders.length, indexed = orders.map((o, i) => ({ order: o, seq: totalCount - i })), list = filter === "all" ? indexed : indexed.filter(x => x.order.status === filter); if (!list.length) { $("ordersList").innerHTML = `<div class="hint">لا توجد طلبات مطابقة للفلتر.</div>`; return; } $("ordersList").innerHTML = list.map(({ order: o, seq }) => { const cust = getCustomerInfo(o), items = Array.isArray(o.items) ? o.items : [], itemsHtml = items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span><span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span></div>`).join(""), created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "", st = o.status || "pending", orderTitle = formatOrderNumber(o, seq), statusOptions = Object.entries(STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${st === k ? "selected" : ""}>${lbl}</option>`).join(""), phoneLink = cust.phone ? `<a href="tel:${escapeHtml(cust.phone)}" style="color:var(--accent);text-decoration:none">${escapeHtml(cust.phone)}</a>` : "غير متوفر"; return `<div class="order-card ${st}"><div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div><div class="customer-meta"><div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div><div>الهاتف: ${phoneLink}</div><div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div><div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div></div>${o.notes ? `<div class="hint" style="margin:0 0 8px">ملاحظات الطلب: ${escapeHtml(o.notes)}</div>` : ""}<div class="order-items">${itemsHtml || "بدون أصناف"}</div><div class="actions"><select class="status-select" aria-label="حالة الطلب" onchange="changeOrderStatus('${o.id}', this.value)">${statusOptions}</select><button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button><button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled', true)">إلغاء</button>` : ""}<button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`; }).join(""); };
+    window.renderOrders = () => { const filter = $("orderFilter")?.value || "all", totalCount = orders.length, indexed = orders.map((o, i) => ({ order: o, seq: totalCount - i })), list = filter === "all" ? indexed : indexed.filter(x => x.order.status === filter); if (!list.length) { $("ordersList").innerHTML = `<div class="hint">لا توجد طلبات مطابقة للفلتر.</div>`; return; } $("ordersList").innerHTML = list.map(({ order: o, seq }) => { const cust = getCustomerInfo(o), items = Array.isArray(o.items) ? o.items : [], itemsHtml = items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span><span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span></div>`).join(""), created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "", st = o.status || "pending", orderTitle = formatOrderNumber(o, seq), statusOptions = Object.entries(STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${st === k ? "selected" : ""}>${lbl}</option>`).join(""), phoneLink = cust.phone ? `<a href="tel:${escapeHtml(cust.phone)}" style="color:var(--accent);text-decoration:none">${escapeHtml(cust.phone)}</a>` : "غير متوفر"; return `<div class="order-card ${st}"><div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div><div class="customer-meta"><div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div><div>الهاتف: ${phoneLink}</div><div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div><div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div></div>${o.notes ? `<div class="hint" style="margin:0 0 8px;white-space:pre-line">ملاحظات الطلب: ${escapeHtml(o.notes)}</div>` : ""}<div class="order-items">${itemsHtml || "بدون أصناف"}</div><div class="actions"><select class="status-select" aria-label="حالة الطلب" onchange="changeOrderStatus('${o.id}', this.value)">${statusOptions}</select><button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button><button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled', true)">إلغاء</button>` : ""}<button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button></div></div>`; }).join(""); };
     window.changeOrderStatus = async (orderId, nextStatus) => { const idx = orders.findIndex(x => String(x.id) === String(orderId)), o = orders[idx]; if (!o) return; if (nextStatus === "confirmed") { confirmOrderModal(orderId); return; } const orderTitle = formatOrderNumber(o, orders.length - idx); const { error } = await supabase.from("restaurant_orders").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", o.id); if (error) { showToast("خطأ تحديث الحالة: " + error.message); await loadOrders(); return; } showToast(`تم تحديث ${orderTitle} إلى: ${STATUS_LABELS[nextStatus] || nextStatus}`); if (["preparing", "ready", "unavailable", "cancelled"].includes(nextStatus)) sendWhatsappForOrder(o, orderTitle, nextStatus); await loadOrders(); };
     window.confirmOrderModal = (orderId) => { const idx = orders.findIndex(x => String(x.id) === String(orderId)), o = orders[idx]; if (!o) return; const orderTitle = formatOrderNumber(o, orders.length - idx); openEditModal(`تأكيد ${orderTitle}`, [{ id: "eta", label: "الوقت المتوقع للتوصيل (بالدقائق)", type: "number", value: o.eta_minutes || 30 }, { id: "extra", label: "ملاحظة إضافية للزبون (اختياري)", value: "" }], async (vals) => { const eta = Math.max(5, Number(vals.eta || 30)); const { error } = await supabase.from("restaurant_orders").update({ status: "confirmed", eta_minutes: eta, confirmed_at: new Date().toISOString() }).eq("id", o.id); if (error) { showToast("خطأ التحديث: " + error.message); return; } sendWhatsappForOrder(o, orderTitle, "confirmed", { eta, note: (vals.extra || "").trim() }); await loadOrders(); }); };
     window.editOrderModal = (orderId) => {
       const idx = orders.findIndex(x => String(x.id) === String(orderId)), o = orders[idx]; if (!o) return; const orderTitle = formatOrderNumber(o, orders.length - idx);
-      let draftItems = (Array.isArray(o.items) ? o.items : []).map(it => ({ id: it.id ?? Date.now() + Math.random(), name: String(it.name || ""), variant: String(it.variant || ""), qty: Math.max(1, Number(it.qty || 1)), price: Number(it.price || 0) }));
+      const oldTotal = Math.max(0, Number(o.total || 0));
+      let draftItems = (Array.isArray(o.items) ? o.items : []).map(it => ({ id: it.id ?? Date.now() + Math.random(), name: String(it.name || ""), variant: String(it.variant || ""), qty: Math.max(1, Number(it.qty || 1)), price: Math.max(0, Number(it.price || 0)) }));
       const availCats = state.categories.filter(c => !c.comingSoon), catsForPicker = availCats.length ? availCats : state.categories; let selectedCatId = catsForPicker[0]?.id || "";
-      $("editTitle").textContent = `تعديل ${orderTitle}`; $("editFields").innerHTML = `<div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">الأصناف الحالية في الطلب</div><div id="orderEditorItems"></div></div><div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">إضافة وجبة من أقسام المنيو</div><div class="form-grid" style="margin-top:0"><select id="pickerCat"></select><select id="pickerItem"></select><select id="pickerVariant" style="display:none"></select><button type="button" class="btn accent" id="pickerAddBtn">+ إضافة للطلب</button></div></div><label style="font-size:12px;font-weight:700">ملاحظات<input id="ef_notes" type="text" value="${escapeHtml(o.notes || "")}" style="margin-top:4px"></label>`;
+      $("editTitle").textContent = `تعديل ${orderTitle} (السابق: ${fmt(oldTotal)})`;
+      $("editFields").innerHTML = `<div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">الأصناف الحالية في الطلب</div><div id="orderEditorItems"></div></div><div class="editor-box"><div style="font-size:12.5px;font-weight:900;margin-bottom:6px">إضافة وجبة من أقسام المنيو (حسب أحدث سعر)</div><div class="form-grid" style="margin-top:0"><select id="pickerCat"></select><select id="pickerItem"></select><select id="pickerVariant" style="display:none"></select><button type="button" class="btn accent" id="pickerAddBtn">+ إضافة للطلب</button></div></div><label style="font-size:12px;font-weight:700">ملاحظات<input id="ef_notes" type="text" value="${escapeHtml(o.notes || "")}" style="margin-top:4px"></label>`;
       const renderEditorItems = () => { const box = $("orderEditorItems"); if (!draftItems.length) { box.innerHTML = `<div class="hint">لا توجد أصناف في الطلب.</div>`; return; } box.innerHTML = draftItems.map((it, i) => `<div class="editor-row"><div><strong>${escapeHtml(it.name)}</strong> ${it.variant ? `<span class="hint">(${escapeHtml(it.variant)})</span>` : ""}<div class="hint">${fmt(it.price * it.qty)}</div></div><div class="actions"><button type="button" class="btn ghost" data-act="dec" data-i="${i}">-</button><strong>${it.qty}</strong><button type="button" class="btn ghost" data-act="inc" data-i="${i}">+</button><button type="button" class="btn danger" data-act="del" data-i="${i}">حذف</button></div></div>`).join(""); box.querySelectorAll("button[data-act]").forEach(btn => { btn.onclick = () => { const i = Number(btn.dataset.i), act = btn.dataset.act; if (act === "dec") { draftItems[i].qty -= 1; if (draftItems[i].qty <= 0) draftItems.splice(i, 1); } else if (act === "inc") draftItems[i].qty += 1; else if (act === "del") draftItems.splice(i, 1); renderEditorItems(); }; }); };
       const pickerCat = $("pickerCat"), pickerItem = $("pickerItem"), pickerVariant = $("pickerVariant"); pickerCat.innerHTML = catsForPicker.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join(""); pickerCat.value = selectedCatId;
       const fillPickerItems = () => { selectedCatId = pickerCat.value; const catItems = state.items.filter(it => it.categoryId === selectedCatId); pickerItem.innerHTML = catItems.length ? catItems.map((it, idx) => `<option value="${idx}">${escapeHtml(it.name)}</option>`).join("") : `<option value="">لا توجد وجبات</option>`; fillPickerVariants(catItems); };
       const fillPickerVariants = (catItems) => { const it = catItems[Number(pickerItem.value || 0)], vars = normalizeVariants(it?.variants); if (vars.length) { pickerVariant.style.display = "block"; pickerVariant.innerHTML = vars.map((v, idx) => `<option value="${idx}">${escapeHtml(v.label)} — ${fmt(v.price)}</option>`).join(""); } else { pickerVariant.style.display = "none"; pickerVariant.innerHTML = ""; } };
       pickerCat.onchange = fillPickerItems; pickerItem.onchange = () => fillPickerVariants(state.items.filter(it => it.categoryId === selectedCatId)); fillPickerItems(); renderEditorItems();
-      $("pickerAddBtn").onclick = () => { const catItems = state.items.filter(it => it.categoryId === selectedCatId), it = catItems[Number(pickerItem.value || 0)]; if (!it) return; const vars = normalizeVariants(it.variants), v = vars.length ? vars[Number(pickerVariant.value || 0)] : null; const variantLabel = v ? v.label : "", price = v ? Number(v.price) : Number(it.price || 0); const existing = draftItems.find(x => x.name === it.name && x.variant === variantLabel); if (existing) existing.qty += 1; else draftItems.push({ id: it.id, name: it.name, variant: variantLabel, qty: 1, price }); renderEditorItems(); };
-      $("editSaveBtn").onclick = async () => { if (!draftItems.length) { showToast("يجب أن يحتوي الطلب على صنف واحد على الأقل"); return; } const newTotal = draftItems.reduce((sum, it) => sum + Number(it.price || 0) * Number(it.qty || 1), 0), notesVal = ($("ef_notes")?.value || "").trim(); const { error } = await supabase.from("restaurant_orders").update({ items: draftItems, total: newTotal, notes: notesVal, updated_at: new Date().toISOString() }).eq("id", o.id); if (error) { showToast("خطأ الحفظ: " + error.message); return; } closeEditModal(); showToast("تم تعديل الطلب"); await loadOrders(); };
+      $("pickerAddBtn").onclick = () => { const catItems = state.items.filter(it => it.categoryId === selectedCatId), it = catItems[Number(pickerItem.value || 0)]; if (!it) return; const latestMenuItem = state.items.find(m => String(m.id) === String(it.id)) || it; const vars = normalizeVariants(latestMenuItem.variants), v = vars.length ? vars[Number(pickerVariant.value || 0)] : null; const variantLabel = v ? v.label : "", price = v && Number(v.price) > 0 ? Number(v.price) : Number(latestMenuItem.price || 0); const existing = draftItems.find(x => x.name === latestMenuItem.name && x.variant === variantLabel); if (existing) { existing.qty += 1; if (price > 0) existing.price = price; } else draftItems.push({ id: latestMenuItem.id, name: latestMenuItem.name, variant: variantLabel, qty: 1, price }); renderEditorItems(); };
+      $("editSaveBtn").onclick = async () => {
+        if (!draftItems.length) { showToast("يجب أن يحتوي الطلب على صنف واحد على الأقل"); return; }
+        const newTotal = draftItems.reduce((sum, it) => sum + Math.max(0, Number(it.price || 0)) * Math.max(1, Number(it.qty || 1)), 0);
+        const rawNotes = ($("ef_notes")?.value || "").trim();
+        const auditStamp = new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+        const auditLine = `[تعديل ${auditStamp}: ${fmt(oldTotal)} ← ${fmt(newTotal)}]`;
+        const notesVal = rawNotes.includes(auditLine) ? rawNotes : (rawNotes ? `${rawNotes}\n${auditLine}` : auditLine);
+        const { error } = await supabase.from("restaurant_orders").update({ items: draftItems, total: newTotal, notes: notesVal, updated_at: new Date().toISOString() }).eq("id", o.id);
+        if (error) { showToast("خطأ الحفظ: " + error.message); return; }
+        closeEditModal(); showToast("تم تعديل الطلب وتوثيق المجموع"); await loadOrders();
+      };
       $("editModal").classList.add("open");
     };
     window.setOrderStatus = async (orderId, status, notifyWa = false) => { const idx = orders.findIndex(x => String(x.id) === String(orderId)), o = orders[idx]; const { error } = await supabase.from("restaurant_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId); if (!error) { if (o && notifyWa) sendWhatsappForOrder(o, formatOrderNumber(o, orders.length - idx), status); await loadOrders(); } };
@@ -673,7 +732,26 @@
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
-    window.publishToCloud = async () => { if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; } if ($("publishBtn")) $("publishBtn").disabled = true; setStatus("جاري النشر..."); try { const rest = await resolveRestaurantAndSubscription(); if (!rest || !isSubActive) return; updateSeasonalSettings(); const { error } = await supabase.from("restaurant_menus").upsert({ restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() }, { onConflict: "restaurant_id" }); setStatus(error ? "خطأ النشر: " + error.message : "تم الحفظ والنشر للزبائن بنجاح"); if (!error) showToast("تم النشر بنجاح"); } finally { applyLockUi(); } };
+    window.publishToCloud = async () => {
+      if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; }
+      if ($("publishBtn")) $("publishBtn").disabled = true;
+      setStatus("جاري فحص البيانات والنشر...");
+      try {
+        const rest = await resolveRestaurantAndSubscription(); if (!rest || !isSubActive) return;
+        updateSeasonalSettings();
+        const zeroPriceWarnings = findZeroPriceWarnings();
+        if (zeroPriceWarnings.length) {
+          const proceed = await confirmZeroPricePublish(zeroPriceWarnings);
+          if (!proceed) { setStatus("تم إيقاف النشر لمراجعة الأسعار الصفرية"); return; }
+        }
+        const { error } = await supabase.from("restaurant_menus").upsert({ restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() }, { onConflict: "restaurant_id" });
+        if (error) { setStatus("خطأ النشر: " + error.message); return; }
+        const warnSuffix = zeroPriceWarnings.length ? ` (تنبيه: ${zeroPriceWarnings.length} ملاحظة سعر صفري)` : "";
+        setStatus("تم الحفظ والنشر للزبائن بنجاح" + warnSuffix);
+        showToast("تم النشر بنجاح" + warnSuffix);
+      } finally { applyLockUi(); }
+    };
+
     window.switchTab = (tabId) => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId)); document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId)); };
 
     function fillConfigForm() {
@@ -749,19 +827,20 @@
     window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; state.categories.push({ id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), comingSoon: $("catSoon").value === "true", hotBadge: false }); $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
     window.toggleCatHot = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; c.hotBadge = !c.hotBadge; renderAdmin(); };
-    window.deleteCategory = (id) => { state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
+    window.deleteCategory = (id) => { const cat = state.categories.find(c => c.id === id); if (!cat) return; if (!confirm(`حذف قسم "${cat.name}" وكل وجباته؟`)) return; state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); renderAdmin(); };
     window.adjustPrices = (pct) => { state.items = state.items.map(i => ({ ...i, price: Math.max(0, Math.round(i.price * (1 + pct / 100))), variants: normalizeVariants(i.variants).map(v => ({ ...v, price: Math.max(0, Math.round(v.price * (1 + pct / 100))) })) })); renderAdmin(); };
 
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
       const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
       const rawPrice = Math.max(0, Number($("itemPrice").value || 0));
-      const minVariantPrice = variants.length ? Math.min(...variants.map(v => v.price).filter(p => p > 0)) : 0;
-      const finalPrice = rawPrice > 0 ? rawPrice : (Number.isFinite(minVariantPrice) ? minVariantPrice : 0);
+      const positiveVars = variants.map(v => v.price).filter(p => p > 0);
+      const minVariantPrice = positiveVars.length ? Math.min(...positiveVars) : 0;
+      const finalPrice = rawPrice > 0 ? rawPrice : minVariantPrice;
       state.items.push({ id: Date.now(), categoryId: $("itemCat").value, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
       $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
       draftSizes = []; renderDraftSizes(); renderAdmin();
-      showToast("تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن");
+      showToast(finalPrice > 0 ? "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن" : "أُضيفت الوجبة بدون سعر — يُفضل تحديد سعر قبل النشر");
     };
 
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
@@ -780,8 +859,9 @@
         it.name = vals.name.trim() || it.name;
         it.variants = parseSizesText(vals.sizes);
         const rawP = Math.max(0, Number(vals.price || 0));
-        const minV = it.variants.length ? Math.min(...it.variants.map(v => v.price).filter(p => p > 0)) : 0;
-        it.price = rawP > 0 ? rawP : (Number.isFinite(minV) ? minV : 0);
+        const positiveVars = it.variants.map(v => v.price).filter(p => p > 0);
+        const minV = positiveVars.length ? Math.min(...positiveVars) : 0;
+        it.price = rawP > 0 ? rawP : minV;
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
         renderAdmin();

@@ -112,6 +112,10 @@ jobs:
           assert '.restaurant-card { overflow: hidden; padding: 0; display: block;' in superadmin
           assert '.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;' in superadmin
           assert "اضغط على بطاقة أي مطعم لعرض التفاصيل" in superadmin
+          assert "const filterbystatus = statusfilter !== \"all\"" in superadmin
+          assert "query.range(filterbystatus ? 0 : from, filterbystatus ? 999 : to)" in superadmin
+          assert "totalcount = rows.length" in superadmin
+          assert "rows = rows.slice(from, to + 1)" in superadmin
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin

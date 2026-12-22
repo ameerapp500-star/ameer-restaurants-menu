@@ -404,25 +404,21 @@
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
-            <input id="itemPrice" type="number" min="0" placeholder="السعر الأساسي (اختياري إذا توجد أحجام)">
+            <input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (إجباري — د.ع)">
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
             <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
             <input id="itemDesc" placeholder="وصف مختصر">
           </div>
 
-          <div class="size-builder">
-            <div class="size-builder-head">
-              <div class="size-builder-title">
-                <strong>الأحجام والأسعار</strong>
-                <small>اختَر الأحجام التي تريدها لهذه الوجبة، ثم اكتب سعر كل حجم. الاختيار لا ينتقل تلقائياً للوجبة التالية.</small>
-              </div>
-              <div class="actions">
+          <details class="size-builder" id="draftSizeDetails">
+            <summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>إذا لم تضف أحجاماً، سيظهر للزبون السعر الأساسي فقط.</small></div><span class="meal-admin-chevron">⌄</span></summary>
+            <div class="size-builder-content">
+            <div class="actions" style="margin:8px 0">
                 <button type="button" class="btn ghost" onclick="addDraftSizeRow('', '')">+ حجم مخصص</button>
                 <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">مسح الاختيارات</button>
               </div>
-            </div>
             <div>
-              <div class="size-section-label">اضغط لاختيار حجم أو أكثر</div>
+              <div class="size-section-label">اختَر حجماً أو أكثر، ثم حدّد سعر كل حجم</div>
               <div class="preset-chips" id="sizePresetChips">
                 <button type="button" class="preset-chip" data-preset="small" onclick="toggleSizeChip('small', 'صغير')">صغير</button>
                 <button type="button" class="preset-chip" data-preset="medium" onclick="toggleSizeChip('medium', 'وسط')">وسط</button>
@@ -440,6 +436,7 @@
             <div id="draftSizesList"></div>
             <input id="itemSizes" type="hidden" />
           </div>
+          </details>
 
           <div class="actions" style="margin-top:12px"><button class="btn accent" data-lock="1" onclick="addItem()">إضافة وجبة</button></div>
           <div id="adminItems" style="margin-top:10px"></div>

@@ -71,8 +71,17 @@ jobs:
           applications = Path("supabase/migrations/20261222000900_owner_applications_and_plan_access.sql").read_text().lower()
           assert "create table if not exists public.restaurant_applications" in applications
           assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
+          assert "restaurant_applications_one_pending_per_user" in applications
           billing = Path("supabase/migrations/20261222001000_tighten_policies_and_billing_kpis.sql").read_text().lower()
           assert "payment_status='paid'" in billing
           assert "restaurant_stats_superadmin_update" in billing
-          print("Isolated database, onboarding and billing invariants: PASS")
+          event_guard = Path("supabase/migrations/20261222000210_revoke_client_execute_rls_event_trigger.sql").read_text().lower()
+          assert "create event trigger ensure_rls" in event_guard
+          assert "revoke all on function public.rls_auto_enable()" in event_guard
+          review_guard = Path("supabase/migrations/20261222001500_protect_application_review_fields.sql").read_text().lower()
+          assert "review_note is null" in review_guard
+          deploy = Path(".github/workflows/deploy-pages.yml").read_text()
+          assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
+          assert "path: site" in deploy
+          print("Isolated database, onboarding, billing and deployment invariants: PASS")
           PY

@@ -544,26 +544,39 @@
     async function fetchRestaurantRecord() {
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
-      const { data: publicRows, error: publicError } = await supabase.rpc("get_public_restaurant", { p_slug: slug });
-      const publicRow = Array.isArray(publicRows) ? publicRows[0] : publicRows;
-      if (publicError || !publicRow) return null;
-
-      let ownerId = null, accessRole = null;
       const { data: sessionData } = await supabase.auth.getSession();
       const user = sessionData?.session?.user;
+      let data = null, accessRole = null;
+
       if (user) {
-        const { data: privateRow, error: privateError } = await supabase.from("restaurants").select("owner_id").eq("id", publicRow.id).maybeSingle();
-        if (!privateError && privateRow) ownerId = privateRow.owner_id;
-        const { data: access, error: accessError } = await supabase.rpc("get_restaurant_access", { p_restaurant_id: publicRow.id });
+        // Dashboard access is independent from public storefront publication.
+        const { data: privateRow, error: privateError } = await supabase
+          .from("restaurants")
+          .select("id, slug, name, owner_id")
+          .eq("slug", slug)
+          .maybeSingle();
+        if (privateError || !privateRow) return null;
+
+        const { data: access, error: accessError } = await supabase.rpc(
+          "get_restaurant_access", { p_restaurant_id: privateRow.id }
+        );
         if (!accessError) accessRole = access;
         if (!accessRole) {
           const { data: isAdmin, error: adminError } = await supabase.rpc("is_super_admin");
           if (adminError || isAdmin !== true) return null;
           accessRole = "super_admin";
         }
+        data = privateRow;
+      } else {
+        const { data: publicRows, error: publicError } = await supabase.rpc(
+          "get_public_restaurant", { p_slug: slug }
+        );
+        const publicRow = Array.isArray(publicRows) ? publicRows[0] : publicRows;
+        if (publicError || !publicRow) return null;
+        data = publicRow;
       }
+
       currentAccessRole = accessRole;
-      const data = { ...publicRow, owner_id: ownerId };
       currentRestaurant = data;
       currentRestaurantId = data.id;
       if ($("rSlug")) $("rSlug").value = data.slug;
@@ -995,7 +1008,11 @@
           if (!proceed) { setStatus("تم إيقاف النشر لمراجعة الأسعار الصفرية"); return; }
         }
         const { error } = await supabase.from("restaurant_menus").upsert({ restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() }, { onConflict: "restaurant_id" });
-        if (error) { setStatus("خطأ النشر: " + error.message); return; }
+        if (error) { setStatus("خطأ حفظ المنيو: " + error.message); return; }
+        const { error: publishError } = await supabase.from("restaurants")
+          .update({ is_published: true })
+          .eq("id", rest.id);
+        if (publishError) { setStatus("تم حفظ المنيو لكن تعذر تفعيل النشر: " + publishError.message); return; }
         const warnSuffix = zeroPriceWarnings.length ? ` (تنبيه: ${zeroPriceWarnings.length} ملاحظة سعر صفري)` : "";
         setStatus("تم الحفظ والنشر للزبائن بنجاح" + warnSuffix);
         showToast("تم النشر بنجاح" + warnSuffix);

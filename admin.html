@@ -918,7 +918,7 @@
       try {
         const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
         applyRoleUi();
-        const roleLoads = [loadRestaurantReports()];
+        const roleLoads = []; if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
         if (["owner","super_admin","manager"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());

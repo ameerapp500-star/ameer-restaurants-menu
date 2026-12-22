@@ -499,6 +499,54 @@
       renderCards();
     };
 
+    function escapeApplicationText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    window.loadApplications = async () => {
+      const box = $("applicationsGrid"), status = $("applicationsStatus");
+      if (!box) return;
+      status.textContent = "جاري تحميل طلبات الانضمام...";
+      const { data, error } = await supabase.from("restaurant_applications")
+        .select("id,user_id,business_name,requested_slug,phone,city,business_type,details,created_at")
+        .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+      if (error) { status.textContent = "تعذر تحميل الطلبات: " + error.message; box.innerHTML = ""; return; }
+      status.textContent = "طلبات بانتظار المراجعة: " + (data || []).length;
+      box.innerHTML = (data || []).map(app => `
+        <div class="card">
+          <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">قيد المراجعة</span></div>
+          <div class="meta">
+            <div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
+            <div>الهاتف: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>
+            <div>النشاط: <strong>${escapeApplicationText(app.business_type)}</strong></div>
+            <div>التفاصيل: ${escapeApplicationText(app.details || "لا توجد تفاصيل إضافية")}</div>
+            <div>تاريخ التقديم: ${new Date(app.created_at).toLocaleString("ar-IQ")}</div>
+          </div>
+          <div class="actions">
+            <button class="btn ok" onclick="approveApplication('${app.id}')">موافقة وإنشاء المطعم</button>
+            <button class="btn danger" onclick="rejectApplication('${app.id}')">رفض الطلب</button>
+          </div>
+        </div>`).join("") || '<div class="slug">لا توجد طلبات جديدة بانتظار المراجعة.</div>';
+    };
+
+    window.approveApplication = async (applicationId) => {
+      if (!confirm("تأكيد الموافقة؟ سيتم إنشاء المطعم والمنيو والاشتراك التجريبي لمدة 7 أيام لحساب صاحب الطلب.")) return;
+      const { data, error } = await supabase.rpc("approve_restaurant_application", { p_application_id: applicationId });
+      if (error) { toast("تعذرت الموافقة: " + error.message); return; }
+      const created = Array.isArray(data) ? data[0] : data;
+      toast("تمت الموافقة وإنشاء المطعم: " + (created?.slug || ""));
+      await loadAll();
+    };
+
+    window.rejectApplication = async (applicationId) => {
+      const note = prompt("سبب الرفض أو ملاحظة لصاحب الطلب (اختياري):") || "";
+      const { data, error } = await supabase.rpc("reject_restaurant_application", { p_application_id: applicationId, p_review_note: note });
+      if (error) { toast("تعذر رفض الطلب: " + error.message); return; }
+      if (data !== true) { toast("الطلب لم يعد قيد المراجعة."); return; }
+      toast("تم رفض الطلب وتسجيل الملاحظة.");
+      await loadAll();
+    };
+
     window.createRestaurant = async () => {
       const name = $("newName").value.trim();
       const slug = normalizeSlug($("newSlug").value);

@@ -33,8 +33,25 @@
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 0; box-shadow: 0 5px 16px rgba(18,16,14,0.035); }
+    .restaurant-card { overflow: hidden; }
+    .restaurant-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; min-height: 66px; }
+    .restaurant-summary::-webkit-details-marker { display: none; }
+    .restaurant-summary::marker { content: ""; }
+    .restaurant-summary::after { content: "＋"; flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); color: var(--accent); font-weight: 900; }
+    .restaurant-card[open] > .restaurant-summary::after { content: "−"; }
+    .restaurant-summary-main { min-width: 0; display: grid; gap: 2px; }
+    .restaurant-summary-main h3 { font-size: 14px; line-height: 1.4; }
+    .restaurant-summary-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .restaurant-plan-mini { font-size: 10.5px; font-weight: 800; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 2px 7px; }
+    .restaurant-details { display: grid; gap: 10px; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+    .restaurant-details > :first-child { margin-top: 10px; }
+    @media (max-width: 520px) {
+      .restaurant-summary { padding: 10px; gap: 7px; }
+      .restaurant-summary-main h3 { font-size: 13px; }
+      .restaurant-details { padding: 0 10px 10px; }
+    }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .slug { font-size: 12px; color: var(--muted); font-weight: 700; }
     .badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
@@ -136,6 +153,7 @@
           </select>
         </div>
         <div class="status" id="status"></div>
+        <div class="slug">اضغط على بطاقة أي مطعم لعرض التفاصيل والإجراءات، وتبقى بقية المطاعم مختصرة.</div>
       </div>
 
       <div class="panel">
@@ -738,11 +756,19 @@
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
         const toggleBtn = !r.isActive ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
         return `
-          <div class="card">
-            <div class="card-top">
-              <div><h3>#${r.num} — ${escapeApplicationText(r.name)}</h3><div class="slug">slug: ${escapeApplicationText(r.slug)} | هاتف: ${escapeApplicationText(r.phone)}</div></div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
-            </div>
+          <details class="card restaurant-card">
+            <summary class="restaurant-summary">
+              <div class="restaurant-summary-main">
+                <h3>#${r.num} — ${escapeApplicationText(r.name)}</h3>
+                <div class="restaurant-summary-meta">
+                  <span class="slug">${escapeApplicationText(r.slug)}</span>
+                  <span class="restaurant-plan-mini">${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</span>
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                </div>
+              </div>
+            </summary>
+            <div class="restaurant-details">
+            <div class="slug">هاتف المطعم: ${escapeApplicationText(r.phone)}</div>
             <div class="links-box">
               <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${escapeApplicationText(cUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${escapeApplicationText(cUrl)}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
               <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${escapeApplicationText(aUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${escapeApplicationText(aUrl)}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" type="button" data-handover="1" data-slug="${escapeApplicationText(r.slug)}" data-name="${escapeApplicationText(r.name)}">إرسال واتساب</button></div></div>
@@ -768,7 +794,8 @@
               ${toggleBtn}
               <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
             </div>
-          </div>
+            </div>
+          </details>
         `;
       }).join("") || `<p style="color:var(--muted)">لا توجد مطاعم مطابقة.</p>`;
       $("cardsGrid").querySelectorAll("[data-handover]").forEach(button => {

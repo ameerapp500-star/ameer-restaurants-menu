@@ -921,7 +921,7 @@
         const roleLoads = []; if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
-        if (["owner","super_admin","manager"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
+        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
         await Promise.all(roleLoads); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) subscribeOrdersRealtime(rest.id);
         const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
         if (error) setStatus("خطأ التحميل: " + error.message);

@@ -497,7 +497,7 @@
 
     const SEASONAL_MUSIC_CATALOG = {
       christmas: [
-        { id:"jingle-calm", title:"Jingle Bells Calm – كرسمس هادئ", artist:"Kevin MacLeod", audioUrl:"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells%20Calm.mp3", url:"https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3", license:"CC BY 3.0" },
+        { id:"jingle-calm", title:"Jingle Bells Calm – كرسمس هادئ", artist:"Kevin MacLeod", audioUrl:"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells%20Calm.mp3", url:"https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3", license:"CC BY 3.0", licenseUrl:"https://creativecommons.org/licenses/by/3.0/" },
         { id:"silent-night", title:"Silent Night – بيانو هادئ", artist:"Kevin MacLeod", audioUrl:"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3", url:"https://commons.wikimedia.org/wiki/File:Silent_Night_(ISRC_USUAN1100075).mp3", license:"CC BY 3.0" }
       ],
       winter: [
@@ -509,12 +509,12 @@
         { id:"silent-night", title:"Silent Night – نغمات ناعمة", artist:"Kevin MacLeod", audioUrl:"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3", url:"https://commons.wikimedia.org/wiki/File:Silent_Night_(ISRC_USUAN1100075).mp3", license:"CC BY 3.0" }
       ],
       ramadan: [
-        { id:"oud-long", title:"Oud – عزف عود هادئ", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Oud_music_by_Andy_R._Jordan_1V2_long.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_long.mp3", license:"CC BY-SA 3.0" },
-        { id:"oud-short", title:"Oud – مقطوعة عود قصيرة", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/8/8a/Oud_music_by_Andy_R._Jordan_1V2_short.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3", license:"CC BY-SA 3.0" }
+        { id:"oud-long", title:"Oud – عزف عود هادئ", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Oud_music_by_Andy_R._Jordan_1V2_long.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_long.mp3", license:"CC BY-SA 3.0", licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0/" },
+        { id:"oud-short", title:"Oud – مقطوعة عود قصيرة", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/2/2b/Oud_music_by_Andy_R._Jordan_1V2_short.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3", license:"CC BY-SA 3.0" }
       ],
       eid: [
         { id:"oud-long", title:"Oud – موسيقى شرقية للعيد", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/4/4a/Oud_music_by_Andy_R._Jordan_1V2_long.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_long.mp3", license:"CC BY-SA 3.0" },
-        { id:"oud-2v2", title:"Oud – لحن شرقي قصير", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/0/0c/Oud_music_by_Andy_R._Jordan_2v2.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_2v2.mp3", license:"CC BY-SA 3.0" }
+        { id:"oud-2v2", title:"Oud – لحن شرقي قصير", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/0/0f/Oud_music_by_Andy_R._Jordan_2v2.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_2v2.mp3", license:"CC BY-SA 3.0" }
       ],
       summer: [
         { id:"oud-short", title:"Oud – لحن شرقي هادئ", artist:"Andy R. Jordan", audioUrl:"https://upload.wikimedia.org/wikipedia/commons/8/8a/Oud_music_by_Andy_R._Jordan_1V2_short.mp3", url:"https://commons.wikimedia.org/wiki/File:Oud_music_by_Andy_R._Jordan_1V2_short.mp3", license:"CC BY-SA 3.0" },
@@ -1316,7 +1316,7 @@
       const selectedTrack = $("cfgSeasonalTrack")?.value || "";
       const availableTracks = SEASONAL_MUSIC_CATALOG[curId] || [];
       const track = availableTracks.find(x => x.id === selectedTrack) || availableTracks[0] || null;
-      state.restaurant.seasonalMusicTracks = { ...(state.restaurant.seasonalMusicTracks || {}), ...(curId !== "none" && track ? { [curId]: { id:track.id, title:track.title, artist:track.artist, url:track.url, audioUrl:track.audioUrl, license:track.license, source:"Free licensed music" } } : {}) };
+      state.restaurant.seasonalMusicTracks = { ...(state.restaurant.seasonalMusicTracks || {}), ...(curId !== "none" && track ? { [curId]: { id:track.id, title:track.title, artist:track.artist, url:track.url, audioUrl:track.audioUrl, license:track.license, licenseUrl:track.licenseUrl, source:"Free licensed music" } } : {}) };
       state.restaurant.seasonalMusicName = curId === "none" ? "" : (track?.title || "");
       state.restaurant.seasonalYear = String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027";
       state.restaurant.seasonalSoundEnabled = $("cfgSeasonalSound")?.value !== "false";
@@ -1352,7 +1352,7 @@
     function renderSeasonalMusicTrackInfoOnly() {
       const themeId = state.restaurant.seasonalTheme || "none", select = $("cfgSeasonalTrack"), info = $("seasonalTrackInfo");
       const track = (SEASONAL_MUSIC_CATALOG[themeId] || []).find(t => t.id === select?.value);
-      if (info && track) info.innerHTML = `المصدر: ${escapeHtml(track.license)} · ${escapeHtml(track.artist)} · <a href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">تفاصيل المقطوعة والترخيص</a> · المعاينة تعمل هنا داخل اللوحة.`;
+      if (info && track) info.innerHTML = `المصدر: ${escapeHtml(track.license)} · ${escapeHtml(track.artist)} · <a href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">تفاصيل المقطوعة</a> · <a href="${escapeHtml(track.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">الرخصة</a> · المعاينة تعمل هنا داخل اللوحة.`;
     }
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }

@@ -79,6 +79,26 @@ begin
   ) then
     raise exception 'Public subscription SELECT policy remains.';
   end if;
+
+  if exists (
+    select 1
+    from pg_policies p
+    where p.schemaname='public'
+      and p.tablename in (
+        'restaurant_menus','restaurant_orders','restaurant_reviews',
+        'restaurant_stats','restaurants','site_issues','subscriptions'
+      )
+      and ('anon'=any(p.roles) or 'public'=any(p.roles))
+      and not (
+        (p.tablename='restaurant_menus' and p.cmd='SELECT' and p.policyname='restaurant_menus_public_select')
+        or (p.tablename='restaurant_orders' and p.cmd='INSERT' and p.policyname='restaurant_orders_customer_insert')
+        or (p.tablename='restaurant_reviews' and p.cmd='INSERT' and p.policyname='restaurant_reviews_public_insert')
+        or (p.tablename='restaurant_reviews' and p.cmd='SELECT' and p.policyname='restaurant_reviews_public_select')
+        or (p.tablename='site_issues' and p.cmd='INSERT' and p.policyname='site_issues_public_insert')
+      )
+  ) then
+    raise exception 'Unexpected public/anon policy remains on a protected table.';
+  end if;
 end;
 $verify$;
 

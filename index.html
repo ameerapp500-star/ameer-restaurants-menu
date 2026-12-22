@@ -650,7 +650,7 @@
     function getCategoryAvailability(cat) { const value = cat?.availability || (cat?.comingSoon ? "coming_soon" : "available"); return ["available", "coming_soon", "sold_out", "unavailable"].includes(value) ? value : "available"; }
     function getCategoryStatusLabel(value) { return ({ available: "متاح الآن", coming_soon: "قريباً", sold_out: "نفد", unavailable: "غير متوفر" })[value] || "متاح الآن"; }
     function isCategoryOrderable(cat) { return getCategoryAvailability(cat) === "available"; }
-    function getItemCategory(item) { return buildEffectiveCategories().find(c => String(c.id) === String(item?.categoryId)) || null; }
+    function getItemCategory(item) { return buildEffectiveCategories().find(c => c._isVirtual ? (c._items || []).some(x => String(x.id) === String(item?.id)) : String(c.id) === String(item?.categoryId)) || null; }
     function isItemOrderable(item) { return Boolean(item && item.available !== false && isCategoryOrderable(getItemCategory(item))); }
     function getItemsForCategory(catId) { if (state.categories.length) return state.items.filter(i => String(i.categoryId) === String(catId)); const virt = virtualCategories.find(c => String(c.id) === String(catId)); return virt ? virt._items : state.items; }
     function getCategoryImage(cat) {

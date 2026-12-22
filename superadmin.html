@@ -442,6 +442,7 @@
       const statusFilter = $("filterStatus")?.value || "all";
       const from = (currentPage - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
+      const filterByStatus = statusFilter !== "all";
 
       let query = supabase
         .from("restaurants")
@@ -453,7 +454,9 @@
         query = query.or(`name.ilike.%${safe}%,slug.ilike.%${safe}%`);
       }
 
-      const { data: rests, error: rErr, count } = await query.range(from, to);
+      // Status depends on each restaurant's subscription dates/payment state.
+      // Fetch the filtered search set first, then apply status and pagination consistently.
+      const { data: rests, error: rErr, count } = await query.range(filterByStatus ? 0 : from, filterByStatus ? 999 : to);
       if (rErr) {
         $("status").textContent = "خطأ الصلاحية أو الاستعلام: " + rErr.message;
         return;
@@ -522,13 +525,16 @@
         };
       });
 
-      if (statusFilter !== "all") {
+      if (filterByStatus) {
         rows = rows.filter(r => {
           if (statusFilter === "active") return r.isActive;
           if (statusFilter === "soon") return r.isActive && r.daysLeft <= 7;
           if (statusFilter === "expired") return !r.isActive;
           return true;
         });
+        totalCount = rows.length;
+        rows = rows.slice(from, to + 1);
+        rows.forEach((r, idx) => { r.num = from + idx + 1; });
       }
 
       const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));

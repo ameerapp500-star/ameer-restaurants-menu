@@ -1063,6 +1063,9 @@
       if (menuData) applyMenuPayload(menuData);
 
       menuActive = nextMenuActive;
+      if (menuActive) {
+        try { await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id }); } catch {}
+      }
       if (!menuActive) {
         $("noticeBox").textContent = noticeText;
         $("noticeBox").classList.add("show");

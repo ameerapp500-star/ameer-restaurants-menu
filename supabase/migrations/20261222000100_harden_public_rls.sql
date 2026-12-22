@@ -102,6 +102,20 @@ begin
     raise exception 'Security migration stopped: subscriptions.trial_ends_at and expires_at must use compatible types.';
   end if;
 
+  if exists (
+    select 1 from public.restaurants
+    group by slug having count(*) > 1
+  ) then
+    raise exception 'Security migration stopped: duplicate restaurant slugs must be resolved first.';
+  end if;
+
+  if exists (
+    select 1 from public.subscriptions
+    group by restaurant_id having count(*) > 1
+  ) then
+    raise exception 'Security migration stopped: multiple subscription rows exist for a restaurant; reconcile them before applying.';
+  end if;
+
   if to_regprocedure('public.is_super_admin()') is null then
     raise exception 'Security migration stopped: public.is_super_admin() is missing.';
   end if;

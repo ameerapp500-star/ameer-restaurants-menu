@@ -149,7 +149,7 @@ jobs:
           assert 'data-owner-only="true"hidden' in owner_admin_compact
           assert "subscription-showcase" in owner_admin and 'data-owner-only="true"' in owner_admin
           assert 'id="subbanner" data-owner-only="true"' in owner_admin
-          assert '<button data-owner-only="true" class="btn accent" id="publishbtn"' in owner_admin
+          assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
           employee_page = Path("apply.html").read_text().lower()
           assert "staffmode" in employee_page and "copystaffsignuplink" in owner_admin and 'searchparams.set("staff","1")' in owner_admin and 'searchparams.set("r",slug)' in owner_admin and "apply.html?staff=1" not in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page

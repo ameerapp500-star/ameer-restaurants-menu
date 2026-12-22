@@ -364,3 +364,5 @@ using(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 fro
 with check(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid())) or exists(select 1 from public.restaurant_staff s join public.restaurants r on r.id=s.restaurant_id where r.slug=(storage.foldername(storage.objects.name))[2] and s.user_id=(select auth.uid()) and s.is_active and s.role in('manager','menu_editor'))));
 
 revoke all on function private.restaurant_plan_resource_limits(uuid),private.is_restaurant_owner_or_admin(uuid),private.is_restaurant_staff(uuid,text[]),private.staff_can_access_order(uuid,uuid,text[]),private.enforce_restaurant_resource_limits(),private.create_primary_branch() from public,anon,authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.is_restaurant_owner_or_admin(uuid),private.is_restaurant_staff(uuid,text[]),private.staff_can_access_order(uuid,uuid,text[]) to authenticated;

@@ -29,6 +29,24 @@ begin
     raise exception 'is_super_admin() must be SECURITY DEFINER with search_path public, pg_temp.';
   end if;
 
+  if has_function_privilege('anon', 'public.verify_restaurant_pin(text,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.verify_restaurant_pin(text,text)', 'EXECUTE') then
+    raise exception 'verify_restaurant_pin must not be executable by client roles.';
+  end if;
+
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.get_super_admin_kpis()')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
+  ) then
+    raise exception 'get_super_admin_kpis must be SECURITY DEFINER with a locked search_path.';
+  end if;
+  if has_function_privilege('anon', 'public.get_super_admin_kpis()', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.get_super_admin_kpis()', 'EXECUTE') then
+    raise exception 'get_super_admin_kpis must be executable only by authenticated client role.';
+  end if;
+
   select p.tablename, p.policyname, p.cmd, p.roles
     into bad
   from pg_policies p

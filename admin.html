@@ -184,7 +184,7 @@
           <div class="actions">
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
+            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo&preview=1" target="_blank" rel="noopener noreferrer">معاينة موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
             <button class="btn ghost" type="button" onclick="logout()">قفل اللوحة</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
@@ -320,7 +320,7 @@
         <div class="tab-pane" id="t-site-theme">
           <div class="sec-head" style="margin-bottom:6px"><div><h3>ثيم موقع الزبائن (يُنشر للسحابة)</h3><div class="hint" style="margin-top:2px">منفصل عن ثيم اللوحة — يحدّد هوية المنيو والخط والألوان وقالب الأقسام عند الزبائن.</div></div></div>
           <div class="palette-grid" id="siteThemeGrid"></div>
-          <div class="actions" style="margin-top:12px"><button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر ثيم الموقع</button></div>
+          <div class="actions" style="margin-top:12px"><button class="btn ghost" type="button" onclick="savePreviewDraft()">حفظ تغييرات المعاينة فقط</button><button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر للزبائن</button></div><div class="hint">الحفظ للمعاينة لا يفعّل ظهور المطعم للعامة. استخدم النشر فقط عند الاستعداد للإطلاق.</div>
         </div>
 
         <div class="tab-pane" id="t-info">
@@ -848,7 +848,7 @@
       currentPlanUsage = data || null; renderPlanUsage();
     }
     function setSub(msg, mode = "ok") { const el = $("subBanner"); if (!el) return; el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : ""); el.textContent = msg; }
-    function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}`; }
+    function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}&preview=1`; }
 
     function parseSizesText(raw) {
       return String(raw || "").split(/[،,\n]+/).map(part => {
@@ -1154,6 +1154,23 @@
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
+    window.savePreviewDraft = async () => {
+      if (!isSubActive) { showToast("لا يمكن حفظ المعاينة لأن الاشتراك أو التجربة غير نشط"); return; }
+      setStatus("جاري حفظ نسخة المعاينة الخاصة...");
+      try {
+        const rest = await resolveRestaurantAndSubscription();
+        if (!rest || !["owner","super_admin"].includes(currentAccessRole)) { setStatus("الحفظ متاح لمالك المطعم فقط"); return; }
+        updateSeasonalSettings();
+        const { error } = await supabase.from("restaurant_menus").upsert(
+          { restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() },
+          { onConflict: "restaurant_id" }
+        );
+        if (error) { setStatus("تعذر حفظ المعاينة: " + error.message); return; }
+        setStatus("تم حفظ نسخة المعاينة الخاصة — المطعم ما زال غير منشور");
+        showToast("انحفظت المعاينة بدون نشر المطعم");
+      } finally { applyLockUi(); }
+    };
+
     window.publishToCloud = async () => {
       if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; }
       if ($("publishBtn")) $("publishBtn").disabled = true;
@@ -1366,7 +1383,7 @@
       grid.innerHTML=PALETTES.map((p,i)=>{const allowed=designAllowed("palettes",p.id,i);return `<button type="button" ${allowed?"":"disabled"} class="palette-btn ${state.restaurant.paletteId===p.id?"active":""} ${allowed?"":"plan-locked"}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span>${allowed?"":`<small class="plan-lock-label">${lockedPlanLabel()}</small>`}</button>`;}).join("");
       applyLockUi();
     }
-    window.selectPalette=id=>{const i=PALETTES.findIndex(x=>x.id===id),p=PALETTES[i];if(!p)return;if(!designAllowed("palettes",id,i)){showToast("هذا اللون غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.paletteId=p.id;state.restaurant.accent=p.accent;if(state.restaurant.customerThemeConfig)state.restaurant.customerThemeConfig.accent=p.accent;$("cfgColor").value=p.accent;renderPalettes();publishToCloud();};
+    window.selectPalette=id=>{const i=PALETTES.findIndex(x=>x.id===id),p=PALETTES[i];if(!p)return;if(!designAllowed("palettes",id,i)){showToast("هذا اللون غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.paletteId=p.id;state.restaurant.accent=p.accent;if(state.restaurant.customerThemeConfig)state.restaurant.customerThemeConfig.accent=p.accent;$("cfgColor").value=p.accent;renderPalettes();showToast("تم اختيار اللون — احفظه للمعاينة أو انشره عند الاستعداد");};
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = hex; };
 
     function renderSeasonalThemes() {

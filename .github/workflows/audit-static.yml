@@ -141,6 +141,7 @@ jobs:
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
           employee_page = Path("apply.html").read_text().lower()
           assert "staffmode" in employee_page and "apply.html?staff=1" in owner_admin
+          assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
           assert "path: site" in deploy

@@ -65,6 +65,17 @@ begin
 
   if not exists (
     select 1 from pg_policies
+    where schemaname='public' and tablename='restaurant_orders'
+      and policyname='restaurant_orders_customer_insert'
+      and with_check like '%order_code%'
+      and with_check like '%jsonb_array_length%'
+      and with_check like '%get_public_restaurant_status%'
+  ) then
+    raise exception 'Customer order INSERT validation is incomplete.';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
     where schemaname='public' and tablename='restaurant_reviews'
       and policyname='restaurant_reviews_public_select'
       and cmd='SELECT' and qual like '%is_approved = true%'

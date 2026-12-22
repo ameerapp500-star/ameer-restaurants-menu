@@ -1020,7 +1020,12 @@
       } finally { applyLockUi(); }
     };
 
-    window.switchTab = (tabId) => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId)); document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId)); };
+    window.switchTab = (tabId) => {
+      // Employee management is an owner-only area, including when a super-admin opens this dashboard.
+      if (tabId === "t-staff" && currentAccessRole !== "owner") return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId));
+    };
     function applyRoleUi() {
       const role=currentAccessRole||"owner", plan=planName();
       let allowed=role==="owner"||role==="super_admin" ? null
@@ -1028,6 +1033,7 @@
         : role==="order_manager" ? ["t-orders","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports");
+      if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {

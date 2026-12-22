@@ -99,7 +99,7 @@ begin
     select 1 from pg_proc p
     where p.oid = to_regprocedure('public.is_super_admin()')
       and p.prosecdef = true
-      and coalesce(array_to_string(p.proconfig, ','), '') ilike '%search_path=public%'
+      and coalesce(array_to_string(p.proconfig, ','), '') ilike '%search_path=public%pg_temp%'
   ) then
     raise exception 'Security migration stopped: is_super_admin() must be SECURITY DEFINER with a locked public search_path; review the function before retrying.';
   end if;

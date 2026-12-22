@@ -524,6 +524,8 @@
     const SUPABASE_URL = "https://ndthxabscezowspddxbn.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf";
     const params = new URLSearchParams(location.search);
+    const PREVIEW_REQUESTED = params.get("preview") === "1";
+    let PRIVATE_PREVIEW = false;
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
     const ACTIVE_ORDER_KEY = "ameer_active_order_" + RESTAURANT_SLUG;
     let activeEditOrderCode = (params.get("edit_order") || localStorage.getItem(ACTIVE_ORDER_KEY) || "").trim();
@@ -1160,6 +1162,50 @@
 
     async function loadCloudMenu() {
       const hasCache = loadCachedMenuSnapshot();
+      if (PREVIEW_REQUESTED) {
+        try {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          const user = sessionData?.session?.user;
+          if (sessionError || !user) throw new Error("يلزم فتح المعاينة من لوحة المالك بعد تسجيل الدخول.");
+          const { data: privateRest, error: restError } = await supabase
+            .from("restaurants").select("*").eq("slug", RESTAURANT_SLUG).maybeSingle();
+          if (restError || !privateRest) throw new Error("تعذر العثور على المطعم أو التحقق من صلاحية الحساب.");
+          const { data: accessRole, error: accessError } = await supabase.rpc(
+            "get_restaurant_access", { p_restaurant_id: privateRest.id }
+          );
+          if (accessError || accessRole !== "owner") throw new Error("المعاينة الخاصة متاحة لمالك المطعم فقط.");
+          const { data: menuRow, error: menuError } = await supabase
+            .from("restaurant_menus").select("data").eq("restaurant_id", privateRest.id).maybeSingle();
+          if (menuError) throw menuError;
+          if (!menuRow?.data) throw new Error("احفظ بيانات المنيو من لوحة المالك أولاً حتى تظهر في المعاينة.");
+          currentRestaurantId = privateRest.id;
+          applyMenuPayload(menuRow.data);
+          PRIVATE_PREVIEW = true;
+          menuActive = true;
+          state.restaurant.orderingEnabled = false;
+          activeOffers = [];
+          activeBranches = [];
+          const notice = $("noticeBox");
+          if (notice) { notice.textContent = ""; notice.classList.remove("show"); }
+          const previewTag = document.createElement("div");
+          previewTag.textContent = "وضع معاينة خاص — لا يمكن للزبائن الوصول إلى هذه الصفحة ولا يمكن إرسال طلبات";
+          previewTag.setAttribute("role", "status");
+          previewTag.style.cssText = "margin:12px auto 0;max-width:820px;padding:10px 14px;border:1px solid rgba(180,123,43,.35);border-radius:14px;background:rgba(180,123,43,.12);color:var(--ink);font-size:12px;font-weight:900;text-align:center;position:relative;z-index:25";
+          document.querySelector(".wrap")?.prepend(previewTag);
+          renderRestaurant(); applyPalette(); renderChipStrip(); showCategories();
+          loadCartFromStorage(); updateCart();
+          return;
+        } catch (previewError) {
+          menuActive = false;
+          const notice = $("noticeBox");
+          if (notice) {
+            notice.textContent = previewError?.message || "تعذر فتح المعاينة الخاصة. ارجع إلى لوحة المالك وحاول مرة أخرى.";
+            notice.classList.add("show");
+          }
+          applyPalette(); showCategories();
+          return;
+        }
+      }
       const { data: publicRows, error: rErr } = await supabase.rpc("get_public_restaurant", { p_slug: RESTAURANT_SLUG });
       const rest = Array.isArray(publicRows) ? publicRows[0] : publicRows;
       if (rErr || !rest) {

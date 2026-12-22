@@ -12,7 +12,6 @@ on:
       - "admin.html"
       - "superadmin.html"
       - "supabase/migrations/**"
-      - "supabase/tests/**"
 
 permissions:
   contents: read
@@ -30,7 +29,7 @@ jobs:
       - name: Extract inline module scripts
         run: |
           python3 - <<'PY'
-          import pathlib, re, sys
+          import pathlib, re
           files = ["index.html", "admin.html", "superadmin.html"]
           out = pathlib.Path("/tmp/ameer-inline-js")
           out.mkdir(parents=True, exist_ok=True)
@@ -50,19 +49,21 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
-      - name: Check migration and verification invariants
+      - name: Check isolated database migration invariants
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          migration = Path("supabase/migrations/20261222000100_harden_public_rls.sql").read_text()
-          tests = Path("supabase/tests/verify_rls_hardening.sql").read_text()
-          assert migration.lower().count("begin;") == 1
-          assert migration.lower().count("commit;") == 1
-          assert "revoke all on function public.verify_restaurant_pin(text, text)" in migration
-          assert "create or replace function public.get_super_admin_kpis()" in migration
-          assert "jsonb_array_elements(items)" in migration
-          assert "order_type in ('delivery', 'pickup', 'dine_in')" in migration
-          assert "get_public_restaurant_status" in tests
-          assert "jsonb_array_elements" in tests
-          print("Static migration invariants: PASS")
+          migration = Path("supabase/migrations/20261222000200_initial_menu_platform.sql").read_text().lower()
+          for table in ["restaurants", "restaurant_menus", "restaurant_orders", "restaurant_reviews", "restaurant_stats", "site_issues", "subscriptions", "super_admins"]:
+              assert f"create table public.{table}" in migration, f"Missing table: {table}"
+          assert migration.count("begin;") == 1
+          assert migration.count("commit;") == 1
+          assert "enable row level security" in migration
+          assert "create policy restaurant_orders_customer_insert" in migration
+          assert "create policy menu_media_owner_upload" in migration
+          assert "create function public.get_public_restaurant(" in migration
+          assert "create function public.get_public_order_status(" in migration
+          assert "create function public.get_super_admin_kpis()" in migration
+          assert "sb_secret_" not in migration and "service_role" not in migration
+          print("Isolated database migration invariants: PASS")
           PY

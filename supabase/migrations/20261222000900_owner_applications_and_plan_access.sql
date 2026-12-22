@@ -9,6 +9,7 @@ alter table public.subscriptions add constraint subscriptions_billing_period_che
 create table if not exists public.restaurant_applications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
+  contact_email text not null default '' check(length(trim(contact_email)) between 5 and 254),
   business_name text not null check(length(trim(business_name)) between 2 and 160),
   requested_slug text not null check(requested_slug ~ '^[a-z0-9][a-z0-9-]{1,62}$'),
   phone text not null check(length(trim(phone)) between 5 and 40),

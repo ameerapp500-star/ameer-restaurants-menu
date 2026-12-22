@@ -1,0 +1,68 @@
+name: Static audit
+
+on:
+  push:
+    branches:
+      - audit-fixes-2026-12-22
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "admin.html"
+      - "superadmin.html"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-security-shape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract inline module scripts
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          files = ["index.html", "admin.html", "superadmin.html"]
+          out = pathlib.Path("/tmp/ameer-inline-js")
+          out.mkdir(parents=True, exist_ok=True)
+          for name in files:
+              source = pathlib.Path(name).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script\\b([^>]*)>(.*?)</script\\s*>', source, re.I | re.S)
+              inline = [(attrs, body) for attrs, body in scripts if not re.search(r'\\bsrc\\s*=', attrs, re.I)]
+              if not inline:
+                  raise SystemExit(f"No inline script found in {name}")
+              for index, (_, body) in enumerate(inline, 1):
+                  (out / f"{pathlib.Path(name).stem}-{index}.mjs").write_text(body, encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          for file in /tmp/ameer-inline-js/*.mjs; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check migration and verification invariants
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          migration = Path("supabase/migrations/20261222000100_harden_public_rls.sql").read_text()
+          tests = Path("supabase/tests/verify_rls_hardening.sql").read_text()
+          assert migration.lower().count("begin;") == 1
+          assert migration.lower().count("commit;") == 1
+          assert "revoke all on function public.verify_restaurant_pin(text, text)" in migration
+          assert "create or replace function public.get_super_admin_kpis()" in migration
+          assert "jsonb_array_elements(items)" in migration
+          assert "order_type in ('delivery', 'pickup', 'dine_in')" in migration
+          assert "get_public_restaurant_status" in tests
+          assert "jsonb_array_elements" in tests
+          print("Static migration invariants: PASS")
+          PY

@@ -160,6 +160,9 @@ jobs:
           assert 'from("restaurants")' in publication and '.eq("slug", slug)' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
+          publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
+          assert publication_migration.exists(), "Missing applied publication/security migration"
+          assert not Path("supabase/migrations/20261223000100_secure_publication_and_table_privileges.sql").exists(), "Duplicate migration filename"
           assert any("is_published" in p.read_text().lower() and "get_public_restaurant_status" in p.read_text().lower() for p in db_migrations)
           print("Isolated database, onboarding, billing and deployment invariants: PASS")
           PY

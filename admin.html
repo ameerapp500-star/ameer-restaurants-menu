@@ -1258,7 +1258,7 @@
     window.renewViaWhatsapp = () => {
       const plan=$("renewPlan")?.value||"basic", period=$("renewPeriod")?.value||"monthly", amount=RENEW_PRICES[plan][period];
       const restaurantName=$("cfgName")?.value?.trim()||getSlug();
-      const message=["مرحباً، أود الاشتراك/تجديد اشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"أرسل لكم إشعار الدفع للتأكد وتفعيل الاشتراك. يرجى تأكيد الاستلام."].join("\\n");
+      const message=["مرحباً، أود الاشتراك/تجديد اشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"أرسل لكم إشعار الدفع للتأكد وتفعيل الاشتراك. يرجى تأكيد الاستلام."].join("\n");
       window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message),"_blank","noopener");
     };
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };

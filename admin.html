@@ -382,14 +382,14 @@
               <div class="actions">
                 <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة موسيقى الثيم الحالي</button>
                 <button class="btn ghost" type="button" onclick="stopSeasonalPreview()">إيقاف المعاينة</button>
-                <button class="btn accent" data-lock="1" type="button" onclick="publishToCloud()">حفظ ونشر الثيم الموسمي</button>
+                <button class="btn accent" data-lock="1" type="button" onclick="savePreviewDraft()">حفظ تغييرات الثيم للمعاينة فقط</button>
               </div>
             </div>
           </div>
           <div class="picker-row" style="margin-top:10px">
             <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
             <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
-            <button class="btn accent" data-lock="1" onclick="saveConfig()">اعتماد ونشر اللون</button>
+            <button class="btn accent" data-lock="1" onclick="savePreviewDraft()">حفظ اللون للمعاينة فقط</button>
           </div>
         </div>
 

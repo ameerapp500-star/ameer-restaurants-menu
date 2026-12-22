@@ -700,9 +700,9 @@
       if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; } if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
       const btn = $("rateSubmitBtn"); if (btn) btn.disabled = true; let savedInDb = false;
       try { const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]"); prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() }); localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50))); } catch {}
-      if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: true }); if (!error) savedInDb = true; } catch {} }
+      if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: false }); if (!error) savedInDb = true; } catch {} }
       if ($("rateComment")) $("rateComment").value = ""; closeRatingModal(); await loadReviews();
-      if (savedInDb) showToast("تم حفظ تقييمك وتحديث المتوسط!");
+      if (savedInDb) showToast("تم استلام تقييمك، وسيظهر بعد مراجعة الإدارة.");
       else { const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars); const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`; if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); showToast("شكراً لتقييمك!"); }
       if (btn) btn.disabled = false;
     };

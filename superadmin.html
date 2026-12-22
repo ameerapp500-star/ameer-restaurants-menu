@@ -108,7 +108,7 @@
     .welcome-panel:before{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(222,192,140,.12);border-radius:50%;left:-120px;top:-245px;box-shadow:0 0 0 34px rgba(222,192,140,.025),0 0 0 70px rgba(222,192,140,.02)}
     .welcome-copy{position:relative;z-index:1;max-width:620px}.welcome-kicker{color:#d7b982}.welcome-copy h1{font-size:clamp(27px,4vw,42px);line-height:1.3;margin:8px 0 7px;font-weight:900}.welcome-copy h1 em{font-style:normal;color:#dfbd82}.welcome-copy p{color:#d0d7c9;font-size:13px;max-width:540px}.welcome-foot{position:absolute;right:34px;bottom:19px;left:34px;display:flex;justify-content:space-between;color:#aeb9a8;font-size:9px;letter-spacing:1.2px;font-weight:800}
     .welcome-orbit{width:190px;height:150px;position:relative;flex:0 0 190px;margin-left:5%}.orbit-core{position:absolute;inset:37px 54px;width:82px;height:82px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(231,199,146,.65);background:linear-gradient(145deg,rgba(230,201,155,.23),rgba(230,201,155,.04));font-size:43px;color:#e6c995;font-weight:900;box-shadow:0 0 40px rgba(220,183,121,.14)}.orbit-ring{position:absolute;border:1px solid rgba(225,197,150,.23);border-radius:50%;transform:rotate(-25deg)}.ring-one{inset:20px 12px}.ring-two{inset:5px 30px;transform:rotate(40deg)}.orbit-star{position:absolute;top:13px;right:28px;color:#e4c18b;font-size:22px}
-    .section-block{margin:0 0 34px;scroll-margin-top:20px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}.section-heading h2{font-size:21px;font-weight:900;margin:3px 0}.section-heading p,.section-note{color:var(--muted);font-size:12px}.section-note{padding-bottom:5px}
+    .section-block{margin:0 0 34px;scroll-margin-top:24px}#overview{scroll-margin-top:24px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}.section-heading h2{font-size:21px;font-weight:900;margin:3px 0}.section-heading p,.section-note{color:var(--muted);font-size:12px}.section-note{padding-bottom:5px}
     .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:19px;padding:17px 18px;min-height:133px;box-shadow:0 7px 22px rgba(30,38,29,.035)}.kpi:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-32px;bottom:-45px;background:rgba(197,154,91,.08)}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800}.kpi-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#f6f0e5;color:#a67b43;font-size:16px}.kpi .num{font-size:31px;line-height:1.2;font-weight:900;margin:10px 0 3px;color:#263327}.kpi-hint{font-size:10px;color:#9a9f94}.kpi-active .kpi-icon{background:#eaf2eb;color:#4b7a58}.kpi-soon .kpi-icon{background:#f8f0e3;color:#a77b3d}.kpi-visits .kpi-icon{background:#edf0f3;color:#5b7182}
     .toolbar-panel,.applications-panel{background:#fff;border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow)}.toolbar-panel{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:center;margin-bottom:14px}.search-field{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:13px;padding:0 12px;background:#fafaf7}.search-field span{font-size:23px;color:#a98b60}.search-field input{border:0;background:transparent;box-shadow:none;padding:12px 0}.toolbar-panel select{background:#fafaf7}.toolbar-panel .status{grid-column:1/-1;margin:0}
     .cards{gap:12px}.restaurant-card{border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 22px rgba(30,38,29,.035)}.restaurant-summary{padding:16px 18px;min-height:76px}.restaurant-summary::after{background:#f5efe4}.restaurant-details{padding:0 18px 18px}.restaurant-details> :first-child{margin-top:14px}
@@ -264,6 +264,28 @@
     });
 
     const $ = (id) => document.getElementById(id);
+
+    // Make the management navigation work consistently on desktop and mobile.
+    // Native hash scrolling can be swallowed by embedded/mobile webviews, so
+    // route every menu click directly to its matching section.
+    const adminNav = document.querySelector(".rail-nav");
+    if (adminNav) {
+      adminNav.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href^='#']");
+        if (!link || !adminNav.contains(link)) return;
+        const targetId = decodeURIComponent(link.getAttribute("href").slice(1));
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        event.preventDefault();
+        adminNav.querySelectorAll("a").forEach(item => {
+          item.classList.toggle("active", item === link);
+          if (item === link) item.setAttribute("aria-current", "location");
+          else item.removeAttribute("aria-current");
+        });
+        history.replaceState(null, "", "#" + encodeURIComponent(targetId));
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      });
+    }
     let rows = [];
     let currentPage = 1;
     let totalCount = 0;

@@ -129,12 +129,28 @@ begin
     select 1 from pg_proc p
     where p.oid = to_regprocedure('public.is_super_admin()')
       and p.prosecdef = true
-      and coalesce(array_to_string(p.proconfig, ','), '') ilike '%search_path=public%pg_temp%'
   ) then
-    raise exception 'Security migration stopped: is_super_admin() must be SECURITY DEFINER with public before pg_temp in a locked search_path.';
+    raise exception 'Security migration stopped: is_super_admin() must be SECURITY DEFINER.';
   end if;
 end;
 $preflight$;
+
+-- Lock the existing admin helper to trusted schemas, with pg_temp explicitly last.
+-- Its function body and membership check are preserved.
+alter function public.is_super_admin() set search_path = public, pg_temp;
+
+do $verify_admin_search_path$
+begin
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.is_super_admin()')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
+  ) then
+    raise exception 'Security migration stopped: failed to lock is_super_admin() search_path.';
+  end if;
+end;
+$verify_admin_search_path$;
 
 -- Public RPC used by the order INSERT policy and storefront subscription status.
 create or replace function public.get_public_restaurant_status(p_restaurant_id uuid)

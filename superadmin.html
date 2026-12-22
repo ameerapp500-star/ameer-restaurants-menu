@@ -298,9 +298,11 @@
         if (!userId) { showAuthView(); return; }
 
         const isAdmin = await verifySuperAdminOnServer(userId);
-        if (isAdmin === false) {
+        if (isAdmin !== true) {
           await supabase.auth.signOut();
-          showAuthView("هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).");
+          showAuthView(isAdmin === false
+            ? "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins)."
+            : "تعذر التحقق من صلاحية الإدارة العليا. حاول مرة أخرى بعد التأكد من اتصال الخدمة.");
           return;
         }
 
@@ -313,9 +315,6 @@
           syncPreviewLinks();
         }
         await loadAll(silentRefresh);
-        if (isAdmin === null) {
-          $("status").textContent += " (تنبيه: تعذر التحقق من RPC مؤقتاً، الجلسة محفوظة)";
-        }
       } finally {
         enteringPanel = false;
       }

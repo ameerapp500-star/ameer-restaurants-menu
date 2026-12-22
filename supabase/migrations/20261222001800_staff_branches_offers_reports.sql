@@ -22,7 +22,7 @@ create table if not exists public.restaurant_staff (
  created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
  unique(restaurant_id,user_id),
  constraint restaurant_staff_branch_fk foreign key(restaurant_id,branch_id)
-  references public.restaurant_branches(restaurant_id,id) on delete set null (branch_id)
+  references public.restaurant_branches(restaurant_id,id) on delete cascade
 );
 create table if not exists public.restaurant_offers (
  id uuid primary key default gen_random_uuid(),

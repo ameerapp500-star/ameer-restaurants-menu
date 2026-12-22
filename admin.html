@@ -22,6 +22,22 @@
     .pay-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.75); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .subscription-heading { display:grid; gap:4px; }
+    .subscription-period { display:grid; grid-template-columns:1fr; gap:6px; padding:11px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+    .subscription-period label { font-size:12px; font-weight:900; }
+    .subscription-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; align-items:stretch; }
+    .subscription-card { display:flex; flex-direction:column; gap:9px; padding:14px; border:1px solid var(--border); border-radius:18px; background:var(--surface); min-width:0; }
+    .subscription-card.featured { border:2px solid var(--accent); box-shadow:0 10px 25px rgba(180,123,43,.12); }
+    .subscription-card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+    .subscription-tag { font-size:10px; font-weight:900; color:var(--accent); background:var(--accent-soft); padding:3px 8px; border-radius:999px; }
+    .subscription-price { font-size:25px; font-weight:900; line-height:1.25; color:var(--ink); }
+    .subscription-price small { display:block; font-size:11px; color:var(--muted); font-weight:700; }
+    .subscription-card ul { list-style:none; display:grid; gap:5px; font-size:12px; font-weight:700; color:var(--muted); }
+    .subscription-card li:before { content:"✓"; color:var(--ok); font-weight:900; margin-left:7px; }
+    .subscription-payment { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:var(--bg); font-size:11px; align-items:center; margin-top:auto; }
+    .subscription-payment strong { direction:ltr; font-size:12px; }
+    .subscription-action { width:100%; min-height:42px; }
+    .subscription-note { font-size:11.5px; font-weight:700; color:var(--muted); padding:9px 10px; border-radius:12px; background:var(--accent-soft); }
     .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; margin-bottom: 14px; }
     .tab-btn { position: relative; padding: 10px 8px; border-radius: calc(var(--radius) * 0.55); border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -137,40 +153,48 @@
         </div>
         <div class="form-grid"><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
         <div class="sub-banner" id="subBanner">جاري فحص الاشتراك...</div>
-        <div class="pay-box">
-          <div class="pay-title">باقات الاشتراك وحدود الاستخدام</div>
-          <div class="pay-meta">التجربة المجانية 7 أيام بحدود Basic. الصور تعني مجموع الملفات المرفوعة للمطعم بالكامل. الموظفون والفروع والعروض تخضع لحدود الخطة وتُفرض من قاعدة البيانات.</div>
-          <div style="display:grid;gap:8px;font-size:12.5px">
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الأساسية — 20,000 شهرياً / 200,000 سنوياً</strong><div class="pay-meta">150 صنفاً · 250 صورة · موظف واحد · فرع واحد</div></div>
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الاحترافية — 35,000 شهرياً / 350,000 سنوياً</strong><div class="pay-meta">300 صنف · 500 صورة · 5 موظفين · فرع واحد · 20 عرضاً نشطاً</div></div>
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>المميزة — 50,000 شهرياً / 500,000 سنوياً</strong><div class="pay-meta">أصناف غير محدودة · 1500 صورة · 15 موظفاً · 5 فروع · عروض نشطة غير محدودة</div></div>
+        <div class="pay-box subscription-showcase">
+          <div class="subscription-heading">
+            <div class="pay-title">باقات اشتراك مطاعم أمير</div>
+            <div class="pay-meta">اختر الباقة المناسبة لمطعمك. التجربة المجانية 7 أيام بحدود الباقة الأساسية.</div>
           </div>
-          <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
-          <div style="padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:8px">
-            <div style="font-weight:900">طريقة الدفع اليدوي</div>
-            <div class="pay-meta">حوّل قيمة الاشتراك إلى حساب الماستر التالي، ثم أرسل إشعار الدفع عبر واتساب حتى تراجع الإدارة العملية وتفعّل الاشتراك.</div>
-            <div style="font-size:14px;font-weight:900">حساب الماستر: <span dir="ltr">7141189832</span></div>
-            <div style="font-size:14px;font-weight:900">واتساب تأكيد الدفع: <span dir="ltr">07800492739</span></div>
-            <div class="actions">
-              <button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button>
-              <button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button>
-            </div>
-          </div>
-          <div class="form-grid" style="margin-top:10px">
-            <select id="renewPlan" aria-label="اختر الباقة">
-              <option value="basic">الأساسية</option>
-              <option value="pro">الاحترافية</option>
-              <option value="premium">المميزة</option>
-            </select>
+          <div class="subscription-period">
+            <label for="renewPeriod">مدة الاشتراك</label>
             <select id="renewPeriod" aria-label="مدة الاشتراك">
               <option value="monthly">شهري</option>
-              <option value="yearly">سنوي</option>
+              <option value="yearly">سنوي (وفّر قيمة شهرين)</option>
             </select>
+            <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
           </div>
-          <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
-          <div class="actions">
-            <button class="btn accent" type="button" onclick="renewViaWhatsapp()">إرسال تأكيد الدفع عبر واتساب</button>
+          <div class="subscription-grid">
+            <article class="subscription-card">
+              <div class="subscription-card-head"><strong>الباقة الأساسية</strong><span class="subscription-tag">BASIC</span></div>
+              <div class="subscription-price">20,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">200,000 د.ع سنوياً</div>
+              <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul>
+              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
+            </article>
+            <article class="subscription-card">
+              <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
+              <div class="subscription-price">35,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">350,000 د.ع سنوياً</div>
+              <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul>
+              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
+            </article>
+            <article class="subscription-card featured">
+              <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
+              <div class="subscription-price">50,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">500,000 د.ع سنوياً</div>
+              <ul><li>أصناف غير محدودة</li><li>1,500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض نشطة غير محدودة</li></ul>
+              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
+            </article>
           </div>
+          <div class="subscription-note">بعد التحويل، اضغط زر الاشتراك لإرسال بيانات الباقة والمبلغ إلى واتساب الإدارة. يتم تفعيل الاشتراك بعد مراجعة الدفع يدوياً.</div>
+          <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
+          <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
+            <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
+          </select>
+          <div class="actions"><button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button><button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button></div>
         </div>
         <div class="status" id="status"></div>
       </div>
@@ -1230,6 +1254,7 @@
     const formatRenewPrice = n => new Intl.NumberFormat("en-US").format(n) + " د.ع";
     function updateRenewPrice(){const plan=$("renewPlan")?.value||"basic",period=$("renewPeriod")?.value||"monthly";if($("renewPrice"))$("renewPrice").textContent="قيمة الاشتراك: "+formatRenewPrice(RENEW_PRICES[plan][period]);}
     $("renewPlan")?.addEventListener("change",updateRenewPrice); $("renewPeriod")?.addEventListener("change",updateRenewPrice); updateRenewPrice();
+    window.renewSelectedPlan = plan => { const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice(); window.renewViaWhatsapp(); };
     window.renewViaWhatsapp = () => {
       const plan=$("renewPlan")?.value||"basic", period=$("renewPeriod")?.value||"monthly", amount=RENEW_PRICES[plan][period];
       const restaurantName=$("cfgName")?.value?.trim()||getSlug();

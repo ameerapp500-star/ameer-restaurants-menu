@@ -11,6 +11,7 @@
   <style>
     :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --info: #0369a1; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; --card-border: 1px solid var(--border); --card-bg-grad: none; }
     [hidden] { display: none !important; }
+    html:not(.role-ready) [data-owner-only='true'] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
@@ -1037,6 +1038,7 @@
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
+      document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {

@@ -58,6 +58,7 @@ create table public.super_admins (
  user_id uuid primary key references auth.users(id) on delete cascade, created_at timestamptz not null default now()
 );
 create index restaurants_slug_lookup_idx on public.restaurants(slug);
+create index restaurants_owner_id_idx on public.restaurants(owner_id);
 create index subscriptions_restaurant_lookup_idx on public.subscriptions(restaurant_id);
 create index restaurant_orders_restaurant_created_idx on public.restaurant_orders(restaurant_id,created_at desc);
 create index restaurant_orders_restaurant_code_created_idx on public.restaurant_orders(restaurant_id,order_code,created_at desc);
@@ -113,7 +114,8 @@ create policy restaurants_owner_select on public.restaurants for select to authe
 create policy restaurants_owner_update on public.restaurants for update to authenticated using(owner_id=(select auth.uid()) or public.is_super_admin()) with check(owner_id=(select auth.uid()) or public.is_super_admin());
 create policy restaurants_superadmin_insert on public.restaurants for insert to authenticated with check(public.is_super_admin());
 create policy restaurants_superadmin_delete on public.restaurants for delete to authenticated using(public.is_super_admin());
-create policy restaurant_menus_public_select on public.restaurant_menus for select to anon,authenticated using(true);
+create policy restaurant_menus_public_select on public.restaurant_menus for select to anon using(public.get_public_restaurant_status(restaurant_id));
+create policy restaurant_menus_owner_select on public.restaurant_menus for select to authenticated using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin());
 create policy restaurant_menus_owner_insert on public.restaurant_menus for insert to authenticated with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin());
 create policy restaurant_menus_owner_update on public.restaurant_menus for update to authenticated using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()) with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin());
 create policy restaurant_menus_owner_delete on public.restaurant_menus for delete to authenticated using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin());
@@ -141,6 +143,7 @@ grant insert on public.restaurant_orders,public.restaurant_reviews,public.site_i
 grant select,insert,update,delete on public.restaurant_menus,public.restaurant_orders,public.restaurant_reviews,public.site_issues to authenticated;
 grant select,insert,update,delete on public.restaurants,public.subscriptions,public.restaurant_stats to authenticated;
 grant select on public.super_admins to authenticated;
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
 grant execute on function public.get_public_restaurant(text),public.get_public_restaurant_status(uuid),public.get_public_popular_items(uuid),public.get_public_order_status(uuid,text) to anon,authenticated;
 grant execute on function public.is_super_admin(),public.get_super_admin_kpis() to authenticated;
 revoke all on function public.rls_auto_enable() from public,anon,authenticated;
@@ -150,7 +153,7 @@ insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('menu-media','menu-media',true,15728640,array['image/jpeg','image/png','image/webp'])
 on conflict(id) do update set public=true,file_size_limit=15728640,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
 create policy menu_media_public_read on storage.objects for select to anon,authenticated using(bucket_id='menu-media');
-create policy menu_media_owner_upload on storage.objects for insert to authenticated with check(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))));
+create policy menu_media_owner_upload on storage.objects for insert to authenticated with check(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid()))));
 create policy menu_media_owner_update on storage.objects for update to authenticated using(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid())))) with check(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))));
 create policy menu_media_owner_delete on storage.objects for delete to authenticated using(bucket_id='menu-media' and (public.is_super_admin() or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))));
 commit;

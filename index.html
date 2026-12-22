@@ -65,6 +65,42 @@
     }
     @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
 
+    /* Christmas: a richer winter-card look without covering menu content. */
+    body[data-seasonal="christmas"] .seasonal-layer::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 58px; pointer-events: none; opacity: .78;
+      background: radial-gradient(circle, #ffe7a0 0 2px, transparent 3px) 0 0/42px 30px repeat-x,
+                  linear-gradient(180deg, rgba(18,55,39,.20), transparent);
+      filter: drop-shadow(0 2px 5px rgba(180,130,45,.45)); animation: christmasGlow 3.8s ease-in-out infinite alternate;
+    }
+    body[data-seasonal="christmas"] .seasonal-layer::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+      background: radial-gradient(circle at 8% 22%, rgba(255,218,128,.45) 0 2px, transparent 3px),
+                  radial-gradient(circle at 91% 34%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+                  radial-gradient(circle at 74% 76%, rgba(190,225,255,.36) 0 2px, transparent 3px);
+    }
+    body[data-seasonal="christmas"] .seasonal-banner {
+      position: relative; isolation: isolate; overflow: hidden; color: #fff8e8;
+      background: linear-gradient(112deg, #173d30 0%, #24543d 38%, #8b1e3f 72%, #5b172b 100%);
+      border: 1px solid rgba(225,190,112,.78); box-shadow: 0 10px 26px rgba(62,28,28,.18), inset 0 1px rgba(255,255,255,.18);
+    }
+    body[data-seasonal="christmas"] .seasonal-banner::before {
+      content: ""; position: absolute; z-index: -1; inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.16) 48%, transparent 72%);
+      transform: translateX(-110%); animation: christmasSheen 8s ease-in-out infinite;
+    }
+    body[data-seasonal="christmas"] .seasonal-music-pill,
+    body[data-seasonal="christmas"] .seasonal-year-pill,
+    body[data-seasonal="christmas"] .seasonal-sound-btn { box-shadow: 0 2px 8px rgba(0,0,0,.16); }
+    body[data-seasonal="christmas"] .seasonal-music-pill { background: rgba(255,248,232,.96); color: #214333; border-color: #d9bd7a; }
+    body[data-seasonal="christmas"] .seasonal-year-pill { background: #d5ad61; color: #3e2020; }
+    body[data-seasonal="christmas"] .seasonal-sound-btn { background: #fff8e8; color: #214333; border-color: #d9bd7a; }
+    body[data-seasonal="christmas"] .brand-meta { border-color: rgba(184,137,67,.38); box-shadow: 0 10px 26px rgba(65,38,30,.08); }
+    body[data-seasonal="christmas"] .hero { border-bottom-color: rgba(184,137,67,.42); }
+    body[data-seasonal="christmas"] .flake.prop { filter: drop-shadow(0 3px 8px rgba(94,34,37,.32)); }
+    @keyframes christmasGlow { from { opacity: .48; } to { opacity: .92; } }
+    @keyframes christmasSheen { 0%, 65% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
+    @media (prefers-reduced-motion: reduce) { body[data-seasonal="christmas"] .seasonal-banner::before, body[data-seasonal="christmas"] .seasonal-layer::before { animation: none; } }
+
     .hero { position: relative; height: clamp(230px, 34vw, 340px); background: #f5f1ea; overflow: hidden; border-bottom: 1px solid rgba(23, 20, 18, 0.12); box-shadow: 0 10px 26px rgba(18, 16, 14, 0.06); }
     .hero img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; transform: none; display: block; padding: 12px 16px; }
     .hero::after { content: none; }

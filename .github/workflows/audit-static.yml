@@ -133,5 +133,12 @@ jobs:
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
           assert "path: site" in deploy
+          server_hardening = Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
+          assert "v_category_availability" in server_hardening
+          assert "coming_soon" in server_hardening and "sold_out" in server_hardening and "unavailable" in server_hardening
+          assert "email_confirmed_at" in server_hardening
+          for index_name in ["restaurant_staff_signup_requests_branch_id_idx", "restaurant_staff_signup_requests_reviewed_by_idx", "restaurant_staff_signup_requests_user_id_idx"]:
+              assert index_name in server_hardening, f"Missing staff request index: {index_name}"
+          assert "private.validate_public_order" in Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
           print("Isolated database, onboarding, billing and deployment invariants: PASS")
           PY

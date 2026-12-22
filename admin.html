@@ -975,6 +975,7 @@
       renderOfferTargetOptions();
       $("branchesList").innerHTML=businessBranches.length?businessBranches.map(b=>`<div class="row"><div><strong>${escapeHtml(b.name)}</strong><div class="hint">${escapeHtml(b.slug)} · ${escapeHtml(b.phone||"بدون هاتف")} · ${b.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleBranch('${b.id}',${!b.is_active})">${b.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد فروع بعد.</p>";
       $("staffBranch").innerHTML='<option value="">كل الفروع</option>'+businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+      const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=planName()!=="premium";
       $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="row"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${({manager:"مدير شامل",order_manager:"إدارة الطلبات",menu_editor:"إدارة المنيو"}[s.role]||s.role)} · ${s.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>`<div class="row"><div><strong>${escapeHtml(o.title)}</strong><div class="hint">${o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value)} · ${o.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleOffer('${o.id}',${!o.is_active})">${o.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
     }
@@ -1026,7 +1027,9 @@
       wrap.style.display=kind==="all"?"none":"block";
       const rows=kind==="category"?state.categories.map(x=>({id:x.id,name:x.name})):kind==="items"?state.items.map(x=>({id:x.id,name:x.name})):[];
       sel.innerHTML=rows.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join("");
-      sel.disabled=planName()==="pro"&&kind!=="all";
+      Array.from($("offerAppliesTo").options).forEach(o=>o.disabled=planName()==="pro"&&o.value!=="all");
+      if(planName()==="pro"&&kind!=="all")$("offerAppliesTo").value="all";
+      sel.disabled=false;
     };
     window.loadBasicStatsSummary=async()=>{
       if(!currentRestaurantId)return;

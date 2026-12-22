@@ -158,6 +158,7 @@ jobs:
           assert 'add column if not exists is_published boolean not null default false' not in publication  # schema is managed by the Supabase migration
           assert 'update({ is_published: true })' in publication
           assert 'from("restaurants")' in publication and '.eq("slug", slug)' in publication
+          assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")

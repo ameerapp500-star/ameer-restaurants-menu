@@ -968,7 +968,28 @@
       if (!currentRestaurantId) return { ok: false, error: "missing restaurant_id" };
       const orderType = orderMode === "توصيل" ? "delivery" : (orderMode === "استلام" ? "pickup" : "dine_in");
       const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : ""].filter(Boolean).join(" — ");
-      try { const { error } = await supabase.from("restaurant_orders").insert({ restaurant_id: currentRestaurantId, order_code: orderCode, customer_name: customer.name || null, customer_phone: customer.phone || null, customer_address: customer.address || null, order_type: orderType, items: orderItems, total, notes: notesWithMode || null, status: "pending", is_replacement: Boolean(isReplacement) }); if (error) return { ok: false, error: error.message }; return { ok: true }; } catch (e) { return { ok: false, error: e?.message || String(e) }; }
+      try {
+        if (isReplacement) {
+          const { data, error } = await supabase.rpc("replace_public_order", {
+            p_restaurant_id: currentRestaurantId, p_order_code: orderCode,
+            p_customer_name: customer.name || null, p_customer_phone: customer.phone || null,
+            p_customer_address: customer.address || null, p_order_type: orderType,
+            p_items: orderItems, p_total: total, p_notes: notesWithMode || null
+          });
+          if (error) return { ok: false, error: error.message };
+          if (data !== true) return { ok: false, error: "الطلب السابق لم يعد بانتظار التأكيد، لذلك لم يتم استبداله." };
+          return { ok: true };
+        }
+        const { error } = await supabase.from("restaurant_orders").insert({
+          restaurant_id: currentRestaurantId, order_code: orderCode,
+          customer_name: customer.name || null, customer_phone: customer.phone || null,
+          customer_address: customer.address || null, order_type: orderType,
+          items: orderItems, total, notes: notesWithMode || null,
+          status: "pending", is_replacement: false
+        });
+        if (error) return { ok: false, error: error.message };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || String(e) }; }
     }
 
     window.sendWhatsApp = async (replacePrevious = false) => {

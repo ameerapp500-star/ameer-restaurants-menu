@@ -61,6 +61,8 @@
     .seasonal-sub { font-size: 11px; color: var(--muted); font-weight: 700; }
     .theme-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--card-bg-grad); color: var(--ink); cursor: pointer; text-align: right; position: relative; overflow: hidden; }
     .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-1px); }
+    .theme-card.plan-locked,.palette-btn.plan-locked { opacity:.58; cursor:not-allowed; filter:saturate(.55); }
+    .plan-lock-label { display:inline-flex; align-self:flex-start; margin-top:4px; padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:10px; font-weight:900; }
     .theme-swatches { display: flex; gap: 5px; align-items: center; }
     .theme-swatches span { width: 18px; height: 18px; border-radius: 999px; border: 1px solid rgba(128,128,128,0.35); }
     .theme-preview-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(128,128,128,0.12); width: fit-content; }
@@ -1287,24 +1289,49 @@
       await publishToCloud();
     };
 
-    function renderThemeCards(containerId, activeId, clickHandlerName) { const grid = $(containerId); if (!grid) return; grid.innerHTML = THEME_PRESETS.map(t => `<button type="button" class="theme-card ${activeId === t.id ? "active" : ""}" style="background:${t.cardGrad};border:${t.cardBorder};border-radius:${t.radius};color:${t.ink};font-family:${t.font}" onclick="${clickHandlerName}('${t.id}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="font-size:14px">${t.name}</strong><div class="theme-swatches">${t.colors.map(c => `<span style="background:${c}"></span>`).join("")}</div></div><span class="theme-preview-chip" style="color:${t.accent}">${t.fontLabel} · حواف ${t.radius}</span><span style="font-size:11.5px;opacity:0.8">${t.styleTag}</span></button>`).join(""); }
-    function renderPanelThemes() { renderThemeCards("panelThemeGrid", activePanelThemeId, "selectPanelTheme"); }
-    function renderSiteThemes() { renderThemeCards("siteThemeGrid", state.restaurant.siteTheme || "linen-luxury", "selectSiteTheme"); applyLockUi(); }
-    window.selectPanelTheme = (id) => { const th = THEME_PRESETS.find(x => x.id === id); if (!th) return; localStorage.setItem(panelThemeKey(getSlug()), th.id); applyPanelTheme(th.id); renderPanelThemes(); showToast(`تم تغيير ثيم اللوحة إلى (${th.name})`); };
-    window.selectSiteTheme = (id) => { const th = THEME_PRESETS.find(x => x.id === id); if (!th) return; state.restaurant.siteTheme = th.id; state.restaurant.paletteId = th.paletteId; state.restaurant.catTemplate = th.catTemplate; state.restaurant.accent = th.accent; state.restaurant.customerThemeConfig = { font: th.font, radius: th.radius, bg: th.bg, surface: th.surface, ink: th.ink, muted: th.muted, dark: th.dark, border: th.border, cardBorder: th.cardBorder, cardGrad: th.cardGrad, accent: th.accent }; if ($("cfgColor")) $("cfgColor").value = th.accent; renderSiteThemes(); renderPalettes(); renderCatTemplates(); showToast(`تم تحديد ثيم الموقع (${th.name}) — اضغط حفظ ونشر لتطبيقه للزبائن`); };
+    function planName(){return currentPlanUsage?.plan_type||"trial";}
+    const DESIGN_PLAN_LIMITS = {
+      trial: { themes: 5, palettes: 10, layouts: 10, seasonal: ["none","christmas","winter","newyear","ramadan","eid","summer"] },
+      basic: { themes: 2, palettes: 4, layouts: 3, seasonal: ["none","winter"] },
+      pro: { themes: 4, palettes: 7, layouts: 7, seasonal: ["none","christmas","winter","newyear","ramadan","eid"] },
+      premium: { themes: 5, palettes: 10, layouts: 10, seasonal: ["none","christmas","winter","newyear","ramadan","eid","summer"] }
+    };
+    function designPlan(){ return DESIGN_PLAN_LIMITS[planName()] || DESIGN_PLAN_LIMITS.basic; }
+    function designAllowed(kind,id,index){
+      if(!isSubActive) return false;
+      const limits=designPlan();
+      if(kind==="seasonal") return limits.seasonal.includes(id);
+      return index < Number(limits[kind] || 0);
+    }
+    function lockedPlanLabel(){ return planName()==="basic" ? "متاح في Pro" : "متاح في Premium"; }
+    function renderThemeCards(containerId, activeId, clickHandlerName) {
+      const grid=$(containerId); if(!grid)return;
+      grid.innerHTML=THEME_PRESETS.map((t,i)=>{
+        const allowed=designAllowed("themes",t.id,i);
+        return `<button type="button" ${allowed?"":"disabled"} class="theme-card ${activeId===t.id?"active":""} ${allowed?"":"plan-locked"}" style="background:${t.cardGrad};border:${t.cardBorder};border-radius:${t.radius};color:${t.ink};font-family:${t.font}" onclick="${clickHandlerName}('${t.id}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="font-size:14px">${t.name}</strong><div class="theme-swatches">${t.colors.map(c=>`<span style="background:${c}"></span>`).join("")}</div></div><span class="theme-preview-chip" style="color:${t.accent}">${t.fontLabel} · حواف ${t.radius}</span><span style="font-size:11.5px;opacity:.8">${t.styleTag}</span>${allowed?"":`<span class="plan-lock-label">${lockedPlanLabel()}</span>`}</button>`;
+      }).join("");
+    }
+    function renderPanelThemes(){renderThemeCards("panelThemeGrid",activePanelThemeId,"selectPanelTheme");}
+    function renderSiteThemes(){renderThemeCards("siteThemeGrid",state.restaurant.siteTheme||"linen-luxury","selectSiteTheme");applyLockUi();}
+    window.selectPanelTheme=id=>{const i=THEME_PRESETS.findIndex(x=>x.id===id),th=THEME_PRESETS[i];if(!th)return;if(!designAllowed("themes",id,i)){showToast("هذا الثيم غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}localStorage.setItem(panelThemeKey(getSlug()),th.id);applyPanelTheme(th.id);renderPanelThemes();showToast(`تم تغيير ثيم اللوحة إلى (${th.name})`);};
+    window.selectSiteTheme=id=>{const i=THEME_PRESETS.findIndex(x=>x.id===id),th=THEME_PRESETS[i];if(!th)return;if(!designAllowed("themes",id,i)){showToast("هذا الثيم غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.siteTheme=th.id;state.restaurant.paletteId=th.paletteId;state.restaurant.catTemplate=th.catTemplate;state.restaurant.accent=th.accent;state.restaurant.customerThemeConfig={font:th.font,radius:th.radius,bg:th.bg,surface:th.surface,ink:th.ink,muted:th.muted,dark:th.dark,border:th.border,cardBorder:th.cardBorder,cardGrad:th.cardGrad,accent:th.accent};if($("cfgColor"))$("cfgColor").value=th.accent;renderSiteThemes();renderPalettes();renderCatTemplates();showToast(`تم تحديد ثيم الموقع (${th.name}) — اضغط حفظ ونشر لتطبيقه للزبائن`);};
 
-    function renderPalettes() { $("paletteGrid").innerHTML = PALETTES.map(p => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.paletteId === p.id ? "active" : ""}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span></button>`).join(""); applyLockUi(); }
-    window.selectPalette = (id) => { const p = PALETTES.find(x => x.id === id); if (!p) return; state.restaurant.paletteId = p.id; state.restaurant.accent = p.accent; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = p.accent; $("cfgColor").value = p.accent; renderPalettes(); publishToCloud(); };
+    function renderPalettes(){
+      const grid=$("paletteGrid");if(!grid)return;
+      grid.innerHTML=PALETTES.map((p,i)=>{const allowed=designAllowed("palettes",p.id,i);return `<button type="button" ${allowed?"":"disabled"} class="palette-btn ${state.restaurant.paletteId===p.id?"active":""} ${allowed?"":"plan-locked"}" onclick="selectPalette('${p.id}')"><span class="dot" style="background:${p.accent}"></span><span>${p.name}</span>${allowed?"":`<small class="plan-lock-label">${lockedPlanLabel()}</small>`}</button>`;}).join("");
+      applyLockUi();
+    }
+    window.selectPalette=id=>{const i=PALETTES.findIndex(x=>x.id===id),p=PALETTES[i];if(!p)return;if(!designAllowed("palettes",id,i)){showToast("هذا اللون غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.paletteId=p.id;state.restaurant.accent=p.accent;if(state.restaurant.customerThemeConfig)state.restaurant.customerThemeConfig.accent=p.accent;$("cfgColor").value=p.accent;renderPalettes();publishToCloud();};
     window.applyCustomColor = (hex) => { state.restaurant.accent = hex; if (state.restaurant.customerThemeConfig) state.restaurant.customerThemeConfig.accent = hex; };
 
     function renderSeasonalThemes() {
       const grid = $("seasonalGrid"); if (!grid) return;
       const cur = state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none";
-      grid.innerHTML = SEASONAL_THEMES.map(t => `<button type="button" data-lock="1" class="palette-btn seasonal-card ${cur === t.id ? "active" : ""}" onclick="selectSeasonalTheme('${t.id}')"><div style="display:flex;align-items:center;gap:6px"><span>${t.badge}</span><span>${t.name}</span></div><span class="seasonal-sub">🎵 ${t.musicLabel} · ${t.desc}</span></button>`).join("");
+      grid.innerHTML=SEASONAL_THEMES.map(t=>{const allowed=designAllowed("seasonal",t.id);return `<button type="button" ${allowed?"":"disabled"} class="palette-btn seasonal-card ${cur===t.id?"active":""} ${allowed?"":"plan-locked"}" onclick="selectSeasonalTheme('${t.id}')"><div style="display:flex;align-items:center;gap:6px"><span>${t.badge}</span><span>${t.name}</span></div><span class="seasonal-sub">🎵 ${t.musicLabel} · ${t.desc}</span>${allowed?"":`<small class="plan-lock-label">${lockedPlanLabel()}</small>`}</button>`;}).join("");
       applyLockUi();
     }
     window.selectSeasonalTheme = (id) => {
-      const def = SEASONAL_THEMES.find(t => t.id === id); if (!def) return;
+      const def=SEASONAL_THEMES.find(t=>t.id===id);if(!def)return;if(!designAllowed("seasonal",id)){showToast("هذا الثيم الموسمي غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}
       stopSeasonalPreview(); state.restaurant.seasonalTheme = id; state.restaurant.seasonalMusicName = def.musicLabel;
       renderSeasonalThemes(); renderSeasonalMusicTrack(); updateSeasonalSettings();
       showToast(id === "none" ? "تم اختيار بدون ثيم موسيقي" : "اختر موسيقى هذا الثيم ثم احفظ الإعدادات");
@@ -1355,8 +1382,12 @@
       if (info && track) info.innerHTML = `المصدر: ${escapeHtml(track.license)} · ${escapeHtml(track.artist)} · <a href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">تفاصيل المقطوعة</a> · <a href="${escapeHtml(track.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">الرخصة</a> · المعاينة تعمل هنا داخل اللوحة.`;
     }
 
-    function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
-    window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };
+    function renderCatTemplates(){
+      const grid=$("catTplGrid");if(!grid)return;
+      grid.innerHTML=CAT_TEMPLATES.map((t,i)=>{const allowed=designAllowed("layouts",t.id,i);return `<button type="button" ${allowed?"":"disabled"} class="palette-btn ${state.restaurant.catTemplate===t.id?"active":""} ${allowed?"":"plan-locked"}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span>${allowed?"":`<small class="plan-lock-label">${lockedPlanLabel()}</small>`}</button>`;}).join("");
+      applyLockUi();
+    }
+    window.selectCatTemplate=id=>{const i=CAT_TEMPLATES.findIndex(x=>x.id===id);if(i<0)return;if(!designAllowed("layouts",id,i)){showToast("هذا التصميم غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.catTemplate=id;renderCatTemplates();publishToCloud();};
 
     function compressCanvasWithWebpFallback(canvas, webpQuality = 0.72, jpegQuality = 0.70) { const jpegDataUrl = canvas.toDataURL("image/jpeg", jpegQuality); try { const webpDataUrl = canvas.toDataURL("image/webp", webpQuality); if (webpDataUrl.startsWith("data:image/webp") && webpDataUrl.length <= jpegDataUrl.length) return { dataUrl: webpDataUrl, mime: "image/webp", ext: "webp", format: "WebP" }; } catch {} return { dataUrl: jpegDataUrl, mime: "image/jpeg", ext: "jpg", format: "JPEG" }; }
     function dataUrlToBlob(dataUrl, mime) { const base64 = dataUrl.split(",")[1] || "", bin = atob(base64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type: mime }); }

@@ -120,6 +120,10 @@ begin
     raise exception 'Security migration stopped: public.is_super_admin() is missing.';
   end if;
 
+  if to_regprocedure('public.verify_restaurant_pin(text,text)') is null then
+    raise exception 'Security migration stopped: public.verify_restaurant_pin(text,text) is missing.';
+  end if;
+
   if (select p.prorettype from pg_proc p
       where p.oid = to_regprocedure('public.is_super_admin()')) <> 'boolean'::regtype then
     raise exception 'Security migration stopped: public.is_super_admin() must return boolean.';
@@ -139,6 +143,47 @@ $preflight$;
 -- Its function body and membership check are preserved.
 alter function public.is_super_admin() set search_path = public, pg_temp;
 
+-- PIN was a public pre-login verification oracle. The admin UI now uses Supabase Auth
+-- and checks restaurant ownership before granting access, so client roles need no PIN RPC.
+revoke all on function public.verify_restaurant_pin(text, text) from public, anon, authenticated;
+
+-- Aggregate platform KPIs only for authenticated super administrators.
+create or replace function public.get_super_admin_kpis()
+returns table (
+  total_restaurants bigint,
+  active_subscriptions bigint,
+  expiring_soon bigint,
+  total_visits bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $function$
+begin
+  if not public.is_super_admin() then
+    raise exception 'Not authorized to read platform KPIs.';
+  end if;
+
+  return query
+  select
+    (select count(*)::bigint from public.restaurants),
+    (select count(*)::bigint
+       from public.subscriptions s
+      where s.status = 'active'
+        and coalesce(case when s.plan_type = 'trial' then s.trial_ends_at else s.expires_at end, s.expires_at) > now()),
+    (select count(*)::bigint
+       from public.subscriptions s
+      where s.status = 'active'
+        and coalesce(case when s.plan_type = 'trial' then s.trial_ends_at else s.expires_at end, s.expires_at) > now()
+        and coalesce(case when s.plan_type = 'trial' then s.trial_ends_at else s.expires_at end, s.expires_at) <= now() + interval '7 days'),
+    coalesce((select sum(st.visits_count)::bigint from public.restaurant_stats st), 0::bigint);
+end;
+$function$;
+
+revoke all on function public.get_super_admin_kpis() from public, anon, authenticated;
+grant execute on function public.get_super_admin_kpis() to authenticated;
+
 do $verify_admin_search_path$
 begin
   if not exists (
@@ -148,6 +193,20 @@ begin
       and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
   ) then
     raise exception 'Security migration stopped: failed to lock is_super_admin() search_path.';
+  end if;
+
+  if has_function_privilege('anon', 'public.verify_restaurant_pin(text,text)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.verify_restaurant_pin(text,text)', 'EXECUTE') then
+    raise exception 'Security migration stopped: verify_restaurant_pin remains executable by client roles.';
+  end if;
+
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.get_super_admin_kpis()')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
+  ) then
+    raise exception 'Security migration stopped: get_super_admin_kpis() is not secured.';
   end if;
 end;
 $verify_admin_search_path$;

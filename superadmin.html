@@ -603,6 +603,15 @@
         $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
         return;
       }
+      while (true) {
+        const { data: storedFiles, error: listStorageError } = await supabase.storage.from("menu-media").list(`restaurants/${target.slug}`, { limit: 1000, offset: 0 });
+        if (listStorageError) { $("deleteModalError").textContent = "تعذر فحص صور المطعم: " + listStorageError.message; return; }
+        const filePaths = (storedFiles || []).filter(file => file.id && file.name).map(file => `restaurants/${target.slug}/${file.name}`);
+        if (!filePaths.length) break;
+        const { error: removeStorageError } = await supabase.storage.from("menu-media").remove(filePaths);
+        if (removeStorageError) { $("deleteModalError").textContent = "تعذر حذف صور المطعم: " + removeStorageError.message; return; }
+        if (filePaths.length < 1000) break;
+      }
       const cleanupResults = await Promise.all([
         supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_reviews").delete().eq("restaurant_id", target.id),

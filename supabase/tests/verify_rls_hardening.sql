@@ -33,6 +33,10 @@ begin
      or has_function_privilege('authenticated', 'public.verify_restaurant_pin(text,text)', 'EXECUTE') then
     raise exception 'verify_restaurant_pin must not be executable by client roles.';
   end if;
+  if has_function_privilege('anon', 'public.is_super_admin()', 'EXECUTE')
+     or not has_function_privilege('authenticated', 'public.is_super_admin()', 'EXECUTE') then
+    raise exception 'is_super_admin must be executable only by authenticated client role.';
+  end if;
 
   if not exists (
     select 1 from pg_proc p
@@ -97,6 +101,12 @@ begin
       and with_check like '%order_code%'
       and with_check like '%jsonb_array_length%'
       and with_check like '%get_public_restaurant_status%'
+      and with_check like '%order_type%'
+      and with_check like '%customer_name%'
+      and with_check like '%customer_phone%'
+      and with_check like '%customer_address%'
+      and with_check like '%jsonb_array_elements%'
+      and with_check like '%total%'
   ) then
     raise exception 'Customer order INSERT validation is incomplete.';
   end if;

@@ -219,7 +219,7 @@
         <div class="tab-pane" id="t-staff">
           <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أضف حساباً مسجلاً مسبقاً بالبريد الإلكتروني.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
           <div class="form-grid"><label>بريد الموظف<input id="staffEmail" type="email" maxlength="254" placeholder="staff@example.com"></label><label>الصلاحية<select id="staffRole"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffBranch"><option value="">كل الفروع</option></select></label></div>
-          <div class="actions"><button class="btn accent" onclick="addRestaurantStaff()">إضافة الموظف</button></div><div class="hint">يجب أن ينشئ الموظف حساباً في المنصة أولاً بنفس البريد الإلكتروني؛ لا يتم إرسال دعوات أو رسائل تلقائية.</div><div id="staffList" style="margin-top:12px"></div>
+          <div class="actions"><button class="btn accent" onclick="addRestaurantStaff()">إضافة الموظف</button></div><div class="hint">أرسل للموظف رابط إنشاء حساب الموظف، وبعد تأكيد بريده أضفه هنا بنفس البريد. <a href="./apply.html?staff=1" target="_blank" rel="noopener">إنشاء حساب موظف</a>.<div id="staffList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-offers">
           <div class="sec-head"><div><h3>العروض والخصومات</h3><div class="hint" id="offerPlanHint">العروض متاحة في Pro وPremium.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>

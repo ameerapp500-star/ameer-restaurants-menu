@@ -558,6 +558,7 @@
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
     let activeSizeKeys = new Set();
+    let editDraftSizes = [];
     let stickyCategoryId = "";
 
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
@@ -1350,21 +1351,51 @@
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر الأساسي للوجبة (يبقى ثابتاً حتى لو أضفت أحجاماً)", type: "number", value: it.price },
+        { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
-        { id: "sizes", label: "أحجام إضافية وأسعارها (اختياري — اتركه فارغاً إذا الوجبة بسعر واحد)", type: "textarea", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join("\n") },
+        { id: "sizes", label: "الأحجام وأسعار كل حجم", type: "sizes", value: normalizeVariants(it.variants) },
         { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" }
       ], vals => {
         it.name = vals.name.trim() || it.name;
-        it.variants = parseSizesText(vals.sizes);
-        const rawP = Math.max(0, Number(vals.price || 0));
-        it.price = rawP;
+        it.variants = normalizeVariants(vals.sizes);
+        it.price = Math.max(0, Number(vals.price || 0));
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
         renderAdmin();
       });
     };
-    function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => { const control = f.type === "select" ? `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>` : f.type === "textarea" ? `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>` : `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`; return `<label style="font-size:12px;font-weight:700;display:block;margin-bottom:10px">${escapeHtml(f.label)}${control}</label>`; }).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
+    function renderEditSizeRows() {
+      const box = $("editSizeRows"); if (!box) return;
+      box.innerHTML = editDraftSizes.length ? editDraftSizes.map((row, i) => `<div class="size-row"><input class="size-name" type="text" aria-label="اسم الحجم" placeholder="مثلاً: صغير" value="${escapeHtml(row.label)}" oninput="updateEditSize(${i}, 'label', this.value)"><input class="size-price" type="number" min="0" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateEditSize(${i}, 'price', this.value)"><button type="button" class="btn danger size-row-remove" onclick="removeEditSize(${i})" aria-label="حذف الحجم">✕</button></div>`).join("") : `<div class="hint">لا توجد أحجام لهذه الوجبة. أضف حجماً إذا كانت لها خيارات مختلفة.</div>`;
+    }
+    window.addEditSizeRow = () => { editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
+    window.updateEditSize = (i, key, value) => { if (editDraftSizes[i]) editDraftSizes[i][key] = value; };
+    window.removeEditSize = (i) => { editDraftSizes.splice(i, 1); renderEditSizeRows(); };
+    function openEditModal(title, fields, onSave) {
+      $("editTitle").textContent = title;
+      editDraftSizes = [];
+      $("editFields").innerHTML = fields.map(f => {
+        let control;
+        if (f.type === "sizes") {
+          editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
+          control = `<div class="size-builder" style="margin-top:8px"><div class="size-builder-head"><div class="size-builder-title"><strong>خيارات الأحجام</strong><small>كل حجم له سعر مستقل، ويمكنك إضافة أو حذف الأحجام.</small></div><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div>`;
+        } else if (f.type === "select") {
+          control = `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
+        } else if (f.type === "textarea") {
+          control = `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>`;
+        } else {
+          control = `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`;
+        }
+        return `<label style="font-size:12px;font-weight:700;display:block;margin-bottom:10px">${escapeHtml(f.label)}${control}</label>`;
+      }).join("");
+      if (fields.some(f => f.type === "sizes")) renderEditSizeRows();
+      $("editSaveBtn").onclick = async () => {
+        const vals = {};
+        fields.forEach(f => { vals[f.id] = f.type === "sizes" ? editDraftSizes.filter(r => String(r.label || "").trim()).map(r => ({ label: String(r.label).trim(), price: Math.max(0, Number(r.price || 0)) })) : $("ef_" + f.id).value; });
+        await onSave(vals); closeEditModal();
+      };
+      $("editModal").classList.add("open");
+    }
     window.closeEditModal = () => $("editModal").classList.remove("open");
 
     function renderAdmin() {

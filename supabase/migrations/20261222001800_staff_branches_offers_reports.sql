@@ -192,6 +192,14 @@ $$;
 revoke all on function public.get_public_restaurant_branches(uuid),public.get_public_restaurant_offers(uuid) from public;
 grant execute on function public.get_public_restaurant_branches(uuid),public.get_public_restaurant_offers(uuid) to anon,authenticated;
 
+create or replace function private.is_public_active_branch(p_restaurant_id uuid,p_branch_id uuid)
+returns boolean language sql stable security definer set search_path=pg_catalog,public as $
+ select exists(select 1 from public.restaurant_branches b where b.id=p_branch_id and b.restaurant_id=p_restaurant_id and b.is_active)
+ and public.get_public_restaurant_status(p_restaurant_id);
+$;
+revoke all on function private.is_public_active_branch(uuid,uuid) from public;
+grant execute on function private.is_public_active_branch(uuid,uuid) to anon,authenticated;
+
 create or replace function public.get_restaurant_plan_usage(p_restaurant_id uuid)
 returns jsonb language plpgsql security definer set search_path=pg_catalog,public,storage,private as $$
 declare v_slug text;v_owner uuid;v_items integer:=0;v_images integer:=0;v_staff integer:=0;v_branches integer:=0;v_limits record;
@@ -259,7 +267,7 @@ create policy restaurant_orders_customer_insert on public.restaurant_orders for 
  and length(coalesce(customer_name,''))<=120 and length(coalesce(customer_phone,''))<=40 and length(coalesce(customer_address,''))<=500 and length(coalesce(notes,''))<=1000
  and jsonb_typeof(items)='array' and jsonb_array_length(items) between 1 and 100
  and (order_type<>'delivery' or (length(trim(coalesce(customer_name,''))) between 1 and 120 and length(trim(coalesce(customer_phone,''))) between 5 and 40 and length(trim(coalesce(customer_address,''))) between 1 and 500))
- and (branch_id is null or exists(select 1 from public.restaurant_branches b where b.id=branch_id and b.restaurant_id=restaurant_id and b.is_active))
+ and (branch_id is null or private.is_public_active_branch(restaurant_id,branch_id))
  and public.get_public_restaurant_status(restaurant_id) and private.validate_public_order(restaurant_id,items,total,order_type)
 );
 
@@ -366,3 +374,4 @@ with check(bucket_id='menu-media' and (public.is_super_admin() or exists(select 
 revoke all on function private.restaurant_plan_resource_limits(uuid),private.is_restaurant_owner_or_admin(uuid),private.is_restaurant_staff(uuid,text[]),private.staff_can_access_order(uuid,uuid,text[]),private.enforce_restaurant_resource_limits(),private.create_primary_branch() from public,anon,authenticated;
 grant usage on schema private to authenticated;
 grant execute on function private.is_restaurant_owner_or_admin(uuid),private.is_restaurant_staff(uuid,text[]),private.staff_can_access_order(uuid,uuid,text[]) to authenticated;
+grant execute on function private.is_public_active_branch(uuid,uuid) to anon,authenticated;

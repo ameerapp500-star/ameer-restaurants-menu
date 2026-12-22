@@ -365,14 +365,29 @@
         }
       } catch (_) {}
 
-      const [{ count: total }, { data: visitsRows }] = await Promise.all([
+      const [restaurantRes, subscriptionRes, statsRes] = await Promise.all([
         supabase.from("restaurants").select("id", { count: "exact", head: true }),
+        supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at"),
         supabase.from("restaurant_stats").select("visits_count")
       ]);
-      $("kTotal").textContent = total ?? rows.length;
-      $("kActive").textContent = rows.filter(r => r.isActive).length;
-      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 7).length;
-      $("kVisits").textContent = (visitsRows || []).reduce((a, b) => a + Number(b.visits_count || 0), 0);
+      if (restaurantRes.error || subscriptionRes.error || statsRes.error) {
+        $("kTotal").textContent = restaurantRes.count ?? "—";
+        $("kActive").textContent = "—";
+        $("kSoon").textContent = "—";
+        $("kVisits").textContent = "—";
+        return;
+      }
+      const now = Date.now();
+      const expiryOf = sub => {
+        const value = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        return value ? new Date(value).getTime() : 0;
+      };
+      const active = (subscriptionRes.data || []).filter(sub => sub.status === "active" && expiryOf(sub) > now);
+      const soon = active.filter(sub => expiryOf(sub) <= now + 7 * 86400000);
+      $("kTotal").textContent = restaurantRes.count ?? rows.length;
+      $("kActive").textContent = active.length;
+      $("kSoon").textContent = soon.length;
+      $("kVisits").textContent = (statsRes.data || []).reduce((sum, item) => sum + Number(item.visits_count || 0), 0);
     }
 
     window.loadAll = async (silent = false) => {

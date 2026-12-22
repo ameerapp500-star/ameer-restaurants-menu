@@ -1114,6 +1114,7 @@
       const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;
       if (menuData) applyMenuPayload(menuData);
+      renderOffersBanner();
 
       menuActive = nextMenuActive;
       if (menuActive) {

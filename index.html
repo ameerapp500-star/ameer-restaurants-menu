@@ -1043,9 +1043,10 @@
       }
       currentRestaurantId = rest.id;
 
-      const [statusRes, menuRes] = await Promise.allSettled([
+      const [statusRes, menuRes, hotRes] = await Promise.allSettled([
         supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
-        supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle()
+        supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
+        supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id })
       ]);
 
       let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
@@ -1063,8 +1064,10 @@
         $("noticeBox").classList.remove("show");
       }
 
-      // Popular-item ranking no longer reads private customer orders from the public page.
-      applyAutoHotFromOrders([]);
+      // Only item identifiers and their public rank are returned; no order or customer rows are exposed.
+      const popularRows = hotRes.status === "fulfilled" && !hotRes.value.error && Array.isArray(hotRes.value.data) ? hotRes.value.data : [];
+      const rankedItems = popularRows.map((item, index) => ({ id: item.item_id, name: item.item_name, qty: popularRows.length - index }));
+      applyAutoHotFromOrders([{ items: rankedItems }]);
 
       if (menuData) {
         try { localStorage.setItem(MENU_CACHE_KEY, serializeCacheSnapshot(menuData, menuActive)); } catch {}

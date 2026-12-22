@@ -543,10 +543,12 @@
 
     function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
     function showAdminGate() { hideBootLoader(); clearLoginFields(); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
-    async function fetchRestaurantRecord() {
+    async function fetchRestaurantRecord(knownUser = null) {
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
-      const { data: sessionData } = await supabase.auth.getSession();
+      // Use the user returned by signInWithPassword immediately; do not depend on
+      // a second getSession() read racing the just-established auth session.
+      const { data: sessionData } = knownUser ? { data: { session: { user: knownUser } } } : await supabase.auth.getSession();
       const user = sessionData?.session?.user;
       let data = null, accessRole = null;
 
@@ -933,8 +935,9 @@
         if (error) { setAuthStatus(error.message); return; }
         const slug = getSlug();
         currentUserId = data.user?.id || null;
-        const allowedRestaurant = await fetchRestaurantRecord();
-        if (!allowedRestaurant || !await canAccessCurrentRestaurant(allowedRestaurant, currentUserId)) {
+        const allowedRestaurant = await fetchRestaurantRecord(data.user);
+        // fetchRestaurantRecord already checked get_restaurant_access (or super-admin access).
+        if (!allowedRestaurant || !currentAccessRole) {
           await supabase.auth.signOut();
           currentUserId = null;
           setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم.");

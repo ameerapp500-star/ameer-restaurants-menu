@@ -624,7 +624,7 @@
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
         autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalMusicName: "", seasonalYear: "2027",
-        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft"
+        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft", seasonalMusicTracks: {}
       },
       categories: [], items: []
     };
@@ -635,7 +635,7 @@
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
-    let seasonalAudioCtx = null, seasonalMusicTimer = null, seasonalMusicPlaying = false, seasonalNoteIdx = 0, currentSeasonalKey = "none";
+    let seasonalAudioEl = null, seasonalMusicPlaying = false, currentSeasonalKey = "none";
 
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -770,39 +770,51 @@
     }
 
     function isSeasonalMuted() { return localStorage.getItem(SEASONAL_MUTE_KEY) === "1"; }
-    function stopSeasonalMusic() { seasonalMusicPlaying = false; if (seasonalMusicTimer) { clearTimeout(seasonalMusicTimer); seasonalMusicTimer = null; } syncSeasonalSoundBtn(); }
-    function syncSeasonalSoundBtn() { const btn = $("seasonalSoundBtn"); if (!btn) return; const allowed = state.restaurant.seasonalSoundEnabled !== false && currentSeasonalKey !== "none" && menuActive; btn.style.display = allowed ? "inline-flex" : "none"; const active = !isSeasonalMuted() && seasonalMusicPlaying; btn.textContent = active ? "🎵 إيقاف الموسيقى" : "🔇 تشغيل الموسيقى"; }
-    function playNoteChime(freq, dur, peak, wave) {
-      if (!freq || freq <= 0) return;
-      try {
-        if (!seasonalAudioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) seasonalAudioCtx = new Ctx(); }
-        if (!seasonalAudioCtx) return;
-        if (seasonalAudioCtx.state === "suspended") seasonalAudioCtx.resume().catch(() => {});
-        if (seasonalAudioCtx.state !== "running") return;
-        const now = seasonalAudioCtx.currentTime; const osc = seasonalAudioCtx.createOscillator(), gain = seasonalAudioCtx.createGain();
-        osc.type = wave || "triangle"; osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0008, now); gain.gain.exponentialRampToValueAtTime(peak, now + 0.025); gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-        osc.connect(gain); gain.connect(seasonalAudioCtx.destination); osc.start(now); osc.stop(now + dur + 0.03);
-      } catch {}
+    function selectedSeasonalTrack() { return state.restaurant.seasonalMusicTracks?.[currentSeasonalKey] || null; }
+    function stopSeasonalMusic() {
+      seasonalMusicPlaying = false;
+      if (seasonalAudioEl) { seasonalAudioEl.pause(); seasonalAudioEl.currentTime = 0; seasonalAudioEl = null; }
+      syncSeasonalSoundBtn();
+    }
+    function syncSeasonalSoundBtn() {
+      const btn = $("seasonalSoundBtn"); if (!btn) return;
+      const track = selectedSeasonalTrack();
+      const allowed = state.restaurant.seasonalSoundEnabled !== false && currentSeasonalKey !== "none" && menuActive && Boolean(track?.audioUrl);
+      btn.style.display = allowed ? "inline-flex" : "none";
+      btn.textContent = !isSeasonalMuted() && seasonalMusicPlaying ? "🎵 إيقاف الموسيقى" : "🔇 تشغيل الموسيقى";
     }
     function startSeasonalMusicLoop(force = false) {
-      const cfg = SEASONAL_THEMES[currentSeasonalKey];
-      if (!cfg || !cfg.notes?.length || currentSeasonalKey === "none" || !menuActive) { stopSeasonalMusic(); return; }
+      const track = selectedSeasonalTrack();
+      if (!track?.audioUrl || currentSeasonalKey === "none" || !menuActive) { stopSeasonalMusic(); return; }
       if (state.restaurant.seasonalSoundEnabled === false && !force) return;
       if (isSeasonalMuted() && !force) return;
-      try { if (!seasonalAudioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) seasonalAudioCtx = new Ctx(); } if (seasonalAudioCtx && seasonalAudioCtx.state === "suspended") seasonalAudioCtx.resume().catch(() => {}); } catch {}
-      if (seasonalMusicPlaying && !force) return;
-      stopSeasonalMusic(); seasonalMusicPlaying = true; syncSeasonalSoundBtn();
-      const peak = Math.max(0.06, Math.min(0.45, Number(state.restaurant.seasonalSoundVolume ?? 0.25)));
-      const step = () => {
-        if (!seasonalMusicPlaying || currentSeasonalKey === "none" || !menuActive || isSeasonalMuted()) { stopSeasonalMusic(); return; }
-        const [freq, dur] = cfg.notes[seasonalNoteIdx % cfg.notes.length]; seasonalNoteIdx += 1;
-        playNoteChime(freq, dur * 0.92, peak, cfg.wave); seasonalMusicTimer = setTimeout(step, dur * 1000);
-      };
-      step();
+      if (seasonalMusicPlaying && !force && seasonalAudioEl?.src === track.audioUrl) return;
+      stopSeasonalMusic();
+      try {
+        seasonalAudioEl = new Audio(track.audioUrl);
+        seasonalAudioEl.loop = true;
+        seasonalAudioEl.preload = "none";
+        seasonalAudioEl.volume = Math.max(0.03, Math.min(0.65, Number(state.restaurant.seasonalSoundVolume ?? 0.25)));
+        const activeAudio = seasonalAudioEl;
+        activeAudio.addEventListener("ended", () => { if (seasonalAudioEl === activeAudio) seasonalMusicPlaying = false; syncSeasonalSoundBtn(); });
+        activeAudio.addEventListener("error", () => { if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); } });
+        const playPromise = activeAudio.play();
+        if (playPromise && typeof playPromise.then === "function") playPromise.then(() => {
+          if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = true; syncSeasonalSoundBtn(); }
+        }).catch(() => { if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); } });
+        else { seasonalMusicPlaying = true; syncSeasonalSoundBtn(); }
+      } catch { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); }
     }
-    window.toggleSeasonalSound = () => { const nextMuted = !isSeasonalMuted(); localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0"); if (nextMuted) { stopSeasonalMusic(); showToast("تم إيقاف موسيقى الثيم"); } else { seasonalNoteIdx = 0; startSeasonalMusicLoop(true); const name = SEASONAL_THEMES[currentSeasonalKey]?.musicName || "الموسيقى"; showToast(`تم تشغيل موسيقى ${name} 🎵`); } };
-    ["pointerdown", "touchstart", "click"].forEach((ev) => { document.addEventListener(ev, () => { if (currentSeasonalKey !== "none" && menuActive && state.restaurant.seasonalSoundEnabled !== false && !isSeasonalMuted() && !seasonalMusicPlaying) startSeasonalMusicLoop(false); }, { passive: true }); });
+    window.toggleSeasonalSound = () => {
+      const nextMuted = !isSeasonalMuted(); localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0");
+      if (nextMuted) { stopSeasonalMusic(); showToast("تم إيقاف موسيقى الثيم"); }
+      else { startSeasonalMusicLoop(true); showToast(`تم طلب تشغيل موسيقى ${selectedSeasonalTrack()?.title || "الثيم"} 🎵`); }
+    };
+    ["pointerdown", "touchstart", "click"].forEach((ev) => {
+      document.addEventListener(ev, () => {
+        if (currentSeasonalKey !== "none" && menuActive && state.restaurant.seasonalSoundEnabled !== false && !isSeasonalMuted() && !seasonalMusicPlaying) startSeasonalMusicLoop(false);
+      }, { passive: true });
+    });
 
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
     function loadCartFromStorage() { try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}"); Object.keys(cart).forEach(k => delete cart[k]); if (raw && typeof raw === "object") Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); }); } catch {} }
@@ -873,7 +885,7 @@
     function applySeasonalTheme() {
       const rawTheme = String(state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none").trim().toLowerCase();
       const themeKey = SEASONAL_THEMES[rawTheme] ? rawTheme : "none";
-      if (themeKey !== currentSeasonalKey) { stopSeasonalMusic(); seasonalNoteIdx = 0; }
+      if (themeKey !== currentSeasonalKey) stopSeasonalMusic();
       currentSeasonalKey = themeKey;
       const cfg = SEASONAL_THEMES[themeKey];
       const year = String(state.restaurant.seasonalYear || "2027").trim() || "2027";
@@ -882,7 +894,8 @@
       document.documentElement.style.setProperty("--accent", cfg.accent);
       document.documentElement.style.setProperty("--accent-soft", hexToRgba(cfg.accent, 0.14));
       if ($("seasonalText")) $("seasonalText").textContent = `${cfg.label} ${year}`;
-      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${state.restaurant.seasonalMusicName || cfg.musicName}`;
+      const selectedTrack = state.restaurant.seasonalMusicTracks?.[themeKey];
+      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${selectedTrack?.title || state.restaurant.seasonalMusicName || cfg.musicName}`;
       if ($("seasonalYearPill")) $("seasonalYearPill").textContent = year;
       if ($("seasonalBadge")) $("seasonalBadge").textContent = cfg.badge;
       syncSeasonalSoundBtn();

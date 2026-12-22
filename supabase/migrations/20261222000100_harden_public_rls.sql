@@ -97,6 +97,27 @@ begin
 end;
 $preflight$;
 
+-- Drop every existing policy on the protected tables, including any policy not present in the supplied inventory.
+-- The replacement policies below are the complete intended policy set for these tables.
+do $drop_existing_policies$
+declare
+  p record;
+begin
+  for p in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = any (array[
+        'restaurant_menus','restaurant_orders','restaurant_reviews',
+        'restaurant_stats','restaurants','site_issues','subscriptions'
+      ])
+  loop
+    execute format('drop policy if exists %I on %I.%I',
+      p.policyname, p.schemaname, p.tablename);
+  end loop;
+end;
+$drop_existing_policies$;
+
 -- Remove every permissive policy identified in the supplied policy inventory.
 drop policy if exists restaurant_menus_owner_delete on public.restaurant_menus;
 drop policy if exists restaurant_menus_owner_insert on public.restaurant_menus;

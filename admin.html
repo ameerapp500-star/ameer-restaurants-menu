@@ -1307,13 +1307,13 @@
     function renderThemeCards(containerId, activeId, clickHandlerName) {
       const grid=$(containerId); if(!grid)return;
       grid.innerHTML=THEME_PRESETS.map((t,i)=>{
-        const allowed=designAllowed("themes",t.id,i);
+        const allowed=containerId==="panelThemeGrid" || designAllowed("themes",t.id,i);
         return `<button type="button" ${allowed?"":"disabled"} class="theme-card ${activeId===t.id?"active":""} ${allowed?"":"plan-locked"}" style="background:${t.cardGrad};border:${t.cardBorder};border-radius:${t.radius};color:${t.ink};font-family:${t.font}" onclick="${clickHandlerName}('${t.id}')"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="font-size:14px">${t.name}</strong><div class="theme-swatches">${t.colors.map(c=>`<span style="background:${c}"></span>`).join("")}</div></div><span class="theme-preview-chip" style="color:${t.accent}">${t.fontLabel} · حواف ${t.radius}</span><span style="font-size:11.5px;opacity:.8">${t.styleTag}</span>${allowed?"":`<span class="plan-lock-label">${lockedPlanLabel()}</span>`}</button>`;
       }).join("");
     }
     function renderPanelThemes(){renderThemeCards("panelThemeGrid",activePanelThemeId,"selectPanelTheme");}
     function renderSiteThemes(){renderThemeCards("siteThemeGrid",state.restaurant.siteTheme||"linen-luxury","selectSiteTheme");applyLockUi();}
-    window.selectPanelTheme=id=>{const i=THEME_PRESETS.findIndex(x=>x.id===id),th=THEME_PRESETS[i];if(!th)return;if(!designAllowed("themes",id,i)){showToast("هذا الثيم غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}localStorage.setItem(panelThemeKey(getSlug()),th.id);applyPanelTheme(th.id);renderPanelThemes();showToast(`تم تغيير ثيم اللوحة إلى (${th.name})`);};
+    window.selectPanelTheme=id=>{const th=THEME_PRESETS.find(x=>x.id===id);if(!th)return;localStorage.setItem(panelThemeKey(getSlug()),th.id);applyPanelTheme(th.id);renderPanelThemes();showToast(`تم تغيير ثيم اللوحة إلى (${th.name})`);};
     window.selectSiteTheme=id=>{const i=THEME_PRESETS.findIndex(x=>x.id===id),th=THEME_PRESETS[i];if(!th)return;if(!designAllowed("themes",id,i)){showToast("هذا الثيم غير متاح في باقتك الحالية — يمكنك الترقية لفتحه");return;}state.restaurant.siteTheme=th.id;state.restaurant.paletteId=th.paletteId;state.restaurant.catTemplate=th.catTemplate;state.restaurant.accent=th.accent;state.restaurant.customerThemeConfig={font:th.font,radius:th.radius,bg:th.bg,surface:th.surface,ink:th.ink,muted:th.muted,dark:th.dark,border:th.border,cardBorder:th.cardBorder,cardGrad:th.cardGrad,accent:th.accent};if($("cfgColor"))$("cfgColor").value=th.accent;renderSiteThemes();renderPalettes();renderCatTemplates();showToast(`تم تحديد ثيم الموقع (${th.name}) — اضغط حفظ ونشر لتطبيقه للزبائن`);};
 
     function renderPalettes(){

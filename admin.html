@@ -360,9 +360,13 @@
             <div class="pay-box" style="margin-top:10px">
               <div class="pay-title">إعدادات الصوت والمؤثرات للثيم الموسمي</div>
               <div class="form-grid" style="margin-top:2px">
+                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">موسيقى الثيم الذي اخترته
+                  <select id="cfgSeasonalTrack" onchange="updateSeasonalSettings()"></select>
+                </label>
+                <div class="hint" id="seasonalTrackInfo" style="grid-column:1/-1">اختر مقطوعة مجانية مرخّصة تناسب الثيم.</div>
                 <select id="cfgSeasonalSound" onchange="updateSeasonalSettings()">
-                  <option value="true">موسيقى الثيم الموسمي: تشغيل (مع زر كتم/تشغيل للزبون)</option>
-                  <option value="false">موسيقى الثيم الموسمي: إيقاف</option>
+                  <option value="true">السماح بالموسيقى: تشغيل</option>
+                  <option value="false">السماح بالموسيقى: إيقاف</option>
                 </select>
                 <select id="cfgSeasonalFx" onchange="updateSeasonalSettings()">
                   <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option>
@@ -491,6 +495,33 @@
       { id: "berry", name: "توتي راقي", accent: "#7c3f6a" }, { id: "matte", name: "مات حديث", accent: "#d4af37" }
     ];
 
+    const SEASONAL_MUSIC_CATALOG = {
+      christmas: [
+        { id:"quiet-eve", title:"Quiet Eve – موسيقى كرسمس هادئة", artist:"JuliusH", url:"https://pixabay.com/music/christmas-quiet-eve-christmas-advent-amp-winter-music-1772/" },
+        { id:"xmas-night", title:"Xmas Night – بيانو هادئ", artist:"Clavier-Music", url:"https://pixabay.com/music/modern-classical-xmas-night-calm-atmospheric-piano-280737/" }
+      ],
+      winter: [
+        { id:"winter-evening", title:"Winter Evening – بيانو شتوي هادئ", artist:"43084433", url:"https://pixabay.com/music/ambient-winter-evening-328354/" },
+        { id:"peaceful-ambiance", title:"Peaceful Ambiance – أجواء هادئة", artist:"TheoJT", url:"https://pixabay.com/music/ambient-peaceful-ambiance-theme-8734/" }
+      ],
+      newyear: [
+        { id:"soft-minimal", title:"Soft Minimalist Ambient – أجواء ناعمة", artist:"YuraSoop", url:"https://pixabay.com/music/ambient-soft-minimalist-ambient-519879/" },
+        { id:"quiet-eve", title:"Quiet Eve – موسيقى احتفالية هادئة", artist:"JuliusH", url:"https://pixabay.com/music/christmas-quiet-eve-christmas-advent-amp-winter-music-1772/" }
+      ],
+      ramadan: [
+        { id:"journey-serenity", title:"Journey to Serenity – عود هادئ", artist:"abdipr", url:"https://pixabay.com/music/world-journey-to-serenity-ramadan-music-307161/" },
+        { id:"sahoor-light", title:"Sahoor's Light – أجواء رمضانية هادئة", artist:"abdipr", url:"https://pixabay.com/music/beats-sahoorx27s-light-calm-ramadan-music-295840/" }
+      ],
+      eid: [
+        { id:"journey-serenity", title:"Journey to Serenity – موسيقى شرقية هادئة", artist:"abdipr", url:"https://pixabay.com/music/world-journey-to-serenity-ramadan-music-307161/" },
+        { id:"quiet-acoustic", title:"Calm Acoustic – لحن مريح", artist:"TurtleBeats", url:"https://pixabay.com/music/acoustic-group-calm-acoustic-calm-expeditions-251651/" }
+      ],
+      summer: [
+        { id:"quiet-summer", title:"Quiet Summer Evening – غيتار هادئ", artist:"Romarecord1973", url:"https://pixabay.com/music/acoustic-group-quiet-summer-evening-129249/" },
+        { id:"calm-acoustic", title:"Calm Acoustic – لحن صيفي ناعم", artist:"TurtleBeats", url:"https://pixabay.com/music/acoustic-group-calm-acoustic-calm-expeditions-251651/" }
+      ]
+    };
+
     const SEASONAL_MELODIES = {
       christmas: { musicName: "Jingle Bells", wave: "triangle", loop: true, notes: [[659.25, 0.34], [659.25, 0.34], [659.25, 0.68], [659.25, 0.34], [659.25, 0.34], [659.25, 0.68], [659.25, 0.34], [783.99, 0.34], [523.25, 0.44], [587.33, 0.24], [659.25, 0.90], [698.46, 0.34], [698.46, 0.34], [698.46, 0.44], [698.46, 0.24], [698.46, 0.34], [659.25, 0.34], [659.25, 0.34], [659.25, 0.18], [659.25, 0.18], [783.99, 0.34], [783.99, 0.34], [698.46, 0.34], [587.33, 0.34], [523.25, 0.95]] },
       winter: { musicName: "Frosty Calm", wave: "sine", loop: true, notes: [[523.25, 0.55], [659.25, 0.55], [783.99, 0.70], [659.25, 0.45], [587.33, 0.55], [698.46, 0.55], [880.00, 0.85], [0, 0.25]] },
@@ -533,7 +564,7 @@
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
         autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalMusicName: "", seasonalYear: "2027",
-        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft"
+        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft", seasonalMusicTracks: {}
       },
       categories: [
         { id: "appetizers", name: "المقبلات", image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?w=700&q=80", comingSoon: false, hotBadge: false },
@@ -1236,6 +1267,7 @@
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || ""; $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
       if ($("cfgSeasonalYear")) $("cfgSeasonalYear").value = String(r.seasonalYear || "2027");
       if ($("cfgSeasonalSound")) $("cfgSeasonalSound").value = String(r.seasonalSoundEnabled !== false);
+      renderSeasonalMusicTrack();
       if ($("cfgSeasonalFx")) $("cfgSeasonalFx").value = r.seasonalFxIntensity || "soft";
       const volPct = Math.round(Math.max(0.08, Math.min(0.65, Number(r.seasonalSoundVolume ?? 0.25))) * 100);
       if ($("cfgSeasonalVol")) $("cfgSeasonalVol").value = String(volPct);
@@ -1248,6 +1280,7 @@
         seasonalMusicName: SEASONAL_THEMES.find(t => t.id === (state.restaurant.seasonalTheme || "none"))?.musicLabel || "",
         seasonalYear: String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027",
         seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",
+        seasonalMusicTracks: { ...(state.restaurant.seasonalMusicTracks || {}) },
         seasonalSoundVolume: Math.max(0.08, Math.min(0.65, Number($("cfgSeasonalVol")?.value || 25) / 100)),
         seasonalFxIntensity: $("cfgSeasonalFx")?.value || "soft"
       };
@@ -1272,22 +1305,47 @@
     }
     window.selectSeasonalTheme = (id) => {
       const def = SEASONAL_THEMES.find(t => t.id === id); if (!def) return;
-      updateSeasonalSettings(); state.restaurant.seasonalTheme = id; state.restaurant.seasonalMusicName = def.musicLabel; renderSeasonalThemes();
-      const vol = Number(state.restaurant.seasonalSoundVolume ?? 0.25);
-      if (id === "none") stopSeasonalPreview(); else if (state.restaurant.seasonalSoundEnabled !== false) playSeasonalChime(id, vol);
-      publishToCloud();
+      stopSeasonalPreview(); state.restaurant.seasonalTheme = id; state.restaurant.seasonalMusicName = def.musicLabel;
+      renderSeasonalThemes(); renderSeasonalMusicTrack(); updateSeasonalSettings();
+      showToast(id === "none" ? "تم اختيار بدون ثيم موسيقي" : "اختر موسيقى هذا الثيم ثم احفظ الإعدادات");
     };
     window.updateSeasonalSettings = () => {
+      renderSeasonalMusicTrackInfoOnly();
       const volPct = Number($("cfgSeasonalVol")?.value || 25); setText("seasonalVolLabel", `${volPct}%`);
       const curId = state.restaurant.seasonalTheme || "none";
-      state.restaurant.seasonalMusicName = SEASONAL_THEMES.find(t => t.id === curId)?.musicLabel || "";
+      const selectedTrack = $("cfgSeasonalTrack")?.value || "";
+      const availableTracks = SEASONAL_MUSIC_CATALOG[curId] || [];
+      const track = availableTracks.find(x => x.id === selectedTrack) || availableTracks[0] || null;
+      state.restaurant.seasonalMusicTracks = { ...(state.restaurant.seasonalMusicTracks || {}), ...(curId !== "none" && track ? { [curId]: { id:track.id, title:track.title, artist:track.artist, url:track.url, source:"Pixabay Content License" } } : {}) };
+      state.restaurant.seasonalMusicName = curId === "none" ? "" : (track?.title || "");
       state.restaurant.seasonalYear = String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027";
       state.restaurant.seasonalSoundEnabled = $("cfgSeasonalSound")?.value !== "false";
       state.restaurant.seasonalSoundVolume = Math.max(0.08, Math.min(0.65, volPct / 100));
       state.restaurant.seasonalFxIntensity = $("cfgSeasonalFx")?.value || "soft";
     };
-    window.previewSeasonalSound = () => { updateSeasonalSettings(); const cur = state.restaurant.seasonalTheme || "christmas"; const target = cur === "none" ? "christmas" : cur; const label = SEASONAL_MELODIES[target]?.musicName || target; playSeasonalChime(target, state.restaurant.seasonalSoundVolume); showToast(`معاينة موسيقى: ${label}`); };
+    window.previewSeasonalSound = () => {
+      updateSeasonalSettings();
+      const themeId = state.restaurant.seasonalTheme || "none", track = state.restaurant.seasonalMusicTracks?.[themeId];
+      if (!track?.url) { showToast("اختر ثيماً موسمياً أولاً"); return; }
+      window.open(track.url, "_blank", "noopener,noreferrer");
+      showToast("فتحنا صفحة المقطوعة المجانية للاستماع والمعاينة");
+    };
     window.stopSeasonalPreview = stopSeasonalPreview;
+    function renderSeasonalMusicTrack() {
+      const themeId = state.restaurant.seasonalTheme || "none", select = $("cfgSeasonalTrack"), info = $("seasonalTrackInfo");
+      if (!select || !info) return;
+      const tracks = SEASONAL_MUSIC_CATALOG[themeId] || [];
+      if (!tracks.length) { select.innerHTML = '<option value="">بدون موسيقى</option>'; select.disabled = true; info.textContent = "الثيم الافتراضي لا يحتاج موسيقى موسمية."; return; }
+      select.disabled = false;
+      const saved = state.restaurant.seasonalMusicTracks?.[themeId]?.id || tracks[0].id;
+      select.innerHTML = tracks.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === saved ? "selected" : ""}>${escapeHtml(t.title)} — ${escapeHtml(t.artist)}</option>`).join("");
+      renderSeasonalMusicTrackInfoOnly();
+    }
+    function renderSeasonalMusicTrackInfoOnly() {
+      const themeId = state.restaurant.seasonalTheme || "none", select = $("cfgSeasonalTrack"), info = $("seasonalTrackInfo");
+      const track = (SEASONAL_MUSIC_CATALOG[themeId] || []).find(t => t.id === select?.value);
+      if (info && track) info.innerHTML = `المصدر: Pixabay Content License · ${escapeHtml(track.artist)} · <a href="${escapeHtml(track.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:900">فتح صفحة المقطوعة والاستماع والتنزيل</a>`;
+    }
 
     function renderCatTemplates() { $("catTplGrid").innerHTML = CAT_TEMPLATES.map(t => `<button type="button" data-lock="1" class="palette-btn ${state.restaurant.catTemplate === t.id ? "active" : ""}" onclick="selectCatTemplate('${t.id}')"><span>${t.name}</span></button>`).join(""); applyLockUi(); }
     window.selectCatTemplate = (id) => { state.restaurant.catTemplate = id; renderCatTemplates(); publishToCloud(); };

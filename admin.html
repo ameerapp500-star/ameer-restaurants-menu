@@ -515,7 +515,7 @@
       return !error && data === true;
     }
     async function verifyPinViaRpc(slug, pinHash) { const { data, error } = await supabase.rpc("verify_restaurant_pin", { p_slug: slug, p_pin_hash: pinHash }); if (error) return { ok: false, error: error.message, row: null }; const row = Array.isArray(data) ? data[0] : data; return { ok: true, error: null, row }; }
-    function attachAuthListener() { if (authListenerAttached) return; authListenerAttached = true; supabase.auth.onAuthStateChange(async (event, session) => { if (event === "SIGNED_OUT") { authPassedForSlug = null; return; } if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) { const slug = getSlug(); currentUserId = session.user.id; saveAuthSession(slug, currentUserId); authPassedForSlug = slug; if ($("adminApp")?.style.display === "none") { const rest = currentRestaurant || await fetchRestaurantRecord(); if (rest && await canAccessCurrentRestaurant(rest, session.user.id) && hasValidPinSession(rest.slug)) { applyPanelTheme(); showAdminGate(); await loadFromCloud(true); } } } }); }
+    function attachAuthListener() { if (authListenerAttached) return; authListenerAttached = true; supabase.auth.onAuthStateChange(async (event, session) => { if (event === "SIGNED_OUT") { authPassedForSlug = null; return; } if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) { const slug = getSlug(); currentUserId = session.user.id; saveAuthSession(slug, currentUserId); authPassedForSlug = slug; if ($("adminApp")?.style.display === "none") { const rest = await fetchRestaurantRecord(); if (rest && await canAccessCurrentRestaurant(rest, session.user.id) && hasValidPinSession(rest.slug)) { applyPanelTheme(); showAdminGate(); await loadFromCloud(true); } } } }); }
     async function restoreOrRouteAccess() {
       if (restoringAccess) return; restoringAccess = true;
       try {
@@ -525,7 +525,8 @@
         pinPassedForSlug = rest.slug; let { data: sessData } = await supabase.auth.getSession(); let sessionUser = sessData?.session?.user || null;
         if (!sessionUser) { await new Promise((r) => setTimeout(r, 250)); ({ data: sessData } = await supabase.auth.getSession()); sessionUser = sessData?.session?.user || null; }
         const savedAuth = getValidAuthSession(rest.slug);
-        if (sessionUser && await canAccessCurrentRestaurant(rest, sessionUser.id) && (!savedAuth?.userId || savedAuth.userId === sessionUser.id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
+        const authenticatedRest = sessionUser ? await fetchRestaurantRecord() : null;
+        if (sessionUser && authenticatedRest && await canAccessCurrentRestaurant(authenticatedRest, sessionUser.id) && (!savedAuth?.userId || savedAuth.userId === sessionUser.id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
         authPassedForSlug = null; showAuthGate();
       } finally { restoringAccess = false; }
     }

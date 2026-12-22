@@ -647,6 +647,7 @@
       if (otherItems.length) { const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG; result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems }); }
       virtualCategories = result; return result;
     }
+    // Category availability is enforced in the customer UI; server-side RPC validation still needs a separately approved migration.
     function getCategoryAvailability(cat) { const value = cat?.availability || (cat?.comingSoon ? "coming_soon" : "available"); return ["available", "coming_soon", "sold_out", "unavailable"].includes(value) ? value : "available"; }
     function getCategoryStatusLabel(value) { return ({ available: "متاح الآن", coming_soon: "قريباً", sold_out: "نفد", unavailable: "غير متوفر" })[value] || "متاح الآن"; }
     function isCategoryOrderable(cat) { return getCategoryAvailability(cat) === "available"; }

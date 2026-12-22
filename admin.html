@@ -107,23 +107,6 @@
       <div><div style="font-size:20px;font-weight:900;margin-bottom:6px">AMEER RESTAURANTS</div><div class="hint" style="margin-top:0">جاري التحقق من الجلسة...</div></div>
     </div>
 
-    <div class="pin-gate" id="pinBox">
-      <div class="pin-card">
-        <div class="pin-badge">🔐</div>
-        <div><h2 style="font-size:20px;font-weight:900">قفل PIN الخاص بالمطعم</h2><div class="pin-slug-pill" id="pinSlugPill">slug: ameer-demo</div></div>
-        <div class="hint" id="pinHint" style="margin-top:0">أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول.</div>
-        <div class="pin-field-wrap">
-          <input id="pinInput" class="pin-input" type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="مثال: Ameer#2026" onkeydown="if(event.key==='Enter')submitPin()" />
-          <button class="pin-eye" type="button" id="pinEyeBtn" onclick="togglePinVisibility()">إظهار</button>
-        </div>
-        <div class="actions" style="justify-content:center">
-          <button class="btn accent" id="pinSubmitBtn" type="button" style="flex:1;padding:11px 16px" onclick="submitPin()">متابعة</button>
-          <button class="btn ghost" type="button" style="padding:11px 14px" onclick="logout()">خروج</button>
-        </div>
-        <div class="status" id="pinStatus" style="margin-top:0"></div>
-      </div>
-    </div>
-
     <div class="panel" id="authBox" style="display:none">
       <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
@@ -131,7 +114,6 @@
         <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
-          <button class="btn ghost" type="button" onclick="lockPinPanel()">رجوع لـ PIN</button>
         </div>
       </form>
       <div class="status" id="authStatus"></div>
@@ -146,8 +128,7 @@
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
-            <button class="btn ghost" type="button" onclick="lockPinPanel()">قفل PIN</button>
-            <button class="btn ghost" type="button" onclick="openPinSetupModal()">تغيير PIN المطعم</button>
+            <button class="btn ghost" type="button" onclick="logout()">قفل اللوحة</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
@@ -443,7 +424,7 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null;
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let pinMode = "verify", pinPassedForSlug = null, authPassedForSlug = null, currentHasPin = false, restoringAccess = false, authListenerAttached = false;
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false;
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
@@ -453,20 +434,16 @@
     const urlSlug = (new URLSearchParams(location.search).get("r") || localStorage.getItem("ameer_last_admin_slug") || "ameer-demo").trim().toLowerCase();
     if ($("rSlug")) $("rSlug").value = urlSlug;
     localStorage.setItem("ameer_last_admin_slug", urlSlug);
-    setText("pinSlugPill", `slug: ${urlSlug}`);
 
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
-    const pinSessionKey = (slug = getSlug()) => `ameer_admin_pin_ok_${slug}`;
     const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
     const panelThemeKey = (slug = getSlug()) => `ameer_admin_theme_${slug}`;
 
     function hideBootLoader() { if ($("bootLoader")) $("bootLoader").style.display = "none"; }
-    function savePinSession(slug) { localStorage.setItem(pinSessionKey(slug), String(Date.now() + ADMIN_SESSION_TTL_MS)); }
-    function hasValidPinSession(slug) { const exp = Number(localStorage.getItem(pinSessionKey(slug)) || 0); if (Date.now() >= exp) { localStorage.removeItem(pinSessionKey(slug)); return false; } return true; }
     function saveAuthSession(slug, userId) { localStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
     function getValidAuthSession(slug) { try { const raw = localStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { localStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
-    function clearSlugSessions(slug) { localStorage.removeItem(pinSessionKey(slug)); localStorage.removeItem(authSessionKey(slug)); }
+    function clearSlugSessions(slug) { localStorage.removeItem(authSessionKey(slug)); }
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -476,11 +453,8 @@
     function applyPanelTheme(themeId = null) { const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury"; const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0]; activePanelThemeId = th.id; const root = document.documentElement.style; root.setProperty("--font", th.font); root.setProperty("--radius", th.radius); root.setProperty("--bg", th.bg); root.setProperty("--surface", th.surface); root.setProperty("--ink", th.ink); root.setProperty("--muted", th.muted); root.setProperty("--dark", th.dark); root.setProperty("--border", th.border); root.setProperty("--card-border", th.cardBorder); root.setProperty("--card-bg-grad", th.cardGrad); root.setProperty("--accent", th.accent); root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18)); document.body.dataset.panelTheme = th.id; }
     function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
-    function showPinGate(mode, message = "") { hideBootLoader(); pinMode = mode; $("authBox").style.display = "none"; $("adminApp").style.display = "none"; $("pinBox").classList.add("open"); $("pinInput").type = "password"; $("pinInput").value = ""; if ($("pinEyeBtn")) $("pinEyeBtn").textContent = "إظهار"; setText("pinSlugPill", `slug: ${getSlug()}`); setText("pinStatus", message); setText("pinHint", mode === "setup" ? "أول مرة لهذا المطعم: أنشئ رمز PIN خاصاً به فقط (4+ حروف وأرقام) للانتقال إلى تسجيل الدخول." : "أدخل رمز PIN الخاص بهذا المطعم للانتقال إلى تسجيل الدخول."); setText("pinSubmitBtn", mode === "setup" ? "حفظ PIN والمتابعة" : "متابعة"); setTimeout(() => $("pinInput")?.focus(), 80); }
-    function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("pinBox").classList.remove("open"); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
-    function showAdminGate() { hideBootLoader(); clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
-    window.togglePinVisibility = () => { const inp = $("pinInput"), btn = $("pinEyeBtn"); if (!inp || !btn) return; const show = inp.type === "password"; inp.type = show ? "text" : "password"; btn.textContent = show ? "إخفاء" : "إظهار"; };
-    async function hashPin(pin, restaurantId) { const data = new TextEncoder().encode(`${restaurantId}:${pin}`); const buf = await crypto.subtle.digest("SHA-256", data); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+    function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
+    function showAdminGate() { hideBootLoader(); clearLoginFields(); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
     async function fetchRestaurantRecord() {
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
@@ -514,43 +488,63 @@
       const { data, error } = await supabase.rpc("is_super_admin");
       return !error && data === true;
     }
-    async function verifyPinViaRpc(slug, pinHash) { const { data, error } = await supabase.rpc("verify_restaurant_pin", { p_slug: slug, p_pin_hash: pinHash }); if (error) return { ok: false, error: error.message, row: null }; const row = Array.isArray(data) ? data[0] : data; return { ok: true, error: null, row }; }
-    function attachAuthListener() { if (authListenerAttached) return; authListenerAttached = true; supabase.auth.onAuthStateChange(async (event, session) => { if (event === "SIGNED_OUT") { authPassedForSlug = null; return; } if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) { const slug = getSlug(); currentUserId = session.user.id; saveAuthSession(slug, currentUserId); authPassedForSlug = slug; if ($("adminApp")?.style.display === "none") { const rest = await fetchRestaurantRecord(); if (rest && await canAccessCurrentRestaurant(rest, session.user.id) && hasValidPinSession(rest.slug)) { applyPanelTheme(); showAdminGate(); await loadFromCloud(true); } } } }); }
-    async function restoreOrRouteAccess() {
-      if (restoringAccess) return; restoringAccess = true;
-      try {
-        attachAuthListener(); const rest = await fetchRestaurantRecord(); if (!rest) { showPinGate("verify", "تعذر العثور على المطعم."); return; }
-        applyPanelTheme(); const hasPin = hasValidPinSession(rest.slug);
-        if (!hasPin) { pinPassedForSlug = null; authPassedForSlug = null; const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); showPinGate(!currentHasPin ? "setup" : "verify"); return; }
-        pinPassedForSlug = rest.slug; let { data: sessData } = await supabase.auth.getSession(); let sessionUser = sessData?.session?.user || null;
-        if (!sessionUser) { await new Promise((r) => setTimeout(r, 250)); ({ data: sessData } = await supabase.auth.getSession()); sessionUser = sessData?.session?.user || null; }
-        const savedAuth = getValidAuthSession(rest.slug);
-        const authenticatedRest = sessionUser ? await fetchRestaurantRecord() : null;
-        if (sessionUser && authenticatedRest && await canAccessCurrentRestaurant(authenticatedRest, sessionUser.id) && (!savedAuth?.userId || savedAuth.userId === sessionUser.id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
-        authPassedForSlug = null; showAuthGate();
-      } finally { restoringAccess = false; }
-    }
-    window.onSlugChanged = async () => { pinPassedForSlug = null; authPassedForSlug = null; syncCustomerLink(); applyPanelTheme(); await restoreOrRouteAccess(); };
-    window.submitPin = async () => {
-      const raw = ($("pinInput")?.value || "").trim(); if (raw.length < 4) { setText("pinStatus", "الرمز يجب أن يكون 4 أحرف/أرقام على الأقل."); return; }
-      const rest = await fetchRestaurantRecord(); if (!rest) { setText("pinStatus", "تعذر العثور على المطعم."); return; }
-      const digest = await hashPin(raw, rest.id);
-      if (pinMode === "setup") { const { error } = await supabase.from("restaurants").update({ admin_pin_hash: digest }).eq("id", rest.id); if (error) { setText("pinStatus", "خطأ الحفظ: " + error.message); return; } currentHasPin = true; }
-      else { const res = await verifyPinViaRpc(rest.slug, digest); if (!res.ok) { setText("pinStatus", "تعذر التحقق من PIN: " + res.error); return; } if (!res.row?.has_pin) { pinMode = "setup"; setText("pinStatus", "لم يتم ضبط PIN بعد، أعد الإدخال للحفظ."); return; } if (!res.row?.pin_valid) { setText("pinStatus", "رمز PIN غير صحيح لهذا المطعم."); return; } currentHasPin = true; }
-      savePinSession(rest.slug); pinPassedForSlug = rest.slug; const { data: sessData } = await supabase.auth.getSession(); const sessionUser = sessData?.session?.user || null;
-      if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
-      showToast("تم تأكيد PIN — أدخل البريد وكلمة المرور"); showAuthGate();
-    };
-    window.lockPinPanel = () => { stopSeasonalPreview(); localStorage.removeItem(pinSessionKey(getSlug())); pinPassedForSlug = null; showPinGate(!currentHasPin ? "setup" : "verify", "تم قفل اللوحة برمز PIN."); };
-    window.openPinSetupModal = () => {
-      const rest = currentRestaurant; if (!rest) return;
-      openEditModal(`تغيير رمز PIN الخاص بـ (${rest.slug})`, [{ id: "curPin", label: "الرمز الحالي للمطعم", type: "password", value: "" }, { id: "newPin", label: "الرمز الجديد (4+ حروف وأرقام)", type: "text", value: "" }], async (vals) => {
-        if (currentHasPin) { const curHash = await hashPin((vals.curPin || "").trim(), rest.id); const check = await verifyPinViaRpc(rest.slug, curHash); if (!check.ok || !check.row?.pin_valid) { showToast("الرمز الحالي غير صحيح"); return; } }
-        const nextPin = (vals.newPin || "").trim(); if (nextPin.length < 4) { showToast("الرمز الجديد قصير"); return; }
-        const nextHash = await hashPin(nextPin, rest.id); const { error } = await supabase.from("restaurants").update({ admin_pin_hash: nextHash }).eq("id", rest.id);
-        if (error) { showToast("خطأ الحفظ: " + error.message); return; }
-        currentHasPin = true; showToast("تم تحديث رمز PIN الخاص بالمطعم");
+    function attachAuthListener() {
+      if (authListenerAttached) return;
+      authListenerAttached = true;
+      supabase.auth.onAuthStateChange(event => {
+        if (event === "SIGNED_OUT") {
+          authPassedForSlug = null;
+          localStorage.removeItem(authSessionKey(getSlug()));
+        }
       });
+    }
+    async function restoreOrRouteAccess() {
+      if (restoringAccess) return;
+      restoringAccess = true;
+      try {
+        attachAuthListener();
+        syncCustomerLink();
+        applyPanelTheme();
+        let { data: sessData } = await supabase.auth.getSession();
+        let sessionUser = sessData?.session?.user || null;
+        if (!sessionUser) {
+          await new Promise(resolve => setTimeout(resolve, 250));
+          ({ data: sessData } = await supabase.auth.getSession());
+          sessionUser = sessData?.session?.user || null;
+        }
+        if (!sessionUser) {
+          authPassedForSlug = null;
+          showAuthGate();
+          return;
+        }
+        const rest = await fetchRestaurantRecord();
+        if (!rest || !await canAccessCurrentRestaurant(rest, sessionUser.id)) {
+          await supabase.auth.signOut();
+          authPassedForSlug = null;
+          showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
+          return;
+        }
+        const savedAuth = getValidAuthSession(rest.slug);
+        if (savedAuth?.userId && savedAuth.userId !== sessionUser.id) {
+          await supabase.auth.signOut();
+          authPassedForSlug = null;
+          showAuthGate("انتهت صلاحية جلسة اللوحة. سجّل الدخول مجدداً.");
+          return;
+        }
+        currentUserId = sessionUser.id;
+        authPassedForSlug = rest.slug;
+        saveAuthSession(rest.slug, sessionUser.id);
+        showAdminGate();
+        await loadFromCloud(true);
+      } finally {
+        restoringAccess = false;
+      }
+    }
+    window.onSlugChanged = async () => {
+      authPassedForSlug = null;
+      syncCustomerLink();
+      applyPanelTheme();
+      await restoreOrRouteAccess();
     };
 
     function toIntlWhatsapp(raw) { const digits = String(raw || "").replace(/\D/g, ""); if (!digits) return ""; if (digits.startsWith("00")) return digits.slice(2); if (digits.startsWith("07")) return "964" + digits.slice(1); return digits; }
@@ -805,8 +799,49 @@
     window.setOrderStatus = async (orderId, status, notifyWa = false) => { const idx = orders.findIndex(x => String(x.id) === String(orderId)), o = orders[idx]; const { error } = await supabase.from("restaurant_orders").update({ status, updated_at: new Date().toISOString() }).eq("id", orderId); if (!error) { if (o && notifyWa) sendWhatsappForOrder(o, formatOrderNumber(o, orders.length - idx), status); await loadOrders(); } };
     window.deleteOrder = async (orderId) => { const { data, error } = await supabase.from("restaurant_orders").delete().eq("id", orderId).select("id"); if (error || !data?.length) { showToast("تعذر الحذف"); return; } showToast("تم حذف الطلب نهائياً"); await loadOrders(); };
 
-    window.login = async () => { const loginBtn = $("loginBtn"); if (loginBtn) loginBtn.disabled = true; setAuthStatus("جاري التحقق..."); try { const { data, error } = await supabase.auth.signInWithPassword({ email: ($("email")?.value || "").trim(), password: $("password")?.value || "" }); if (error) { setAuthStatus(error.message); return; } const slug = getSlug(); currentUserId = data.user?.id || null; const allowedRestaurant = await fetchRestaurantRecord(); if (!allowedRestaurant || !await canAccessCurrentRestaurant(allowedRestaurant, currentUserId)) { await supabase.auth.signOut(); currentUserId = null; setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم."); return; } authPassedForSlug = slug; savePinSession(slug); saveAuthSession(slug, currentUserId); applyPanelTheme(); showAdminGate(); await loadFromCloud(); } finally { if (loginBtn) loginBtn.disabled = false; } };
-    window.logout = async () => { stopSeasonalPreview(); const slug = getSlug(); if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); clearSlugSessions(slug); pinPassedForSlug = null; authPassedForSlug = null; await supabase.auth.signOut(); currentUserId = null; currentRestaurantId = null; currentRestaurant = null; clearLoginFields(); const rest = await fetchRestaurantRecord(); if (rest) { const probe = await verifyPinViaRpc(rest.slug, ""); currentHasPin = Boolean(probe.row?.has_pin); } showPinGate(!currentHasPin ? "setup" : "verify"); };
+    window.login = async () => {
+      const loginBtn = $("loginBtn");
+      if (loginBtn) loginBtn.disabled = true;
+      setAuthStatus("جاري التحقق...");
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: ($("email")?.value || "").trim(),
+          password: $("password")?.value || ""
+        });
+        if (error) { setAuthStatus(error.message); return; }
+        const slug = getSlug();
+        currentUserId = data.user?.id || null;
+        const allowedRestaurant = await fetchRestaurantRecord();
+        if (!allowedRestaurant || !await canAccessCurrentRestaurant(allowedRestaurant, currentUserId)) {
+          await supabase.auth.signOut();
+          currentUserId = null;
+          setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
+          return;
+        }
+        authPassedForSlug = slug;
+        saveAuthSession(slug, currentUserId);
+        applyPanelTheme();
+        showAdminGate();
+        await loadFromCloud();
+      } finally {
+        if (loginBtn) loginBtn.disabled = false;
+      }
+    };
+    window.logout = async () => {
+      stopSeasonalPreview();
+      const slug = getSlug();
+      if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; }
+      if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; }
+      setRealtimePill(false);
+      clearSlugSessions(slug);
+      authPassedForSlug = null;
+      await supabase.auth.signOut();
+      currentUserId = null;
+      currentRestaurantId = null;
+      currentRestaurant = null;
+      clearLoginFields();
+      showAuthGate("تم قفل اللوحة. سجّل الدخول للمتابعة.");
+    };
 
     window.loadFromCloud = async (silent = false) => {
       const slug = getSlug(); if (authPassedForSlug !== slug && !getValidAuthSession(slug)) { showAuthGate("أدخل البريد وكلمة المرور لفتح لوحة الإدارة."); return; }

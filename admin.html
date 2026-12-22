@@ -174,7 +174,7 @@
           <button class="tab-btn" data-tab="t-items" onclick="switchTab('t-items')">الوجبات والأسعار</button>
         </div>
 
-        <div class="tab-pane active" id="t-orders">
+        <div class="tab-pane active" id="t-orders"><div id="basicStatsSummary" class="stats-row" style="margin-bottom:14px"><div><strong>—</strong>الزيارات</div><div><strong>—</strong>الطلبات المسجلة</div></div>
           <div class="sec-head">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3>الطلبات الواردة</h3><span class="live-pill off" id="realtimeStatus">جاري الاتصال...</span></div>
             <div class="actions">
@@ -918,7 +918,7 @@
       try {
         const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
         applyRoleUi();
-        const roleLoads = []; if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
+        const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary()); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
@@ -1027,6 +1027,12 @@
       const rows=kind==="category"?state.categories.map(x=>({id:x.id,name:x.name})):kind==="items"?state.items.map(x=>({id:x.id,name:x.name})):[];
       sel.innerHTML=rows.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join("");
       sel.disabled=planName()==="pro"&&kind!=="all";
+    };
+    window.loadBasicStatsSummary=async()=>{
+      if(!currentRestaurantId)return;
+      const {data,error}=await supabase.from("restaurant_stats").select("visits_count,orders_count").eq("restaurant_id",currentRestaurantId).maybeSingle();
+      if(error){$("basicStatsSummary").textContent="تعذر تحميل الإحصاءات الأساسية.";return;}
+      $("basicStatsSummary").innerHTML=`<div><strong>${Number(data?.visits_count||0).toLocaleString("en-US")}</strong>الزيارات</div><div><strong>${Number(data?.orders_count||0).toLocaleString("en-US")}</strong>الطلبات المسجلة</div>`;
     };
     window.loadRestaurantReports=async()=>{
       if(!currentRestaurantId)return;

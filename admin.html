@@ -209,7 +209,7 @@
         <div class="tab-pane" id="t-reports">
           <div class="sec-head"><div><h3>تقارير المبيعات والأداء</h3><div class="hint">التقارير مبنية على الطلبات المسجلة في قاعدة البيانات.</div></div><div class="actions"><button class="btn ghost" onclick="loadRestaurantReports()">تحديث التقرير</button><button class="btn accent" onclick="exportRestaurantReport()">تصدير CSV</button></div></div>
           <div class="form-grid"><label>من تاريخ<input id="reportFrom" type="date"></label><label>إلى تاريخ<input id="reportTo" type="date"></label></div>
-          <div id="reportSummary" class="hint" style="margin:12px 0">حدد الفترة ثم اضغط تحديث التقرير.</div><div id="reportTopItems"></div>
+          <div id="reportSummary" class="hint" style="margin:12px 0">حدد الفترة ثم اضغط تحديث التقرير.</div><div id="reportTopItems"></div><div id="reportBranchBreakdown"></div>
         </div>
         <div class="tab-pane" id="t-branches">
           <div class="sec-head"><div><h3>إدارة الفروع</h3><div class="hint" id="branchPlanHint">الفروع حسب حدود باقتك.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -223,7 +223,7 @@
         </div>
         <div class="tab-pane" id="t-offers">
           <div class="sec-head"><div><h3>العروض والخصومات</h3><div class="hint" id="offerPlanHint">العروض متاحة في Pro وPremium.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
-          <div class="form-grid"><label>عنوان العرض<input id="offerTitle" maxlength="100" placeholder="عرض نهاية الأسبوع"></label><label>تفاصيل العرض<input id="offerDescription" maxlength="300" placeholder="لفترة محدودة"></label><label>نوع الخصم<select id="offerType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت</option></select></label><label>قيمة الخصم<input id="offerValue" type="number" min="1" step="1" value="10"></label><label>يبدأ (اختياري)<input id="offerStarts" type="datetime-local"></label><label>ينتهي (اختياري)<input id="offerEnds" type="datetime-local"></label></div>
+          <div class="form-grid"><label>عنوان العرض<input id="offerTitle" maxlength="100" placeholder="عرض نهاية الأسبوع"></label><label>تفاصيل العرض<input id="offerDescription" maxlength="300" placeholder="لفترة محدودة"></label><label>نوع الخصم<select id="offerType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت</option></select></label><label>نطاق العرض<select id="offerAppliesTo" onchange="renderOfferTargetOptions()"><option value="all">كل الأصناف</option><option value="category">قسم محدد</option><option value="items">أصناف محددة</option></select></label><label>قيمة الخصم<input id="offerValue" type="number" min="1" step="1" value="10"></label><label>يبدأ (اختياري)<input id="offerStarts" type="datetime-local"></label><label>ينتهي (اختياري)<input id="offerEnds" type="datetime-local"></label><label id="offerTargetsWrap" style="display:none">العناصر المستهدفة<select id="offerTargets" multiple size="4"></select></label></div>
           <div class="actions"><button class="btn accent" onclick="addRestaurantOffer()">إنشاء العرض</button></div><div id="offersList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-panel-theme">
@@ -954,11 +954,12 @@
 
     window.switchTab = (tabId) => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId)); document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId)); };
     function applyRoleUi() {
-      const role=currentAccessRole||"owner";
-      const allowed=role==="owner"||role==="super_admin" ? null
+      const role=currentAccessRole||"owner", plan=planName();
+      let allowed=role==="owner"||role==="super_admin" ? null
         : role==="manager" ? ["t-orders","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items"]:allowed.filter(x=>x!=="t-reports");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {
@@ -970,7 +971,8 @@
       const branchLimit=Number(currentPlanUsage?.branch_limit||1), staffLimit=Number(currentPlanUsage?.staff_limit||1), offerLimit=planName()==="premium"?"غير محدود":planName()==="pro"?"20":"0";
       $("branchPlanHint").textContent=`الفروع: ${businessBranches.filter(x=>x.is_active).length}/${branchLimit} حسب الباقة. Premium يسمح بخمسة فروع.`;
       $("staffPlanHint").textContent=`الموظفون: ${businessStaff.filter(x=>x.is_active).length}/${staffLimit}. Basic/التجربة 1، Pro 5، Premium 15.`;
-      $("offerPlanHint").textContent=planName()==="basic"||planName()==="trial"?"العروض غير متاحة في Basic والتجربة. تبدأ من Pro.":`حد العروض النشطة: ${offerLimit}.`;
+      $("offerPlanHint").textContent=planName()==="basic"||planName()==="trial"?"العروض غير متاحة في Basic والتجربة. تبدأ من Pro.":planName()==="pro"?"Pro يسمح بعروض على كل الأصناف فقط؛ العروض المخصصة Premium.":"Premium: عروض عامة أو مخصصة للأقسام والأصناف بلا حد نشط.";
+      renderOfferTargetOptions();
       $("branchesList").innerHTML=businessBranches.length?businessBranches.map(b=>`<div class="row"><div><strong>${escapeHtml(b.name)}</strong><div class="hint">${escapeHtml(b.slug)} · ${escapeHtml(b.phone||"بدون هاتف")} · ${b.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleBranch('${b.id}',${!b.is_active})">${b.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد فروع بعد.</p>";
       $("staffBranch").innerHTML='<option value="">كل الفروع</option>'+businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
       $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="row"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${({manager:"مدير شامل",order_manager:"إدارة الطلبات",menu_editor:"إدارة المنيو"}[s.role]||s.role)} · ${s.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
@@ -1011,13 +1013,24 @@
       if(title.length<2||!Number.isFinite(value)||value<=0||(type==="percent"&&value>90)){showToast("تحقق من عنوان وقيمة الخصم (النسبة حتى 90%)");return;}
       const toIso=id=>$(id).value?new Date($(id).value).toISOString():null;
       const starts=toIso("offerStarts"),ends=toIso("offerEnds");if(starts&&ends&&new Date(ends)<=new Date(starts)){showToast("وقت نهاية العرض يجب أن يكون بعد بدايته");return;}
-      const {error}=await supabase.from("restaurant_offers").insert({restaurant_id:currentRestaurantId,title,description:$("offerDescription").value.trim()||null,discount_type:type,discount_value:value,starts_at:starts,ends_at:ends});
+      const applies=$("offerAppliesTo").value,targets=Array.from($("offerTargets").selectedOptions).map(x=>x.value);
+      if(applies!=="all"&&!targets.length){showToast("حدد قسماً أو صنفاً مستهدفاً");return;}
+      if(planName()==="pro"&&applies!=="all"){showToast("العروض المخصصة متاحة في Premium فقط");return;}
+      const {error}=await supabase.from("restaurant_offers").insert({restaurant_id:currentRestaurantId,title,description:$("offerDescription").value.trim()||null,discount_type:type,discount_value:value,applies_to:applies,target_ids:targets,starts_at:starts,ends_at:ends});
       if(error){showToast("تعذر إنشاء العرض: "+error.message);return;}
       ["offerTitle","offerDescription","offerStarts","offerEnds"].forEach(id=>$(id).value="");await loadBusinessTools();showToast("تم إنشاء العرض");
     };
     window.toggleOffer=async(id,active)=>{const {error}=await supabase.from("restaurant_offers").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();};
+    window.renderOfferTargetOptions=()=>{
+      const kind=$("offerAppliesTo")?.value||"all",wrap=$("offerTargetsWrap"),sel=$("offerTargets");if(!wrap||!sel)return;
+      wrap.style.display=kind==="all"?"none":"block";
+      const rows=kind==="category"?state.categories.map(x=>({id:x.id,name:x.name})):kind==="items"?state.items.map(x=>({id:x.id,name:x.name})):[];
+      sel.innerHTML=rows.map(x=>`<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join("");
+      sel.disabled=planName()==="pro"&&kind!=="all";
+    };
     window.loadRestaurantReports=async()=>{
       if(!currentRestaurantId)return;
+      if(["trial","basic"].includes(planName())){$("reportSummary").textContent="تقارير المبيعات التفصيلية متاحة في Pro وPremium. الإحصاءات الأساسية متوفرة ضمن لوحة المنصة.";return;}
       const today=new Date(),from=new Date(today);from.setDate(from.getDate()-29);
       if(!$("reportFrom").value)$("reportFrom").value=from.toISOString().slice(0,10);
       if(!$("reportTo").value)$("reportTo").value=today.toISOString().slice(0,10);
@@ -1029,6 +1042,10 @@
       const top=Object.entries(products).sort((x,y)=>y[1]-x[1]).slice(0,10);
       $("reportSummary").innerHTML=`<div class="stats-row"><div><strong>${lastReportRows.length}</strong>كل الطلبات</div><div><strong>${done.length}</strong>الطلبات المكتملة</div><div><strong>${fmt(revenue)}</strong>إيراد المكتمل</div><div><strong>${fmt(avg)}</strong>متوسط الطلب</div></div>`;
       $("reportTopItems").innerHTML="<h4>الأصناف الأكثر مبيعاً (من الطلبات المكتملة)</h4>"+(top.length?top.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${escapeHtml(n)}</span><strong>${q} قطعة</strong></div>`).join(""):"<p class='hint'>لا توجد مبيعات مكتملة في الفترة.</p>");
+      const {data:branchRows}=await supabase.from("restaurant_branches").select("id,name").eq("restaurant_id",currentRestaurantId);
+      const branchMap=Object.fromEntries((branchRows||[]).map(b=>[b.id,b.name]));
+      const byBranch={};done.forEach(o=>{const k=o.branch_id||"unassigned";byBranch[k]=(byBranch[k]||0)+Number(o.total||0);});
+      $("reportBranchBreakdown").innerHTML=planName()==="premium"?"<h4>مقارنة الفروع — إيراد الطلبات المكتملة</h4>"+(Object.keys(byBranch).length?Object.entries(byBranch).map(([id,total])=>`<div class="row"><span>${escapeHtml(branchMap[id]||"غير محدد")}</span><strong>${fmt(total)}</strong></div>`).join(""):"<p class='hint'>لا توجد بيانات للفترة.</p>"):"";
     };
     window.exportRestaurantReport=()=>{
       if(!lastReportRows.length){showToast("حدّث التقرير أولاً ولا توجد بيانات للتصدير");return;}

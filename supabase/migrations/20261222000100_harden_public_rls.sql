@@ -360,6 +360,20 @@ on public.subscriptions for all to authenticated
 using (public.is_super_admin())
 with check (public.is_super_admin());
 
+-- Support the new scoped lookups and owner dashboards as order volume grows.
+create index if not exists restaurants_slug_lookup_idx
+  on public.restaurants (slug);
+create index if not exists subscriptions_restaurant_lookup_idx
+  on public.subscriptions (restaurant_id);
+create index if not exists restaurant_orders_restaurant_created_idx
+  on public.restaurant_orders (restaurant_id, created_at desc);
+create index if not exists restaurant_orders_restaurant_code_created_idx
+  on public.restaurant_orders (restaurant_id, order_code, created_at desc);
+create index if not exists restaurant_reviews_public_lookup_idx
+  on public.restaurant_reviews (restaurant_id, is_approved, created_at desc);
+create index if not exists site_issues_restaurant_lookup_idx
+  on public.site_issues (restaurant_id, created_at desc);
+
 -- Public RPCs return only the fields needed by the storefront.
 create or replace function public.get_public_restaurant(p_slug text)
 returns table (id uuid, slug text, name text)

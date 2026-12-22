@@ -343,11 +343,15 @@
         if (!userId) { showAuthView(); return; }
 
         const isAdmin = await verifySuperAdminOnServer(userId);
+        if (isAdmin === false) {
+          // Do not sign out: this origin shares one Supabase session across the
+          // super-admin, owner, and employee dashboards. A role mismatch here
+          // must not destroy a valid session used by another dashboard.
+          showAuthView("هذا الحساب لا يملك صلاحية الإدارة العليا. جلستك باقية؛ افتح لوحة الحساب المناسبة.");
+          return;
+        }
         if (isAdmin !== true) {
-          await supabase.auth.signOut();
-          showAuthView(isAdmin === false
-            ? "هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins)."
-            : "تعذر التحقق من صلاحية الإدارة العليا. حاول مرة أخرى بعد التأكد من اتصال الخدمة.");
+          showAuthView("تعذر التحقق من صلاحية الإدارة العليا مؤقتاً. لم نسجل خروجك؛ أعد المحاولة بعد لحظات.");
           return;
         }
 

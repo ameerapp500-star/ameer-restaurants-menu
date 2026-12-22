@@ -20,6 +20,15 @@ begin
     raise exception 'RLS is disabled on: %', missing_rls;
   end if;
 
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.is_super_admin()')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
+  ) then
+    raise exception 'is_super_admin() must be SECURITY DEFINER with search_path public, pg_temp.';
+  end if;
+
   select p.tablename, p.policyname, p.cmd, p.roles
     into bad
   from pg_policies p

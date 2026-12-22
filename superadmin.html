@@ -740,22 +740,22 @@
         return `
           <div class="card">
             <div class="card-top">
-              <div><h3>#${r.num} — ${r.name}</h3><div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div></div>
+              <div><h3>#${r.num} — ${escapeApplicationText(r.name)}</h3><div class="slug">slug: ${escapeApplicationText(r.slug)} | هاتف: ${escapeApplicationText(r.phone)}</div></div>
               <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
             <div class="links-box">
-              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${cUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${cUrl}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
-              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${aUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button></div></div>
+              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${escapeApplicationText(cUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${escapeApplicationText(cUrl)}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
+              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${escapeApplicationText(aUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${escapeApplicationText(aUrl)}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" type="button" data-handover="1" data-slug="${escapeApplicationText(r.slug)}" data-name="${escapeApplicationText(r.name)}">إرسال واتساب</button></div></div>
             </div>
             <div class="meta">
-              <div>الباقة: <strong>${PLAN_LABELS[r.plan_type] || r.plan_type}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
-              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
+              <div>الباقة: <strong>${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${escapeApplicationText(r.status)}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
+              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${escapeApplicationText(r.payment_note)}` : ""}</div>
             </div>
             <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
             <div class="form-grid" style="margin-top:0">
               <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
               <select id="ps_${r.id}"><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option><option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option></select>
-              <input id="pn_${r.id}" value="${r.payment_note.replace(/"/g, "&quot;")}" placeholder="ملاحظة / حوالة" />
+              <input id="pn_${r.id}" value="${escapeApplicationText(r.payment_note || "")}" placeholder="ملاحظة / حوالة" />
             </div>
             <div class="actions">
               <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'monthly')">أساسية شهري 20 ألف</button>
@@ -771,6 +771,9 @@
           </div>
         `;
       }).join("") || `<p style="color:var(--muted)">لا توجد مطاعم مطابقة.</p>`;
+      $("cardsGrid").querySelectorAll("[data-handover]").forEach(button => {
+        button.addEventListener("click", () => sendHandoverWhatsapp(button.dataset.slug || "", button.dataset.name || ""));
+      });
     }
 
     supabase.auth.onAuthStateChange((event, session) => {

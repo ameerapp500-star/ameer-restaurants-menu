@@ -26,9 +26,9 @@ begin
     ('restaurant_menus','restaurant_id'),('restaurant_menus','data'),
     ('restaurant_orders','restaurant_id'),('restaurant_orders','order_code'),('restaurant_orders','items'),
     ('restaurant_orders','status'),('restaurant_orders','eta_minutes'),('restaurant_orders','created_at'),
-    ('restaurant_reviews','restaurant_id'),('restaurant_reviews','rating'),('restaurant_reviews','is_approved'),
+    ('restaurant_reviews','restaurant_id'),('restaurant_reviews','rating'),('restaurant_reviews','is_approved'),('restaurant_reviews','created_at'),
     ('restaurant_stats','restaurant_id'),
-    ('site_issues','restaurant_id'),('site_issues','message'),('site_issues','status'),
+    ('site_issues','restaurant_id'),('site_issues','message'),('site_issues','status'),('site_issues','created_at'),
     ('subscriptions','restaurant_id'),('subscriptions','status'),('subscriptions','plan_type'),
     ('subscriptions','trial_ends_at'),('subscriptions','expires_at'),
     ('super_admins','user_id')

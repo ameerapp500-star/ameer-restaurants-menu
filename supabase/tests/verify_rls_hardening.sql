@@ -1,0 +1,76 @@
+-- Run after the hardening migration in a staging database.
+-- Read-only verification: raises an exception if a dangerous public policy remains.
+
+do $verify$
+declare
+  bad record;
+  missing_rls text;
+begin
+  select string_agg(t.tablename, ', ')
+    into missing_rls
+  from (values
+    ('restaurant_menus'),('restaurant_orders'),('restaurant_reviews'),
+    ('restaurant_stats'),('restaurants'),('site_issues'),
+    ('subscriptions'),('super_admins')
+  ) as t(tablename)
+  join pg_tables p on p.schemaname='public' and p.tablename=t.tablename
+  where not p.rowsecurity;
+
+  if missing_rls is not null then
+    raise exception 'RLS is disabled on: %', missing_rls;
+  end if;
+
+  select p.tablename, p.policyname, p.cmd, p.roles
+    into bad
+  from pg_policies p
+  where p.schemaname='public'
+    and (
+      (p.tablename='restaurant_orders' and p.cmd in ('SELECT','UPDATE','DELETE')
+        and ( 'anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='restaurant_reviews' and p.cmd in ('UPDATE','DELETE')
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='subscriptions' and p.cmd='SELECT'
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='restaurant_stats' and p.cmd='SELECT'
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='restaurants' and p.cmd='SELECT'
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='restaurant_menus' and p.cmd in ('INSERT','UPDATE','DELETE')
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
+      or (p.tablename='site_issues' and p.cmd in ('SELECT','UPDATE','DELETE')
+        and 'anon'=any(p.roles))
+    )
+  limit 1;
+
+  if found then
+    raise exception 'Dangerous public policy remains: table %, policy %, command %, roles %',
+      bad.tablename, bad.policyname, bad.cmd, bad.roles;
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='restaurant_menus'
+      and policyname='restaurant_menus_public_select' and cmd='SELECT'
+  ) then
+    raise exception 'Public menu SELECT policy is missing.';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='restaurant_orders'
+      and policyname='restaurant_orders_customer_insert' and cmd='INSERT'
+  ) then
+    raise exception 'Customer order INSERT policy is missing.';
+  end if;
+end;
+$verify$;
+
+-- Inspect the resulting policies without exposing any row data.
+select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname='public'
+  and tablename in (
+    'restaurant_menus','restaurant_orders','restaurant_reviews',
+    'restaurant_stats','restaurants','site_issues','subscriptions','super_admins'
+  )
+order by tablename, policyname;

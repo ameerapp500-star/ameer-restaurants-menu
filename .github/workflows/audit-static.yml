@@ -154,5 +154,12 @@ jobs:
           for index_name in ["restaurant_staff_signup_requests_branch_id_idx", "restaurant_staff_signup_requests_reviewed_by_idx", "restaurant_staff_signup_requests_user_id_idx"]:
               assert index_name in server_hardening, f"Missing staff request index: {index_name}"
           assert "private.validate_public_order" in Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
+          publication = Path("admin.html").read_text().lower()
+          assert 'add column if not exists is_published boolean not null default false' not in publication  # schema is managed by the Supabase migration
+          assert 'update({ is_published: true })' in publication
+          assert 'from("restaurants")' in publication and '.eq("slug", slug)' in publication
+          assert 'get_public_restaurant", { p_slug: slug }' in publication
+          db_migrations = list(Path("supabase/migrations").glob("*.sql"))
+          assert any("is_published" in p.read_text().lower() and "get_public_restaurant_status" in p.read_text().lower() for p in db_migrations)
           print("Isolated database, onboarding, billing and deployment invariants: PASS")
           PY

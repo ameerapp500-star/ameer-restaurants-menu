@@ -72,6 +72,16 @@ jobs:
           assert "create table if not exists public.restaurant_applications" in applications
           assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
           assert "restaurant_applications_one_pending_per_user" in applications
+          assert "contact_email text not null default ''" in applications
+          assert "contact_email:session.user.email" in application_page
+          superadmin_source = Path("superadmin.html").read_text().lower()
+          assert 'current.status !== "suspended"' in superadmin_source
+          assert "if (!hasvalidfuture)" in superadmin_source
+          assert 'current.payment_status !== "paid"' in superadmin_source
+          assert "const canresume = r.issuspended && r.daysleft > 0" in superadmin_source
+          assert 'id="periodyearly"' in owner_admin
+          assert "window.updatestaffassignment=async(id)=>" in owner_admin
+          assert "staffbranch_" in owner_admin
           billing = Path("supabase/migrations/20261222001000_tighten_policies_and_billing_kpis.sql").read_text().lower()
           assert "payment_status='paid'" in billing
           assert "restaurant_stats_superadmin_update" in billing

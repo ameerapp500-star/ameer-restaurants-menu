@@ -86,7 +86,7 @@
         <div class="head">
           <div>
             <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 35,000 د.ع | السنوي: 250,000 د.ع | التجريبي: 7 أيام | واتساب: 9647800492739</div>
+            <div class="slug">حساب الماستر: 7141189832 | الأساسية: 20,000/200,000 | الاحترافية: 35,000/350,000 | المميزة: 50,000/500,000 د.ع | التجريبي: 7 أيام | واتساب: 9647800492739</div>
           </div>
           <div class="actions">
             <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
@@ -143,6 +143,7 @@
         </div>
       </div>
 
+      <div class="panel"><div class="head"><div><h3>طلبات انضمام المطاعم</h3><div class="slug">راجع بيانات النشاط ثم وافق أو ارفض الطلب. الموافقة تنشئ المطعم واشتراكه التجريبي تلقائياً.</div></div><button class="btn ghost" type="button" onclick="loadApplications()">تحديث الطلبات</button></div><div class="status" id="applicationsStatus"></div><div class="cards" id="applicationsGrid"></div></div>
       <div class="cards" id="cardsGrid"></div>
 
       <div class="panel pager" id="pagerBar">
@@ -178,6 +179,7 @@
     const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
     const TRIAL_DAYS = 7;
     const PAGE_SIZE = 12;
+    const PLAN_LABELS = { trial: "تجريبي", basic: "الأساسية", pro: "الاحترافية", premium: "المميزة" };
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -367,7 +369,7 @@
 
       const [restaurantRes, subscriptionRes, statsRes] = await Promise.all([
         supabase.from("restaurants").select("id", { count: "exact", head: true }),
-        supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at"),
+        supabase.from("subscriptions").select("plan_type, billing_period, status, payment_status, expires_at, trial_ends_at"),
         supabase.from("restaurant_stats").select("visits_count")
       ]);
       if (restaurantRes.error || subscriptionRes.error || statsRes.error) {
@@ -382,7 +384,7 @@
         const value = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         return value ? new Date(value).getTime() : 0;
       };
-      const active = (subscriptionRes.data || []).filter(sub => sub.status === "active" && expiryOf(sub) > now);
+      const active = (subscriptionRes.data || []).filter(sub => sub.status === "active" && expiryOf(sub) > now && (sub.plan_type === "trial" || sub.payment_status === "paid"));
       const soon = active.filter(sub => expiryOf(sub) <= now + 7 * 86400000);
       $("kTotal").textContent = restaurantRes.count ?? rows.length;
       $("kActive").textContent = active.length;
@@ -421,7 +423,7 @@
       if (ids.length) {
         const [subRes, statRes, menuRes] = await Promise.all([
           supabase.from("subscriptions")
-            .select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
+            .select("restaurant_id, plan_type, billing_period, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
             .in("restaurant_id", ids),
           supabase.from("restaurant_stats")
             .select("restaurant_id, visits_count, orders_count")
@@ -455,13 +457,14 @@
         const effectiveDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         const daysLeft = calcDaysLeft(effectiveDate);
         const isSuspended = sub.status === "suspended";
-        const isActive = !isSuspended && sub.status === "active" && daysLeft > 0;
+        const isActive = !isSuspended && sub.status === "active" && daysLeft > 0 && (isTrial || sub.payment_status === "paid");
 
         return {
           ...r,
           num: from + idx + 1,
           phone,
           plan_type: sub.plan_type || "trial",
+          billing_period: sub.billing_period || "monthly",
           status: sub.status,
           expires_at: sub.expires_at,
           trial_started_at: sub.trial_started_at,
@@ -492,6 +495,7 @@
       $("nextPageBtn").disabled = currentPage >= totalPages;
 
       await loadKpis();
+      await loadApplications();
       renderCards();
     };
 
@@ -544,20 +548,20 @@
       await loadAll();
     };
 
-    window.renewPlan = async (restaurantId, planType, days, method) => {
+    window.renewPlan = async (restaurantId, planType, billingPeriod) => {
+      const days = billingPeriod === "yearly" ? 365 : 30;
       const current = rows.find(r => r.id === restaurantId);
-      const baseDate = current?.isActive && current.expires_at ? current.expires_at : null;
+      const baseDate = current?.status === "active" && current.expires_at ? current.expires_at : null;
       const baseTime = baseDate && new Date(baseDate).getTime() > Date.now() ? new Date(baseDate).getTime() : Date.now();
       const nextExp = new Date(baseTime + days * 86400000).toISOString();
-      const note = method === "master" ? `تحويل ماستر ${MASTER_ACCOUNT}` : "تحصيل نقدي باليد";
-
+      const label = PLAN_LABELS[planType] || planType;
       const { error } = await supabase.from("subscriptions").upsert({
-        restaurant_id: restaurantId, plan_type: planType, status: "active", expires_at: nextExp,
-        payment_status: "paid", payment_method: method, payment_note: note
+        restaurant_id: restaurantId, plan_type: planType, billing_period: billingPeriod,
+        status: "active", expires_at: nextExp, payment_status: "pending",
+        payment_method: "cash", payment_note: `تجديد ${label} ${billingPeriod === "yearly" ? "سنوي" : "شهري"} — بانتظار تأكيد التحصيل`
       }, { onConflict: "restaurant_id" });
-
-      if (error) { toast("خطأ التفعيل: " + error.message); return; }
-      toast("تم تفعيل الاشتراك");
+      if (error) { toast("خطأ تسجيل التجديد: " + error.message); return; }
+      toast("تم تسجيل التجديد بانتظار تأكيد الدفع. لن يُفتح الموقع قبل تأكيد التحصيل.");
       await loadAll();
     };
 
@@ -669,7 +673,7 @@
               <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${aUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button></div></div>
             </div>
             <div class="meta">
-              <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
+              <div>الباقة: <strong>${PLAN_LABELS[r.plan_type] || r.plan_type}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
             </div>
             <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
@@ -679,8 +683,12 @@
               <input id="pn_${r.id}" value="${r.payment_note.replace(/"/g, "&quot;")}" placeholder="ملاحظة / حوالة" />
             </div>
             <div class="actions">
-              <button class="btn ok" onclick="renewPlan('${r.id}', 'monthly', 30, 'master')">تجديد شهري (+30)</button>
-              <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'monthly')">أساسية شهري 20 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'yearly')">أساسية سنوي 200 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'monthly')">احترافية شهري 35 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'yearly')">احترافية سنوي 350 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'monthly')">مميزة شهري 50 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'yearly')">مميزة سنوي 500 ألف</button>
               <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
               ${toggleBtn}
               <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>

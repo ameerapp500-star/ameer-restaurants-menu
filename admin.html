@@ -873,7 +873,7 @@
       renderDraftSizes();
     };
 
-    window.addDraftSizeRow = (label = "", price = "") => { draftSizes.push({ key: "", label, price }); renderDraftSizes(); };
+    window.addDraftSizeRow = (label = "", price = "") => { if ($("draftSizeDetails")) $("draftSizeDetails").open = true; draftSizes.push({ key: "", label, price }); renderDraftSizes(); };
     window.updateDraftSize = (i, key, val) => { if (!draftSizes[i]) return; draftSizes[i][key] = val; if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", "); };
     window.removeDraftSize = (i) => {
       const removed = draftSizes[i];
@@ -1326,10 +1326,10 @@
       }
       stickyCategoryId = chosenCatId;
       const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
-      const rawPrice = Math.max(0, Number($("itemPrice").value || 0));
-      const positiveVars = variants.map(v => v.price).filter(p => p > 0);
-      const minVariantPrice = positiveVars.length ? Math.min(...positiveVars) : 0;
-      const finalPrice = rawPrice > 0 ? rawPrice : minVariantPrice;
+      const rawPrice = Number($("itemPrice").value);
+      if (!Number.isFinite(rawPrice) || rawPrice <= 0) { showToast("يرجى إدخال السعر الأساسي للوجبة أولاً"); $("itemPrice").focus(); return; }
+      if (variants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم مضاف"); return; }
+      const finalPrice = Math.round(rawPrice);
       state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
       $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
       draftSizes = [];
@@ -1350,12 +1350,16 @@
         { id: "name", label: "اسم الوجبة", value: it.name },
         { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
-        { id: "sizes", label: "الأحجام وأسعار كل حجم", type: "sizes", value: normalizeVariants(it.variants) },
-        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" }
+        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
+        { id: "sizes", label: "الأحجام الإضافية (اختياري)", type: "sizes", value: normalizeVariants(it.variants) }
       ], vals => {
+        const basePrice = Number(vals.price);
+        const nextVariants = normalizeVariants(vals.sizes);
+        if (!Number.isFinite(basePrice) || basePrice <= 0) { showToast("السعر الأساسي مطلوب ويجب أن يكون أكبر من صفر"); $("ef_price")?.focus(); return; }
+        if (nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
         it.name = vals.name.trim() || it.name;
-        it.variants = normalizeVariants(vals.sizes);
-        it.price = Math.max(0, Number(vals.price || 0));
+        it.variants = nextVariants;
+        it.price = Math.round(basePrice);
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
         renderAdmin();
@@ -1418,7 +1422,7 @@
             <summary><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
             <div class="meal-admin-content">
               <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">السعر الأساسي</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
-              <div class="meal-sizes-heading">الأحجام والأسعار</div>${sizesBlock}
+              ${vars.length ? `<div class="meal-sizes-heading">الأحجام الإضافية وأسعارها</div>${sizesBlock}` : ""}
             </div>
           </details>
           <div class="meal-admin-actions"><span class="hint">${i.available ? "متوفر" : "نفد"} ${i.hotPin ? " · 🔥 HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>

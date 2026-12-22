@@ -65,6 +65,9 @@ begin
   select l.plan_type, l.max_items, l.max_images into v_plan, v_max_items, v_max_images
   from private.plan_limits_for_restaurant(new.restaurant_id) l;
   v_count := coalesce(jsonb_array_length(new.data->'items'), 0);
+  if position('data:image/' in lower(new.data::text)) > 0 then
+    raise exception 'ارفع الصور من معرض المنصة إلى التخزين، ولا تستخدم صوراً مضمنة داخل المنيو';
+  end if;
   if v_max_items is not null and v_count > v_max_items then
     raise exception 'تجاوزت حد الأصناف في باقتك: الحد % صنفاً، الموجود %', v_max_items, v_count;
   end if;

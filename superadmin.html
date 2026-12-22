@@ -228,11 +228,7 @@
     const PLAN_LABELS = { trial: "تجريبي", basic: "الأساسية", pro: "الاحترافية", premium: "المميزة" };
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-superadmin-auth-v1" }
     });
 
     const $ = (id) => document.getElementById(id);

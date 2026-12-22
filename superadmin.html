@@ -603,12 +603,16 @@
         $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
         return;
       }
-      await Promise.all([
+      const cleanupResults = await Promise.all([
         supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
+        supabase.from("restaurant_reviews").delete().eq("restaurant_id", target.id),
+        supabase.from("site_issues").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_menus").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_stats").delete().eq("restaurant_id", target.id),
         supabase.from("subscriptions").delete().eq("restaurant_id", target.id)
       ]);
+      const cleanupError = cleanupResults.find(result => result.error)?.error;
+      if (cleanupError) { $("deleteModalError").textContent = "تعذر حذف بعض بيانات المطعم: " + cleanupError.message; return; }
       const { data, error } = await supabase.from("restaurants").delete().eq("id", target.id).select("id");
       if (error) { $("deleteModalError").textContent = "خطأ الحذف: " + error.message; return; }
       if (!data || !data.length) { $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS."; return; }

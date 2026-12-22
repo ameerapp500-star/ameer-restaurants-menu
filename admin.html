@@ -133,6 +133,26 @@
     .pin-input { width: 100%; padding: 14px 16px 14px 52px; border-radius: calc(var(--radius) * 0.7); border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: 3px; text-align: center; }
     .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .pin-eye { position: absolute; left: 10px; background: var(--bg); border: var(--card-border); color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+
+    .meal-admin-card{border:1px solid var(--border);border-radius:14px;background:var(--card);margin:9px 0;overflow:hidden}
+    .meal-admin-details>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:13px;min-height:58px}
+    .meal-admin-details>summary::-webkit-details-marker{display:none}
+    .meal-admin-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+    .meal-admin-title strong{font-size:14px}
+    .meal-admin-title small{font-size:11px;color:var(--muted,#888)}
+    .meal-admin-summary-price{font-size:13px;font-weight:800;color:var(--accent);white-space:nowrap}
+    .meal-admin-chevron{font-size:20px;color:var(--muted,#888);transition:transform .2s}
+    .meal-admin-details[open] .meal-admin-chevron{transform:rotate(180deg)}
+    .meal-admin-content{padding:0 13px 13px;border-top:1px solid var(--border)}
+    .meal-admin-info{display:flex;align-items:flex-start;gap:12px;padding:12px 0}
+    .meal-admin-info p{margin:6px 0 0;font-size:12px;line-height:1.7;color:var(--muted,#777)}
+    .meal-base-price{display:block;margin-top:3px;font-size:15px;color:var(--accent)}
+    .meal-sizes-heading{font-size:12px;font-weight:800;margin:5px 0 8px}
+    .meal-size-list{display:grid;gap:6px}
+    .meal-size-line{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:var(--soft-bg,rgba(127,127,127,.07));border-radius:9px;font-size:12px}
+    .meal-admin-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
+    .meal-admin-actions .actions{display:flex;flex-wrap:wrap;gap:6px}
+    @media(max-width:560px){.meal-admin-details>summary{padding:11px}.meal-admin-actions{align-items:flex-start;flex-direction:column}.meal-admin-actions .actions{width:100%}.meal-admin-actions .actions .btn{flex:1}}
   </style>
 </head>
 <body>
@@ -1330,17 +1350,15 @@
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر الأساسي (0 إذا تعتمد على الأحجام)", type: "number", value: it.price },
-        { id: "sizes", label: "الأحجام والأسعار (كل حجم بسطر، مثال: صغير 2000)", type: "textarea", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join("\n") },
-        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
-        { id: "desc", label: "الوصف", value: it.desc || "" }
+        { id: "price", label: "السعر الأساسي للوجبة (يبقى ثابتاً حتى لو أضفت أحجاماً)", type: "number", value: it.price },
+        { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
+        { id: "sizes", label: "أحجام إضافية وأسعارها (اختياري — اتركه فارغاً إذا الوجبة بسعر واحد)", type: "textarea", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join("\n") },
+        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" }
       ], vals => {
         it.name = vals.name.trim() || it.name;
         it.variants = parseSizesText(vals.sizes);
         const rawP = Math.max(0, Number(vals.price || 0));
-        const positiveVars = it.variants.map(v => v.price).filter(p => p > 0);
-        const minV = positiveVars.length ? Math.min(...positiveVars) : 0;
-        it.price = rawP > 0 ? rawP : minV;
+        it.price = rawP;
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
         renderAdmin();
@@ -1360,7 +1378,24 @@
       itemCatSel.disabled = availableItemCategories.length === 0;
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> (${categoryAvailabilityLabel(categoryAvailability(c))}) ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
-      $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : (Number(i.price || 0) > 0 ? ` — ${fmt(i.price)}` : " — بدون سعر"); return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");
+      $("adminItems").innerHTML = state.items.map(i => {
+        const vars = normalizeVariants(i.variants), basePrice = Number(i.price || 0);
+        const priceLabel = basePrice > 0 ? fmt(basePrice) : "غير محدد";
+        const sizeSummary = vars.length ? `${vars.length} أحجام إضافية` : "سعر أساسي فقط";
+        const description = String(i.desc || "").trim();
+        const imageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--border)">` : "";
+        const sizesBlock = vars.length ? `<div class="meal-size-list">${vars.map(v => `<div class="meal-size-line"><span>${escapeHtml(v.label)}</span><strong>${fmt(v.price)}</strong></div>`).join("")}</div>` : `<div class="hint">هذه الوجبة تعتمد على السعر الأساسي فقط، ولا تحتوي أحجاماً إضافية.</div>`;
+        return `<article class="meal-admin-card">
+          <details class="meal-admin-details">
+            <summary><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
+            <div class="meal-admin-content">
+              <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">السعر الأساسي</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
+              <div class="meal-sizes-heading">الأحجام والأسعار</div>${sizesBlock}
+            </div>
+          </details>
+          <div class="meal-admin-actions"><span class="hint">${i.available ? "متوفر" : "نفد"} ${i.hotPin ? " · 🔥 HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>
+        </article>`;
+      }).join("");
       applyLockUi(); renderPlanUsage();
     }
 

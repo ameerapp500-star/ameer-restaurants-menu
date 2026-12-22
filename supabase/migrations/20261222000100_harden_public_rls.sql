@@ -164,7 +164,7 @@ as $function$
     select 1
     from public.subscriptions s
     where s.restaurant_id = p_restaurant_id
-      and s.status in ('active', 'trialing')
+      and s.status = 'active'
       and coalesce(
         case when s.plan_type = 'trial' then s.trial_ends_at else s.expires_at end,
         s.expires_at

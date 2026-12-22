@@ -709,6 +709,7 @@
         const badgeClass = awaitingPayment || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
         const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
+        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
         const toggleBtn = !r.isActive ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
         return `
@@ -722,7 +723,7 @@
               <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${aUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button></div></div>
             </div>
             <div class="meta">
-              <div>الباقة: <strong>${PLAN_LABELS[r.plan_type] || r.plan_type}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
+              <div>الباقة: <strong>${PLAN_LABELS[r.plan_type] || r.plan_type}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
             </div>
             <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>

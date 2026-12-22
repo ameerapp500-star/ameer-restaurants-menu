@@ -833,8 +833,8 @@
       stickyCategoryId = $("itemCat")?.value || "";
     };
 
-    async function resolveRestaurantAndSubscription() {
-      restoreSoundPreference(); syncCustomerLink(); const rest = await fetchRestaurantRecord();
+    async function resolveRestaurantAndSubscription(knownRest = null) {
+      restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
       if (!rest) { currentRestaurantId = null; currentPlanUsage = null; renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
       const { data: sub, error: sErr } = await supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id });
@@ -944,7 +944,7 @@
         saveAuthSession(slug, currentUserId);
         applyPanelTheme();
         showAdminGate();
-        await loadFromCloud();
+        await loadFromCloud(false, { user: data.user, restaurant: allowedRestaurant });
       } finally {
         if (loginBtn) loginBtn.disabled = false;
       }
@@ -965,24 +965,28 @@
       showAuthGate("تم قفل اللوحة. سجّل الدخول للمتابعة.");
     };
 
-    window.loadFromCloud = async (silent = false) => {
+    window.loadFromCloud = async (silent = false, verifiedContext = null) => {
       const slug = getSlug();
-      const { data: liveSessionData, error: liveSessionError } = await supabase.auth.getSession();
-      const liveUser = liveSessionData?.session?.user || null;
-      if (liveSessionError || !liveUser) {
-        authPassedForSlug = null; clearSlugSessions(slug);
-        showAuthGate("انتهت جلسة الدخول. سجّل الدخول مجدداً للمتابعة."); return;
-      }
-      const liveRestaurant = await fetchRestaurantRecord();
-      if (!liveRestaurant || !await canAccessCurrentRestaurant(liveRestaurant, liveUser.id)) {
-        authPassedForSlug = null; clearSlugSessions(slug);
-        showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم."); return;
+      let liveUser = verifiedContext?.user || null;
+      let liveRestaurant = verifiedContext?.restaurant || null;
+      if (!liveUser || !liveRestaurant) {
+        const { data: liveSessionData, error: liveSessionError } = await supabase.auth.getSession();
+        liveUser = liveSessionData?.session?.user || null;
+        if (liveSessionError || !liveUser) {
+          authPassedForSlug = null; clearSlugSessions(slug);
+          showAuthGate("انتهت جلسة الدخول. سجّل الدخول مجدداً للمتابعة."); return;
+        }
+        liveRestaurant = await fetchRestaurantRecord();
+        if (!liveRestaurant || !await canAccessCurrentRestaurant(liveRestaurant, liveUser.id)) {
+          authPassedForSlug = null; clearSlugSessions(slug);
+          showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم."); return;
+        }
       }
       currentUserId = liveUser.id; authPassedForSlug = liveRestaurant.slug;
       saveAuthSession(liveRestaurant.slug, liveUser.id);
       if ($("reloadBtn")) $("reloadBtn").disabled = true; if (!silent) setStatus("جاري التحميل...");
       try {
-        const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
+        const rest = await resolveRestaurantAndSubscription(liveRestaurant); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
         applyRoleUi();
         const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary()); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());

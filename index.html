@@ -486,7 +486,8 @@
     const SUPABASE_ANON_KEY = "sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf";
     const params = new URLSearchParams(location.search);
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
-    let activeEditOrderCode = (params.get("edit_order") || "").trim();
+    const ACTIVE_ORDER_KEY = "ameer_active_order_" + RESTAURANT_SLUG;
+    let activeEditOrderCode = (params.get("edit_order") || localStorage.getItem(ACTIVE_ORDER_KEY) || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const MENU_CACHE_KEY = "ameer_menu_cache_" + RESTAURANT_SLUG;
     const FAV_KEY = "ameer_fav_" + RESTAURANT_SLUG;
@@ -1002,7 +1003,7 @@
         const msg = [header, `النوع: ${orderMode}`, custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
         waWindow.location.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
         waNavigated = true;
-        activeEditOrderCode = orderCode; syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
+        activeEditOrderCode = orderCode; try { localStorage.setItem(ACTIVE_ORDER_KEY, orderCode); } catch {} syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
       } finally {
         if (!waNavigated) { try { waWindow.close(); } catch {} }
         isSendingOrder = false;

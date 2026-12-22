@@ -217,9 +217,9 @@
           <div class="actions"><button class="btn accent" onclick="addRestaurantBranch()">إضافة فرع</button></div><div id="branchesList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-staff">
-          <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أضف حساباً مسجلاً مسبقاً بالبريد الإلكتروني.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أرسل رابط التسجيل الخاص بمطعمك للموظف، ثم أضف بريده وحدد صلاحياته للموافقة عليه.</div></div><div class="actions"><button class="btn ghost" onclick="copyStaffSignupLink()">نسخ رابط تسجيل الموظف</button><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div></div>
           <div class="form-grid"><label>بريد الموظف<input id="staffEmail" type="email" maxlength="254" placeholder="staff@example.com"></label><label>الصلاحية<select id="staffRole"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffBranch"><option value="">كل الفروع</option></select></label></div>
-          <div class="actions"><button class="btn accent" onclick="addRestaurantStaff()">إضافة الموظف</button></div><div class="hint">أرسل للموظف رابط إنشاء حساب الموظف، وبعد تأكيد بريده أضفه هنا بنفس البريد. <a href="./apply.html?staff=1" target="_blank" rel="noopener">إنشاء حساب موظف</a>.<div id="staffList" style="margin-top:12px"></div>
+          <div class="actions"><button class="btn accent" onclick="addRestaurantStaff()">إضافة الموظف</button></div><div class="hint">بعد إنشاء الموظف حسابه من الرابط أعلاه، أدخل بريده واختر الصلاحية واضغط «إضافة الموظف»؛ هذه هي موافقة صاحب المطعم وتفعيل صلاحياته. لا يحصل الموظف على بيانات المطعم قبل إضافته. <a href="./apply.html?staff=1" target="_blank" rel="noopener">فتح صفحة تسجيل الموظف</a>.</div><div id="staffList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-offers">
           <div class="sec-head"><div><h3>العروض والخصومات</h3><div class="hint" id="offerPlanHint">العروض متاحة في Pro وPremium.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -1000,6 +1000,7 @@
       ["branchName","branchSlug","branchPhone","branchAddress","branchWhatsapp"].forEach(id=>$(id).value="");await loadBusinessTools();await refreshPlanUsage();showToast("تمت إضافة الفرع");
     };
     window.toggleBranch=async(id,active)=>{const {error}=await supabase.from("restaurant_branches").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();};
+    window.copyStaffSignupLink=async()=>{const slug=$("rSlug")?.value?.trim();if(!slug){showToast("حدد معرف المطعم أولاً");return;}const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("r",slug);try{await navigator.clipboard.writeText(url.href);showToast("تم نسخ رابط تسجيل الموظف الخاص بهذا المطعم");}catch{showToast("تعذر النسخ التلقائي؛ افتح صفحة تسجيل الموظف وانسخ الرابط من شريط العنوان");}};
     window.addRestaurantStaff=async()=>{
       const email=$("staffEmail").value.trim(),role=$("staffRole").value,branch=$("staffBranch").value||null;
       if(!email){showToast("أدخل بريد الموظف");return;}

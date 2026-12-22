@@ -109,6 +109,8 @@ jobs:
           assert '<details class="card restaurant-card">' in superadmin
           assert '<summary class="restaurant-summary">' in superadmin
           assert '.restaurant-details {' in superadmin
+          assert '.restaurant-card { overflow: hidden; padding: 0; display: block;' in superadmin
+          assert '.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;' in superadmin
           assert "اضغط على بطاقة أي مطعم لعرض التفاصيل" in superadmin
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin

@@ -1240,7 +1240,7 @@
     function renderAdmin() {
       const catNames = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
       const itemCatSel = $("itemCat");
-      itemCatSel.innerHTML = state.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+      itemCatSel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
       if (stickyCategoryId && state.categories.some(c => c.id === stickyCategoryId)) itemCatSel.value = stickyCategoryId;
       else stickyCategoryId = state.categories[0]?.id || "";
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }

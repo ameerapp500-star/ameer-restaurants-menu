@@ -128,6 +128,39 @@ begin
     raise exception 'Public subscription SELECT policy remains.';
   end if;
 
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='restaurant_reviews'
+      and policyname='restaurant_reviews_public_insert'
+      and cmd='INSERT'
+      and with_check like '%customer_name%'
+      and with_check like '%customer_phone%'
+      and with_check like '%comment%'
+  ) then
+    raise exception 'Public review INSERT limits are missing.';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='site_issues'
+      and policyname='site_issues_public_insert'
+      and cmd='INSERT'
+      and with_check like '%message%'
+      and with_check like '%page_url%'
+      and with_check like '%device_info%'
+  ) then
+    raise exception 'Public issue INSERT limits are missing.';
+  end if;
+
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.get_public_order_status(uuid,text)')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=public, pg_temp%'
+  ) then
+    raise exception 'Public order status RPC must use SECURITY DEFINER with locked search_path.';
+  end if;
+
   if exists (
     select 1
     from pg_policies p

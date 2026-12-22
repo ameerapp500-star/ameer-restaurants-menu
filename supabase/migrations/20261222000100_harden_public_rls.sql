@@ -59,7 +59,7 @@ drop policy if exists site_issues_public_insert on public.site_issues;
 drop policy if exists site_issues_owner_manage on public.site_issues;
 drop policy if exists subscriptions_superadmin_all on public.subscriptions;
 
--- Remove any prior version of the safe public popularity RPC before recreating it.
+-- The safe public popularity RPC is recreated below.
 
 -- Public menu data remains readable. Only the restaurant owner or platform admin can write.
 create policy restaurant_menus_public_select
@@ -301,7 +301,7 @@ commit;
     from public.restaurant_orders o
     cross join lateral jsonb_array_elements(
       case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end
-    ) as item
+    ) as elements(item)
     where o.restaurant_id = p_restaurant_id
       and coalesce(o.status, '') <> 'cancelled'
   ),

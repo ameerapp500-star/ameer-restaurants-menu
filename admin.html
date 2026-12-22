@@ -1335,7 +1335,6 @@
       await publishToCloud();
     };
 
-    function planName(){return currentPlanUsage?.plan_type||"trial";}
     const DESIGN_PLAN_LIMITS = {
       trial: { themes: 5, palettes: 10, layouts: 10, seasonal: ["none","christmas","winter","newyear","ramadan","eid","summer"] },
       basic: { themes: 2, palettes: 4, layouts: 3, seasonal: ["none","winter","summer"] },

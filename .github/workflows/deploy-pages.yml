@@ -25,10 +25,8 @@ jobs:
       - name: Checkout isolated branch
         uses: actions/checkout@v4
 
-      - name: Enable GitHub Pages for this repository
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload static website
         uses: actions/upload-pages-artifact@v3

@@ -512,7 +512,7 @@
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null, currentPlanUsage = null;
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], lastReportRows = [];
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], lastReportRows = [];
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
@@ -544,6 +544,7 @@
     function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
     function showAdminGate() { hideBootLoader(); clearLoginFields(); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
     async function fetchRestaurantRecord(knownUser = null) {
+      lastAccessResolutionError = null;
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
       // Use the user returned by signInWithPassword immediately; do not depend on
@@ -559,15 +560,18 @@
           .select("*")
           .eq("slug", slug)
           .maybeSingle();
-        if (privateError || !privateRow) return null;
+        if (privateError) { lastAccessResolutionError = privateError; return null; }
+        if (!privateRow) return null;
 
         const { data: access, error: accessError } = await supabase.rpc(
           "get_restaurant_access", { p_restaurant_id: privateRow.id }
         );
-        if (!accessError) accessRole = access;
+        if (accessError) { lastAccessResolutionError = accessError; return null; }
+        if (access) accessRole = access;
         if (!accessRole) {
           const { data: isAdmin, error: adminError } = await supabase.rpc("is_super_admin");
-          if (adminError || isAdmin !== true) return null;
+          if (adminError) { lastAccessResolutionError = adminError; return null; }
+          if (isAdmin !== true) return null;
           accessRole = "super_admin";
         }
         data = privateRow;
@@ -576,7 +580,8 @@
           "get_public_restaurant", { p_slug: slug }
         );
         const publicRow = Array.isArray(publicRows) ? publicRows[0] : publicRows;
-        if (publicError || !publicRow) return null;
+        if (publicError) { lastAccessResolutionError = publicError; return null; }
+        if (!publicRow) return null;
         data = publicRow;
       }
 
@@ -589,6 +594,7 @@
     async function canAccessCurrentRestaurant(rest, userId) {
       if (!rest || !userId) return false;
       const { data, error } = await supabase.rpc("get_restaurant_access", { p_restaurant_id: rest.id });
+      lastAccessResolutionError = error || null;
       currentAccessRole = error ? null : data;
       return !error && Boolean(data);
     }
@@ -621,25 +627,28 @@
           showAuthGate();
           return;
         }
-        const rest = await fetchRestaurantRecord();
-        if (!rest || !await canAccessCurrentRestaurant(rest, sessionUser.id)) {
+        const rest = await fetchRestaurantRecord(sessionUser);
+        if (!rest) {
+          if (lastAccessResolutionError) {
+            showAuthGate("تعذر التحقق من الصلاحيات مؤقتاً. جلستك محفوظة؛ حدّث الصفحة أو أعد المحاولة.");
+            return;
+          }
           await supabase.auth.signOut();
           authPassedForSlug = null;
           showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
           return;
         }
-        const savedAuth = getValidAuthSession(rest.slug);
-        if (savedAuth?.userId && savedAuth.userId !== sessionUser.id) {
-          await supabase.auth.signOut();
-          authPassedForSlug = null;
-          showAuthGate("انتهت صلاحية جلسة اللوحة. سجّل الدخول مجدداً.");
+        // Supabase owns the authenticated session. A per-restaurant localStorage marker
+        // must never invalidate it when the owner, employee, or super-admin changes account.
+        if (!currentAccessRole) {
+          showAuthGate("تعذر تأكيد صلاحية الحساب حالياً. جلستك محفوظة؛ أعد المحاولة.");
           return;
         }
         currentUserId = sessionUser.id;
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
         showAdminGate();
-        await loadFromCloud(true);
+        await loadFromCloud(true, { user: sessionUser, restaurant: rest });
       } finally {
         restoringAccess = false;
       }
@@ -859,16 +868,20 @@
         supabase.from("site_issues").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100),
         supabase.from("restaurant_reviews").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100)
       ]);
-      if (issRes.error) showToast("خطأ تحميل البلاغات: " + issRes.error.message);
-      if (revRes.error) {
-        showToast("خطأ تحميل التقييمات: " + revRes.error.message);
-        $("reviewsList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل التقييمات: ${escapeHtml(revRes.error.message)}</div>`;
+      if (issRes.error) {
+        $("issuesList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل البلاغات: ${escapeHtml(issRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`;
+      } else {
+        siteIssues = Array.isArray(issRes.data) ? issRes.data : [];
+        updateIssuesAndReviewsMeta();
+        renderIssues();
       }
-      siteIssues = Array.isArray(issRes.data) ? issRes.data : [];
-      reviews = Array.isArray(revRes.data) ? revRes.data : [];
-      updateIssuesAndReviewsMeta();
-      renderIssues();
-      if (!revRes.error) renderReviews();
+      if (revRes.error) {
+        $("reviewsList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل التقييمات: ${escapeHtml(revRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`;
+      } else {
+        reviews = Array.isArray(revRes.data) ? revRes.data : [];
+        updateIssuesAndReviewsMeta();
+        renderReviews();
+      }
     };
     function updateIssuesAndReviewsMeta() { const openCount = siteIssues.filter(i => i.status === "open").length, progCount = siteIssues.filter(i => i.status === "in_progress").length, resCount = siteIssues.filter(i => i.status === "resolved").length, badge = $("issuesBadge"); if (badge) { badge.textContent = String(openCount); badge.style.display = openCount > 0 ? "inline-block" : "none"; } setText("issuesSummary", `مفتوحة: ${openCount} | قيد المعالجة: ${progCount} | محلولة: ${resCount}`); const approved = reviews.filter(r => r.is_approved !== false), countTag = $("reviewsCountTag"); if (countTag) countTag.textContent = approved.length ? `(${approved.length})` : ""; if (!approved.length) setText("reviewsSummary", `المتوسط: — (إجمالي السجلات: ${reviews.length})`); else { const avg = (approved.reduce((a, b) => a + Number(b.rating || 0), 0) / approved.length).toFixed(1); setText("reviewsSummary", `المتوسط: ⭐ ${avg} من 5 (${approved.length} تقييم ظاهر)`); } }
     window.renderIssues = () => { const filter = $("issueFilter")?.value || "all", rows = filter === "all" ? siteIssues : siteIssues.filter(i => i.status === filter); if (!rows.length) { $("issuesList").innerHTML = `<div class="hint">لا توجد مشاكل مطابقة للفلتر.</div>`; return; } $("issuesList").innerHTML = rows.map(it => { const st = it.status || "open", stLabel = st === "resolved" ? "محلولة" : st === "in_progress" ? "قيد المعالجة" : "مفتوحة", chipCls = st === "resolved" ? "confirmed" : st === "in_progress" ? "preparing" : "cancelled", srcLabel = it.source === "auto" ? "تلقائي" : "بلاغ زبون", created = it.created_at ? new Date(it.created_at).toLocaleString("ar-IQ") : ""; return `<div class="order-card ${st === "open" ? "cancelled" : st === "resolved" ? "confirmed" : "preparing"}"><div class="order-top"><div class="actions"><span class="chip ${chipCls}">${stLabel}</span><span class="chip pending">${escapeHtml(srcLabel)} · ${escapeHtml(it.issue_type || "general")}</span></div><span class="hint" style="margin:0">${escapeHtml(created)}</span></div><div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${escapeHtml(it.message || "")}</div>${it.device_info ? `<div class="hint" style="margin:0 0 8px">${escapeHtml(it.device_info)}</div>` : ""}<div class="actions"><button class="btn ghost" onclick="setIssueStatus('${it.id}','in_progress')">قيد المعالجة</button><button class="btn ok" onclick="setIssueStatus('${it.id}','resolved')">تم الحل</button><button class="btn ghost" onclick="setIssueStatus('${it.id}','open')">إعادة فتح</button><button class="btn danger" onclick="deleteIssue('${it.id}')">حذف</button></div></div>`; }).join(""); };
@@ -938,6 +951,10 @@
         const allowedRestaurant = await fetchRestaurantRecord(data.user);
         // fetchRestaurantRecord already checked get_restaurant_access (or super-admin access).
         if (!allowedRestaurant || !currentAccessRole) {
+          if (lastAccessResolutionError) {
+            setAuthStatus("تعذر التحقق من الصلاحيات مؤقتاً. لم يتم تسجيل خروجك؛ حاول مجدداً.");
+            return;
+          }
           await supabase.auth.signOut();
           currentUserId = null;
           setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
@@ -976,12 +993,16 @@
         const { data: liveSessionData, error: liveSessionError } = await supabase.auth.getSession();
         liveUser = liveSessionData?.session?.user || null;
         if (liveSessionError || !liveUser) {
-          authPassedForSlug = null; clearSlugSessions(slug);
-          showAuthGate("انتهت جلسة الدخول. سجّل الدخول مجدداً للمتابعة."); return;
+          authPassedForSlug = null;
+          showAuthGate("تعذر استعادة جلسة الدخول حالياً. لم نحذف جلستك؛ أعد تحميل الصفحة بعد لحظات."); return;
         }
-        liveRestaurant = await fetchRestaurantRecord();
-        if (!liveRestaurant || !await canAccessCurrentRestaurant(liveRestaurant, liveUser.id)) {
-          authPassedForSlug = null; clearSlugSessions(slug);
+        liveRestaurant = await fetchRestaurantRecord(liveUser);
+        if (!liveRestaurant) {
+          if (lastAccessResolutionError) {
+            setStatus("تعذر التحقق من الصلاحيات مؤقتاً. الجلسة محفوظة؛ أعد المحاولة.");
+            return;
+          }
+          authPassedForSlug = null;
           showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم."); return;
         }
       }

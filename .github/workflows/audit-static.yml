@@ -80,6 +80,16 @@ jobs:
           assert "revoke all on function public.rls_auto_enable()" in event_guard
           review_guard = Path("supabase/migrations/20261222001500_protect_application_review_fields.sql").read_text().lower()
           assert "review_note is null" in review_guard
+          plan_limits = Path("supabase/migrations/20261222001700_enforce_plan_usage_limits.sql").read_text().lower()
+          assert "max_items" in plan_limits and "max_images" in plan_limits
+          assert "when 'pro' then 300" in plan_limits and "when 'premium' then 1500" in plan_limits
+          assert "get_restaurant_plan_usage" in plan_limits
+          assert "enforce_restaurant_menu_plan_limits" in plan_limits
+          assert "enforce_menu_media_plan_limits" in plan_limits
+          owner_admin = Path("admin.html").read_text().lower()
+          assert "150 صنفاً" in owner_admin and "250 صورة" in owner_admin
+          assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
+          assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
           assert "path: site" in deploy

@@ -513,7 +513,7 @@
       const nowIso = new Date().toISOString();
       const trialEndIso = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
 
-      await Promise.all([
+      const [subResult, menuResult] = await Promise.all([
         supabase.from("subscriptions").upsert({
           restaurant_id: rest.id, plan_type: "trial", status: "active",
           trial_started_at: nowIso, trial_ends_at: trialEndIso, expires_at: trialEndIso,
@@ -529,6 +529,13 @@
           updated_at: nowIso
         }, { onConflict: "restaurant_id" })
       ]);
+      if (subResult.error || menuResult.error) {
+        const details = [subResult.error?.message, menuResult.error?.message].filter(Boolean).join(" | ");
+        $("createdLinksBox").textContent = `تم إنشاء سجل المطعم (${name}) لكن لم يكتمل إعداد الاشتراك أو المنيو: ${details}. لم يتم حذف أي بيانات؛ أصلح الإعداد ثم أعد المحاولة.`;
+        toast("اكتمل إنشاء المطعم جزئياً — راجع تفاصيل الخطأ");
+        await loadAll();
+        return;
+      }
 
       $("createdLinksBox").textContent = `تم إنشاء (${name}) وتفعيل 7 أيام تجريبي`;
       syncPreviewLinks(`تم إنشاء (${name}) — الروابط الجاهزة:`);

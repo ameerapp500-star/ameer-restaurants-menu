@@ -1211,7 +1211,7 @@
     window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
     window.toggleHotPin = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.hotPin = !it.hotPin; renderAdmin(); showToast(it.hotPin ? "تم تثبيت HOT 🔥" : "تم إلغاء تثبيت HOT"); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
-    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }, { id: "image", label: "رابط أو صورة القسم", value: c.image || "" }], vals => { c.name = vals.name.trim() || c.name; c.image = (vals.image || "").trim(); c.comingSoon = !c.comingSoon; renderAdmin(); }); };
+    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }, { id: "image", label: "رابط أو صورة القسم", value: c.image || "" }, { id: "comingSoon", label: "حالة القسم للزبائن", type: "select", value: String(!!c.comingSoon), options: [{ value: "false", label: "متاح الآن" }, { value: "true", label: "يتوفر قريباً" }] }], vals => { c.name = vals.name.trim() || c.name; c.image = (vals.image || "").trim(); c.comingSoon = vals.comingSoon === "true"; renderAdmin(); showToast(c.comingSoon ? "حالة القسم: يتوفر قريباً" : "حالة القسم: متاح الآن"); }); };
     window.editItem = (id) => {
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
@@ -1232,7 +1232,7 @@
         renderAdmin();
       });
     };
-    function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => `<label style="font-size:12px;font-weight:700">${escapeHtml(f.label)}<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px"></label>`).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
+    function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => { const control = f.type === "select" ? `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>` : `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`; return `<label style="font-size:12px;font-weight:700">${escapeHtml(f.label)}${control}</label>`; }).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
     window.closeEditModal = () => $("editModal").classList.remove("open");
 
     function renderAdmin() {

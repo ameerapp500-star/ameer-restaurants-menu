@@ -146,10 +146,30 @@
             <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>المميزة — 50,000 شهرياً / 500,000 سنوياً</strong><div class="pay-meta">أصناف غير محدودة · 1500 صورة · 15 موظفاً · 5 فروع · عروض نشطة غير محدودة</div></div>
           </div>
           <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
-          <div class="pay-meta" id="payDetails">حساب الماستر: 7141189832 — أو الدفع النقدي بالزيارة</div>
+          <div style="padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:8px">
+            <div style="font-weight:900">طريقة الدفع اليدوي</div>
+            <div class="pay-meta">حوّل قيمة الاشتراك إلى حساب الماستر التالي، ثم أرسل إشعار الدفع عبر واتساب حتى تراجع الإدارة العملية وتفعّل الاشتراك.</div>
+            <div style="font-size:14px;font-weight:900">حساب الماستر: <span dir="ltr">7141189832</span></div>
+            <div style="font-size:14px;font-weight:900">واتساب تأكيد الدفع: <span dir="ltr">07800492739</span></div>
+            <div class="actions">
+              <button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button>
+              <button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:10px">
+            <select id="renewPlan" aria-label="اختر الباقة">
+              <option value="basic">الأساسية</option>
+              <option value="pro">الاحترافية</option>
+              <option value="premium">المميزة</option>
+            </select>
+            <select id="renewPeriod" aria-label="مدة الاشتراك">
+              <option value="monthly">شهري</option>
+              <option value="yearly">سنوي</option>
+            </select>
+          </div>
+          <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
           <div class="actions">
-            <button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر (7141189832)</button>
-            <button class="btn accent" type="button" onclick="renewViaWhatsapp()">طلب تجديد عبر واتساب</button>
+            <button class="btn accent" type="button" onclick="renewViaWhatsapp()">إرسال تأكيد الدفع عبر واتساب</button>
           </div>
         </div>
         <div class="status" id="status"></div>
@@ -1208,7 +1228,18 @@
     }
 
     window.copyMaster = () => { navigator.clipboard?.writeText(MASTER_ACCOUNT); showToast("تم نسخ رقم الماستر"); };
-    window.renewViaWhatsapp = () => { window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(`مرحباً، أطلب تجديد اشتراك المطعم (${getSlug()}).`)}`, "_blank"); };
+    window.copyAdminWhatsapp = () => { navigator.clipboard?.writeText("07800492739"); showToast("تم نسخ رقم واتساب تأكيد الدفع"); };
+    const RENEW_PRICES = { basic:{monthly:20000,yearly:200000}, pro:{monthly:35000,yearly:350000}, premium:{monthly:50000,yearly:500000} };
+    const RENEW_LABELS = { basic:"الأساسية", pro:"الاحترافية", premium:"المميزة" };
+    const formatRenewPrice = n => new Intl.NumberFormat("en-US").format(n) + " د.ع";
+    function updateRenewPrice(){const plan=$("renewPlan")?.value||"basic",period=$("renewPeriod")?.value||"monthly";if($("renewPrice"))$("renewPrice").textContent="قيمة الاشتراك: "+formatRenewPrice(RENEW_PRICES[plan][period]);}
+    $("renewPlan")?.addEventListener("change",updateRenewPrice); $("renewPeriod")?.addEventListener("change",updateRenewPrice); updateRenewPrice();
+    window.renewViaWhatsapp = () => {
+      const plan=$("renewPlan")?.value||"basic", period=$("renewPeriod")?.value||"monthly", amount=RENEW_PRICES[plan][period];
+      const restaurantName=$("cfgName")?.value?.trim()||getSlug();
+      const message=["مرحباً، أود الاشتراك/تجديد اشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"أرسل لكم إشعار الدفع للتأكد وتفعيل الاشتراك. يرجى تأكيد الاستلام."].join("\\n");
+      window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message),"_blank","noopener");
+    };
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };
 

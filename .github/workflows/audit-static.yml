@@ -90,6 +90,18 @@ jobs:
           assert "150 صنفاً" in owner_admin and "250 صورة" in owner_admin
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
+          assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin
+          feature_migration = Path("supabase/migrations/20261222001800_staff_branches_offers_reports.sql").read_text().lower()
+          for token in ["create table if not exists public.restaurant_branches","create table if not exists public.restaurant_staff","create table if not exists public.restaurant_offers","add_restaurant_staff_by_email","get_restaurant_access","get_public_restaurant_branches","get_public_restaurant_offers","staff_can_access_order","validate_public_order"]:
+              assert token in feature_migration, f"Missing feature migration invariant: {token}"
+          assert "max_staff" in feature_migration and "max_branches" in feature_migration and "max_active_offers" in feature_migration
+          customer = Path("index.html").read_text().lower()
+          assert "get_public_restaurant_offers" in customer and "get_public_restaurant_branches" in customer
+          assert "branch_id: selectedbranchid" in customer and "getdiscountedprice" in customer
+          owner_admin = Path("admin.html").read_text().lower()
+          assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
+          employee_page = Path("apply.html").read_text().lower()
+          assert "staffmode" in employee_page and "apply.html?staff=1" in owner_admin
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
           assert "path: site" in deploy

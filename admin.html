@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <style>
     :root { --bg: #f6f3ee; --surface: #fff; --ink: #171412; --muted: #6c635b; --accent: #b47b2b; --accent-soft: rgba(180,123,43,0.14); --dark: #12100e; --border: rgba(23,20,18,0.08); --danger: #b91c1c; --warn: #b45309; --ok: #15803d; --info: #0369a1; --radius: 22px; --shadow: 0 18px 40px rgba(18,16,14,0.07); --font: "Cairo", system-ui, sans-serif; --card-border: 1px solid var(--border); --card-bg-grad: none; }
+    [hidden] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
     body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
     .wrap { max-width: 860px; margin: 0 auto; }
@@ -147,7 +148,7 @@
         <div class="sec-head" style="margin-bottom:8px">
           <h2>لوحة تحكم صاحب المطعم</h2>
           <div class="actions">
-            <button class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
+            <button data-owner-only="true" class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
@@ -155,9 +156,9 @@
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
-        <div class="form-grid"><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
-        <div class="sub-banner" id="subBanner">جاري فحص الاشتراك...</div>
-        <div class="pay-box subscription-showcase">
+        <div class="form-grid" data-owner-only="true"><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
+        <div class="sub-banner" id="subBanner" data-owner-only="true">جاري فحص الاشتراك...</div>
+        <div class="pay-box subscription-showcase" data-owner-only="true">
           <div class="subscription-heading">
             <div class="pay-title">باقات اشتراك مطاعم أمير</div>
             <div class="pay-meta">اختر الباقة المناسبة لمطعمك. التجربة المجانية 7 أيام بحدود الباقة الأساسية.</div>
@@ -1034,6 +1035,8 @@
         : ["t-items","t-cats","t-media","t-colors","t-info"];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
+      const ownerView = role === "owner" || role === "super_admin";
+      document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {

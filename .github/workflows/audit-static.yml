@@ -79,9 +79,10 @@ jobs:
           assert "if (!hasvalidfuture)" in superadmin_source
           assert 'current.payment_status !== "paid"' in superadmin_source
           assert "const canresume = r.issuspended && r.daysleft > 0" in superadmin_source
-          assert 'id="periodyearly"' in owner_admin
-          assert "window.updatestaffassignment=async(id)=>" in owner_admin
-          assert "staffbranch_" in owner_admin
+          admin_source = Path("admin.html").read_text().lower()
+          assert 'id="periodyearly"' in admin_source
+          assert "window.updatestaffassignment=async(id)=>" in admin_source
+          assert "staffbranch_" in admin_source
           billing = Path("supabase/migrations/20261222001000_tighten_policies_and_billing_kpis.sql").read_text().lower()
           assert "payment_status='paid'" in billing
           assert "restaurant_stats_superadmin_update" in billing

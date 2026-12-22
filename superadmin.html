@@ -92,6 +92,35 @@
     .plan-pay { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:#fff; font-size:11px; margin-top:auto; }
     .plan-pay strong { direction:ltr; }
     .plan-foot { color:var(--muted); font-size:11.5px; font-weight:700; }
+
+    :root{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--danger:#b84444;--ok:#47795a;--warn:#ad7a34;--radius:22px;--shadow:0 12px 34px rgba(30,38,29,.055)}
+    body{padding:0;background:radial-gradient(ellipse at 75% -10%,rgba(197,154,91,.13),transparent 34%),var(--bg);color:var(--ink);font-size:14px}
+    .wrap{max-width:none;margin:0}.panel{border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr);direction:rtl}
+    .side-rail{position:sticky;top:0;height:100vh;padding:30px 18px 20px;background:linear-gradient(165deg,#263326,#19231b 70%,#111a14);color:#f7f3e9;display:flex;flex-direction:column;gap:28px;z-index:5}
+    .brand-lockup{display:flex;align-items:center;gap:12px;padding:4px 8px}.brand-mark{width:45px;height:45px;display:grid;place-items:center;border:1px solid rgba(213,177,119,.6);border-radius:15px;color:#e3bd80;font-size:25px;font-weight:900;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02));box-shadow:inset 0 1px rgba(255,255,255,.14)}
+    .brand-lockup strong{display:block;letter-spacing:3px;font-size:15px}.brand-lockup span{display:block;color:#b5bba9;font-size:9px;letter-spacing:2.2px}
+    .rail-caption{padding:0 12px;color:#a5ae9f;font-size:11px;font-weight:800}.rail-nav{display:grid;gap:7px}.rail-nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:13px;text-decoration:none;color:#c5cbbb;font-weight:800;font-size:13px;transition:.2s}.rail-nav a span{width:24px;text-align:center;font-size:18px;color:#d5b57e}.rail-nav a:hover,.rail-nav a.active{background:rgba(225,203,162,.12);color:#fff;box-shadow:inset -3px 0 #d0a66b}.rail-footer{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:18px 10px 4px;color:#c5cbbb;font-size:11px;display:flex;align-items:center;gap:9px}
+    .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8bc39a;box-shadow:0 0 0 4px rgba(139,195,154,.12)}
+    .main-stage{width:min(100%,1500px);margin:0 auto;padding:26px clamp(16px,3vw,46px) 24px;min-width:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.eyebrow,.section-kicker,.welcome-kicker{font-size:10px;letter-spacing:1.8px;color:#9b815b;font-weight:900}.topbar-title{font-size:20px;font-weight:900;margin-top:2px}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-pill{border:1px solid var(--border);background:#fff;border-radius:99px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900}
+    .welcome-panel{position:relative;overflow:hidden;min-height:218px;border-radius:26px;padding:30px 34px 22px;background:linear-gradient(112deg,#263427 0%,#1d2a20 58%,#344333 100%);color:#fff;box-shadow:0 22px 50px rgba(28,40,29,.16);display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .welcome-panel:before{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(222,192,140,.12);border-radius:50%;left:-120px;top:-245px;box-shadow:0 0 0 34px rgba(222,192,140,.025),0 0 0 70px rgba(222,192,140,.02)}
+    .welcome-copy{position:relative;z-index:1;max-width:620px}.welcome-kicker{color:#d7b982}.welcome-copy h1{font-size:clamp(27px,4vw,42px);line-height:1.3;margin:8px 0 7px;font-weight:900}.welcome-copy h1 em{font-style:normal;color:#dfbd82}.welcome-copy p{color:#d0d7c9;font-size:13px;max-width:540px}.welcome-foot{position:absolute;right:34px;bottom:19px;left:34px;display:flex;justify-content:space-between;color:#aeb9a8;font-size:9px;letter-spacing:1.2px;font-weight:800}
+    .welcome-orbit{width:190px;height:150px;position:relative;flex:0 0 190px;margin-left:5%}.orbit-core{position:absolute;inset:37px 54px;width:82px;height:82px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(231,199,146,.65);background:linear-gradient(145deg,rgba(230,201,155,.23),rgba(230,201,155,.04));font-size:43px;color:#e6c995;font-weight:900;box-shadow:0 0 40px rgba(220,183,121,.14)}.orbit-ring{position:absolute;border:1px solid rgba(225,197,150,.23);border-radius:50%;transform:rotate(-25deg)}.ring-one{inset:20px 12px}.ring-two{inset:5px 30px;transform:rotate(40deg)}.orbit-star{position:absolute;top:13px;right:28px;color:#e4c18b;font-size:22px}
+    .section-block{margin:0 0 34px;scroll-margin-top:20px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}.section-heading h2{font-size:21px;font-weight:900;margin:3px 0}.section-heading p,.section-note{color:var(--muted);font-size:12px}.section-note{padding-bottom:5px}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:19px;padding:17px 18px;min-height:133px;box-shadow:0 7px 22px rgba(30,38,29,.035)}.kpi:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-32px;bottom:-45px;background:rgba(197,154,91,.08)}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800}.kpi-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#f6f0e5;color:#a67b43;font-size:16px}.kpi .num{font-size:31px;line-height:1.2;font-weight:900;margin:10px 0 3px;color:#263327}.kpi-hint{font-size:10px;color:#9a9f94}.kpi-active .kpi-icon{background:#eaf2eb;color:#4b7a58}.kpi-soon .kpi-icon{background:#f8f0e3;color:#a77b3d}.kpi-visits .kpi-icon{background:#edf0f3;color:#5b7182}
+    .toolbar-panel,.applications-panel{background:#fff;border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow)}.toolbar-panel{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:center;margin-bottom:14px}.search-field{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:13px;padding:0 12px;background:#fafaf7}.search-field span{font-size:23px;color:#a98b60}.search-field input{border:0;background:transparent;box-shadow:none;padding:12px 0}.toolbar-panel select{background:#fafaf7}.toolbar-panel .status{grid-column:1/-1;margin:0}
+    .cards{gap:12px}.restaurant-card{border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 22px rgba(30,38,29,.035)}.restaurant-summary{padding:16px 18px;min-height:76px}.restaurant-summary::after{background:#f5efe4}.restaurant-details{padding:0 18px 18px}.restaurant-details> :first-child{margin-top:14px}
+    .create-accordion,.plan-details{border:1px solid var(--border);border-radius:20px;background:#fff;box-shadow:var(--shadow);overflow:hidden}.create-accordion>summary,.plan-details>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;font-weight:900}.create-accordion>summary::-webkit-details-marker,.plan-details>summary::-webkit-details-marker{display:none}.create-accordion>summary span{display:flex;align-items:center;gap:10px}.create-accordion>summary b{width:30px;height:30px;border-radius:10px;background:#f4eddf;color:#9d7641;display:grid;place-items:center;font-size:19px}.create-accordion>summary small,.plan-details>summary small{font-size:11px;color:var(--muted);font-weight:700}.create-body{padding:0 20px 20px;border-top:1px solid var(--border)}.create-body .form-grid{margin-top:17px}.create-body .created-box{background:#f8f7f2}
+    .plan-details .plans-panel{padding:18px;border:0;box-shadow:none;margin:0}.plan-details>summary{border-bottom:1px solid transparent}.plan-details[open]>summary{border-bottom-color:var(--border)}.plans-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.plan-card{background:#faf9f5;border-radius:18px;padding:17px}.plan-card.featured{background:#fffaf1;box-shadow:0 8px 24px rgba(173,130,68,.1)}.plan-price{font-size:27px;color:#273327}.plan-foot{padding:12px 2px 0}
+    .pager{margin-top:14px;background:#fff}.app-footer{border-top:1px solid var(--border);padding:22px 0 8px;display:flex;justify-content:space-between;gap:12px;color:#9a9f94;font-size:10px;font-weight:800;letter-spacing:.7px}
+    .boot-overlay{min-height:100vh;margin:0;border:0;border-radius:0;background:#20291f;color:#fff}.boot-overlay .slug{color:#d4d8ce}
+    #authPanel{max-width:540px;margin:10vh auto;padding:28px;border-radius:24px}
+    @media(max-width:1050px){.app-shell{grid-template-columns:210px minmax(0,1fr)}.main-stage{padding:22px 20px}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.plans-grid{grid-template-columns:1fr}}
+    @media(max-width:720px){.app-shell{display:block}.side-rail{position:relative;height:auto;padding:13px 14px 10px;gap:10px}.brand-lockup{padding:0 4px}.brand-mark{width:36px;height:36px;border-radius:12px;font-size:21px}.rail-caption,.rail-footer{display:none}.rail-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.rail-nav a{white-space:nowrap;padding:8px 10px;font-size:11px;gap:6px}.rail-nav a span{font-size:14px;width:auto}.main-stage{padding:16px 12px 22px}.topbar{align-items:flex-start;margin-bottom:15px}.topbar-title{font-size:17px}.top-actions{justify-content:flex-end}.admin-pill{display:none}.top-actions .btn{font-size:11px;padding:7px 9px}.welcome-panel{min-height:190px;padding:23px 20px 37px;border-radius:21px;margin-bottom:25px}.welcome-copy h1{font-size:27px}.welcome-copy p{font-size:11px;max-width:75%}.welcome-orbit{position:absolute;left:3px;top:25px;transform:scale(.66);transform-origin:left top;opacity:.7}.welcome-foot{right:20px;left:20px;bottom:13px}.section-block{margin-bottom:26px}.section-heading h2{font-size:18px}.section-note{display:none}.toolbar-panel{grid-template-columns:1fr}.toolbar-panel .status{grid-column:auto}.grid-4{gap:8px}.kpi{min-height:115px;padding:12px}.kpi .num{font-size:25px}.kpi-top{font-size:10px}.kpi-hint{font-size:9px}.create-accordion>summary,.plan-details>summary{padding:14px}.create-accordion>summary small,.plan-details>summary small{display:none}.create-body{padding:0 12px 14px}.created-row{align-items:stretch}.created-row input{min-width:100%;flex-basis:100%}.app-footer{font-size:9px;flex-wrap:wrap}}
+    @media(prefers-reduced-motion:no-preference){.rail-nav a,.btn,.kpi,.restaurant-card{transition:transform .18s ease,box-shadow .18s ease}.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,38,29,.07)}}
+
   </style>
 </head>
 <body>
@@ -116,89 +145,92 @@
       <div class="status" id="authStatus"></div>
     </div>
 
-    <div id="superApp" style="display:none">
-      <div class="panel">
-        <div class="head">
-          <div>
-            <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">إدارة الاشتراكات والباقات والأسعار · تجربة مجانية 7 أيام · حساب الماستر: 7141189832 · تأكيد الدفع عبر واتساب: 07800492739</div>
-          </div>
-          <div class="actions">
-            <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
+    <div id="superApp" class="app-shell" style="display:none">
+      <aside class="side-rail">
+        <div class="brand-lockup"><div class="brand-mark">A</div><div><strong>AMEER</strong><span>RESTAURANTS</span></div></div>
+        <div class="rail-caption">مساحة الإدارة</div>
+        <nav class="rail-nav" aria-label="التنقل الرئيسي">
+          <a class="active" href="#overview"><span>◈</span> نظرة عامة</a>
+          <a href="#restaurants"><span>▦</span> المطاعم والاشتراكات</a>
+          <a href="#applications"><span>✧</span> طلبات الانضمام</a>
+          <a href="#create"><span>＋</span> إضافة مطعم</a>
+          <a href="#plans"><span>◇</span> الباقات والأسعار</a>
+        </nav>
+        <div class="rail-footer"><span class="live-dot"></span> نظام الإدارة متصل</div>
+      </aside>
+
+      <main class="main-stage">
+        <header class="topbar">
+          <div><div class="eyebrow">AMEER / CONTROL CENTER</div><div class="topbar-title">مركز قيادة المنصة</div></div>
+          <div class="top-actions">
+            <span class="admin-pill"><span class="live-dot"></span> الإدارة العليا</span>
+            <button class="btn ghost" onclick="loadAll()">↻ تحديث البيانات</button>
             <button class="btn ghost" onclick="logout()">خروج</button>
           </div>
-        </div>
+        </header>
 
-        <div class="grid-4">
-          <div class="kpi"><div class="num" id="kTotal">0</div><div class="lbl">إجمالي المطاعم</div></div>
-          <div class="kpi"><div class="num" id="kActive">0</div><div class="lbl">الاشتراكات الفعالة</div></div>
-          <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 7 أيام</div></div>
-          <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">إجمالي الزيارات</div></div>
-        </div>
+        <section class="welcome-panel" id="overview">
+          <div class="welcome-copy"><span class="welcome-kicker">لوحة التحكم الرئيسية</span><h1>كل تفاصيل منصتك، <em>بوضوح.</em></h1><p>نظرة مرتبة على المطاعم والاشتراكات والنشاط، مع أدوات الإدارة في مكان واحد.</p></div>
+          <div class="welcome-orbit"><div class="orbit-core">A</div><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-star">✦</span></div>
+          <div class="welcome-foot"><span>AMEER RESTAURANTS</span><span>إدارة ذكية · تجربة أبسط</span></div>
+        </section>
 
-        <section class="panel plans-panel">
-          <div class="plans-intro"><h3>باقات الاشتراك والأسعار</h3><div class="slug">تفاصيل موحدة تظهر لصاحب المطعم، مع الدفع اليدوي ومراجعة التحويل قبل التفعيل.</div></div>
-          <div class="plans-grid">
+        <section class="section-block" aria-labelledby="overviewTitle">
+          <div class="section-heading"><div><span class="section-kicker">ملخص المنصة</span><h2 id="overviewTitle">الصورة العامة</h2></div><span class="section-note">مؤشرات مباشرة من قاعدة البيانات</span></div>
+          <div class="grid-4">
+            <div class="kpi kpi-total"><div class="kpi-top"><span>إجمالي المطاعم</span><span class="kpi-icon">▦</span></div><div class="num" id="kTotal">0</div><div class="kpi-hint">كل المطاعم المسجلة</div></div>
+            <div class="kpi kpi-active"><div class="kpi-top"><span>الاشتراكات الفعالة</span><span class="kpi-icon">✓</span></div><div class="num" id="kActive">0</div><div class="kpi-hint">اشتراكات سارية حالياً</div></div>
+            <div class="kpi kpi-soon"><div class="kpi-top"><span>تنتهي خلال 7 أيام</span><span class="kpi-icon">◷</span></div><div class="num" id="kSoon">0</div><div class="kpi-hint">تحتاج متابعة قريبة</div></div>
+            <div class="kpi kpi-visits"><div class="kpi-top"><span>إجمالي الزيارات</span><span class="kpi-icon">↗</span></div><div class="num" id="kVisits">0</div><div class="kpi-hint">حركة مواقع المطاعم</div></div>
+          </div>
+        </section>
+
+        <section class="section-block" id="restaurants">
+          <div class="section-heading"><div><span class="section-kicker">إدارة العملاء</span><h2>المطاعم والاشتراكات</h2><p>ابحث عن أي مطعم، راجع حالته، وافتح أدواته عند الحاجة.</p></div></div>
+          <div class="toolbar-panel">
+            <div class="search-field"><span>⌕</span><input id="searchSlug" placeholder="ابحث باسم المطعم أو معرّف الرابط..." oninput="onFilterChange()" /></div>
+            <select id="filterStatus" onchange="onFilterChange()"><option value="all">كل الحالات</option><option value="active">فعال</option><option value="soon">ينتهي قريباً (≤7 أيام)</option><option value="expired">منتهي / موقوف</option></select>
+            <div class="status" id="status"></div>
+          </div>
+          <div class="cards" id="cardsGrid"></div>
+          <div class="panel pager" id="pagerBar"><div class="slug" id="pagerInfo">الصفحة 1</div><div class="actions"><button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button><button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button></div></div>
+        </section>
+
+        <section class="section-block" id="applications">
+          <div class="section-heading"><div><span class="section-kicker">طلبات جديدة</span><h2>طلبات انضمام المطاعم</h2><p>راجع بيانات النشاط قبل الموافقة أو الرفض.</p></div><button class="btn ghost" type="button" onclick="loadApplications()">↻ تحديث الطلبات</button></div>
+          <div class="applications-panel"><div class="status" id="applicationsStatus"></div><div class="cards" id="applicationsGrid"></div></div>
+        </section>
+
+        <section class="section-block" id="create">
+          <div class="section-heading"><div><span class="section-kicker">إعداد حساب جديد</span><h2>إضافة مطعم</h2><p>أنشئ مساحة المطعم وجهّز روابطه من مكان واحد.</p></div></div>
+          <details class="create-accordion"><summary><span><b>＋</b> فتح نموذج إنشاء مطعم جديد</span><small>توليد روابط الزبائن والإدارة تلقائياً</small></summary>
+            <div class="create-body">
+              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم + تجربة 7 أيام</button></div>
+              <div class="status" id="createdLinksBox"></div>
+              <div class="created-box" id="createdLinksCard">
+                <div style="font-size:13px;font-weight:900" id="createdTitle">روابط المطعم الجاهزة</div>
+                <div class="created-row"><span class="link-lbl">موقع الزبائن:</span><input id="outCustomerUrl" type="text" readonly /><button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button><a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a></div>
+                <div class="created-row"><span class="link-lbl">إدارة المنيو:</span><input id="outAdminUrl" type="text" readonly /><button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button><a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a></div>
+                <div class="actions"><button class="btn accent" type="button" onclick="copyBothCreatedLinks()">نسخ الرابطين معاً</button></div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="section-block" id="plans">
+          <div class="section-heading"><div><span class="section-kicker">المنتج والتسعير</span><h2>الباقات والأسعار</h2><p>مواصفات وحدود كل باقة كما تظهر لأصحاب المطاعم.</p></div></div>
+          <details class="plan-details"><summary><span>عرض تفاصيل الباقات الثلاث</span><small>Basic · Pro · Premium</small></summary>
+            <div class="plans-panel"><div class="plans-grid">
             <article class="plan-card"><div class="plan-card-top"><strong>الأساسية</strong><span class="plan-chip">BASIC</span></div><div class="plan-price">20,000 <small>د.ع شهرياً · 200,000 سنوياً</small></div><ul class="plan-features"><li>150 صنفاً</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li><li>ثيمان للموقع</li><li>4 ألوان جاهزة</li><li>3 تصاميم للأقسام</li><li>ثيم الشتاء والصيف الموسميان</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
             <article class="plan-card"><div class="plan-card-top"><strong>الاحترافية</strong><span class="plan-chip">PRO</span></div><div class="plan-price">35,000 <small>د.ع شهرياً · 350,000 سنوياً</small></div><ul class="plan-features"><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li><li>4 ثيمات للموقع</li><li>7 ألوان جاهزة</li><li>7 تصاميم للأقسام</li><li>الكرسمس والشتاء ورأس السنة ورمضان والعيد</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
             <article class="plan-card featured"><div class="plan-card-top"><strong>المميزة</strong><span class="plan-chip">PREMIUM</span></div><div class="plan-price">50,000 <small>د.ع شهرياً · 500,000 سنوياً</small></div><ul class="plan-features"><li>أصناف غير محدودة</li><li>1500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض غير محدودة</li><li>5 ثيمات للموقع</li><li>10 ألوان جاهزة</li><li>10 تصاميم للأقسام</li><li>جميع الثيمات الموسمية بما فيها الصيف</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
           </div>
-          <div class="plan-foot">التجربة المجانية: 7 أيام مع إتاحة تجربة جميع الثيمات والألوان والتصاميم. بعد انتهاء التجربة تُطبّق حدود الباقة المختارة. الدفع يدوي وتأكيد التحويل من الإدارة العليا؛ لا يوجد تفعيل تلقائي بمجرد فتح واتساب.</div>
+            <div class="plan-foot">التجربة المجانية: 7 أيام مع إتاحة تجربة جميع الثيمات والألوان والتصاميم. بعد انتهاء التجربة تُطبّق حدود الباقة المختارة. الدفع يدوي وتأكيد التحويل من الإدارة العليا؛ لا يوجد تفعيل تلقائي بمجرد فتح واتساب.</div>
+            </div>
+          </details>
         </section>
-
-        <div class="form-grid">
-          <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="onFilterChange()" />
-          <select id="filterStatus" onchange="onFilterChange()">
-            <option value="all">كل الحالات</option>
-            <option value="active">فعال</option>
-            <option value="soon">ينتهي قريباً (≤7 أيام)</option>
-            <option value="expired">منتهي / موقوف</option>
-          </select>
-        </div>
-        <div class="status" id="status"></div>
-        <div class="slug">اضغط على بطاقة أي مطعم لعرض التفاصيل والإجراءات، وتبقى بقية المطاعم مختصرة.</div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-bottom:8px">إنشاء مطعم جديد (مع توليد روابط الزبائن والإدارة مباشرة)</h3>
-        <div class="form-grid">
-          <input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" />
-          <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" />
-          <input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" />
-          <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
-          <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 7 أيام تجريبي</button>
-        </div>
-        <div class="status" id="createdLinksBox"></div>
-        <div class="created-box" id="createdLinksCard">
-          <div style="font-size:13px;font-weight:900" id="createdTitle">تبويب الروابط الجاهزة (يتحدث تلقائياً حسب الرابط):</div>
-          <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">1. موقع الزبائن:</span>
-            <input id="outCustomerUrl" type="text" readonly />
-            <button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button>
-            <a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a>
-          </div>
-          <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">2. إدارة المنيو:</span>
-            <input id="outAdminUrl" type="text" readonly />
-            <button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button>
-            <a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a>
-          </div>
-          <div class="actions">
-            <button class="btn accent" type="button" onclick="copyBothCreatedLinks()">نسخ الرابطين معاً</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel"><div class="head"><div><h3>طلبات انضمام المطاعم</h3><div class="slug">راجع بيانات النشاط ثم وافق أو ارفض الطلب. الموافقة تنشئ المطعم واشتراكه التجريبي تلقائياً.</div></div><button class="btn ghost" type="button" onclick="loadApplications()">تحديث الطلبات</button></div><div class="status" id="applicationsStatus"></div><div class="cards" id="applicationsGrid"></div></div>
-      <div class="cards" id="cardsGrid"></div>
-
-      <div class="panel pager" id="pagerBar">
-        <div class="slug" id="pagerInfo">الصفحة 1</div>
-        <div class="actions">
-          <button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button>
-          <button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button>
-        </div>
-      </div>
+        <footer class="app-footer"><span>AMEER RESTAURANTS</span><span>منصة واحدة · مطاعم متعددة · إدارة موحّدة</span></footer>
+      </main>
     </div>
   </div>
 

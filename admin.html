@@ -119,6 +119,7 @@
         </div>
       </form>
       <div class="status" id="authStatus"></div>
+      <div class="hint" style="margin-top:10px">ليس لديك حساب مالك؟ <a href="./apply.html" style="color:var(--accent);font-weight:900">قدّم طلب انضمام مطعم جديد</a> — يخضع الطلب لمراجعة الإدارة قبل التفعيل.</div>
     </div>
 
     <div id="adminApp" style="display:none">
@@ -137,7 +138,7 @@
         <div class="form-grid"><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
         <div class="sub-banner" id="subBanner">جاري فحص الاشتراك...</div>
         <div class="pay-box">
-          <div class="pay-title">تجديد الاشتراك — التجريبي: 7 أيام | الشهري: 35,000 د.ع | السنوي: 250,000 د.ع (خصم شهرين)</div>
+          <div class="pay-title">الباقات — تجريبي 7 أيام | الأساسية: 20,000 شهرياً / 200,000 سنوياً | الاحترافية: 35,000 / 350,000 | المميزة: 50,000 / 500,000 د.ع</div>
           <div class="pay-meta" id="payDetails">حساب الماستر: 7141189832 — أو الدفع النقدي بالزيارة</div>
           <div class="actions">
             <button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر (7141189832)</button>
@@ -420,7 +421,7 @@
       ]
     };
 
-    const PLAN_LABELS = { trial: "تجريبي (7 أيام)", monthly: "شهري", yearly: "سنوي" };
+    const PLAN_LABELS = { trial: "تجريبي (7 أيام)", basic: "الأساسية", pro: "الاحترافية", premium: "المميزة" };
     const STATUS_LABELS = { pending: "بانتظار التأكيد", confirmed: "مؤكد", preparing: "قيد التجهيز", ready: "جاهز", completed: "مكتمل", unavailable: "غير متوفر", cancelled: "ملغى" };
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", confirmed: "تم تأكيد الطلب ✅", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", completed: "تم إكمال الطلب بنجاح 🎉", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
@@ -719,9 +720,9 @@
     async function resolveRestaurantAndSubscription() {
       restoreSoundPreference(); syncCustomerLink(); const rest = await fetchRestaurantRecord();
       if (!rest) { currentRestaurantId = null; isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
-      const { data: sub, error: sErr } = await supabase.from("subscriptions").select("plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method").eq("restaurant_id", rest.id).maybeSingle();
+      const { data: sub, error: sErr } = await supabase.from("subscriptions").select("plan_type, billing_period, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method").eq("restaurant_id", rest.id).maybeSingle();
       if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); } else if (!sub) { isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, "warn"); }
-      else { const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at, daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0, statusOk = sub.status === "active"; isSubActive = statusOk && daysLeft > 0; const payText = sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع", dayWord = daysLeft === 1 ? "يوم" : "أيام"; if (!isSubActive) setSub(`المطعم: ${rest.name} — انتهت الفترة التجريبية (7 أيام) أو الاشتراك موقوف (${payText}). النشر متوقف حتى التجديد.`, "warn"); else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type} | ${payText}).`, "soon"); else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok"); }
+      else { const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at, daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0, statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid"); isSubActive = statusOk && daysLeft > 0; const payText = sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع", dayWord = daysLeft === 1 ? "يوم" : "أيام"; if (!isSubActive) setSub(`المطعم: ${rest.name} — انتهت الفترة التجريبية (7 أيام) أو الاشتراك موقوف (${payText}). النشر متوقف حتى التجديد.`, "warn"); else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | ${payText}).`, "soon"); else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok"); }
       applyLockUi(); return rest;
     }
 

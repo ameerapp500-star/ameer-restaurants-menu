@@ -85,6 +85,15 @@ begin
       where p.oid = to_regprocedure('public.is_super_admin()')) <> 'boolean'::regtype then
     raise exception 'Security migration stopped: public.is_super_admin() must return boolean.';
   end if;
+
+  if not exists (
+    select 1 from pg_proc p
+    where p.oid = to_regprocedure('public.is_super_admin()')
+      and p.prosecdef = true
+      and coalesce(array_to_string(p.proconfig, ','), '') ilike '%search_path=public%'
+  ) then
+    raise exception 'Security migration stopped: is_super_admin() must be SECURITY DEFINER with a locked public search_path; review the function before retrying.';
+  end if;
 end;
 $preflight$;
 

@@ -93,6 +93,7 @@ jobs:
               assert state in owner_admin, f"Missing category availability state: {state}"
           assert 'const catsforpicker = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
           assert "confirm(" in owner_admin and "window.deleteorder" in owner_admin
+          assert '["owner", "manager", "super_admin"].includes(currentaccessrole)' in owner_admin
           storefront = Path("index.html").read_text().lower()
           for helper in ["getcategoryavailability", "getcategorystatuslabel", "isitemorderable"]:
               assert helper in storefront, f"Missing customer availability guard: {helper}"

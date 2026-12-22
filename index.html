@@ -1087,7 +1087,7 @@
 
       menuActive = nextMenuActive;
       if (menuActive) {
-        try { await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id }); } catch {}
+        try { const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`; if (!localStorage.getItem(visitKey)) { const { data: visitRecorded, error: visitError } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id }); if (!visitError && visitRecorded === true) localStorage.setItem(visitKey, "1"); } } catch {}
       }
       if (!menuActive) {
         $("noticeBox").textContent = noticeText;

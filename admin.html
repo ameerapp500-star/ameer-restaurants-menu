@@ -1194,7 +1194,12 @@
     window.addItem = () => {
       const name = $("itemName").value.trim(); if (!name || !state.categories.length) return;
       if (currentPlanUsage?.item_limit != null && state.items.length >= Number(currentPlanUsage.item_limit)) { showToast(`وصلت حد الأصناف في باقتك (${currentPlanUsage.item_limit} صنفاً). احذف صنفاً أو رقِّ الباقة.`); return; }
-      const chosenCatId = $("itemCat").value || state.categories[0].id;
+      const availableItemCategories = state.categories.filter(c => categoryAvailability(c) === "available");
+      const chosenCatId = $("itemCat").value;
+      if (!chosenCatId || !availableItemCategories.some(c => c.id === chosenCatId)) {
+        showToast("لا يمكن إضافة وجبة قبل اختيار قسم متاح");
+        return;
+      }
       stickyCategoryId = chosenCatId;
       const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
       const rawPrice = Math.max(0, Number($("itemPrice").value || 0));
@@ -1240,9 +1245,12 @@
     function renderAdmin() {
       const catNames = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
       const itemCatSel = $("itemCat");
-      itemCatSel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
-      if (stickyCategoryId && state.categories.some(c => c.id === stickyCategoryId)) itemCatSel.value = stickyCategoryId;
-      else stickyCategoryId = state.categories[0]?.id || "";
+      const availableItemCategories = state.categories.filter(c => categoryAvailability(c) === "available");
+      itemCatSel.innerHTML = availableItemCategories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("")
+        || `<option value="" disabled selected>لا توجد أقسام متاحة حالياً</option>`;
+      if (stickyCategoryId && availableItemCategories.some(c => c.id === stickyCategoryId)) itemCatSel.value = stickyCategoryId;
+      else stickyCategoryId = availableItemCategories[0]?.id || "";
+      itemCatSel.disabled = availableItemCategories.length === 0;
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> (${categoryAvailabilityLabel(categoryAvailability(c))}) ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : (Number(i.price || 0) > 0 ? ` — ${fmt(i.price)}` : " — بدون سعر"); return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");

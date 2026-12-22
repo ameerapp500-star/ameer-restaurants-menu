@@ -59,6 +59,8 @@ drop policy if exists site_issues_public_insert on public.site_issues;
 drop policy if exists site_issues_owner_manage on public.site_issues;
 drop policy if exists subscriptions_superadmin_all on public.subscriptions;
 
+-- Remove any prior version of the safe public popularity RPC before recreating it.
+
 -- Public menu data remains readable. Only the restaurant owner or platform admin can write.
 create policy restaurant_menus_public_select
 on public.restaurant_menus for select to anon, authenticated
@@ -250,6 +252,71 @@ as $$
       ) > now()
   );
 $$;
+
+
+create or replace function public.get_public_popular_items(p_restaurant_id uuid)
+returns table (item_id text, item_name text, rank_order integer)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  with expanded as (
+    select
+      nullif(item ->> 'id', '') as item_id,
+      nullif(item ->> 'name', '') as item_name,
+      greatest(
+        case
+          when coalesce(item ->> 'qty', '') ~ '^[0-9]+(p_restaurant_id uuid, p_order_code text)
+returns table (order_code text, status text, eta_minutes integer)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select o.order_code::text, o.status::text, o.eta_minutes::integer
+  from public.restaurant_orders o
+  where o.restaurant_id = p_restaurant_id
+    and o.order_code::text = p_order_code
+  order by o.created_at desc
+  limit 1;
+$$;
+
+revoke all on function public.get_public_restaurant(text) from public;
+revoke all on function public.get_public_restaurant_status(uuid) from public;
+revoke all on function public.get_public_popular_items(uuid) from public;
+revoke all on function public.get_public_order_status(uuid, text) from public;
+grant execute on function public.get_public_restaurant(text) to anon, authenticated;
+grant execute on function public.get_public_restaurant_status(uuid) to anon, authenticated;
+grant execute on function public.get_public_popular_items(uuid) to anon, authenticated;
+grant execute on function public.get_public_order_status(uuid, text) to anon, authenticated;
+
+commit;
+
+            then (item ->> 'qty')::integer
+          else 1
+        end,
+        1
+      ) as qty
+    from public.restaurant_orders o
+    cross join lateral jsonb_array_elements(
+      case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end
+    ) as item
+    where o.restaurant_id = p_restaurant_id
+      and coalesce(o.status, '') <> 'cancelled'
+  ),
+  totals as (
+    select e.item_id, e.item_name, sum(e.qty) as total_qty
+    from expanded e
+    where e.item_id is not null or e.item_name is not null
+    group by e.item_id, e.item_name
+  )
+  select t.item_id, t.item_name,
+         row_number() over (order by t.total_qty desc, t.item_name asc)::integer as rank_order
+  from totals t
+  order by t.total_qty desc, t.item_name asc
+  limit 100;
+$;
 
 create or replace function public.get_public_order_status(p_restaurant_id uuid, p_order_code text)
 returns table (order_code text, status text, eta_minutes integer)

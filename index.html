@@ -1164,7 +1164,7 @@
       const rest = Array.isArray(publicRows) ? publicRows[0] : publicRows;
       if (rErr || !rest) {
         if (!hasCache) {
-          menuActive = false; $("noticeBox").textContent = "هذا الرابط غير متوفر حالياً."; $("noticeBox").classList.add("show"); applyPalette(); showCategories();
+          menuActive = false; $("noticeBox").textContent = rErr ? "تعذر الاتصال بالخدمة حالياً. تحقق من الإنترنت ثم أعد تحديث الصفحة." : "هذا المنيو غير متاح حالياً: قد يكون غير منشور أو أن الاشتراك غير نشط أو أن الرابط غير صحيح."; $("noticeBox").classList.add("show"); applyPalette(); showCategories();
         }
         return;
       }
@@ -1182,7 +1182,9 @@
       activeBranches = branchesRes.status === "fulfilled" && !branchesRes.value.error && Array.isArray(branchesRes.value.data) ? branchesRes.value.data : [];
       renderOffersBanner();renderBranchPicker();
       let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
-      let noticeText = nextMenuActive ? "" : "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
+      let noticeText = statusRes.status !== "fulfilled" || statusRes.value?.error
+        ? "تعذر التحقق من حالة المنيو حالياً. يرجى تحديث الصفحة بعد قليل."
+        : (nextMenuActive ? "" : "هذا المنيو متوقف حالياً أو أن الاشتراك غير نشط.");
 
       const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;

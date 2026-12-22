@@ -1024,13 +1024,6 @@
     window.toggleBranch=async(id,active)=>{const {error}=await supabase.from("restaurant_branches").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();};
     window.copyStaffSignupLink=async()=>{const slug=$("rSlug")?.value?.trim();if(!slug){showToast("حدد معرف المطعم أولاً");return;}const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("r",slug);try{await navigator.clipboard.writeText(url.href);showToast("تم نسخ رابط تسجيل الموظف الخاص بهذا المطعم");}catch{showToast("تعذر النسخ التلقائي؛ افتح صفحة تسجيل الموظف وانسخ الرابط من شريط العنوان");}};
     window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
-      window.addRestaurantStaff=async()=>{
-      const email=$("staffEmail").value.trim(),role=$("staffRole").value,branch=$("staffBranch").value||null;
-      if(!email){showToast("أدخل بريد الموظف");return;}
-      const {error}=await supabase.rpc("add_restaurant_staff_by_email",{p_restaurant_id:currentRestaurantId,p_email:email,p_role:role,p_branch_id:branch});
-      if(error){showToast("تعذرت إضافة الموظف: "+error.message);return;}
-      $("staffEmail").value="";await loadBusinessTools();await refreshPlanUsage();showToast("تمت إضافة الموظف");
-    };
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
     window.addRestaurantOffer=async()=>{
       if(["trial","basic"].includes(planName())){showToast("العروض متاحة ابتداءً من Pro");return;}

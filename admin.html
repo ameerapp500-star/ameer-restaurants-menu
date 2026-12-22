@@ -552,7 +552,7 @@
         // Dashboard access is independent from public storefront publication.
         const { data: privateRow, error: privateError } = await supabase
           .from("restaurants")
-          .select("id, slug, name, owner_id")
+          .select("*")
           .eq("slug", slug)
           .maybeSingle();
         if (privateError || !privateRow) return null;

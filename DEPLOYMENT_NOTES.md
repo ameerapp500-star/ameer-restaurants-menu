@@ -1,23 +1,42 @@
-# Isolated Menu Platform Deployment Notes
+# ملاحظات نشر منصة منيو مطاعم أمير
 
-## Target backend
-- Supabase project: `ameer-menu-db`
-- Project ref: `ndthxabscezowspddxbn`
-- Region: `eu-west-1`
-- The original Supabase projects are not used or modified by this branch.
+## البنية المستهدفة
+- مستودع GitHub: `ameerapp500-star/ameer-restaurants-menu`
+- فرع العمل والنشر: `audit-fixes-2026-12-22`
+- Supabase: `ameer-menu-db` — `ndthxabscezowspddxbn` — `eu-west-1`
+- النشر: GitHub Pages على روابط المستودع الثابتة.
+- لا يوجد ربط أو نشر إلى مشروع AMEER القديم.
 
-## Database
-The initial schema is in `supabase/migrations/20261222000200_initial_menu_platform.sql`.
-It creates the eight platform tables, row-level security, public storefront RPCs, order tracking RPC, super-admin KPI RPC, and the public `menu-media` storage bucket.
+## صفحات المنصة
+- `index.html`: واجهة الزبون.
+- `admin.html`: لوحة صاحب المطعم.
+- `superadmin.html`: لوحة الإدارة العليا.
+- `apply.html`: تسجيل صاحب المطعم وتقديم طلب الانضمام.
 
-## Application configuration
-The storefront, restaurant admin, and super-admin pages are configured for the isolated Supabase project using its publishable key. No service-role key is present in browser code.
+## تدفق الانضمام
+1. صاحب المطعم ينشئ حساب Supabase Auth ويؤكد بريده إذا كان تأكيد البريد مفعلاً.
+2. يرسل بيانات المطعم من `apply.html`.
+3. يبقى الطلب pending ولا يتم إنشاء مطعم منشور تلقائياً.
+4. الإدارة العليا تراجع الطلب وتوافق أو ترفض.
+5. الموافقة تنشئ المطعم والمنيو والاشتراك التجريبي 7 أيام في عملية قاعدة بيانات واحدة.
 
-## First administrator bootstrap
-The new project currently has no Auth users and no super-admin rows. Before operational testing:
-1. Create the first administrator account in Supabase Authentication.
-2. Add that account's Auth user UUID to `public.super_admins` from the SQL editor.
-3. Sign in at the super-admin page.
-4. Create a restaurant and its owner account, then run end-to-end tests with a non-production test restaurant.
+## قاعدة البيانات
+ملفات SQL في `supabase/migrations/` توثق المخطط والسياسات وإجراءات التحقق.
+الجداول تشمل المطاعم والمنيو والطلبات والتقييمات والإحصائيات والبلاغات والاشتراكات والمديرين وطلبات الانضمام.
+كل جداول التطبيق الحساسة محمية بـ RLS.
+الأسعار تتحقق من المنيو داخل قاعدة البيانات قبل قبول الطلب.
+فترة الاشتراك منفصلة عن نوع الباقة، والدفع المدفوع يتطلب تأكيداً يدوياً.
 
-Do not publish production or merge to `main` until first-admin bootstrap, owner login, menu save/upload, order creation/status, reviews, issue reports, and access isolation have been verified.
+## التحقق والنشر
+- GitHub Actions يفحص تركيب JavaScript للصفحات الأربع ومؤشرات المخطط والانضمام والفوترة.
+- GitHub Actions ينشر محتويات الفرع إلى GitHub Pages.
+- تحديثات هذا الفرع تظهر على نفس روابط GitHub Pages؛ لا حاجة لإنشاء روابط معاينة جديدة.
+- لا تدمج إلى `main` ولا تغيّر مشروعاً آخر دون موافقة صريحة.
+
+## متطلبات الاختبار قبل الإطلاق
+- إضافة عنوان `apply.html` إلى Auth Redirect URLs في Supabase إذا لم يكن مسموحاً.
+- اختبار التسجيل وتأكيد البريد وتقديم الطلب.
+- اختبار قبول ورفض طلب من لوحة الإدارة العليا.
+- اختبار حفظ المنيو والصور من حساب المالك.
+- اختبار طلب الزبون وتحديث الحالات والتتبع وفتح WhatsApp على جهاز فعلي.
+- مراجعة إعدادات Auth والحماية والحدود المجانية قبل الإعلان عن الإطلاق.

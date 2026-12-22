@@ -780,13 +780,15 @@
       return m ? Math.max(0, Number(m[1].replace(/,/g, ""))) : 0;
     }
 
-    function getDiscountedPrice(basePrice) {
+    function getDiscountedPrice(basePrice,item=null) {
       const base=Math.max(0,Number(basePrice||0));let best=base;
       for(const offer of activeOffers) {
-        if(offer.applies_to!=="all") continue;
-        const value=Number(offer.discount_value||0); if(value<=0) continue;
+        const targets=Array.isArray(offer.target_ids)?offer.target_ids.map(String):[];
+        const applies=offer.applies_to==="all"||(offer.applies_to==="category"&&targets.includes(String(item?.categoryId??"")))||(offer.applies_to==="items"&&targets.includes(String(item?.id??"")));
+        if(!applies)continue;
+        const value=Number(offer.discount_value||0);if(value<=0)continue;
         const candidate=offer.discount_type==="percent"?base*(1-value/100):Math.max(base*0.1,base-value);
-        if(candidate<best) best=candidate;
+        if(candidate<best)best=candidate;
       }
       return Math.round(best*100)/100;
     }
@@ -812,7 +814,7 @@
         const v = vars[safeIdx];
         const vPrice = Number(v.price || 0);
         const base = vPrice > 0 ? vPrice : (itemBase > 0 ? itemBase : labelPrice);
-        const resolved=getDiscountedPrice(base);
+        const resolved=getDiscountedPrice(base,item);
         return { price: resolved, basePrice:base, label: v.label, hasVariants: true, variants: vars, missingPrice: resolved <= 0 };
       }
       const base = itemBase > 0 ? itemBase : labelPrice;
@@ -937,7 +939,7 @@
       lastRenderedRows = rows; const canOrder = menuActive && state.restaurant.orderingEnabled !== false;
       $("itemsGrid").innerHTML = rows.length ? rows.map(i => {
         const keyId = String(i.id), isFav = favorites.has(keyId), isHot = isItemHot(i), activeVIdx = selectedVariantIdx[keyId] || 0, info = getItemPriceAndLabel(i, activeVIdx);
-        const pillsHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, idx) => { const vPrice = getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price || 0) : Number(i.price || 0)); return `<button type="button" class="size-pill ${idx === activeVIdx ? "active" : ""}" onclick="selectVariant('${escapeJsAttr(keyId)}', ${idx})">${escapeHtml(v.label)}${vPrice > 0 ? ` · ${fmt(vPrice)}` : ""}</button>`; }).join("")}</div>` : "";
+        const pillsHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, idx) => { const vPrice = getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price || 0) : Number(i.price || 0),i); return `<button type="button" class="size-pill ${idx === activeVIdx ? "active" : ""}" onclick="selectVariant('${escapeJsAttr(keyId)}', ${idx})">${escapeHtml(v.label)}${vPrice > 0 ? ` · ${fmt(vPrice)}` : ""}</button>`; }).join("")}</div>` : "";
         const priceHtml = info.price > 0 ? (info.price < info.basePrice ? `<span class="price">${fmt(info.price)} <del style="font-size:11px;color:var(--muted)">${fmt(info.basePrice)}</del></span>` : `<span class="price">${fmt(info.price)}</span>`) : `<span class="price" style="font-size:12.5px;color:var(--muted)">حسب الطلب</span>`;
         return `<div class="dish-card"><div class="dish-thumb">${isHot ? `<span class="hot-photo-badge">🔥 HOT</span>` : ""}<img src="${escapeHtml(getItemImage(i))}" alt="${escapeHtml(i.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"></div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(i.name)}</span>${i.tag ? `<span class="tag">${escapeHtml(i.tag)}</span>` : ""}<button class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite('${escapeJsAttr(keyId)}')" aria-label="مفضلة">★</button></div><div class="dish-desc">${escapeHtml(i.desc || "")}</div>${pillsHtml}<div class="dish-foot">${priceHtml}${i.available ? (canOrder ? `<button class="btn accent" onclick="addToCart('${escapeJsAttr(keyId)}')">+ إضافة</button>` : "") : `<span style="font-size:12px;color:var(--danger);font-weight:800">نفد</span>`}</div></div></div>`;
       }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;

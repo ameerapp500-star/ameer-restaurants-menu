@@ -467,7 +467,7 @@
           <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
         </div>
       </div>
-      <div id="cartItemsList"></div>
+      <div id="orderBranchWrap" class="rating-field" style="display:none"><label for="orderBranch">اختر الفرع</label><select id="orderBranch" onchange="selectedBranchId=this.value"></select></div><div id="cartItemsList"></div>
       <div class="hint" id="deliveryFeeHint" style="display:none"></div>
       <div class="upsell-box" id="upsellBox" style="display:none"><span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span><button class="btn accent" onclick="addUpsell()">+ إضافة</button></div>
       <div class="actions" style="margin-top:12px">
@@ -593,7 +593,7 @@
 
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [];
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
@@ -781,14 +781,21 @@
     }
 
     function getDiscountedPrice(basePrice) {
-      let best=Math.max(0,Number(basePrice||0));
+      const base=Math.max(0,Number(basePrice||0));let best=base;
       for(const offer of activeOffers) {
         if(offer.applies_to!=="all") continue;
         const value=Number(offer.discount_value||0); if(value<=0) continue;
-        const candidate=offer.discount_type==="percent"?best*(1-value/100):Math.max(best*0.1,best-value);
+        const candidate=offer.discount_type==="percent"?base*(1-value/100):Math.max(base*0.1,base-value);
         if(candidate<best) best=candidate;
       }
       return Math.round(best*100)/100;
+    }
+    function renderBranchPicker() {
+      const wrap=$("orderBranchWrap"),select=$("orderBranch");if(!wrap||!select)return;
+      wrap.style.display=activeBranches.length>1?"block":"none";
+      select.innerHTML=activeBranches.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}${b.address?" — "+escapeHtml(b.address):""}</option>`).join("");
+      if(!activeBranches.some(b=>b.id===selectedBranchId))selectedBranchId=activeBranches[0]?.id||null;
+      select.value=selectedBranchId||"";
     }
     function renderOffersBanner() {
       const box=$("activeOffersBanner"); if(!box)return;
@@ -1003,7 +1010,7 @@
           customer_name: customer.name || null, customer_phone: customer.phone || null,
           customer_address: customer.address || null, order_type: orderType,
           items: orderItems, total, notes: notesWithMode || null,
-          status: "pending", is_replacement: false
+          status: "pending", is_replacement: false, branch_id: selectedBranchId
         });
         if (error) return { ok: false, error: error.message };
         return { ok: true };
@@ -1090,15 +1097,17 @@
       }
       currentRestaurantId = rest.id;
 
-      const [statusRes, menuRes, hotRes, offersRes] = await Promise.allSettled([
+      const [statusRes, menuRes, hotRes, offersRes, branchesRes] = await Promise.allSettled([
         supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
         supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
         supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id }),
-        supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id })
+        supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id })
       ]);
 
       activeOffers = offersRes.status === "fulfilled" && !offersRes.value.error && Array.isArray(offersRes.value.data) ? offersRes.value.data : [];
-      renderOffersBanner();
+      activeBranches = branchesRes.status === "fulfilled" && !branchesRes.value.error && Array.isArray(branchesRes.value.data) ? branchesRes.value.data : [];
+      renderOffersBanner();renderBranchPicker();
       let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
       let noticeText = nextMenuActive ? "" : "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
 

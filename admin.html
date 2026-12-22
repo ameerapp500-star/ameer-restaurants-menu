@@ -1363,6 +1363,7 @@
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
         renderAdmin();
+        return true;
       });
     };
     function renderEditSizeRows() {
@@ -1395,7 +1396,7 @@
       $("editSaveBtn").onclick = async () => {
         const vals = {};
         fields.forEach(f => { vals[f.id] = f.type === "sizes" ? editDraftSizes.filter(r => String(r.label || "").trim()).map(r => ({ label: String(r.label).trim(), price: Math.max(0, Number(r.price || 0)) })) : $("ef_" + f.id).value; });
-        await onSave(vals); closeEditModal();
+        const saved = await onSave(vals); if (saved === false) return; closeEditModal();
       };
       $("editModal").classList.add("open");
     }

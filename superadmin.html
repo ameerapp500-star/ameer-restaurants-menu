@@ -671,14 +671,16 @@
 
     window.resumeRestaurant = async (restaurantId) => {
       const current = rows.find(r => r.id === restaurantId);
-      const isTrial = current?.plan_type === "trial";
-      const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current?.expires_at;
+      if (!current || current.status !== "suspended") { toast("يمكن إلغاء الإيقاف للمطاعم الموقوفة فقط"); return; }
+      const isTrial = current.plan_type === "trial";
+      const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current.expires_at;
       const hasValidFuture = targetDate && new Date(targetDate).getTime() > Date.now();
-      const nextExp = hasValidFuture ? targetDate : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
-      const payload = isTrial ? { status: "active", trial_ends_at: nextExp, expires_at: nextExp } : { status: "active", expires_at: nextExp };
-      const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId);
+      if (!hasValidFuture) { toast("انتهت مدة الاشتراك؛ سجّل تجديداً جديداً بدلاً من إعادة التفعيل"); return; }
+      if (!isTrial && current.payment_status !== "paid") { toast("لا يمكن إعادة التفعيل قبل تأكيد الدفع"); return; }
+      const payload = { status: "active" };
+      const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId).eq("status", "suspended");
       if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
-      toast("تم إلغاء الإيقاف وإعادة التفعيل");
+      toast("تم إلغاء الإيقاف؛ بقيت مدة الاشتراك كما هي");
       await loadAll();
     };
 
@@ -760,7 +762,8 @@
         const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
         const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
-        const toggleBtn = !r.isActive ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
+        const canResume = r.isSuspended && r.daysLeft > 0 && (r.isTrial || r.payment_status === "paid");
+        const toggleBtn = r.isActive ? `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>` : (canResume ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : "");
         return `
           <details class="card restaurant-card">
             <summary class="restaurant-summary">

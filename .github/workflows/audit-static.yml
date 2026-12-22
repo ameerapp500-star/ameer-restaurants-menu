@@ -30,7 +30,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re
-          files = ["index.html", "admin.html", "superadmin.html"]
+          files = ["index.html", "admin.html", "superadmin.html", "apply.html"]
           out = pathlib.Path("/tmp/ameer-inline-js")
           out.mkdir(parents=True, exist_ok=True)
           for name in files:
@@ -65,5 +65,14 @@ jobs:
           assert "create function public.get_public_order_status(" in migration
           assert "create function public.get_super_admin_kpis()" in migration
           assert "sb_secret_" not in migration and "service_role" not in migration
-          print("Isolated database migration invariants: PASS")
+          application_page = Path("apply.html").read_text().lower()
+          assert "auth.signup" in application_page and "restaurant_applications" in application_page
+          assert "emailredirectto" in application_page
+          applications = Path("supabase/migrations/20261222000900_owner_applications_and_plan_access.sql").read_text().lower()
+          assert "create table if not exists public.restaurant_applications" in applications
+          assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
+          billing = Path("supabase/migrations/20261222001000_tighten_policies_and_billing_kpis.sql").read_text().lower()
+          assert "payment_status='paid'" in billing
+          assert "restaurant_stats_superadmin_update" in billing
+          print("Isolated database, onboarding and billing invariants: PASS")
           PY

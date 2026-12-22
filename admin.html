@@ -545,6 +545,7 @@
     function showAdminGate() { hideBootLoader(); clearLoginFields(); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
     async function fetchRestaurantRecord(knownUser = null) {
       lastAccessResolutionError = null;
+      currentAccessRole = null;
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
       // Use the user returned by signInWithPassword immediately; do not depend on
@@ -633,9 +634,8 @@
             showAuthGate("تعذر التحقق من الصلاحيات مؤقتاً. جلستك محفوظة؛ حدّث الصفحة أو أعد المحاولة.");
             return;
           }
-          await supabase.auth.signOut();
           authPassedForSlug = null;
-          showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
+          showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم. جلستك باقية لاستخدام لوحة الحساب المصرّح بها.");
           return;
         }
         // Supabase owns the authenticated session. A per-restaurant localStorage marker
@@ -955,9 +955,8 @@
             setAuthStatus("تعذر التحقق من الصلاحيات مؤقتاً. لم يتم تسجيل خروجك؛ حاول مجدداً.");
             return;
           }
-          await supabase.auth.signOut();
           currentUserId = null;
-          setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم.");
+          setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم. جلستك باقية؛ افتح لوحة الحساب المصرّح بها.");
           return;
         }
         authPassedForSlug = slug;

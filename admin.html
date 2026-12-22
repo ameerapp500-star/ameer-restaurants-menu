@@ -435,7 +435,7 @@
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-owner-auth-v1" } });
 
     const THEME_PRESETS = [
       { id: "linen-luxury", name: "كريمي فاخر", styleTag: "بطاقات دافئة + إطار ناعم", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "24px", bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", border: "rgba(23,20,18,0.10)", cardBorder: "1px solid rgba(180,123,43,0.22)", cardGrad: "linear-gradient(165deg, #ffffff 0%, #fbf7f0 100%)", accent: "#b47b2b", paletteId: "royal-gold", catTemplate: "grid2", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },

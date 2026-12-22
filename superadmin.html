@@ -508,7 +508,7 @@
       if (!box) return;
       status.textContent = "جاري تحميل طلبات الانضمام...";
       const { data, error } = await supabase.from("restaurant_applications")
-        .select("id,user_id,business_name,requested_slug,phone,city,business_type,details,created_at")
+        .select("id,user_id,contact_email,business_name,requested_slug,phone,city,business_type,details,created_at")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
       if (error) { status.textContent = "تعذر تحميل الطلبات: " + error.message; box.innerHTML = ""; return; }
       status.textContent = "طلبات بانتظار المراجعة: " + (data || []).length;
@@ -516,7 +516,7 @@
         <div class="card">
           <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">قيد المراجعة</span></div>
           <div class="meta">
-            <div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
+            <div>البريد: <strong>${escapeApplicationText(app.contact_email)}</strong></div><div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
             <div>الهاتف: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>
             <div>النشاط: <strong>${escapeApplicationText(app.business_type)}</strong></div>
             <div>التفاصيل: ${escapeApplicationText(app.details || "لا توجد تفاصيل إضافية")}</div>
@@ -696,7 +696,7 @@
         `• رابط موقع الزبائن: ${customerUrl(slug)}\n` +
         `• رابط لوحة إدارة المنيو: ${adminUrl(slug)}\n` +
         `• فترة تجريبية: ${TRIAL_DAYS} أيام\n` +
-        `• الاشتراكات: 35,000 د.ع شهري | 250,000 د.ع سنوي\n` +
+        `• الباقات: الأساسية 20,000/200,000 | الاحترافية 35,000/350,000 | المميزة 50,000/500,000 د.ع\\n` +
         `• رقم الماستر: ${MASTER_ACCOUNT} (أو الدفع النقدي)\n` +
         `• الدعم: ${ADMIN_WA}`
       );

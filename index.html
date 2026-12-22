@@ -350,6 +350,7 @@
       <span id="seasonalText"></span>
       <div class="seasonal-actions">
         <span class="seasonal-music-pill" id="seasonalMusicPill">🎵 Jingle Bells</span>
+        <a id="seasonalMusicCredit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="font-size:9px;font-weight:700;color:inherit;opacity:.78;text-decoration:underline">Music credits</a>
         <span class="seasonal-year-pill" id="seasonalYearPill">2027</span>
         <span id="seasonalBadge" style="font-size:15px"></span>
         <button class="seasonal-sound-btn" id="seasonalSoundBtn" type="button" onclick="toggleSeasonalSound()">🎵 إيقاف الموسيقى</button>
@@ -811,7 +812,8 @@
       else { startSeasonalMusicLoop(true); showToast(`تم طلب تشغيل موسيقى ${selectedSeasonalTrack()?.title || "الثيم"} 🎵`); }
     };
     ["pointerdown", "touchstart", "click"].forEach((ev) => {
-      document.addEventListener(ev, () => {
+      document.addEventListener(ev, (event) => {
+        if (event.target?.closest?.("#seasonalSoundBtn")) return;
         if (currentSeasonalKey !== "none" && menuActive && state.restaurant.seasonalSoundEnabled !== false && !isSeasonalMuted() && !seasonalMusicPlaying) startSeasonalMusicLoop(false);
       }, { passive: true });
     });
@@ -896,6 +898,16 @@
       if ($("seasonalText")) $("seasonalText").textContent = `${cfg.label} ${year}`;
       const selectedTrack = state.restaurant.seasonalMusicTracks?.[themeKey];
       if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${selectedTrack?.title || state.restaurant.seasonalMusicName || cfg.musicName}`;
+      const credit = $("seasonalMusicCredit");
+      if (credit) {
+        if (selectedTrack?.artist && selectedTrack?.licenseUrl) {
+          credit.textContent = `الموسيقى: ${selectedTrack.artist} · ${selectedTrack.license || "Creative Commons"}`;
+          credit.href = selectedTrack.licenseUrl;
+          credit.title = `تفاصيل المقطوعة: ${selectedTrack.url || ""}`;
+        } else {
+          credit.textContent = "Music credits"; credit.href = "https://creativecommons.org/licenses/by/3.0/";
+        }
+      }
       if ($("seasonalYearPill")) $("seasonalYearPill").textContent = year;
       if ($("seasonalBadge")) $("seasonalBadge").textContent = cfg.badge;
       syncSeasonalSoundBtn();

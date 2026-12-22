@@ -92,6 +92,9 @@ jobs:
           for state in ["available", "coming_soon", "sold_out", "unavailable"]:
               assert state in owner_admin, f"Missing category availability state: {state}"
           assert 'const catsforpicker = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
+          assert 'const availableitemcategories = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
+          assert "itemcatsel.disabled = availableitemcategories.length === 0" in owner_admin
+          assert "لا يمكن إضافة وجبة قبل اختيار قسم متاح" in owner_admin
           assert "confirm(" in owner_admin and "window.deleteorder" in owner_admin
           assert '["owner", "manager", "super_admin"].includes(currentaccessrole)' in owner_admin
           storefront = Path("index.html").read_text().lower()
@@ -103,6 +106,10 @@ jobs:
           assert "escapeapplicationtext(r.phone)" in superadmin
           assert "escapeapplicationtext(r.payment_note" in superadmin
           assert 'data-handover="1"' in superadmin
+          assert '<details class="card restaurant-card">' in superadmin
+          assert '<summary class="restaurant-summary">' in superadmin
+          assert '.restaurant-details {' in superadmin
+          assert "اضغط على بطاقة أي مطعم لعرض التفاصيل" in superadmin
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin

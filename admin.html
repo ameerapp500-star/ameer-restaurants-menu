@@ -927,7 +927,7 @@
         if (error) setStatus("خطأ التحميل: " + error.message);
         else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
         else setStatus("لا يوجد منيو منشور بعد");
-        applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes(); applyRoleUi();
+        applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes(); renderOfferTargetOptions(); applyRoleUi();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
@@ -959,7 +959,7 @@
         : role==="manager" ? ["t-orders","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items"]:allowed.filter(x=>x!=="t-reports");
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {

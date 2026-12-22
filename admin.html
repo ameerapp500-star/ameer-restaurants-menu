@@ -609,7 +609,8 @@
       if (!currentPlanUsage) { box.textContent = "تعذر تحميل تفاصيل استهلاك الباقة حالياً؛ تبقى حدود الخادم مفعّلة."; return; }
       const itemLimit = currentPlanUsage.item_limit == null ? "غير محدود" : Number(currentPlanUsage.item_limit).toLocaleString("en-US");
       const imageLimit = Number(currentPlanUsage.image_limit || 0).toLocaleString("en-US");
-      const itemText = currentPlanUsage.item_limit == null ? `${Number(currentPlanUsage.items_used || 0).toLocaleString("en-US")} / غير محدود صنف` : `${Number(currentPlanUsage.items_used || 0).toLocaleString("en-US")} / ${itemLimit} صنف`;
+      const itemsUsed = Array.isArray(state?.items) ? state.items.length : Number(currentPlanUsage.items_used || 0);
+      const itemText = currentPlanUsage.item_limit == null ? `${itemsUsed.toLocaleString("en-US")} / غير محدود صنف` : `${itemsUsed.toLocaleString("en-US")} / ${itemLimit} صنف`;
       box.textContent = `استهلاك الباقة الحالية: ${itemText} · الصور المرفوعة: ${Number(currentPlanUsage.images_used || 0).toLocaleString("en-US")} / ${imageLimit}`;
     }
     async function refreshPlanUsage(restaurantId = currentRestaurantId) {
@@ -1059,7 +1060,7 @@
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> ${c.comingSoon ? "(قريباً)" : "(متاح)"} ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map(i => { const vars = normalizeVariants(i.variants), varSummary = vars.length ? ` — ${vars.map(v => `${escapeHtml(v.label)} ${fmt(v.price)}`).join(" | ")}` : (Number(i.price || 0) > 0 ? ` — ${fmt(i.price)}` : " — بدون سعر"); return `<div class="row"><span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(catNames[i.categoryId] || "قسم")})${varSummary} (${i.available ? "متوفر" : "نفد"})${i.hotPin ? " 🔥HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>`; }).join("");
-      applyLockUi();
+      applyLockUi(); renderPlanUsage();
     }
 
     window.copyMaster = () => { navigator.clipboard?.writeText(MASTER_ACCOUNT); showToast("تم نسخ رقم الماستر"); };

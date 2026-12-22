@@ -602,10 +602,20 @@
     function attachAuthListener() {
       if (authListenerAttached) return;
       authListenerAttached = true;
-      supabase.auth.onAuthStateChange(event => {
+      supabase.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_OUT") {
           authPassedForSlug = null;
+          currentUserId = null;
+          currentAccessRole = null;
           localStorage.removeItem(authSessionKey(getSlug()));
+          showAuthGate("تم إنهاء جلسة الدخول. سجّل الدخول للمتابعة.");
+          return;
+        }
+        // Supabase auth storage is shared by all dashboards on this origin.
+        // If another tab switches from owner to employee or super-admin, re-check
+        // the new identity instead of leaving a stale role visible in this tab.
+        if (event === "SIGNED_IN" && session?.user?.id && currentUserId && session.user.id !== currentUserId) {
+          setTimeout(() => { restoreOrRouteAccess().catch(() => showAuthGate("تعذر تحديث صلاحية الحساب؛ أعد تحميل الصفحة.")); }, 0);
         }
       });
     }

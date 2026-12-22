@@ -23,8 +23,12 @@
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
     .subscription-heading { display:grid; gap:4px; }
-    .subscription-period { display:grid; grid-template-columns:1fr; gap:6px; padding:11px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
+    .subscription-period { display:grid; grid-template-columns:1fr; gap:9px; padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--surface); }
     .subscription-period label { font-size:12px; font-weight:900; }
+    .subscription-period-options { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .period-option { min-height:44px; border:1px solid var(--border); border-radius:11px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; font-weight:900; cursor:pointer; }
+    .period-option.active { border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink); }
+    .period-option small { display:block; font-size:10px; font-weight:800; color:var(--muted); }
     .subscription-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; align-items:stretch; }
     .subscription-card { display:flex; flex-direction:column; gap:9px; padding:14px; border:1px solid var(--border); border-radius:18px; background:var(--surface); min-width:0; }
     .subscription-card.featured { border:2px solid var(--accent); box-shadow:0 10px 25px rgba(180,123,43,.12); }
@@ -159,31 +163,35 @@
             <div class="pay-meta">اختر الباقة المناسبة لمطعمك. التجربة المجانية 7 أيام بحدود الباقة الأساسية.</div>
           </div>
           <div class="subscription-period">
-            <label for="renewPeriod">مدة الاشتراك</label>
-            <select id="renewPeriod" aria-label="مدة الاشتراك">
-              <option value="monthly">شهري</option>
-              <option value="yearly">سنوي (وفّر قيمة شهرين)</option>
-            </select>
+            <label>اختر مدة الاشتراك</label>
+            <div class="subscription-period-options" role="group" aria-label="مدة الاشتراك">
+              <button class="period-option active" id="periodMonthly" type="button" aria-pressed="true" onclick="setRenewPeriod('monthly')">شهري</button>
+              <button class="period-option" id="periodYearly" type="button" aria-pressed="false" onclick="setRenewPeriod('yearly')">سنوي<small>وفّر قيمة شهرين</small></button>
+            </div>
             <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
+            <select id="renewPeriod" aria-label="مدة الاشتراك" style="display:none">
+              <option value="monthly">شهري</option>
+              <option value="yearly">سنوي</option>
+            </select>
           </div>
           <div class="subscription-grid">
             <article class="subscription-card">
               <div class="subscription-card-head"><strong>الباقة الأساسية</strong><span class="subscription-tag">BASIC</span></div>
-              <div class="subscription-price">20,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">200,000 د.ع سنوياً</div>
+              <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
               <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul>
               <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
             </article>
             <article class="subscription-card">
               <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
-              <div class="subscription-price">35,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">350,000 د.ع سنوياً</div>
+              <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
               <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul>
               <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
             </article>
             <article class="subscription-card featured">
               <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
-              <div class="subscription-price">50,000 <small>د.ع / شهرياً</small></div><div class="pay-meta">500,000 د.ع سنوياً</div>
+              <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
               <ul><li>أصناف غير محدودة</li><li>1500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض نشطة غير محدودة</li></ul>
               <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
@@ -1262,7 +1270,25 @@
     const RENEW_PRICES = { basic:{monthly:20000,yearly:200000}, pro:{monthly:35000,yearly:350000}, premium:{monthly:50000,yearly:500000} };
     const RENEW_LABELS = { basic:"الأساسية", pro:"الاحترافية", premium:"المميزة" };
     const formatRenewPrice = n => new Intl.NumberFormat("en-US").format(n) + " د.ع";
-    function updateRenewPrice(){const plan=$("renewPlan")?.value||"basic",period=$("renewPeriod")?.value||"monthly";if($("renewPrice"))$("renewPrice").textContent="قيمة الاشتراك: "+formatRenewPrice(RENEW_PRICES[plan][period]);}
+    function updateRenewPrice(){
+      const plan=$("renewPlan")?.value||"basic",period=$("renewPeriod")?.value||"monthly";
+      if($("renewPrice"))$("renewPrice").textContent="السعر المحدد: "+(period==="yearly"?"اشتراك سنوي — ":"اشتراك شهري — ")+formatRenewPrice(RENEW_PRICES[plan][period]);
+      Object.keys(RENEW_PRICES).forEach(key=>{
+        const price=document.querySelector('[data-renew-price="'+key+'"]');
+        const label=document.querySelector('[data-renew-label="'+key+'"]');
+        if(price)price.textContent=new Intl.NumberFormat("en-US").format(RENEW_PRICES[key][period]);
+        if(label)label.textContent=period==="yearly"?"د.ع / سنوياً":"د.ع / شهرياً";
+      });
+      ["monthly","yearly"].forEach(value=>{
+        const button=$(value==="monthly"?"periodMonthly":"periodYearly");
+        if(button){const active=value===period;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));}
+      });
+    }
+    window.setRenewPeriod=period=>{
+      if(!["monthly","yearly"].includes(period))return;
+      const selector=$("renewPeriod");if(selector)selector.value=period;
+      updateRenewPrice();
+    };
     $("renewPlan")?.addEventListener("change",updateRenewPrice); $("renewPeriod")?.addEventListener("change",updateRenewPrice); updateRenewPrice();
     window.renewSelectedPlan = plan => { const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice(); window.renewViaWhatsapp(); };
     window.renewViaWhatsapp = () => {

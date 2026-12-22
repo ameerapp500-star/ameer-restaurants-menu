@@ -149,7 +149,7 @@
         <div class="sec-head" style="margin-bottom:8px">
           <h2>لوحة تحكم صاحب المطعم</h2>
           <div class="actions">
-            <button data-owner-only="true" class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
+            <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
@@ -157,9 +157,9 @@
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
-        <div class="form-grid" data-owner-only="true"><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
-        <div class="sub-banner" id="subBanner" data-owner-only="true">جاري فحص الاشتراك...</div>
-        <div class="pay-box subscription-showcase" data-owner-only="true">
+        <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
+        <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
+        <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
           <div class="subscription-heading">
             <div class="pay-title">باقات اشتراك مطاعم أمير</div>
             <div class="pay-meta">اختر الباقة المناسبة لمطعمك. التجربة المجانية 7 أيام بحدود الباقة الأساسية.</div>

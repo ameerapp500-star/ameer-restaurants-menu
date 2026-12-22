@@ -7,6 +7,7 @@ begin;
 do $preflight$
 declare
   missing_columns text;
+  order_code_max_length integer;
 begin
   if to_regclass('public.restaurants') is null
      or to_regclass('public.restaurant_menus') is null
@@ -58,6 +59,14 @@ begin
       where table_schema='public' and table_name='restaurant_orders' and column_name='order_code')
       not in ('text','character varying','character') then
     raise exception 'Security migration stopped: restaurant_orders.order_code must be a text column for secure tracking codes.';
+  end if;
+
+  select character_maximum_length into order_code_max_length
+  from information_schema.columns
+  where table_schema='public' and table_name='restaurant_orders' and column_name='order_code';
+
+  if order_code_max_length is not null and order_code_max_length < 20 then
+    raise exception 'Security migration stopped: restaurant_orders.order_code must allow at least 20 characters.';
   end if;
 
   if to_regprocedure('public.is_super_admin()') is null then

@@ -161,7 +161,7 @@
   <div class="toast" id="toast"></div>
   <div class="wrap">
     <div class="panel boot-loader" id="bootLoader">
-      <div><div style="font-size:20px;font-weight:900;margin-bottom:6px">AMEER RESTAURANTS</div><div class="hint" style="margin-top:0">جاري التحقق من الجلسة...</div></div>
+      <div><div style="font-size:20px;font-weight:900;margin-bottom:6px">AMEER RESTAURANTS</div><div class="hint" id="bootHint" style="margin-top:0">جاري التحقق من الجلسة...</div><button class="btn ghost" id="bootRetryBtn" type="button" style="display:none;margin-top:12px" onclick="location.reload()">إعادة المحاولة</button></div>
     </div>
 
     <div class="panel" id="authBox" style="display:none">
@@ -173,7 +173,7 @@
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
         </div>
       </form>
-      <div class="status" id="authStatus"></div>
+      <div class="status" id="authStatus"></div><button class="btn ghost" type="button" style="margin-top:10px" onclick="window.retrySessionCheck?.()">إعادة التحقق من الجلسة</button>
       <div class="hint" style="margin-top:10px">ليس لديك حساب مالك؟ <a href="./apply.html" style="color:var(--accent);font-weight:900">قدّم طلب انضمام مطعم جديد</a> — يخضع الطلب لمراجعة الإدارة قبل التفعيل.</div><div class="hint" style="margin-top:8px">تعمل كموظف في أحد المطاعم؟ اطلب رابط التسجيل الخاص من صاحب المطعم، فالتسجيل متاح من خلال دعوة المطعم فقط.</div>
     </div>
 
@@ -461,6 +461,17 @@
     </div>
   </div>
 
+  <script>
+    setTimeout(() => {
+      const loader = document.getElementById("bootLoader");
+      const hint = document.getElementById("bootHint");
+      const retry = document.getElementById("bootRetryBtn");
+      if (loader && getComputedStyle(loader).display !== "none" && hint && retry) {
+        hint.textContent = "تأخر تحميل خدمة الدخول. تحقق من الإنترنت ثم أعد المحاولة.";
+        retry.style.display = "inline-flex";
+      }
+    }, 18000);
+  </script>
   <script type="module">
     const $ = (id) => document.getElementById(id);
     const setText = (id, msg) => { const el = $(id); if (el) el.textContent = msg; };
@@ -601,6 +612,18 @@
     const panelThemeKey = (slug = getSlug()) => `ameer_admin_theme_${slug}`;
 
     function hideBootLoader() { if ($("bootLoader")) $("bootLoader").style.display = "none"; }
+    function withTimeout(promise, ms, message = "انتهت مهلة الاتصال") {
+      let timer;
+      return Promise.race([
+        Promise.resolve(promise),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
+      ]).finally(() => clearTimeout(timer));
+    }
+    window.retrySessionCheck = async () => {
+      setAuthStatus("جاري إعادة التحقق من الجلسة...");
+      try { await restoreOrRouteAccess(); }
+      catch { showAuthGate("تعذر الاتصال بالخدمة حالياً. جلستك لم تُحذف؛ حاول مرة أخرى بعد التأكد من الإنترنت."); }
+    };
     function saveAuthSession(slug, userId) { localStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
     function getValidAuthSession(slug) { try { const raw = localStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { localStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
     function clearSlugSessions(slug) { localStorage.removeItem(authSessionKey(slug)); }
@@ -698,30 +721,42 @@
         attachAuthListener();
         syncCustomerLink();
         applyPanelTheme();
-        let { data: sessData } = await supabase.auth.getSession();
-        let sessionUser = sessData?.session?.user || null;
+        let sessResult;
+        try {
+          sessResult = await withTimeout(supabase.auth.getSession(), 10000, "تأخر رد خدمة تسجيل الدخول");
+        } catch (error) {
+          showAuthGate("تأخر الاتصال بخدمة تسجيل الدخول. جلستك محفوظة؛ أعد المحاولة دون تسجيل خروج.");
+          return;
+        }
+        if (sessResult?.error) throw sessResult.error;
+        let sessionUser = sessResult?.data?.session?.user || null;
         if (!sessionUser) {
           await new Promise(resolve => setTimeout(resolve, 250));
-          ({ data: sessData } = await supabase.auth.getSession());
-          sessionUser = sessData?.session?.user || null;
+          sessResult = await withTimeout(supabase.auth.getSession(), 8000, "تعذر استعادة الجلسة");
+          if (sessResult?.error) throw sessResult.error;
+          sessionUser = sessResult?.data?.session?.user || null;
         }
         if (!sessionUser) {
           authPassedForSlug = null;
           showAuthGate();
           return;
         }
-        const rest = await fetchRestaurantRecord(sessionUser);
+        let rest;
+        try {
+          rest = await withTimeout(fetchRestaurantRecord(sessionUser), 12000, "تأخر التحقق من صلاحيات المطعم");
+        } catch (error) {
+          showAuthGate("تعذر التحقق من صلاحيات الحساب بسبب تأخر الاتصال. لم نحذف جلستك؛ أعد المحاولة.");
+          return;
+        }
         if (!rest) {
           if (lastAccessResolutionError) {
-            showAuthGate("تعذر التحقق من الصلاحيات مؤقتاً. جلستك محفوظة؛ حدّث الصفحة أو أعد المحاولة.");
+            showAuthGate("تعذر التحقق من الصلاحيات مؤقتاً. جلستك محفوظة؛ أعد المحاولة.");
             return;
           }
           authPassedForSlug = null;
           showAuthGate("هذا الحساب غير مخوّل لإدارة هذا المطعم. جلستك باقية لاستخدام لوحة الحساب المصرّح بها.");
           return;
         }
-        // Supabase owns the authenticated session. A per-restaurant localStorage marker
-        // must never invalidate it when the owner, employee, or super-admin changes account.
         if (!currentAccessRole) {
           showAuthGate("تعذر تأكيد صلاحية الحساب حالياً. جلستك محفوظة؛ أعد المحاولة.");
           return;
@@ -730,7 +765,13 @@
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
         showAdminGate();
-        await loadFromCloud(true, { user: sessionUser, restaurant: rest });
+        try {
+          await withTimeout(loadFromCloud(true, { user: sessionUser, restaurant: rest }), 20000, "تأخر تحميل بيانات لوحة المالك");
+        } catch (error) {
+          showToast("تم التحقق من الحساب، لكن تعذر تحميل بعض البيانات. استخدم تحديث من السحابة بعد استقرار الاتصال.");
+        }
+      } catch (error) {
+        showAuthGate("تعذر إكمال التحقق حالياً. جلستك محفوظة؛ أعد المحاولة بعد التأكد من الاتصال.");
       } finally {
         restoringAccess = false;
       }
@@ -1025,18 +1066,17 @@
       if (loginBtn) loginBtn.disabled = true;
       setAuthStatus("جاري التحقق...");
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await withTimeout(supabase.auth.signInWithPassword({
           email: ($("email")?.value || "").trim(),
           password: $("password")?.value || ""
-        });
+        }), 15000, "تأخر رد تسجيل الدخول");
         if (error) { setAuthStatus(error.message); return; }
         const slug = getSlug();
         currentUserId = data.user?.id || null;
-        const allowedRestaurant = await fetchRestaurantRecord(data.user);
-        // fetchRestaurantRecord already checked get_restaurant_access (or super-admin access).
+        const allowedRestaurant = await withTimeout(fetchRestaurantRecord(data.user), 12000, "تأخر التحقق من صلاحيات المطعم");
         if (!allowedRestaurant || !currentAccessRole) {
           if (lastAccessResolutionError) {
-            setAuthStatus("تعذر التحقق من الصلاحيات مؤقتاً. لم يتم تسجيل خروجك؛ حاول مجدداً.");
+            setAuthStatus("تعذر التحقق من الصلاحيات مؤقتاً. لم يتم تسجيل خروجك؛ أعد المحاولة.");
             return;
           }
           currentUserId = null;
@@ -1047,7 +1087,13 @@
         saveAuthSession(slug, currentUserId);
         applyPanelTheme();
         showAdminGate();
-        await loadFromCloud(false, { user: data.user, restaurant: allowedRestaurant });
+        try {
+          await withTimeout(loadFromCloud(false, { user: data.user, restaurant: allowedRestaurant }), 20000, "تأخر تحميل بيانات لوحة المالك");
+        } catch {
+          showToast("تم الدخول، لكن تأخر تحميل بعض البيانات. جرّب تحديث من السحابة بعد استقرار الاتصال.");
+        }
+      } catch (error) {
+        setAuthStatus("تعذر إكمال تسجيل الدخول بسبب تأخر الاتصال. لم نحذف جلستك؛ أعد المحاولة.");
       } finally {
         if (loginBtn) loginBtn.disabled = false;
       }

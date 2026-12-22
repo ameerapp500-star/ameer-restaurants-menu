@@ -46,6 +46,19 @@ drop policy if exists site_issues_owner_update on public.site_issues;
 drop policy if exists subscriptions_owner_select on public.subscriptions;
 drop policy if exists subscriptions_public_select on public.subscriptions;
 
+-- Make this migration safe to re-run after a partial/manual attempt.
+drop policy if exists restaurant_menus_public_select on public.restaurant_menus;
+drop policy if exists restaurant_reviews_owner_manage on public.restaurant_reviews;
+drop policy if exists restaurant_reviews_public_insert on public.restaurant_reviews;
+drop policy if exists restaurant_reviews_public_select on public.restaurant_reviews;
+drop policy if exists restaurant_stats_owner_select on public.restaurant_stats;
+drop policy if exists restaurant_stats_superadmin_all on public.restaurant_stats;
+drop policy if exists restaurants_owner_select on public.restaurants;
+drop policy if exists restaurants_superadmin_all on public.restaurants;
+drop policy if exists site_issues_public_insert on public.site_issues;
+drop policy if exists site_issues_owner_manage on public.site_issues;
+drop policy if exists subscriptions_superadmin_all on public.subscriptions;
+
 -- Public menu data remains readable. Only the restaurant owner or platform admin can write.
 create policy restaurant_menus_public_select
 on public.restaurant_menus for select to anon, authenticated

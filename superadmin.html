@@ -57,6 +57,21 @@
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18,16,14,0.62); backdrop-filter: blur(4px); z-index: 95; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: grid; gap: 10px; }
+    .plans-panel { display:grid; gap:12px; }
+    .plans-intro { display:grid; gap:3px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+    .plan-card { display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--border); border-radius:18px; background:var(--bg); }
+    .plan-card.featured { border:2px solid var(--accent); background:#fffaf1; }
+    .plan-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .plan-card-top strong { font-size:14px; }
+    .plan-chip { font-size:10px; font-weight:900; color:var(--accent); background:var(--accent-soft); padding:3px 8px; border-radius:999px; }
+    .plan-price { font-size:24px; font-weight:900; line-height:1.25; }
+    .plan-price small { display:block; font-size:11px; color:var(--muted); }
+    .plan-features { list-style:none; display:grid; gap:4px; color:var(--muted); font-size:12px; font-weight:700; }
+    .plan-features li:before { content:"✓"; color:var(--ok); margin-left:7px; font-weight:900; }
+    .plan-pay { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:#fff; font-size:11px; margin-top:auto; }
+    .plan-pay strong { direction:ltr; }
+    .plan-foot { color:var(--muted); font-size:11.5px; font-weight:700; }
   </style>
 </head>
 <body>
@@ -86,7 +101,7 @@
         <div class="head">
           <div>
             <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">حساب الماستر: 7141189832 | Basic: 20,000/200,000 (150 صنفاً، 250 صورة، موظف واحد، فرع واحد) | Pro: 35,000/350,000 (300 صنف، 500 صورة، 5 موظفين، فرع واحد، 20 عرضاً) | Premium: 50,000/500,000 (أصناف غير محدودة، 1500 صورة، 15 موظفاً، 5 فروع، عروض غير محدودة) | التجربة: 7 أيام بحدود Basic | واتساب: 9647800492739</div>
+            <div class="slug">إدارة الاشتراكات والباقات والأسعار · تجربة مجانية 7 أيام · حساب الماستر: 7141189832 · تأكيد الدفع عبر واتساب: 07800492739</div>
           </div>
           <div class="actions">
             <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
@@ -100,6 +115,16 @@
           <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 7 أيام</div></div>
           <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">إجمالي الزيارات</div></div>
         </div>
+
+        <section class="panel plans-panel">
+          <div class="plans-intro"><h3>باقات الاشتراك والأسعار</h3><div class="slug">تفاصيل موحدة تظهر لصاحب المطعم، مع الدفع اليدوي ومراجعة التحويل قبل التفعيل.</div></div>
+          <div class="plans-grid">
+            <article class="plan-card"><div class="plan-card-top"><strong>الأساسية</strong><span class="plan-chip">BASIC</span></div><div class="plan-price">20,000 <small>د.ع شهرياً · 200,000 سنوياً</small></div><ul class="plan-features"><li>150 صنفاً</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card"><div class="plan-card-top"><strong>الاحترافية</strong><span class="plan-chip">PRO</span></div><div class="plan-price">35,000 <small>د.ع شهرياً · 350,000 سنوياً</small></div><ul class="plan-features"><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card featured"><div class="plan-card-top"><strong>المميزة</strong><span class="plan-chip">PREMIUM</span></div><div class="plan-price">50,000 <small>د.ع شهرياً · 500,000 سنوياً</small></div><ul class="plan-features"><li>أصناف غير محدودة</li><li>1,500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض غير محدودة</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+          </div>
+          <div class="plan-foot">التجربة المجانية: 7 أيام بحدود الأساسية. يتم تأكيد التحويل يدوياً من الإدارة العليا؛ لا يوجد تفعيل تلقائي بمجرد فتح واتساب.</div>
+        </section>
 
         <div class="form-grid">
           <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="onFilterChange()" />

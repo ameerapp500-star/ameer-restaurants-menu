@@ -139,11 +139,11 @@
         <div class="sub-banner" id="subBanner">جاري فحص الاشتراك...</div>
         <div class="pay-box">
           <div class="pay-title">باقات الاشتراك وحدود الاستخدام</div>
-          <div class="pay-meta">التجربة المجانية 7 أيام بحدود الباقة الأساسية. حدود الصور تعني عدد الملفات المرفوعة للمطعم بالكامل، وتُطبّق الحدود من قاعدة البيانات أيضاً.</div>
+          <div class="pay-meta">التجربة المجانية 7 أيام بحدود Basic. الصور تعني مجموع الملفات المرفوعة للمطعم بالكامل. الموظفون والفروع والعروض تخضع لحدود الخطة وتُفرض من قاعدة البيانات.</div>
           <div style="display:grid;gap:8px;font-size:12.5px">
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الأساسية — 20,000 شهرياً / 200,000 سنوياً</strong><div class="pay-meta">150 صنفاً · 250 صورة مرفوعة إجمالاً</div></div>
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الاحترافية — 35,000 شهرياً / 350,000 سنوياً</strong><div class="pay-meta">300 صنف · 500 صورة مرفوعة إجمالاً</div></div>
-            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>المميزة — 50,000 شهرياً / 500,000 سنوياً</strong><div class="pay-meta">أصناف غير محدودة · 1500 صورة مرفوعة إجمالاً</div></div>
+            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الأساسية — 20,000 شهرياً / 200,000 سنوياً</strong><div class="pay-meta">150 صنفاً · 250 صورة · موظف واحد · فرع واحد</div></div>
+            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>الاحترافية — 35,000 شهرياً / 350,000 سنوياً</strong><div class="pay-meta">300 صنف · 500 صورة · 5 موظفين · فرع واحد · 20 عرضاً نشطاً</div></div>
+            <div style="padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)"><strong>المميزة — 50,000 شهرياً / 500,000 سنوياً</strong><div class="pay-meta">أصناف غير محدودة · 1500 صورة · 15 موظفاً · 5 فروع · عروض نشطة غير محدودة</div></div>
           </div>
           <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
           <div class="pay-meta" id="payDetails">حساب الماستر: 7141189832 — أو الدفع النقدي بالزيارة</div>
@@ -637,7 +637,9 @@
       const imageLimit = Number(currentPlanUsage.image_limit || 0).toLocaleString("en-US");
       const itemsUsed = Array.isArray(state?.items) ? state.items.length : Number(currentPlanUsage.items_used || 0);
       const itemText = currentPlanUsage.item_limit == null ? `${itemsUsed.toLocaleString("en-US")} / غير محدود صنف` : `${itemsUsed.toLocaleString("en-US")} / ${itemLimit} صنف`;
-      box.textContent = `استهلاك الباقة الحالية: ${itemText} · الصور المرفوعة: ${Number(currentPlanUsage.images_used || 0).toLocaleString("en-US")} / ${imageLimit}`;
+      const staffText = currentPlanUsage.staff_limit == null ? "" : ` · الموظفون: ${Number(currentPlanUsage.staff_used||0)}/${Number(currentPlanUsage.staff_limit)}`;
+      const branchText = currentPlanUsage.branch_limit == null ? "" : ` · الفروع: ${Number(currentPlanUsage.branches_used||0)}/${Number(currentPlanUsage.branch_limit)}`;
+      box.textContent = `استهلاك الباقة: ${itemText} · الصور: ${Number(currentPlanUsage.images_used || 0).toLocaleString("en-US")} / ${imageLimit}${staffText}${branchText}`;
     }
     async function refreshPlanUsage(restaurantId = currentRestaurantId) {
       if (!restaurantId) return;
@@ -916,7 +918,8 @@
       try {
         const rest = await resolveRestaurantAndSubscription(); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
         applyRoleUi();
-        const roleLoads = [loadBusinessTools(), loadRestaurantReports()];
+        const roleLoads = [loadRestaurantReports()];
+        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
         if (["owner","super_admin","manager"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
         await Promise.all(roleLoads); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) subscribeOrdersRealtime(rest.id);
@@ -952,8 +955,10 @@
     window.switchTab = (tabId) => { document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId)); document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === tabId)); };
     function applyRoleUi() {
       const role=currentAccessRole||"owner";
-      const allowed=role==="owner"||role==="super_admin"||role==="manager"
-        ? null : role==="order_manager" ? ["t-orders","t-reports"] : ["t-items","t-cats","t-media","t-colors","t-info","t-orders"];
+      const allowed=role==="owner"||role==="super_admin" ? null
+        : role==="manager" ? ["t-orders","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
+        : role==="order_manager" ? ["t-orders","t-reports"]
+        : ["t-items","t-cats","t-media","t-colors","t-info"];
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{if(allowed&&!allowed.includes(p.id))p.classList.remove("active");});
       if(allowed&&!allowed.includes(document.querySelector(".tab-btn.active")?.dataset.tab)) {
@@ -972,7 +977,7 @@
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>`<div class="row"><div><strong>${escapeHtml(o.title)}</strong><div class="hint">${o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value)} · ${o.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleOffer('${o.id}',${!o.is_active})">${o.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
     }
     window.loadBusinessTools=async()=>{
-      if(!currentRestaurantId)return;
+      if(!currentRestaurantId || !["owner","super_admin"].includes(currentAccessRole))return;
       const [b,s,o]=await Promise.all([
         supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
         supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}),

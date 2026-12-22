@@ -97,6 +97,11 @@ jobs:
           for helper in ["getcategoryavailability", "getcategorystatuslabel", "isitemorderable"]:
               assert helper in storefront, f"Missing customer availability guard: {helper}"
           assert "blockedcount" in storefront
+          superadmin = Path("superadmin.html").read_text().lower()
+          assert "escapeapplicationtext(r.name)" in superadmin
+          assert "escapeapplicationtext(r.phone)" in superadmin
+          assert "escapeapplicationtext(r.payment_note" in superadmin
+          assert 'data-handover="1"' in superadmin
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin

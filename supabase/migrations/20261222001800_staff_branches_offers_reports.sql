@@ -149,8 +149,8 @@ begin
  if v_owner is distinct from (select auth.uid()) and not public.is_super_admin() then raise exception 'غير مخول لإضافة موظفين';end if;
  if p_role not in('manager','order_manager','menu_editor') then raise exception 'صلاحية الموظف غير صحيحة';end if;
  if p_email is null or length(trim(p_email))<5 or length(trim(p_email))>254 then raise exception 'البريد الإلكتروني غير صالح';end if;
- select id into v_user from auth.users where lower(email)=lower(trim(p_email)) limit 1;
- if v_user is null then raise exception 'هذا البريد غير مسجل بعد. يجب على الموظف إنشاء حساب أولاً ثم أعد إضافته.';end if;
+ select id into v_user from auth.users where lower(email)=lower(trim(p_email)) and email_confirmed_at is not null limit 1;
+ if v_user is null then raise exception 'هذا البريد غير مسجل أو لم يتم تأكيده بعد. يجب على الموظف إنشاء الحساب وتأكيد البريد أولاً.';end if;
  if v_user=v_owner then raise exception 'لا يمكن إضافة المالك كموظف';end if;
  select max_staff into v_limit from private.restaurant_plan_resource_limits(p_restaurant_id);
  select count(*) into v_count from public.restaurant_staff where restaurant_id=p_restaurant_id and is_active and user_id<>v_user;

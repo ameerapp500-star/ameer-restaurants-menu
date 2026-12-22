@@ -1367,9 +1367,11 @@
     };
     function renderEditSizeRows() {
       const box = $("editSizeRows"); if (!box) return;
-      box.innerHTML = editDraftSizes.length ? editDraftSizes.map((row, i) => `<div class="size-row"><input class="size-name" type="text" aria-label="اسم الحجم" placeholder="مثلاً: صغير" value="${escapeHtml(row.label)}" oninput="updateEditSize(${i}, 'label', this.value)"><input class="size-price" type="number" min="0" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateEditSize(${i}, 'price', this.value)"><button type="button" class="btn danger size-row-remove" onclick="removeEditSize(${i})" aria-label="حذف الحجم">✕</button></div>`).join("") : `<div class="hint">لا توجد أحجام لهذه الوجبة. أضف حجماً إذا كانت لها خيارات مختلفة.</div>`;
+      const details = $("editSizeDetails");
+      if (details) details.open = editDraftSizes.length > 0;
+      box.innerHTML = editDraftSizes.length ? editDraftSizes.map((row, i) => `<div class="size-row"><input class="size-name" type="text" aria-label="اسم الحجم" placeholder="مثلاً: صغير" value="${escapeHtml(row.label)}" oninput="updateEditSize(${i}, 'label', this.value)"><input class="size-price" type="number" min="1" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateEditSize(${i}, 'price', this.value)"><button type="button" class="btn danger size-row-remove" onclick="removeEditSize(${i})" aria-label="حذف الحجم">✕</button></div>`).join("") : `<div class="hint">لا توجد أحجام إضافية. ستبقى الوجبة بسعرها الأساسي.</div>`;
     }
-    window.addEditSizeRow = () => { editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
+    window.addEditSizeRow = () => { if ($("editSizeDetails")) $("editSizeDetails").open = true; editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
     window.updateEditSize = (i, key, value) => { if (editDraftSizes[i]) editDraftSizes[i][key] = value; };
     window.removeEditSize = (i) => { editDraftSizes.splice(i, 1); renderEditSizeRows(); };
     function openEditModal(title, fields, onSave) {
@@ -1379,7 +1381,7 @@
         let control;
         if (f.type === "sizes") {
           editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
-          control = `<div class="size-builder" style="margin-top:8px"><div class="size-builder-head"><div class="size-builder-title"><strong>خيارات الأحجام</strong><small>كل حجم له سعر مستقل، ويمكنك إضافة أو حذف الأحجام.</small></div><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div>`;
+          control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>السعر الأساسي يبقى ثابتاً، والأحجام أسعار مستقلة.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
         } else if (f.type === "select") {
           control = `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {

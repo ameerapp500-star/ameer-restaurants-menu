@@ -35,7 +35,8 @@ begin
   select count(*)::integer into v_images from storage.objects o
   where o.bucket_id = 'menu-media'
     and (storage.foldername(o.name))[1] = 'restaurants'
-    and (storage.foldername(o.name))[2] = v_slug;
+    and (storage.foldername(o.name))[2] = v_slug
+    and o.archived_at is null and not o.is_delete_marker;
   return jsonb_build_object('plan_type',v_plan,'items_used',v_items,'item_limit',v_max_items,'images_used',v_images,'image_limit',v_max_images);
 end;
 $$;
@@ -102,11 +103,13 @@ begin
   if tg_op = 'UPDATE' then
     select count(*)::integer into v_count from storage.objects o
     where o.bucket_id = 'menu-media' and (storage.foldername(o.name))[1] = 'restaurants'
-      and (storage.foldername(o.name))[2] = v_slug and o.id <> old.id;
+      and (storage.foldername(o.name))[2] = v_slug and o.id <> old.id
+      and o.archived_at is null and not o.is_delete_marker;
   else
     select count(*)::integer into v_count from storage.objects o
     where o.bucket_id = 'menu-media' and (storage.foldername(o.name))[1] = 'restaurants'
-      and (storage.foldername(o.name))[2] = v_slug;
+      and (storage.foldername(o.name))[2] = v_slug
+    and o.archived_at is null and not o.is_delete_marker;
   end if;
   if v_count >= v_max_images then raise exception 'وصلت حد الصور في باقتك: الحد % صورة', v_max_images; end if;
   return new;

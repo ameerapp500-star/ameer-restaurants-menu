@@ -171,6 +171,6 @@ jobs:
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"
           assert not Path("supabase/migrations/20261223000100_secure_publication_and_table_privileges.sql").exists(), "Duplicate migration filename"
-          assert any("is_published" in p.read_text().lower() and "get_public_restaurant_status" in p.read_text().lower() for p in db_migrations)
+          assert "is_published" in publication_migration.read_text().lower() and "get_public_restaurant_status" in publication_migration.read_text().lower()
           print("Isolated database, onboarding, billing and deployment invariants: PASS")
           PY

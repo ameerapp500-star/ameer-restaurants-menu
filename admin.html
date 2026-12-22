@@ -103,12 +103,23 @@
     .editor-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.72); padding: 12px; margin-top: 8px; }
     .editor-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
     .editor-row:last-child { border-bottom: 0; }
-    .size-builder { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.7); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
-    .size-row { display: grid; grid-template-columns: 1fr 130px auto; gap: 6px; align-items: center; }
-    .preset-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .preset-chip { padding: 5px 10px; border-radius: 999px; border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 11.5px; font-weight: 800; cursor: pointer; }
-    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
-    .preset-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .size-builder { background: linear-gradient(145deg,var(--bg),var(--surface)); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-top: 12px; display: grid; gap: 12px; }
+    .size-builder-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .size-builder-title { display:grid; gap:3px; }
+    .size-builder-title strong { font-size:14px; }
+    .size-builder-title small { color:var(--muted); font-size:11px; font-weight:700; }
+    .size-section-label { color:var(--muted); font-size:11px; font-weight:900; margin-bottom:6px; }
+    .size-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(115px,150px) auto; gap: 8px; align-items: center; padding:8px; background:var(--surface); border:1px solid var(--border); border-radius:13px; }
+    .size-row input { min-width:0; }
+    .size-row .size-name { font-size:12.5px; font-weight:900; }
+    .size-row .size-price { direction:ltr; text-align:right; font-weight:800; }
+    .size-row-remove { min-width:36px; min-height:40px; padding:7px 10px; }
+    .preset-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .preset-chip { min-height:36px; padding:6px 13px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-size:12px; font-weight:900; cursor:pointer; }
+    .preset-chip:hover { border-color:var(--accent); color:var(--accent); }
+    .preset-chip.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px var(--accent-soft); }
+    .size-selected-count { display:inline-flex; align-items:center; border-radius:999px; padding:3px 9px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:900; }
+    @media(max-width:520px) { .size-row { grid-template-columns:minmax(0,1fr) minmax(105px,42%) auto; gap:5px; padding:6px; } .size-row input { padding:9px 8px; font-size:12px; } .size-row-remove { min-width:32px; padding:6px; } }
     .warn-list { background: rgba(180,83,9,0.08); border: 1px solid rgba(180,83,9,0.28); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 12.5px; font-weight: 800; color: var(--warn); display: grid; gap: 4px; max-height: 220px; overflow: auto; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -380,22 +391,32 @@
           </div>
 
           <div class="size-builder">
-            <div class="sec-head" style="margin-bottom:0">
-              <strong style="font-size:13px">الأحجام والأسعار (نقر لتفعيل/إلغاء وتبقى للوجبة التالية)</strong>
+            <div class="size-builder-head">
+              <div class="size-builder-title">
+                <strong>الأحجام والأسعار</strong>
+                <small>اختَر الأحجام التي تريدها لهذه الوجبة، ثم اكتب سعر كل حجم. الاختيار لا ينتقل تلقائياً للوجبة التالية.</small>
+              </div>
               <div class="actions">
-                <button type="button" class="btn ghost" onclick="addDraftSizeRow('', '')">+ إضافة حجم</button>
-                <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">بدون أحجام</button>
+                <button type="button" class="btn ghost" onclick="addDraftSizeRow('', '')">+ حجم مخصص</button>
+                <button type="button" class="btn ghost" onclick="clearDraftSizeRows()">مسح الاختيارات</button>
               </div>
             </div>
-            <div class="preset-chips" id="sizePresetChips">
-              <button type="button" class="preset-chip" data-preset="small" onclick="toggleSizeChip('small', 'صغير')">صغير</button>
-              <button type="button" class="preset-chip" data-preset="medium" onclick="toggleSizeChip('medium', 'وسط')">وسط</button>
-              <button type="button" class="preset-chip" data-preset="large" onclick="toggleSizeChip('large', 'كبير')">كبير</button>
-              <button type="button" class="preset-chip" data-preset="family" onclick="toggleSizeChip('family', 'عائلي')">عائلي</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('mandi')">مندي</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('kebab')">كباب</button>
-              <button type="button" class="preset-chip" onclick="applySizePreset('pizza')">بيتزا</button>
+            <div>
+              <div class="size-section-label">اضغط لاختيار حجم أو أكثر</div>
+              <div class="preset-chips" id="sizePresetChips">
+                <button type="button" class="preset-chip" data-preset="small" onclick="toggleSizeChip('small', 'صغير')">صغير</button>
+                <button type="button" class="preset-chip" data-preset="medium" onclick="toggleSizeChip('medium', 'وسط')">وسط</button>
+                <button type="button" class="preset-chip" data-preset="large" onclick="toggleSizeChip('large', 'كبير')">كبير</button>
+                <button type="button" class="preset-chip" data-preset="family" onclick="toggleSizeChip('family', 'عائلي')">عائلي</button>
+                <button type="button" class="preset-chip" data-preset="half-chicken" onclick="toggleSizeChip('half-chicken', 'نصف حبة')">نصف حبة</button>
+                <button type="button" class="preset-chip" data-preset="whole-chicken" onclick="toggleSizeChip('whole-chicken', 'حبة كاملة')">حبة كاملة</button>
+                <button type="button" class="preset-chip" data-preset="half-thigh" onclick="toggleSizeChip('half-thigh', 'نصف فخذ')">نصف فخذ</button>
+                <button type="button" class="preset-chip" data-preset="half-person" onclick="toggleSizeChip('half-person', 'نصف نفر')">نصف نفر</button>
+                <button type="button" class="preset-chip" data-preset="person" onclick="toggleSizeChip('person', 'نفر')">نفر</button>
+                <button type="button" class="preset-chip" data-preset="kilo" onclick="toggleSizeChip('kilo', 'كيلو')">كيلو</button>
+              </div>
             </div>
+            <div id="sizeSelectedCount" class="size-selected-count">لم يتم اختيار أحجام</div>
             <div id="draftSizesList"></div>
             <input id="itemSizes" type="hidden" />
           </div>
@@ -805,16 +826,18 @@
     function renderDraftSizes() {
       const box = $("draftSizesList"); if (!box) return;
       syncSizeChipsUi();
+      const count = $("sizeSelectedCount");
+      if (count) count.textContent = draftSizes.length ? `تم اختيار ${draftSizes.length} حجم` : "لم يتم اختيار أحجام";
       if (!draftSizes.length) {
-        box.innerHTML = `<div class="hint" style="margin-top:0">بدون أحجام — سيتم اعتماد السعر الأساسي فقط.</div>`;
+        box.innerHTML = `<div class="hint" style="margin-top:0">لم تختر أحجاماً بعد. سيُستخدم السعر الأساسي وحده إذا تركت هذا القسم فارغاً.</div>`;
         if ($("itemSizes")) $("itemSizes").value = "";
         return;
       }
       box.innerHTML = draftSizes.map((row, i) => `
         <div class="size-row">
-          <input type="text" placeholder="اسم الحجم (مثال: صغير / نص حبة)" value="${escapeHtml(row.label)}" oninput="updateDraftSize(${i}, 'label', this.value)" />
-          <input type="number" min="0" placeholder="السعر" value="${escapeHtml(row.price)}" oninput="updateDraftSize(${i}, 'price', this.value)" />
-          <button type="button" class="btn danger" onclick="removeDraftSize(${i})">✕</button>
+          <input class="size-name" type="text" aria-label="اسم الحجم" placeholder="اسم الحجم" value="${escapeHtml(row.label)}" oninput="updateDraftSize(${i}, 'label', this.value)" />
+          <input class="size-price" type="number" min="0" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateDraftSize(${i}, 'price', this.value)" />
+          <button type="button" class="btn danger size-row-remove" aria-label="حذف الحجم" onclick="removeDraftSize(${i})">✕</button>
         </div>
       `).join("");
       if ($("itemSizes")) $("itemSizes").value = draftSizes.map(r => `${r.label} ${r.price || 0}`).join(", ");
@@ -1291,7 +1314,8 @@
       const finalPrice = rawPrice > 0 ? rawPrice : minVariantPrice;
       state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
       $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
-      draftSizes = draftSizes.map(r => ({ ...r, price: "" }));
+      draftSizes = [];
+      activeSizeKeys.clear();
       renderDraftSizes(); renderAdmin();
       showToast(finalPrice > 0 ? "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن" : "أُضيفت الوجبة بدون سعر — يُفضل تحديد سعر قبل النشر");
     };
@@ -1307,7 +1331,7 @@
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
         { id: "price", label: "السعر الأساسي (0 إذا تعتمد على الأحجام)", type: "number", value: it.price },
-        { id: "sizes", label: "الأحجام (مثال: صغير 2000, وسط 3000, كبير 4000)", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join(", ") },
+        { id: "sizes", label: "الأحجام والأسعار (كل حجم بسطر، مثال: صغير 2000)", type: "textarea", value: normalizeVariants(it.variants).map(v => `${v.label} ${v.price}`).join("\n") },
         { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
         { id: "desc", label: "الوصف", value: it.desc || "" }
       ], vals => {
@@ -1322,7 +1346,7 @@
         renderAdmin();
       });
     };
-    function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => { const control = f.type === "select" ? `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>` : `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`; return `<label style="font-size:12px;font-weight:700">${escapeHtml(f.label)}${control}</label>`; }).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
+    function openEditModal(title, fields, onSave) { $("editTitle").textContent = title; $("editFields").innerHTML = fields.map(f => { const control = f.type === "select" ? `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>` : f.type === "textarea" ? `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>` : `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`; return `<label style="font-size:12px;font-weight:700;display:block;margin-bottom:10px">${escapeHtml(f.label)}${control}</label>`; }).join(""); $("editSaveBtn").onclick = async () => { const vals = {}; fields.forEach(f => { vals[f.id] = $("ef_" + f.id).value; }); await onSave(vals); closeEditModal(); }; $("editModal").classList.add("open"); }
     window.closeEditModal = () => $("editModal").classList.remove("open");
 
     function renderAdmin() {

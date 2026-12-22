@@ -455,7 +455,7 @@
         const effectiveDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         const daysLeft = calcDaysLeft(effectiveDate);
         const isSuspended = sub.status === "suspended";
-        const isActive = !isSuspended && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0;
+        const isActive = !isSuspended && sub.status === "active" && daysLeft > 0;
 
         return {
           ...r,
@@ -515,7 +515,7 @@
 
       await Promise.all([
         supabase.from("subscriptions").upsert({
-          restaurant_id: rest.id, plan_type: "trial", status: "trialing",
+          restaurant_id: rest.id, plan_type: "trial", status: "active",
           trial_started_at: nowIso, trial_ends_at: trialEndIso, expires_at: trialEndIso,
           payment_status: "pending", payment_method: "cash",
           payment_note: phone ? `تجربة 7 أيام | هاتف: ${phone}` : "تجربة 7 أيام"
@@ -567,7 +567,7 @@
       const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current?.expires_at;
       const hasValidFuture = targetDate && new Date(targetDate).getTime() > Date.now();
       const nextExp = hasValidFuture ? targetDate : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
-      const payload = isTrial ? { status: "trialing", trial_ends_at: nextExp, expires_at: nextExp } : { status: "active", expires_at: nextExp };
+      const payload = isTrial ? { status: "active", trial_ends_at: nextExp, expires_at: nextExp } : { status: "active", expires_at: nextExp };
       const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
       toast("تم إلغاء الإيقاف وإعادة التفعيل");

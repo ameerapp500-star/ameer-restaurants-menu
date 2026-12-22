@@ -853,18 +853,23 @@
       });
     }
 
+    // Supabase auth callbacks run while its internal auth lock may be held.
+    // Defer all follow-up work so RPC/REST calls cannot block session restoration.
     supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session?.user) {
-        showAuthView();
-        return;
-      }
-      if (event === "TOKEN_REFRESHED") {
-        if (panelOpenedOnce) loadAll(true);
-        return;
-      }
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        enterSuperPanel(session, false, panelOpenedOnce);
-      }
+      setTimeout(() => {
+        if (event === "SIGNED_OUT") {
+          showAuthView();
+          return;
+        }
+        if (event === "TOKEN_REFRESHED") {
+          if (panelOpenedOnce && session?.user) loadAll(true);
+          return;
+        }
+        // INITIAL_SESSION is handled once by the explicit getSession() below.
+        if (event === "SIGNED_IN" && session?.user) {
+          enterSuperPanel(session, false, panelOpenedOnce);
+        }
+      }, 0);
     });
 
     const { data: { session } } = await supabase.auth.getSession();

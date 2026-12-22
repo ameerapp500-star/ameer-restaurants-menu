@@ -143,6 +143,7 @@ grant select,insert,update,delete on public.restaurants,public.subscriptions,pub
 grant select on public.super_admins to authenticated;
 grant execute on function public.get_public_restaurant(text),public.get_public_restaurant_status(uuid),public.get_public_popular_items(uuid),public.get_public_order_status(uuid,text) to anon,authenticated;
 grant execute on function public.is_super_admin(),public.get_super_admin_kpis() to authenticated;
+revoke all on function public.rls_auto_enable() from public,anon,authenticated;
 revoke all on function public.is_super_admin() from public,anon;
 revoke all on function public.get_super_admin_kpis() from public,anon;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)

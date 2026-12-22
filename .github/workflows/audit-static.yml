@@ -141,6 +141,8 @@ jobs:
           assert "branch_id: selectedbranchid" in customer and "getdiscountedprice" in customer
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
+          assert 'if (tabid === "t-staff" && currentaccessrole !== "owner") return' in owner_admin
+          assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
           employee_page = Path("apply.html").read_text().lower()
           assert "staffmode" in employee_page and "copystaffsignuplink" in owner_admin and 'searchparams.set("staff","1")' in owner_admin and 'searchparams.set("r",slug)' in owner_admin and "apply.html?staff=1" not in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page

@@ -143,6 +143,11 @@ jobs:
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
           assert 'if (tabid === "t-staff" && currentaccessrole !== "owner") return' in owner_admin
           assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
+          assert 'data-owner-only="true"' in owner_admin
+          assert 'document.querySelectorAll("[data-owner-only=\'true\']").forEach(el => { el.hidden = !ownerview; });' in owner_admin
+          assert 'class="pay-box subscription-showcase" data-owner-only="true"' in owner_admin
+          assert 'id="subbanner" data-owner-only="true"' in owner_admin
+          assert '<button data-owner-only="true" class="btn accent" id="publishbtn"' in owner_admin
           employee_page = Path("apply.html").read_text().lower()
           assert "staffmode" in employee_page and "copystaffsignuplink" in owner_admin and 'searchparams.set("staff","1")' in owner_admin and 'searchparams.set("r",slug)' in owner_admin and "apply.html?staff=1" not in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page

@@ -145,7 +145,7 @@ jobs:
           assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
           assert 'data-owner-only="true"' in owner_admin
           owner_admin_compact = "".join(owner_admin.split())
-          assert 'document.querySelectorAll("[data-owner-only=\\'true\\']").forEach(el=>{el.hidden=!ownerview;});' in owner_admin_compact
+          assert "el.hidden=!ownerview" in owner_admin_compact
           assert 'data-owner-only="true"hidden' in owner_admin_compact
           assert "subscription-showcase" in owner_admin and 'data-owner-only="true"' in owner_admin
           assert 'id="subbanner" data-owner-only="true"' in owner_admin

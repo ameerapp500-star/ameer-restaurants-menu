@@ -38,7 +38,7 @@ begin
       or (p.tablename='restaurant_menus' and p.cmd in ('INSERT','UPDATE','DELETE')
         and ('anon'=any(p.roles) or 'public'=any(p.roles)))
       or (p.tablename='site_issues' and p.cmd in ('SELECT','UPDATE','DELETE')
-        and 'anon'=any(p.roles))
+        and ('anon'=any(p.roles) or 'public'=any(p.roles)))
     )
   limit 1;
 
@@ -61,6 +61,23 @@ begin
       and policyname='restaurant_orders_customer_insert' and cmd='INSERT'
   ) then
     raise exception 'Customer order INSERT policy is missing.';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='restaurant_reviews'
+      and policyname='restaurant_reviews_public_select'
+      and cmd='SELECT' and qual like '%is_approved = true%'
+  ) then
+    raise exception 'Approved-only public review SELECT policy is missing.';
+  end if;
+
+  if exists (
+    select 1 from pg_policies
+    where schemaname='public' and tablename='subscriptions'
+      and cmd='SELECT' and ('anon'=any(roles) or 'public'=any(roles))
+  ) then
+    raise exception 'Public subscription SELECT policy remains.';
   end if;
 end;
 $verify$;

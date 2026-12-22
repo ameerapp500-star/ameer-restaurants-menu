@@ -481,9 +481,41 @@
     function showAdminGate() { hideBootLoader(); clearLoginFields(); $("pinBox").classList.remove("open"); $("authBox").style.display = "none"; $("adminApp").style.display = "block"; }
     window.togglePinVisibility = () => { const inp = $("pinInput"), btn = $("pinEyeBtn"); if (!inp || !btn) return; const show = inp.type === "password"; inp.type = show ? "text" : "password"; btn.textContent = show ? "إخفاء" : "إظهار"; };
     async function hashPin(pin, restaurantId) { const data = new TextEncoder().encode(`${restaurantId}:${pin}`); const buf = await crypto.subtle.digest("SHA-256", data); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); }
-    async function fetchRestaurantRecord() { const slug = getSlug(); localStorage.setItem("ameer_last_admin_slug", slug); const { data, error } = await supabase.from("restaurants").select("id, slug, name, owner_id").eq("slug", slug).maybeSingle(); if (error || !data) return null; currentRestaurant = data; currentRestaurantId = data.id; if ($("rSlug")) $("rSlug").value = data.slug; return data; }
+    async function fetchRestaurantRecord() {
+      const slug = getSlug();
+      localStorage.setItem("ameer_last_admin_slug", slug);
+      const { data: publicRows, error: publicError } = await supabase.rpc("get_public_restaurant", { p_slug: slug });
+      const publicRow = Array.isArray(publicRows) ? publicRows[0] : publicRows;
+      if (publicError || !publicRow) return null;
+
+      let ownerId = null;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const user = sessionData?.session?.user;
+      if (user) {
+        const { data: privateRow, error: privateError } = await supabase
+          .from("restaurants").select("owner_id").eq("id", publicRow.id).maybeSingle();
+        if (!privateError && privateRow) {
+          ownerId = privateRow.owner_id;
+        } else {
+          const { data: isAdmin, error: adminError } = await supabase.rpc("is_super_admin");
+          if (adminError || isAdmin !== true) return null;
+        }
+      }
+
+      const data = { ...publicRow, owner_id: ownerId };
+      currentRestaurant = data;
+      currentRestaurantId = data.id;
+      if ($("rSlug")) $("rSlug").value = data.slug;
+      return data;
+    }
+    async function canAccessCurrentRestaurant(rest, userId) {
+      if (!rest || !userId) return false;
+      if (rest.owner_id && rest.owner_id === userId) return true;
+      const { data, error } = await supabase.rpc("is_super_admin");
+      return !error && data === true;
+    }
     async function verifyPinViaRpc(slug, pinHash) { const { data, error } = await supabase.rpc("verify_restaurant_pin", { p_slug: slug, p_pin_hash: pinHash }); if (error) return { ok: false, error: error.message, row: null }; const row = Array.isArray(data) ? data[0] : data; return { ok: true, error: null, row }; }
-    function attachAuthListener() { if (authListenerAttached) return; authListenerAttached = true; supabase.auth.onAuthStateChange(async (event, session) => { if (event === "SIGNED_OUT") { authPassedForSlug = null; return; } if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) { const slug = getSlug(); currentUserId = session.user.id; saveAuthSession(slug, currentUserId); authPassedForSlug = slug; if ($("adminApp")?.style.display === "none") { const rest = currentRestaurant || await fetchRestaurantRecord(); if (rest && (!rest.owner_id || rest.owner_id === session.user.id) && hasValidPinSession(rest.slug)) { applyPanelTheme(); showAdminGate(); await loadFromCloud(true); } } } }); }
+    function attachAuthListener() { if (authListenerAttached) return; authListenerAttached = true; supabase.auth.onAuthStateChange(async (event, session) => { if (event === "SIGNED_OUT") { authPassedForSlug = null; return; } if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") && session?.user) { const slug = getSlug(); currentUserId = session.user.id; saveAuthSession(slug, currentUserId); authPassedForSlug = slug; if ($("adminApp")?.style.display === "none") { const rest = currentRestaurant || await fetchRestaurantRecord(); if (rest && await canAccessCurrentRestaurant(rest, session.user.id) && hasValidPinSession(rest.slug)) { applyPanelTheme(); showAdminGate(); await loadFromCloud(true); } } } }); }
     async function restoreOrRouteAccess() {
       if (restoringAccess) return; restoringAccess = true;
       try {
@@ -493,7 +525,7 @@
         pinPassedForSlug = rest.slug; let { data: sessData } = await supabase.auth.getSession(); let sessionUser = sessData?.session?.user || null;
         if (!sessionUser) { await new Promise((r) => setTimeout(r, 250)); ({ data: sessData } = await supabase.auth.getSession()); sessionUser = sessData?.session?.user || null; }
         const savedAuth = getValidAuthSession(rest.slug);
-        if (sessionUser && (!rest.owner_id || sessionUser.id === rest.owner_id || savedAuth?.userId === sessionUser.id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
+        if (sessionUser && await canAccessCurrentRestaurant(rest, sessionUser.id) && (!savedAuth?.userId || savedAuth.userId === sessionUser.id)) { currentUserId = sessionUser.id; authPassedForSlug = rest.slug; saveAuthSession(rest.slug, sessionUser.id); showAdminGate(); await loadFromCloud(true); return; }
         authPassedForSlug = null; showAuthGate();
       } finally { restoringAccess = false; }
     }

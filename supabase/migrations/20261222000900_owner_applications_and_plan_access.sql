@@ -114,11 +114,12 @@ select * into v_app from public.restaurant_applications where id=p_application_i
 if not found then raise exception 'Application not found or already reviewed'; end if;
 if exists(select 1 from public.restaurants r where r.slug=v_app.requested_slug) then raise exception 'Requested restaurant link is already in use'; end if;
 insert into public.restaurants(name,slug,owner_id) values(v_app.business_name,v_app.requested_slug,v_app.user_id) returning id into v_restaurant_id;
+-- Create the active trial before the menu: later plan-limit triggers require it.
+insert into public.subscriptions(restaurant_id,plan_type,billing_period,status,trial_started_at,trial_ends_at,expires_at,payment_status,payment_method,payment_note)
+values(v_restaurant_id,'trial','monthly','active',v_now,v_trial_end,v_trial_end,'pending','cash','تجربة مجانية لمدة 7 أيام');
 insert into public.restaurant_menus(restaurant_id,data,updated_at) values(v_restaurant_id,jsonb_build_object(
 'restaurant',jsonb_build_object('name',v_app.business_name,'phone',v_app.phone,'whatsapp',regexp_replace(v_app.phone,'\\D','','g'),
 'currency','د.ع','hours','09:00 - 23:59','orderingEnabled',true),'categories','[]'::jsonb,'items','[]'::jsonb),v_now);
-insert into public.subscriptions(restaurant_id,plan_type,billing_period,status,trial_started_at,trial_ends_at,expires_at,payment_status,payment_method,payment_note)
-values(v_restaurant_id,'trial','monthly','active',v_now,v_trial_end,v_trial_end,'pending','cash','تجربة مجانية لمدة 7 أيام');
 update public.restaurant_applications set status='approved',reviewed_by=auth.uid(),reviewed_at=v_now,updated_at=v_now where id=v_app.id;
 return query select v_restaurant_id,v_app.requested_slug;
 end;

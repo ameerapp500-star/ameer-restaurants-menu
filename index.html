@@ -858,24 +858,20 @@
       const banner = $("orderStatusBanner"); if (!banner) return;
       if (!activeEditOrderCode || !currentRestaurantId) { banner.classList.remove("show"); return; }
       try {
-        const { data: ord } = await supabase.from("restaurant_orders").select("order_code, status, eta_minutes").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        renderOrderStatusBannerRow(ord);
+        const { data, error } = await supabase.rpc("get_public_order_status", { p_restaurant_id: currentRestaurantId, p_order_code: activeEditOrderCode });
+        if (error) { banner.classList.remove("show"); return; }
+        const ord = Array.isArray(data) ? data[0] : data;
+        renderOrderStatusBannerRow(ord || null);
       } catch { banner.classList.remove("show"); }
     }
 
     function subscribeTrackedOrderRealtime() {
       if (orderStatusChannel) { supabase.removeChannel(orderStatusChannel); orderStatusChannel = null; }
+      if (window.__ameerOrderStatusPoll) { clearInterval(window.__ameerOrderStatusPoll); window.__ameerOrderStatusPoll = null; }
       if (!activeEditOrderCode || !currentRestaurantId) return;
-      orderStatusChannel = supabase
-        .channel(`cust-order-${currentRestaurantId}-${activeEditOrderCode}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${currentRestaurantId}` }, (payload) => {
-          const row = payload.new;
-          if (row && String(row.order_code || "") === String(activeEditOrderCode)) {
-            renderOrderStatusBannerRow(row);
-            showToast(`تحديث حالة الطلب رقم ${activeEditOrderCode}`);
-          }
-        })
-        .subscribe();
+      window.__ameerOrderStatusPoll = setInterval(() => {
+        if (document.visibilityState === "visible") checkTrackedOrderStatus();
+      }, 15000);
     }
 
     window.setPhoneTab = (tab) => { phoneTab = tab; document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab)); const inp = $("custPhone"); if (inp) inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150..."; };
@@ -1037,7 +1033,8 @@
 
     async function loadCloudMenu() {
       const hasCache = loadCachedMenuSnapshot();
-      const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, slug, name").eq("slug", RESTAURANT_SLUG).maybeSingle();
+      const { data: publicRows, error: rErr } = await supabase.rpc("get_public_restaurant", { p_slug: RESTAURANT_SLUG });
+      const rest = Array.isArray(publicRows) ? publicRows[0] : publicRows;
       if (rErr || !rest) {
         if (!hasCache) {
           menuActive = false; $("noticeBox").textContent = "هذا الرابط غير متوفر حالياً."; $("noticeBox").classList.add("show"); applyPalette(); showCategories();
@@ -1046,29 +1043,15 @@
       }
       currentRestaurantId = rest.id;
 
-      const [subRes, menuRes, ordersRes] = await Promise.allSettled([
-        supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle(),
-        supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
-        supabase.from("restaurant_orders").select("items").eq("restaurant_id", rest.id).neq("status", "cancelled").limit(300)
+      const [statusRes, menuRes] = await Promise.allSettled([
+        supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
+        supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle()
       ]);
 
-      let nextMenuActive = true;
-      let noticeText = "";
+      let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
+      let noticeText = nextMenuActive ? "" : "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
 
-      if (subRes.status === "fulfilled" && !subRes.value.error && subRes.value.data) {
-        const sub = subRes.value.data;
-        const status = String(sub.status || "").toLowerCase();
-        const isBlockedStatus = ["expired", "cancelled", "canceled", "suspended", "inactive", "past_due"].includes(status);
-        const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
-        const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
-        const isExpired = Number.isFinite(expiryMs) && expiryMs <= Date.now();
-        if (isBlockedStatus || isExpired) {
-          nextMenuActive = false;
-          noticeText = "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
-        }
-      }
-
-      const menuRow = menuRes.status === "fulfilled" ? menuRes.value.data : null;
+      const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;
       if (menuData) applyMenuPayload(menuData);
 
@@ -1080,8 +1063,8 @@
         $("noticeBox").classList.remove("show");
       }
 
-      const ordersRows = ordersRes.status === "fulfilled" && !ordersRes.value.error ? ordersRes.value.data : [];
-      applyAutoHotFromOrders(ordersRows);
+      // Popular-item ranking no longer reads private customer orders from the public page.
+      applyAutoHotFromOrders([]);
 
       if (menuData) {
         try { localStorage.setItem(MENU_CACHE_KEY, serializeCacheSnapshot(menuData, menuActive)); } catch {}

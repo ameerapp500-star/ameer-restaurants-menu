@@ -172,7 +172,11 @@ with check (public.is_super_admin());
 -- Reports can be submitted publicly, but only owners/admins can read or manage them.
 create policy site_issues_public_insert
 on public.site_issues for insert to anon, authenticated
-with check (restaurant_id is not null);
+with check (
+  restaurant_id is not null
+  and coalesce(status, 'open') = 'open'
+  and length(trim(coalesce(message, ''))) between 1 and 1000
+);
 
 create policy site_issues_owner_manage
 on public.site_issues for all to authenticated
@@ -241,7 +245,7 @@ stable
 security definer
 set search_path = public, pg_temp
 as $$
-  select o.order_code::text, o.status::text, o.eta_minutes
+  select o.order_code::text, o.status::text, o.eta_minutes::integer
   from public.restaurant_orders o
   where o.restaurant_id = p_restaurant_id
     and o.order_code::text = p_order_code

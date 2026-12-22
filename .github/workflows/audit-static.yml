@@ -88,6 +88,15 @@ jobs:
           assert "enforce_menu_media_plan_limits" in plan_limits
           owner_admin = Path("admin.html").read_text().lower()
           assert "150 صنفاً" in owner_admin and "250 صورة" in owner_admin
+          assert "function categoryavailability(c)" in owner_admin
+          for state in ["available", "coming_soon", "sold_out", "unavailable"]:
+              assert state in owner_admin, f"Missing category availability state: {state}"
+          assert 'const catsforpicker = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
+          assert "confirm(" in owner_admin and "window.deleteorder" in owner_admin
+          storefront = Path("index.html").read_text().lower()
+          for helper in ["getcategoryavailability", "getcategorystatuslabel", "isitemorderable"]:
+              assert helper in storefront, f"Missing customer availability guard: {helper}"
+          assert "blockedcount" in storefront
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin

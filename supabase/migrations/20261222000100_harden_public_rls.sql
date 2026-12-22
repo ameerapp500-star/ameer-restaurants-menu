@@ -63,6 +63,28 @@ begin
   if to_regprocedure('public.is_super_admin()') is null then
     raise exception 'Security migration stopped: public.is_super_admin() is missing.';
   end if;
+
+  if (select data_type from information_schema.columns
+      where table_schema='public' and table_name='restaurants' and column_name='owner_id') <> 'uuid'
+     or (select data_type from information_schema.columns
+      where table_schema='public' and table_name='super_admins' and column_name='user_id') <> 'uuid' then
+    raise exception 'Security migration stopped: restaurants.owner_id and super_admins.user_id must be UUID.';
+  end if;
+
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema='public'
+      and table_name in ('restaurant_menus','restaurant_orders','restaurant_reviews','restaurant_stats','site_issues','subscriptions')
+      and column_name='restaurant_id'
+      and data_type <> 'uuid'
+  ) then
+    raise exception 'Security migration stopped: all restaurant_id columns must be UUID.';
+  end if;
+
+  if (select p.prorettype from pg_proc p
+      where p.oid = to_regprocedure('public.is_super_admin()')) <> 'boolean'::regtype then
+    raise exception 'Security migration stopped: public.is_super_admin() must return boolean.';
+  end if;
 end;
 $preflight$;
 

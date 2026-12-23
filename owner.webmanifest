@@ -1,0 +1,18 @@
+{
+  "id": "./admin.html",
+  "name": "أمير للمطاعم - لوحة المالك",
+  "short_name": "أمير المالك",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#3d4630",
+  "icons": [
+    {
+      "src": "./assets/ameer-push-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

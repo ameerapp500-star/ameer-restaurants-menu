@@ -1,0 +1,18 @@
+{
+  "id": "./superadmin.html",
+  "name": "أمير للمطاعم - الإدارة العليا",
+  "short_name": "أمير الإدارة",
+  "start_url": "./superadmin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2eb",
+  "theme_color": "#3d4630",
+  "icons": [
+    {
+      "src": "./assets/ameer-push-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

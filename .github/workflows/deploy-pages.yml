@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p site
           cp index.html admin.html superadmin.html apply.html site/
+          cp sw.js owner.webmanifest superadmin.webmanifest site/
           if [ -d assets ]; then cp -R assets site/; fi
 
       - name: Upload static website

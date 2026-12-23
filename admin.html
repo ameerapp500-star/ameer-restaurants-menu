@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+<link rel="manifest" href="./owner.webmanifest"><meta name="theme-color" content="#3d4630"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أمير للمطاعم">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -361,7 +362,7 @@
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">معاينة خاصة للمالك</a>
-            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت التنبيهات</button>
+            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت التنبيهات والإشعارات</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
@@ -1088,7 +1089,18 @@
 
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
-    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة."); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل الصوت وإشعارات المتصفح أثناء عمل لوحة الإدارة." : "تم تفعيل صوت التنبيهات داخل اللوحة، لكن لم تسمح بإشعارات النظام."); };
+    async function enableOwnerWebPush(){
+ if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة.");return;}
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){showToast("على iPad: افتح مشاركة Safari ثم اختر إضافة إلى الشاشة الرئيسية، وافتح اللوحة من الأيقونة.");return;}
+ let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted"){showToast("اسمح بإشعارات النظام من إعدادات الموقع ثم أعد المحاولة.");return;}
+ try{const {data:{session}}=await supabase.auth.getSession();if(!session||!currentRestaurantId)throw new Error("سجّل الدخول إلى المطعم أولاً.");
+ const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});const kr=await fetch(SUPABASE_URL+"/functions/v1/web-push",{headers:{apikey:SUPABASE_ANON_KEY}});if(!kr.ok)throw new Error("تعذر جلب مفتاح الإشعارات.");const kd=await kr.json();if(!kd.publicKey)throw new Error("مفتاح VAPID العام غير مهيأ.");
+ const v=kd.publicKey,pad=v+"=".repeat((4-v.length%4)%4),raw=atob(pad.replace(/-/g,"+").replace(/_/g,"/")),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
+ let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"owner",restaurant_id:currentRestaurantId,subscription:sub.toJSON()}});if(error)throw error;showToast("تم تفعيل إشعارات الطلبات حتى عند إغلاق لوحة المطعم.");
+ }catch(e){showToast("تعذر تفعيل إشعارات النظام: "+(e.message||"تحقق من إعدادات الجهاز."));}}
+window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");ensureAudioContext();syncSoundUi();playAlertSound();await enableOwnerWebPush();};
 
     window.openSubscriptionDetails = () => {
       const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');

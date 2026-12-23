@@ -579,6 +579,9 @@
           '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong></div>'+
           '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong></div>'+
           '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong></div>'+
           '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong></div>'+
           '</div></div></details>';
       }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";

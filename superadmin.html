@@ -111,7 +111,7 @@
     .section-block{display:none;margin:0 0 16px;scroll-margin-top:12px}.section-block#overviewStats{display:block}#overview{scroll-margin-top:12px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:10px}.section-heading h2{font-size:18px;font-weight:900;margin:2px 0}.section-heading p,.section-note{color:var(--muted);font-size:11px}.section-note{padding-bottom:3px}
     .section-block:not(#overviewStats){background:#fff;border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
     #storageMemory .storage-hero{background:#11110f;color:#f7f3e9;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:18px;display:grid;gap:15px;box-shadow:0 16px 38px rgba(0,0,0,.14)}
-    .storage-hero-title{font-size:17px;font-weight:900}.storage-hero-note{font-size:11px;color:#b8b4aa}.storage-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.storage-total{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px}.storage-total span{display:block;color:#c4beb1;font-size:11px}.storage-total strong{display:block;color:#fff;font-size:22px;font-weight:900;direction:ltr;text-align:right}.storage-meter-row{display:grid;gap:7px}.storage-meter-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.storage-meter-head strong{font-size:13px}.storage-meter-head span{font-size:12px;color:#e6dfd2;direction:ltr}.storage-meter{height:13px;background:#343431;border-radius:99px;overflow:hidden}.storage-meter>i{height:100%;display:block;width:0;border-radius:99px;background:linear-gradient(90deg,#b9853d,#e0b45f)}.storage-meter.green>i{background:linear-gradient(90deg,#5c9275,#a6c9ae)}
+    .storage-hero-title{font-size:17px;font-weight:900}.storage-hero-note{font-size:11px;color:#b8b4aa;line-height:1.7}.storage-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.storage-total{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px}.storage-total span{display:block;color:#c4beb1;font-size:11px}.storage-total strong{display:block;color:#fff;font-size:22px;font-weight:900;direction:ltr;text-align:right}.storage-capacity{display:grid;gap:7px;padding:12px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}.storage-capacity-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.storage-capacity-head strong{font-size:13px}.storage-capacity-head span{font-size:12px;color:#f2d59e;direction:ltr}.storage-capacity-numbers{display:flex;justify-content:space-between;gap:8px;color:#e4ded2;font-size:11px}.storage-capacity small{color:#b8b4aa;font-size:10px;line-height:1.6}.storage-meter-row{display:grid;gap:7px}.storage-meter-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.storage-meter-head strong{font-size:13px}.storage-meter-head span{font-size:12px;color:#e6dfd2;direction:ltr}.storage-meter{height:13px;background:#343431;border-radius:99px;overflow:hidden}.storage-meter>i{height:100%;display:block;width:0;border-radius:99px;background:linear-gradient(90deg,#b9853d,#e0b45f)}.storage-meter.green>i{background:linear-gradient(90deg,#5c9275,#a6c9ae)}.storage-footnote{font-size:10px;color:#b8b4aa;line-height:1.7;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
     .storage-list{display:grid;gap:9px;margin-top:13px}.storage-row{border:1px solid var(--border);border-radius:15px;background:#fff;padding:12px;display:grid;gap:8px}.storage-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.storage-row-top strong{font-size:13px}.storage-row-meta{font-size:10px;color:var(--muted);display:flex;gap:9px;flex-wrap:wrap}.storage-row .storage-meter{height:8px;background:#ecebe6}.storage-state{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:#eaf2eb;color:#47795a}.storage-state.warn{background:#fbf0df;color:#9b6c2f}.storage-state.error{background:#fae9e9;color:#ad4242}.storage-empty{border:1px dashed var(--border);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:12px}
     @media(max-width:520px){.section-block:not(#overviewStats){padding:11px}.storage-total{padding:9px}.storage-total strong{font-size:17px}.storage-hero{padding:13px!important}}
     .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:15px;padding:11px 13px;min-height:96px;box-shadow:0 7px 22px rgba(30,38,29,.035)}.kpi:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-32px;bottom:-45px;background:rgba(197,154,91,.08)}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800}.kpi-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#f6f0e5;color:#a67b43;font-size:16px}.kpi .num{font-size:25px;line-height:1.2;font-weight:900;margin:6px 0 2px;color:#263327}.kpi-hint{font-size:10px;color:#9a9f94}.kpi-active .kpi-icon{background:#eaf2eb;color:#4b7a58}.kpi-soon .kpi-icon{background:#f8f0e3;color:#a77b3d}.kpi-visits .kpi-icon{background:#edf0f3;color:#5b7182}
@@ -265,10 +265,11 @@
           <div class="section-heading"><div><span class="section-kicker">مراقبة موارد المنصة</span><h2 id="storageMemoryTitle">ذاكرة تخزين المطاعم</h2><p>تفاصيل الصور وبيانات المنيو لكل مطعم.</p></div><button class="btn ghost" type="button" onclick="loadStorageMemory()">↻ تحديث التخزين</button></div>
           <div class="storage-hero">
             <div><div class="storage-hero-title">مؤشرات استهلاك المنصة</div><div class="storage-hero-note">قراءة مباشرة من ملفات التخزين وسجلات المنيو المتاحة.</div></div>
-            <div class="storage-totals"><div class="storage-total"><span>إجمالي الصور والملفات</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الملفات</span><strong id="storageTotalFiles">—</strong></div></div>
-            <div class="storage-meter-row"><div class="storage-meter-head"><strong>أكبر مساحة صور لمطعم واحد</strong><span id="storageLargestLabel">—</span></div><div class="storage-meter"><i id="storageLargestBar"></i></div></div>
-            <div class="storage-meter-row"><div class="storage-meter-head"><strong>حصة بيانات المنيو من إجمالي الموارد</strong><span id="storageMenuTotal">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div></div>
-            <div class="storage-hero-note">تنبيه: بيانات المنيو محسوبة من حجم JSON المقروء، وليست قياساً لحجم قرص قاعدة PostgreSQL الفعلي. لا توجد حدود تخزين افتراضية في هذه المؤشرات.</div>
+            <div class="storage-totals"><div class="storage-total"><span>المستخدم من الصور</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الصور والملفات</span><strong id="storageTotalFiles">—</strong></div></div>
+            <div class="storage-capacity"><div class="storage-capacity-head"><strong>مساحة الصور المخصصة للمراقبة</strong><span id="storageImagePercent">—</span></div><div class="storage-meter"><i id="storageImageBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageImageUsed">—</b></span><span>المتبقي: <b id="storageImageRemaining">—</b></span><span>السقف: <b id="storageImageLimit">2 GB</b></span></div><small>سقف تنبيه داخلي للمشروع (2 GB)، وليس ادعاءً بأنه حد باقة Supabase.</small></div>
+            <div class="storage-capacity"><div class="storage-capacity-head"><strong>بيانات المنيو المحسوبة</strong><span id="storageMenuPercent">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageMenuTotal">—</b></span><span>المتبقي من مؤشر 500 MB: <b id="storageMenuRemaining">—</b></span><span>السقف: <b>500 MB</b></span></div><small>هذا قياس JSON لبيانات المنيو فقط، وليس الحجم الكامل لقاعدة PostgreSQL.</small></div>
+            <div class="storage-capacity"><div class="storage-capacity-head"><strong>نقل البيانات والزيارات</strong><span>غير متاح حالياً</span></div><div class="storage-capacity-numbers"><span>لا نعرض رقماً تخمينياً؛ يحتاج ربط بيانات الاستخدام الشهرية من مزود الاستضافة.</span></div></div>
+            <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الفعلي واستهلاك النطاق الشهري لا يمكن قراءتهما بأمان من واجهة المتصفح الحالية؛ لذلك نفصل بين القياس الفعلي والتقديري.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
           <div class="storage-list" id="storageMemoryList"><div class="storage-empty">لم يتم تحميل بيانات التخزين بعد.</div></div>
@@ -536,6 +537,7 @@
     window.loadStorageMemory = async () => {
       const status=$("storageMemoryStatus"), list=$("storageMemoryList");
       if(!status||!list)return;
+      const IMAGE_CAP=2*1024*1024*1024, MENU_REFERENCE=500*1024*1024;
       status.textContent="جاري فحص ملفات المطاعم وحساب الأحجام...";
       list.innerHTML='<div class="storage-empty">جاري قراءة التخزين...</div>';
       try{
@@ -564,26 +566,33 @@
           totalBytes+=bytes;totalFiles+=files;totalMenu+=menuBytes;
           results.push({...rest,bytes,files,menuBytes,errorText});
         }
-        const largest=results.reduce((a,b)=>b.bytes>(a?.bytes||0)?b:a,null);
+        const imagePct=Math.min(100,totalBytes/IMAGE_CAP*100),menuPct=Math.min(100,totalMenu/MENU_REFERENCE*100);
         $("storageTotalImages").textContent=formatStorageBytes(totalBytes);
         $("storageTotalFiles").textContent=String(totalFiles);
-        $("storageLargestLabel").textContent=largest?formatStorageBytes(largest.bytes):"0 B";
-        $("storageLargestBar").style.width=largest&&totalBytes?(largest.bytes/totalBytes*100)+"%":"0%";
+        $("storageImagePercent").textContent=imagePct.toFixed(2)+"%";
+        $("storageImageBar").style.width=imagePct+"%";
+        $("storageImageUsed").textContent=formatStorageBytes(totalBytes);
+        $("storageImageRemaining").textContent=formatStorageBytes(Math.max(0,IMAGE_CAP-totalBytes));
+        $("storageImageLimit").textContent="2 GB";
+        $("storageMenuPercent").textContent=menuPct.toFixed(2)+"%";
+        $("storageMenuBar").style.width=menuPct+"%";
         $("storageMenuTotal").textContent=formatStorageBytes(totalMenu);
-        $("storageMenuBar").style.width=(totalMenu+totalBytes)?(totalMenu/(totalMenu+totalBytes)*100)+"%":"0%";
+        $("storageMenuRemaining").textContent=formatStorageBytes(Math.max(0,MENU_REFERENCE-totalMenu));
+        $("storageLastUpdated").textContent=new Date().toLocaleString("ar-IQ");
         list.innerHTML=results.length?results.map(r=>{
-          const share=totalBytes?r.bytes/totalBytes*100:0;
+          const share=IMAGE_CAP?Math.min(100,r.bytes/IMAGE_CAP*100):0;
           const state=r.errorText?'<span class="storage-state error">تعذر الفحص</span>':r.files?'<span class="storage-state">مقروء</span>':'<span class="storage-state warn">لا توجد صور</span>';
           return `<article class="storage-row"><div class="storage-row-top"><strong>${escapeApplicationText(r.name||r.slug)}</strong>${state}</div>
-            <div class="storage-row-meta"><span>الرابط: ${escapeApplicationText(r.slug)}</span><span>الملفات: ${r.files}</span><span>الحجم: ${formatStorageBytes(r.bytes)}</span><span>من إجمالي الصور: ${share.toFixed(1)}%</span></div>
+            <div class="storage-row-meta"><span>الرابط: ${escapeApplicationText(r.slug)}</span><span>الملفات: ${r.files}</span><span>المستخدم: ${formatStorageBytes(r.bytes)}</span><span>من سقف الصور: ${share.toFixed(3)}%</span></div>
             <div class="storage-meter"><i style="width:${share}%"></i></div>
             <div class="storage-row-meta"><span>بيانات المنيو المقدّرة: ${formatStorageBytes(r.menuBytes)}</span>${r.errorText?'<span>السبب: '+escapeApplicationText(r.errorText)+'</span>':''}</div></article>`;
         }).join(""):'<div class="storage-empty">لا توجد مطاعم مسجلة لعرضها.</div>';
-        status.textContent=`اكتمل الفحص: ${results.length} مطعماً · ${totalFiles} ملفاً · ${formatStorageBytes(totalBytes)} صور وملفات.`;
+        status.textContent=`اكتمل الفحص: ${results.length} مطعماً · ${totalFiles} ملفاً · ${formatStorageBytes(totalBytes)} مستخدمة من 2 GB.`;
       }catch(e){
         status.textContent="تعذر تحميل مؤشرات التخزين: "+(e?.message||"خطأ غير معروف");
         list.innerHTML='<div class="storage-empty">لم نعرض أرقاماً تخمينية؛ تحقق من صلاحيات قراءة بيانات المطاعم والتخزين.</div>';
-        $("storageTotalImages").textContent="—";$("storageTotalFiles").textContent="—";
+        ["storageTotalImages","storageTotalFiles","storageImagePercent","storageImageUsed","storageImageRemaining","storageMenuPercent","storageMenuTotal","storageMenuRemaining","storageLastUpdated"].forEach(id=>{if($(id))$(id).textContent="—";});
+        $("storageImageBar").style.width="0%";$("storageMenuBar").style.width="0%";
       }
     };
 

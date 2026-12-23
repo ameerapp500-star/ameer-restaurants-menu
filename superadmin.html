@@ -1086,7 +1086,29 @@
       }
     };
 
+
+    window.showPlanConfirm = (message, yesLabel = "نعم", noLabel = "لا") => new Promise(resolve => {
+      let layer = document.getElementById("planConfirmLayer");
+      if (!layer) {
+        layer = document.createElement("div"); layer.id = "planConfirmLayer";
+        layer.innerHTML = '<div role="dialog" aria-modal="true" style="width:100%;max-width:420px;background:var(--surface,#fff);color:var(--ink,#171412);border:1px solid var(--border,rgba(0,0,0,.1));border-radius:20px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.24)"><div style="font-size:22px;margin-bottom:8px">⚠️</div><h3 style="font-size:17px;margin-bottom:8px">تأكيد العملية</h3><p id="planConfirmMessage" style="font-size:13px;color:var(--muted);font-weight:700;line-height:1.8;margin-bottom:18px"></p><div class="actions"><button type="button" class="btn ok" id="planConfirmYes">نعم</button><button type="button" class="btn ghost" id="planConfirmNo">لا</button></div></div>';
+        layer.style.cssText = "display:none;position:fixed;inset:0;z-index:10000;background:rgba(18,16,14,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px";
+        document.body.appendChild(layer);
+      }
+      layer.querySelector("#planConfirmMessage").textContent = message;
+      const yes=layer.querySelector("#planConfirmYes"), no=layer.querySelector("#planConfirmNo");
+      yes.textContent=yesLabel; no.textContent=noLabel;
+      const finish=value=>{layer.style.display="none";yes.onclick=no.onclick=null;layer.onclick=null;resolve(value);};
+      yes.onclick=()=>finish(true); no.onclick=()=>finish(false);
+      layer.onclick=e=>{if(e.target===layer)finish(false);};
+      layer.style.display="flex"; no.focus();
+    });
+
     window.renewPlan = async (restaurantId, planType, billingPeriod) => {
+      const target=rows.find(r=>r.id===restaurantId), planName=PLAN_LABELS[planType]||planType;
+      const periodName=billingPeriod==="yearly"?"سنوية":"شهرية";
+      const actionName=target&&target.plan_type===planType&&target.billing_period===billingPeriod?"تجديد":"تغيير";
+      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد "+actionName+" باقة مطعم ("+(target?.name||"المطعم")+") إلى "+planName+" "+periodName+"؟","نعم","لا"))return;
       const days = billingPeriod === "yearly" ? 365 : 30;
       const current = rows.find(r => r.id === restaurantId);
       const baseDate = current?.status === "active" && current.expires_at ? current.expires_at : null;
@@ -1104,10 +1126,20 @@
     };
 
     window.suspendRestaurant = async (restaurantId) => {
+      const target=rows.find(r=>r.id===restaurantId);
+      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد إيقاف اشتراك مطعم ("+(target?.name||"المطعم")+") مؤقتاً؟","نعم، أوقفه","لا"))return;
       const { error } = await supabase.from("subscriptions").update({ status: "suspended" }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الإيقاف: " + error.message); return; }
       toast("تم إيقاف المطعم مؤقتاً");
       await loadAll();
+    };
+
+    window.cancelRestaurantSubscription = async (restaurantId) => {
+      const target=rows.find(r=>r.id===restaurantId); if(!target)return;
+      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد إلغاء باقة مطعم ("+target.name+")؟ سيصبح الاشتراك منتهياً ولن يتم تجديده تلقائياً.","نعم، ألغِ الباقة","لا"))return;
+      const {error}=await supabase.from("subscriptions").update({status:"expired"}).eq("restaurant_id",restaurantId);
+      if(error){toast("تعذر إلغاء الاشتراك: "+error.message);return;}
+      toast("تم إلغاء باقة المطعم"); await loadAll();
     };
 
     window.resumeRestaurant = async (restaurantId) => {
@@ -1176,7 +1208,7 @@
 
     window.savePaymentNote = async (restaurantId) => {
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
-      if(status==="paid" && !confirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.")) return;
+      if(status==="paid" && !await window.showPlanConfirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.","نعم، وصل المبلغ","لا")) return;
       const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note, ...(status==="paid"?{status:"active"}:{}) }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الحفظ: " + error.message); return; }
       toast(status==="paid"?"تم تأكيد وصول المبلغ وتفعيل الباقة تلقائياً":"تم حفظ حالة الدفع — الباقة ما زالت غير مفعّلة");
@@ -1288,6 +1320,7 @@
               </section>
               <div class="actions restaurant-actions">
                 ${toggleBtn}
+                ${r.plan_type !== "trial" && r.status !== "expired" ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
                 <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
               </div>
             </div>

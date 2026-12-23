@@ -1940,7 +1940,13 @@
     };
 
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };
-    window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };
+    window.showQrModal = () => {
+      const raw=prompt("لإنشاء QR لطاولة محددة، اكتب رقم الطاولة. اتركه فارغاً لإنشاء QR عام للمنيو.");
+      if(raw===null)return;
+      const table=String(raw).trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
+      const url=new URL("./",location.href);url.searchParams.set("r",getSlug());if(table)url.searchParams.set("table",table);
+      window.open("https://api.qrserver.com/v1/create-qr-code/?size=320x320&data="+encodeURIComponent(url.href),"_blank");
+    };
 
     restoreSoundPreference(); syncCustomerLink(); applyPanelTheme(); renderPanelThemes(); renderSiteThemes(); renderDraftSizes();
     await restoreOrRouteAccess();

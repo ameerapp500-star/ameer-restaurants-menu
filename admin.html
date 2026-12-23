@@ -270,6 +270,7 @@
         <div class="sec-head" style="margin-bottom:8px">
           <h2>لوحة تحكم صاحب المطعم</h2>
           <div class="actions">
+            <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo&preview=1" target="_blank" rel="noopener noreferrer">معاينة موقع الزبائن</a>
@@ -350,7 +351,7 @@
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
         </div>
 
-        <div class="tab-pane" id="t-issues">
+        <div class="tab-pane" id="t-issues" hidden>
           <div class="sec-head">
             <div><h3>مشاكل زبائن الموقع والأخطاء التلقائية</h3><div class="hint" style="margin-top:2px" id="issuesSummary">مفتوحة: 0 | قيد المعالجة: 0 | محلولة: 0</div></div>
             <div class="actions">
@@ -361,7 +362,7 @@
           <div id="issuesList"><div class="hint">لا توجد مشاكل مسجلة.</div></div>
         </div>
 
-        <div class="tab-pane" id="t-reviews">
+        <div class="tab-pane" id="t-reviews" hidden>
           <div class="sec-head">
             <div><h3>إدارة تقييمات الزبائن</h3><div class="hint" style="margin-top:2px" id="reviewsSummary">المتوسط: —</div></div>
             <button class="btn ghost" onclick="loadIssuesAndReviews()">تحديث</button>
@@ -370,37 +371,37 @@
         </div>
 
 
-        <div class="tab-pane" id="t-reports">
+        <div class="tab-pane" id="t-reports" hidden>
           <div class="sec-head"><div><h3>تقارير المبيعات والأداء</h3><div class="hint">التقارير مبنية على الطلبات المسجلة في قاعدة البيانات.</div></div><div class="actions"><button class="btn ghost" onclick="loadRestaurantReports()">تحديث التقرير</button><button class="btn accent" onclick="exportRestaurantReport()">تصدير CSV</button></div></div>
           <div class="form-grid"><label>من تاريخ<input id="reportFrom" type="date"></label><label>إلى تاريخ<input id="reportTo" type="date"></label></div>
           <div id="reportSummary" class="hint" style="margin:12px 0">حدد الفترة ثم اضغط تحديث التقرير.</div><div id="reportTopItems"></div><div id="reportBranchBreakdown"></div>
         </div>
-        <div class="tab-pane" id="t-branches">
+        <div class="tab-pane" id="t-branches" hidden>
           <div class="sec-head"><div><h3>إدارة الفروع</h3><div class="hint" id="branchPlanHint">الفروع حسب حدود باقتك.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
           <div class="form-grid"><label>اسم الفرع<input id="branchName" maxlength="100" placeholder="مثلاً: فرع المنصور"></label><label>معرّف الفرع بالإنجليزية<input id="branchSlug" maxlength="60" placeholder="mansour"></label><label>الهاتف<input id="branchPhone" maxlength="40"></label><label>العنوان<input id="branchAddress" maxlength="250"></label><label>واتساب<input id="branchWhatsapp" maxlength="40"></label></div>
           <div class="actions"><button class="btn accent" onclick="addRestaurantBranch()">إضافة فرع</button></div><div id="branchesList" style="margin-top:12px"></div>
         </div>
-        <div class="tab-pane" id="t-staff">
+        <div class="tab-pane" id="t-staff" hidden>
           <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أرسل رابط التسجيل الخاص بمطعمك للموظف، ثم أضف بريده وحدد صلاحياته للموافقة عليه.</div></div><div class="actions"><button class="btn ghost" onclick="copyStaffSignupLink()">نسخ رابط تسجيل الموظف</button><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div></div>
           <div class="hint">أرسل رابط التسجيل للموظف. بمجرد إنشاء حسابه سيظهر طلبه هنا تلقائياً. اختر الصلاحية والفرع ثم وافق أو ارفض؛ لن يصل الموظف إلى بيانات المطعم قبل الموافقة.</div><h4 style="margin:14px 0 6px">طلبات انضمام بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
         </div>
-        <div class="tab-pane" id="t-offers">
+        <div class="tab-pane" id="t-offers" hidden>
           <div class="sec-head"><div><h3>العروض والخصومات</h3><div class="hint" id="offerPlanHint">العروض متاحة في Pro وPremium.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
           <div class="form-grid"><label>عنوان العرض<input id="offerTitle" maxlength="100" placeholder="عرض نهاية الأسبوع"></label><label>تفاصيل العرض<input id="offerDescription" maxlength="300" placeholder="لفترة محدودة"></label><label>نوع الخصم<select id="offerType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت</option></select></label><label>نطاق العرض<select id="offerAppliesTo" onchange="renderOfferTargetOptions()"><option value="all">كل الأصناف</option><option value="category">قسم محدد</option><option value="items">أصناف محددة</option></select></label><label>قيمة الخصم<input id="offerValue" type="number" min="1" step="1" value="10"></label><label>يبدأ (اختياري)<input id="offerStarts" type="datetime-local"></label><label>ينتهي (اختياري)<input id="offerEnds" type="datetime-local"></label><label id="offerTargetsWrap" style="display:none">العناصر المستهدفة<select id="offerTargets" multiple size="4"></select></label></div>
           <div class="actions"><button class="btn accent" onclick="addRestaurantOffer()">إنشاء العرض</button></div><div id="offersList" style="margin-top:12px"></div>
         </div>
-        <div class="tab-pane" id="t-panel-theme">
+        <div class="tab-pane" id="t-panel-theme" hidden>
           <div class="sec-head" style="margin-bottom:6px"><div><h3>ثيم لوحة الإدارة (خاص بك فقط)</h3><div class="hint" style="margin-top:2px">يغيّر شكل لوحة الإدارة بالكامل ويُحفظ محلياً في متصفحك.</div></div></div>
           <div class="palette-grid" id="panelThemeGrid"></div>
         </div>
 
-        <div class="tab-pane" id="t-site-theme">
+        <div class="tab-pane" id="t-site-theme" hidden>
           <div class="sec-head" style="margin-bottom:6px"><div><h3>ثيم موقع الزبائن (يُنشر للسحابة)</h3><div class="hint" style="margin-top:2px">منفصل عن ثيم اللوحة — يحدّد هوية المنيو والخط والألوان وقالب الأقسام عند الزبائن.</div></div></div>
           <div class="palette-grid" id="siteThemeGrid"></div>
-          <div class="actions" style="margin-top:12px"><button class="btn ghost" type="button" onclick="savePreviewDraft()">حفظ تغييرات المعاينة فقط</button><button class="btn accent" data-lock="1" onclick="publishToCloud()">حفظ ونشر للزبائن</button></div><div class="hint">الحفظ للمعاينة لا يفعّل ظهور المطعم للعامة. استخدم النشر فقط عند الاستعداد للإطلاق.</div>
+          <div class="hint">استخدم زر «حفظ المعاينة» أعلى اللوحة لحفظ التغييرات دون نشرها، وزر «حفظ ونشر للزبائن» عند الاستعداد للإطلاق.</div><div class="hint">الحفظ للمعاينة لا يفعّل ظهور المطعم للعامة. استخدم النشر فقط عند الاستعداد للإطلاق.</div>
         </div>
 
-        <div class="tab-pane" id="t-info">
+        <div class="tab-pane" id="t-info" hidden>
           <div class="form-grid">
             <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgPhone" placeholder="رقم الاتصال">
             <input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
@@ -417,7 +418,7 @@
           </div>
         </div>
 
-        <div class="tab-pane" id="t-media">
+        <div class="tab-pane" id="t-media" hidden>
           <div class="form-grid">
             <div class="picker-row"><input id="cfgHero" placeholder="رابط أو صورة الغلاف"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('hero')">المعرض</button></div>
             <div class="picker-row"><input id="cfgLogo" placeholder="رابط أو صورة الشعار"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('logo')">المعرض</button></div>
@@ -425,7 +426,7 @@
           <button class="btn accent" data-lock="1" style="margin-top:12px" onclick="saveConfig()">حفظ ونشر الصور</button>
         </div>
 
-        <div class="tab-pane" id="t-colors">
+        <div class="tab-pane" id="t-colors" hidden>
           <div class="palette-grid" id="paletteGrid"></div>
           <div style="margin-top:14px">
             <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية والسنة — كل ثيم باسمه وموسيقاه الخاصة:</div>
@@ -459,20 +460,20 @@
               <div class="actions">
                 <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة موسيقى الثيم الحالي</button>
                 <button class="btn ghost" type="button" onclick="stopSeasonalPreview()">إيقاف المعاينة</button>
-                <button class="btn accent" data-lock="1" type="button" onclick="savePreviewDraft()">حفظ تغييرات الثيم للمعاينة فقط</button>
+                
               </div>
             </div>
           </div>
           <div class="picker-row" style="margin-top:10px">
             <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
             <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
-            <button class="btn accent" data-lock="1" onclick="savePreviewDraft()">حفظ اللون للمعاينة فقط</button>
+            
           </div>
         </div>
 
-        <div class="tab-pane" id="t-tpl"><div class="palette-grid" id="catTplGrid"></div></div>
+        <div class="tab-pane" id="t-tpl" hidden><div class="palette-grid" id="catTplGrid"></div></div>
 
-        <div class="tab-pane" id="t-cats">
+        <div class="tab-pane" id="t-cats" hidden>
           <div class="form-grid">
             <input id="catName" placeholder="اسم القسم (مثال: مقبلات، مندي، كباب)">
             <div class="picker-row"><input id="catImg" placeholder="رابط أو صورة القسم (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('cat')">المعرض</button></div>
@@ -483,7 +484,7 @@
           <div id="adminCats" style="margin-top:10px"></div>
         </div>
 
-        <div class="tab-pane" id="t-items">
+        <div class="tab-pane" id="t-items" hidden>
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
@@ -1323,12 +1324,13 @@
       if (tabId === "t-staff" && currentAccessRole !== "owner") return;
       const target = document.getElementById(tabId);
       if (!target || !target.classList.contains("tab-pane")) return;
-      document.querySelectorAll(".tab-btn").forEach(b => {
+      const app = document.getElementById("adminApp");
+      app.querySelectorAll(".owner-rail-nav .tab-btn[data-tab]").forEach(b => {
         const active = b.dataset.tab === tabId;
         b.classList.toggle("active", active);
         b.setAttribute("aria-current", active ? "page" : "false");
       });
-      document.querySelectorAll(".tab-pane").forEach(p => {
+      app.querySelectorAll(".tab-pane[id]").forEach(p => {
         const active = p.id === tabId;
         p.classList.toggle("active", active);
         p.hidden = !active;

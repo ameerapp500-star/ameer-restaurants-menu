@@ -1103,7 +1103,7 @@
     window.sendWhatsApp = async (replacePrevious = false) => {
       if (!menuActive || state.restaurant.orderingEnabled === false || isSendingOrder) return;
       const { orderItems, subtotal, count, hasZeroPrice, blockedCount } = collectOrderItems(); if (blockedCount > 0) { showToast("توجد أصناف في السلة لم تعد متاحة. احذفها ثم أعد المحاولة."); return; } if (!count) return;
-      const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), rawAddress = ($("custAddress")?.value || "").trim(), selectedZone = getSelectedDeliveryZone(), custAddress = [selectedZone?.name, rawAddress].filter(Boolean).join(" — "), note = ($("orderNote")?.value || "").trim();
+      const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), rawAddress = ($("custAddress")?.value || "").trim(), selectedZone = orderMode === "توصيل" ? getSelectedDeliveryZone() : null, custAddress = [selectedZone?.name, rawAddress].filter(Boolean).join(" — "), note = ($("orderNote")?.value || "").trim();
       if (orderMode === "توصيل" && Array.isArray(state.restaurant.deliveryZones) && state.restaurant.deliveryZones.length && !selectedZone) { showToast("يرجى اختيار منطقة التوصيل"); return; }
       if (orderMode === "توصيل" && (!custName || !custPhone || !rawAddress)) { showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل"); return; }
 

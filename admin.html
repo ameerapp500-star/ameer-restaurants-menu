@@ -53,7 +53,7 @@
     .notification-copy{display:grid;gap:2px;min-width:0}
     .notification-copy strong{font-size:12px;font-weight:900}
     .notification-copy small{font-size:10px;color:var(--muted);font-weight:700}
-    .notification-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+    .notification-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}.notification-sound-settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border)}.notification-sound-settings label{display:grid;gap:4px;font-size:10px;color:var(--muted);font-weight:800}.notification-sound-settings select{width:100%;min-width:0;border:1px solid var(--border);border-radius:9px;padding:7px;background:var(--surface);color:var(--ink);font:inherit;font-size:11px}.notification-sound-settings button{border:1px solid var(--border);border-radius:9px;background:var(--surface);padding:8px 10px;color:var(--ink);font:inherit;font-size:10px;font-weight:900;cursor:pointer}
     @media(max-width:520px){.owner-top-tools{gap:7px}.owner-top-tools .subscription-countdown{padding:8px 9px;min-height:60px}.owner-top-tools .countdown-value{font-size:12px}.owner-top-tools .countdown-note{font-size:9px}.owner-notification-wrap{flex-basis:48px}.notification-bell{width:48px;min-height:54px}}
     .pay-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.75); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
@@ -353,6 +353,7 @@
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -959,11 +960,21 @@
     }
     function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓ (اختبار)" : "تفعيل صوت الإشعارات"; }
     function ensureAudioContext() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); if (!fallbackAudioEl) { fallbackAudioEl = new Audio(buildChimeWavDataUri()); fallbackAudioEl.preload = "auto"; } return audioCtx; }
-    function playAlertSound() {
-      if (!soundEnabled) return; let playedWebAudio = false;
-      try { const ctx = ensureAudioContext(); if (ctx && ctx.state === "running") { const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sine"; osc.frequency.setValueAtTime(740, now); gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.075, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.17); playedWebAudio = true; } } catch {}
-      if (!playedWebAudio) { try { ensureAudioContext(); fallbackAudioEl.currentTime = 0; fallbackAudioEl.volume = 0.22; fallbackAudioEl.play().catch(() => {}); } catch {} }
+    const ownerToneKey=()=>`ameer_notification_tone_${getSlug()}`;
+    function ownerToneValue(){return localStorage.getItem(ownerToneKey())||"iphone";}
+    function scheduleNotificationTone(ctx,tone="iphone",volume=0.065){
+      if(!ctx||ctx.state!=="running"||tone==="none")return;
+      const patterns=tone==="bell"?[[880,0,.22],[1174.66,.13,.25]]:tone==="soft"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
+      const start=ctx.currentTime;
+      patterns.forEach(([hz,delay,duration])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;osc.type=tone==="bell"?"sine":"sine";osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);});
     }
+    function playAlertSound(){
+      if(!soundEnabled||ownerToneValue()==="none")return;
+      try{const ctx=ensureAudioContext();if(ctx?.state==="running"){scheduleNotificationTone(ctx,ownerToneValue(),.075);return;}}catch{}
+      try{ensureAudioContext();fallbackAudioEl.currentTime=0;fallbackAudioEl.volume=.22;fallbackAudioEl.play().catch(()=>{});}catch{}
+    }
+    window.saveOwnerNotificationTone=()=>{const tone=$("ownerNotificationTone")?.value||"iphone";localStorage.setItem(ownerToneKey(),tone);if(tone==="none"){soundEnabled=false;localStorage.setItem(soundStorageKey(),"0");syncSoundUi();}showToast("تم حفظ نغمة الإشعارات");};
+    window.previewOwnerNotificationTone=()=>{const tone=$("ownerNotificationTone")?.value||ownerToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");ensureAudioContext();scheduleNotificationTone(audioCtx,tone,.09);syncSoundUi();showToast("هذه معاينة نغمة الإشعارات");};
 
     function stopSeasonalPreview() { if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; } previewNoteIdx = 0; }
     function playSeasonalChime(themeId, volume = 0.25) {
@@ -985,7 +996,7 @@
       } catch {}
     }
 
-    function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); }
+    function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); showToast("تم تفعيل صوت الإشعارات الهادئ واختباره"); };
 

@@ -1,0 +1,45 @@
+name: Deploy isolated menu site to GitHub Pages
+
+on:
+  push:
+    branches:
+      - audit-fixes-2026-12-22
+      - qa/integrated-platform-review-2026-12-23
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare public website files
+        run: |
+          mkdir -p site
+          cp index.html admin.html superadmin.html apply.html site/
+
+      - name: Upload static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

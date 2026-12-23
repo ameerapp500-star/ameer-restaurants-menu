@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>لوحة الإدارة العليا | AMEER RESTAURANTS</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -33,8 +36,25 @@
     .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .restaurant-card { overflow: hidden; padding: 0; display: block; box-shadow: 0 5px 16px rgba(18,16,14,0.035); }
+    .restaurant-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; min-height: 66px; }
+    .restaurant-summary::-webkit-details-marker { display: none; }
+    .restaurant-summary::marker { content: ""; }
+    .restaurant-summary::after { content: "＋"; flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); color: var(--accent); font-weight: 900; }
+    .restaurant-card[open] > .restaurant-summary::after { content: "−"; }
+    .restaurant-summary-main { min-width: 0; display: grid; gap: 2px; }
+    .restaurant-summary-main h3 { font-size: 14px; line-height: 1.4; }
+    .restaurant-summary-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .restaurant-plan-mini { font-size: 10.5px; font-weight: 800; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 2px 7px; }
+    .restaurant-details { display: grid; gap: 10px; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+    .restaurant-details > :first-child { margin-top: 10px; }
+    @media (max-width: 520px) {
+      .restaurant-summary { padding: 10px; gap: 7px; }
+      .restaurant-summary-main h3 { font-size: 13px; }
+      .restaurant-details { padding: 0 10px 10px; }
+    }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .slug { font-size: 12px; color: var(--muted); font-weight: 700; }
     .badge { font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
@@ -57,6 +77,90 @@
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(18,16,14,0.62); backdrop-filter: blur(4px); z-index: 95; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .dialog-card { width: 100%; max-width: 440px; background: var(--surface); border-radius: 22px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: grid; gap: 10px; }
+    .plans-panel { display:grid; gap:12px; }
+    .plans-intro { display:grid; gap:3px; }
+    .plans-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+    .plan-card { display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--border); border-radius:18px; background:var(--bg); }
+    .plan-card.featured { border:2px solid var(--accent); background:#fffaf1; }
+    .plan-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .plan-card-top strong { font-size:14px; }
+    .plan-chip { font-size:10px; font-weight:900; color:var(--accent); background:var(--accent-soft); padding:3px 8px; border-radius:999px; }
+    .plan-price { font-size:24px; font-weight:900; line-height:1.25; }
+    .plan-price small { display:block; font-size:11px; color:var(--muted); }
+    .plan-features { list-style:none; display:grid; gap:4px; color:var(--muted); font-size:12px; font-weight:700; }
+    .plan-features li:before { content:"✓"; color:var(--ok); margin-left:7px; font-weight:900; }
+    .plan-pay { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:#fff; font-size:11px; margin-top:auto; }
+    .plan-pay strong { direction:ltr; }
+    .plan-foot { color:var(--muted); font-size:11.5px; font-weight:700; }
+
+    :root{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--danger:#b84444;--ok:#47795a;--warn:#ad7a34;--radius:22px;--shadow:0 12px 34px rgba(30,38,29,.055)}
+    body{padding:0;background:radial-gradient(ellipse at 75% -10%,rgba(197,154,91,.13),transparent 34%),var(--bg);color:var(--ink);font-size:14px}
+    .wrap{max-width:none;margin:0}.panel{border-radius:17px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+    .app-shell{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr);direction:rtl}
+    .side-rail{position:sticky;top:0;height:100vh;padding:30px 18px 20px;background:linear-gradient(165deg,#263326,#19231b 70%,#111a14);color:#f7f3e9;display:flex;flex-direction:column;gap:28px;z-index:5}
+    .brand-lockup{display:flex;align-items:center;gap:12px;padding:4px 8px}.brand-mark{width:45px;height:45px;display:grid;place-items:center;border:1px solid rgba(213,177,119,.6);border-radius:15px;color:#e3bd80;font-size:25px;font-weight:900;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02));box-shadow:inset 0 1px rgba(255,255,255,.14)}
+    .brand-lockup strong{display:block;letter-spacing:3px;font-size:15px}.brand-lockup span{display:block;color:#b5bba9;font-size:9px;letter-spacing:2.2px}
+    .rail-caption{padding:0 12px;color:#a5ae9f;font-size:11px;font-weight:800}.rail-nav{display:grid;gap:7px}.rail-nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:13px;text-decoration:none;color:#c5cbbb;font-weight:800;font-size:13px;transition:.2s}.rail-nav a span{width:24px;text-align:center;font-size:18px;color:#d5b57e}.rail-nav a:hover,.rail-nav a.active{background:rgba(225,203,162,.12);color:#fff;box-shadow:inset -3px 0 #d0a66b}.rail-footer{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:18px 10px 4px;color:#c5cbbb;font-size:11px;display:flex;align-items:center;gap:9px}
+    .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8bc39a;box-shadow:0 0 0 4px rgba(139,195,154,.12)}
+    .main-stage{width:min(100%,1500px);margin:0 auto;padding:18px clamp(14px,2vw,30px) 18px;min-width:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.eyebrow,.section-kicker,.welcome-kicker{font-size:10px;letter-spacing:1.8px;color:#9b815b;font-weight:900}.topbar-title{font-size:20px;font-weight:900;margin-top:2px}.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-pill{border:1px solid var(--border);background:#fff;border-radius:99px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900}
+    .welcome-panel{position:relative;overflow:hidden;min-height:158px;border-radius:21px;padding:20px 25px 18px;background:linear-gradient(112deg,#263427 0%,#1d2a20 58%,#344333 100%);color:#fff;box-shadow:0 22px 50px rgba(28,40,29,.16);display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+    .welcome-panel:before{content:"";position:absolute;width:420px;height:420px;border:1px solid rgba(222,192,140,.12);border-radius:50%;left:-120px;top:-245px;box-shadow:0 0 0 34px rgba(222,192,140,.025),0 0 0 70px rgba(222,192,140,.02)}
+    .welcome-copy{position:relative;z-index:1;max-width:620px}.welcome-kicker{color:#d7b982}.welcome-copy h1{font-size:clamp(27px,4vw,42px);line-height:1.3;margin:8px 0 7px;font-weight:900}.welcome-copy h1 em{font-style:normal;color:#dfbd82}.welcome-copy p{color:#d0d7c9;font-size:13px;max-width:540px}.welcome-foot{position:absolute;right:34px;bottom:19px;left:34px;display:flex;justify-content:space-between;color:#aeb9a8;font-size:9px;letter-spacing:1.2px;font-weight:800}
+    .welcome-orbit{width:190px;height:150px;position:relative;flex:0 0 190px;margin-left:5%}.orbit-core{position:absolute;inset:37px 54px;width:82px;height:82px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(231,199,146,.65);background:linear-gradient(145deg,rgba(230,201,155,.23),rgba(230,201,155,.04));font-size:43px;color:#e6c995;font-weight:900;box-shadow:0 0 40px rgba(220,183,121,.14)}.orbit-ring{position:absolute;border:1px solid rgba(225,197,150,.23);border-radius:50%;transform:rotate(-25deg)}.ring-one{inset:20px 12px}.ring-two{inset:5px 30px;transform:rotate(40deg)}.orbit-star{position:absolute;top:13px;right:28px;color:#e4c18b;font-size:22px}
+    .section-block{display:none;margin:0 0 16px;scroll-margin-top:12px}.section-block#overviewStats{display:block}#overview{scroll-margin-top:12px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:10px}.section-heading h2{font-size:18px;font-weight:900;margin:2px 0}.section-heading p,.section-note{color:var(--muted);font-size:11px}.section-note{padding-bottom:3px}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:15px;padding:11px 13px;min-height:96px;box-shadow:0 7px 22px rgba(30,38,29,.035)}.kpi:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-32px;bottom:-45px;background:rgba(197,154,91,.08)}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800}.kpi-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#f6f0e5;color:#a67b43;font-size:16px}.kpi .num{font-size:25px;line-height:1.2;font-weight:900;margin:6px 0 2px;color:#263327}.kpi-hint{font-size:10px;color:#9a9f94}.kpi-active .kpi-icon{background:#eaf2eb;color:#4b7a58}.kpi-soon .kpi-icon{background:#f8f0e3;color:#a77b3d}.kpi-visits .kpi-icon{background:#edf0f3;color:#5b7182}
+    .super-notification-wrap{position:relative;display:flex;align-items:center}
+    .super-notification-bell{position:relative;width:43px;height:43px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 5px 16px rgba(18,16,14,.05)}
+    .super-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-weight:900;border:2px solid #fff}
+    .super-notification-panel{position:absolute;top:calc(100% + 9px);left:0;width:min(370px,calc(100vw - 32px));max-height:min(460px,72vh);overflow:auto;background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 48px rgba(18,16,14,.18);z-index:100}
+    .super-notification-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--border);font-size:12px}
+    .super-notification-head button{border:0;background:transparent;color:var(--accent);font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+    .super-notification-item{width:100%;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:0;border-bottom:1px solid var(--border);background:#fff;color:var(--ink);text-align:right;cursor:pointer}
+    .super-notification-item.unread{background:var(--accent-soft)}
+    .super-notification-item:last-child{border-bottom:0}
+    .super-notification-dot{width:9px;height:9px;flex:0 0 9px;margin-top:6px;border-radius:50%;background:var(--accent)}
+    .super-notification-item:not(.unread) .super-notification-dot{background:transparent;border:1px solid var(--muted)}
+    .super-notification-copy{display:grid;gap:2px;min-width:0}
+    .super-notification-copy strong{font-size:12px;font-weight:900}
+    .super-notification-copy small{font-size:10px;color:var(--muted);font-weight:700}
+    .super-notification-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}.super-sound-settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);background:#fff}.super-sound-settings label{display:grid;gap:4px;font-size:10px;color:var(--muted);font-weight:800}.super-sound-settings select{width:100%;min-width:0;border:1px solid var(--border);border-radius:9px;padding:7px;background:#fff;color:var(--ink);font:inherit;font-size:11px}.super-sound-settings button{border:1px solid var(--border);border-radius:9px;background:#fff;padding:8px 10px;color:var(--ink);font:inherit;font-size:10px;font-weight:900;cursor:pointer}
+    @media(max-width:520px){.super-notification-bell{width:39px;height:39px}.super-notification-panel{left:-52px}}
+    .toolbar-panel,.applications-panel{background:#fff;border:1px solid var(--border);border-radius:16px;padding:11px;box-shadow:var(--shadow)}.toolbar-panel{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:center;margin-bottom:14px}.search-field{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:13px;padding:0 12px;background:#fafaf7}.search-field span{font-size:23px;color:#a98b60}.search-field input{border:0;background:transparent;box-shadow:none;padding:12px 0}.toolbar-panel select{background:#fafaf7}.toolbar-panel .status{grid-column:1/-1;margin:0}
+    .cards{gap:12px}.restaurant-card{border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 22px rgba(30,38,29,.035)}.restaurant-summary{padding:11px 14px;min-height:58px}.restaurant-summary::after{background:#f5efe4}.restaurant-details{padding:0 18px 18px}.restaurant-details> :first-child{margin-top:14px}
+    .create-accordion,.plan-details{border:1px solid var(--border);border-radius:20px;background:#fff;box-shadow:var(--shadow);overflow:hidden}.create-accordion>summary,.plan-details>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;font-weight:900}.create-accordion>summary::-webkit-details-marker,.plan-details>summary::-webkit-details-marker{display:none}.create-accordion>summary span{display:flex;align-items:center;gap:10px}.create-accordion>summary b{width:30px;height:30px;border-radius:10px;background:#f4eddf;color:#9d7641;display:grid;place-items:center;font-size:19px}.create-accordion>summary small,.plan-details>summary small{font-size:11px;color:var(--muted);font-weight:700}.create-body{padding:0 20px 20px;border-top:1px solid var(--border)}.create-body .form-grid{margin-top:17px}.create-body .created-box{background:#f8f7f2}
+    .plan-details .plans-panel{padding:18px;border:0;box-shadow:none;margin:0}.plan-details>summary{border-bottom:1px solid transparent}.plan-details[open]>summary{border-bottom-color:var(--border)}.plans-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.plan-card{background:#faf9f5;border-radius:18px;padding:17px}.plan-card.featured{background:#fffaf1;box-shadow:0 8px 24px rgba(173,130,68,.1)}.plan-price{font-size:27px;color:#273327}.plan-foot{padding:12px 2px 0}
+    .pager{margin-top:14px;background:#fff}.app-footer{border-top:1px solid var(--border);padding:22px 0 8px;display:flex;justify-content:space-between;gap:12px;color:#9a9f94;font-size:10px;font-weight:800;letter-spacing:.7px}
+    .boot-overlay{min-height:100vh;margin:0;border:0;border-radius:0;background:#20291f;color:#fff}.boot-overlay .slug{color:#d4d8ce}
+    #authPanel{max-width:540px;margin:10vh auto;padding:28px;border-radius:24px}
+    @media(max-width:1050px){.app-shell{grid-template-columns:210px minmax(0,1fr)}.main-stage{padding:22px 20px}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.plans-grid{grid-template-columns:1fr}}
+    @media(max-width:720px){.app-shell{display:block}.side-rail{position:relative;height:auto;padding:13px 14px 10px;gap:10px}.brand-lockup{padding:0 4px}.brand-mark{width:36px;height:36px;border-radius:12px;font-size:21px}.rail-caption,.rail-footer{display:none}.rail-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.rail-nav a{white-space:nowrap;padding:8px 10px;font-size:11px;gap:6px}.rail-nav a span{font-size:14px;width:auto}.main-stage{padding:16px 12px 22px}.topbar{align-items:flex-start;margin-bottom:15px}.topbar-title{font-size:17px}.top-actions{justify-content:flex-end}.admin-pill{display:none}.top-actions .btn{font-size:11px;padding:7px 9px}.welcome-panel{min-height:190px;padding:23px 20px 37px;border-radius:21px;margin-bottom:25px}.welcome-copy h1{font-size:27px}.welcome-copy p{font-size:11px;max-width:75%}.welcome-orbit{position:absolute;left:3px;top:25px;transform:scale(.66);transform-origin:left top;opacity:.7}.welcome-foot{right:20px;left:20px;bottom:13px}.section-block{margin-bottom:26px}.section-heading h2{font-size:18px}.section-note{display:none}.toolbar-panel{grid-template-columns:1fr}.toolbar-panel .status{grid-column:auto}.grid-4{gap:8px}.kpi{min-height:115px;padding:12px}.kpi .num{font-size:25px}.kpi-top{font-size:10px}.kpi-hint{font-size:9px}.create-accordion>summary,.plan-details>summary{padding:14px}.create-accordion>summary small,.plan-details>summary small{display:none}.create-body{padding:0 12px 14px}.created-row{align-items:stretch}.created-row input{min-width:100%;flex-basis:100%}.app-footer{font-size:9px;flex-wrap:wrap}}
+    @media(prefers-reduced-motion:no-preference){.rail-nav a,.btn,.kpi,.restaurant-card{transition:transform .18s ease,box-shadow .18s ease}.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,38,29,.07)}}
+
+
+    .traffic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.traffic-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:13px;display:grid;gap:8px;min-width:0}
+.traffic-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.traffic-card-head strong{font-size:12px}
+.traffic-pending{font-size:10px;font-weight:800;color:#805b25;background:#fff0d4;border:1px solid #ead5ae;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.traffic-value{font-size:22px;font-weight:900;color:var(--text);line-height:1.2}
+.traffic-value.pending{font-size:15px;color:var(--muted)}
+.traffic-card small{font-size:11px;color:var(--muted);line-height:1.8}
+.traffic-explain{padding:12px;border:1px solid #e6d4b4;background:#fff9ed;border-radius:14px;color:#695333;font-size:11px;line-height:1.9}
+.traffic-explain strong{display:block;color:#594323;font-size:12px;margin-bottom:4px}
+@media(max-width:760px){.traffic-grid{grid-template-columns:1fr}.traffic-card{padding:11px}}
+.storage-global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+    .storage-kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px;box-shadow:var(--shadow);display:grid;gap:5px;min-width:0}
+    .storage-kpi .lbl{font-size:11px;color:var(--muted);font-weight:800}.storage-kpi .num{font-size:21px;font-weight:900;overflow-wrap:anywhere}.storage-kpi .sub{font-size:10px;color:var(--muted);font-weight:700}
+    .storage-meter{height:9px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--border)}.storage-meter>i{display:block;height:100%;width:0;border-radius:99px;background:var(--ok)}.storage-meter>i.warn{background:var(--warn)}.storage-meter>i.danger{background:var(--danger)}
+    .storage-note{font-size:11px;color:var(--muted);font-weight:700;padding:10px 12px;border-radius:13px;background:var(--bg);border:1px solid var(--border);line-height:1.8;margin:10px 0 16px}
+    .storage-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 9px}.storage-list-head h3{font-size:15px;font-weight:900}
+    .storage-restaurant{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 5px 16px rgba(18,16,14,.035)}
+    .storage-restaurant summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px}.storage-restaurant summary::-webkit-details-marker{display:none}.storage-restaurant summary:after{content:"＋";width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--accent);font-weight:900}.storage-restaurant[open] summary:after{content:"−"}
+    .storage-restaurant-title{min-width:0;display:grid;gap:2px}.storage-restaurant-title strong{font-size:13px}.storage-restaurant-title small{font-size:10px;color:var(--muted);font-weight:700}.storage-restaurant-body{padding:12px;border-top:1px solid var(--border);display:grid;gap:10px}
+    .storage-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.storage-stat{padding:9px;border-radius:12px;background:var(--bg);border:1px solid var(--border);display:grid;gap:2px}.storage-stat span{font-size:10px;color:var(--muted);font-weight:700}.storage-stat strong{font-size:13px;font-weight:900;overflow-wrap:anywhere}
+    .storage-plan-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.storage-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+    @media(max-width:520px){.storage-global-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-kpi{padding:10px}.storage-kpi .num{font-size:17px}.storage-restaurant summary{padding:10px}.storage-restaurant-body{padding:9px}}
   </style>
 </head>
 <body>
@@ -72,7 +176,7 @@
     <div class="panel" id="authPanel" style="display:none">
       <h2 style="margin-bottom:8px">دخول الإدارة العليا (Super Admin)</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
-        <input id="email" type="email" placeholder="بريد الإدارة (cgjkjuvb@gmail.com)" autocomplete="email" />
+        <input id="email" type="email" placeholder="البريد الإلكتروني للإدارة" autocomplete="email" />
         <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
         <div class="actions" style="margin-top:4px;grid-column:1/-1">
           <button class="btn accent" id="loginBtn" type="submit">دخول</button>
@@ -81,77 +185,137 @@
       <div class="status" id="authStatus"></div>
     </div>
 
-    <div id="superApp" style="display:none">
-      <div class="panel">
-        <div class="head">
-          <div>
-            <h2>لوحة الإدارة العليا — AMEER RESTAURANTS</h2>
-            <div class="slug">حساب الماستر للتحويل: 7141189832 | الشهري: 25,000 د.ع | السنوي: 250,000 د.ع | التجريبي: 7 أيام | واتساب: 9647800492739</div>
-          </div>
-          <div class="actions">
-            <button class="btn ghost" onclick="loadAll()">تحديث الكل</button>
+    <div id="superApp" class="app-shell" style="display:none">
+      <aside class="side-rail">
+        <div class="brand-lockup"><div class="brand-mark">A</div><div><strong>AMEER</strong><span>RESTAURANTS</span></div></div>
+        <div class="rail-caption">مساحة الإدارة</div>
+        <nav class="rail-nav" aria-label="التنقل الرئيسي">
+          <a class="active" href="#overview"><span>◈</span> نظرة عامة</a>
+          <a href="#restaurants"><span>▦</span> المطاعم والاشتراكات</a>
+          <a href="#monthlyAnalytics"><span>↗</span> التحليلات الشهرية</a>
+          <a href="#storage"><span>▤</span> مراقبة التخزين والاستهلاك</a>
+          <a href="#applications"><span>✧</span> طلبات الانضمام</a>
+          <a href="#create"><span>＋</span> إضافة مطعم</a>
+          <a href="#plans"><span>◇</span> الباقات والأسعار</a>
+        </nav>
+        <div class="rail-footer"><span class="live-dot"></span> نظام الإدارة متصل</div>
+      </aside>
+
+      <main class="main-stage">
+        <header class="topbar">
+          <div><div class="eyebrow">AMEER / CONTROL CENTER</div><div class="topbar-title">مركز قيادة المنصة</div></div>
+          <div class="top-actions">
+            <span class="admin-pill"><span class="live-dot"></span> الإدارة العليا</span>
+            <div class="super-notification-wrap">
+              <button class="super-notification-bell" id="superNotificationBell" type="button" aria-label="إشعارات الإدارة العليا" aria-expanded="false" aria-controls="superNotificationPanel" onclick="toggleSuperNotifications()">
+                🔔<span class="super-notification-count" id="superNotificationCount" hidden>0</span>
+              </button>
+              <section class="super-notification-panel" id="superNotificationPanel" hidden aria-label="إشعارات الإدارة العليا">
+                <div class="super-notification-head"><strong>إشعارات الإدارة العليا</strong><button type="button" onclick="markAllSuperNotificationsRead()">تحديد الكل كمقروء</button></div>
+                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="message">رسائل آيفون</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button></div>
+                <div id="superNotificationList"><div class="super-notification-empty">جاري تحميل الإشعارات...</div></div>
+              </section>
+            </div>
+            <button class="btn ghost" onclick="loadAll()">↻ تحديث البيانات</button>
             <button class="btn ghost" onclick="logout()">خروج</button>
           </div>
-        </div>
+        </header>
 
-        <div class="grid-4">
-          <div class="kpi"><div class="num" id="kTotal">0</div><div class="lbl">إجمالي المطاعم</div></div>
-          <div class="kpi"><div class="num" id="kActive">0</div><div class="lbl">الاشتراكات الفعالة</div></div>
-          <div class="kpi"><div class="num" id="kSoon">0</div><div class="lbl">ينتهي خلال 7 أيام</div></div>
-          <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">إجمالي الزيارات</div></div>
-        </div>
+        <section class="welcome-panel" id="overview">
+          <div class="welcome-copy"><span class="welcome-kicker">لوحة التحكم الرئيسية</span><h1>كل تفاصيل منصتك، <em>بوضوح.</em></h1><p>نظرة مرتبة على المطاعم والاشتراكات والنشاط، مع أدوات الإدارة في مكان واحد.</p></div>
+          <div class="welcome-orbit"><div class="orbit-core">A</div><span class="orbit-ring ring-one"></span><span class="orbit-ring ring-two"></span><span class="orbit-star">✦</span></div>
+          <div class="welcome-foot"><span>AMEER RESTAURANTS</span><span>إدارة ذكية · تجربة أبسط</span></div>
+        </section>
 
-        <div class="form-grid">
-          <input id="searchSlug" placeholder="بحث باسم المطعم أو slug..." oninput="onFilterChange()" />
-          <select id="filterStatus" onchange="onFilterChange()">
-            <option value="all">كل الحالات</option>
-            <option value="active">فعال</option>
-            <option value="soon">ينتهي قريباً (≤7 أيام)</option>
-            <option value="expired">منتهي / موقوف</option>
-          </select>
-        </div>
-        <div class="status" id="status"></div>
-      </div>
-
-      <div class="panel">
-        <h3 style="margin-bottom:8px">إنشاء مطعم جديد (مع توليد روابط الزبائن والإدارة مباشرة)</h3>
-        <div class="form-grid">
-          <input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" />
-          <input id="newSlug" placeholder="معرف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" />
-          <input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" />
-          <input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" />
-          <button class="btn accent" onclick="createRestaurant()">+ إنشاء وتفعيل 7 أيام تجريبي</button>
-        </div>
-        <div class="status" id="createdLinksBox"></div>
-        <div class="created-box" id="createdLinksCard">
-          <div style="font-size:13px;font-weight:900" id="createdTitle">تبويب الروابط الجاهزة (يتحدث تلقائياً حسب الرابط):</div>
-          <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">1. موقع الزبائن:</span>
-            <input id="outCustomerUrl" type="text" readonly />
-            <button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button>
-            <a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a>
+        <section class="section-block" id="overviewStats" aria-labelledby="overviewTitle">
+          <div class="section-heading"><div><span class="section-kicker">ملخص المنصة</span><h2 id="overviewTitle">الصورة العامة</h2></div><span class="section-note">مؤشرات مباشرة من قاعدة البيانات</span></div>
+          <div class="grid-4">
+            <div class="kpi kpi-total"><div class="kpi-top"><span>إجمالي المطاعم</span><span class="kpi-icon">▦</span></div><div class="num" id="kTotal">0</div><div class="kpi-hint">كل المطاعم المسجلة</div></div>
+            <div class="kpi kpi-active"><div class="kpi-top"><span>الاشتراكات الفعالة</span><span class="kpi-icon">✓</span></div><div class="num" id="kActive">0</div><div class="kpi-hint">اشتراكات سارية حالياً</div></div>
+            <div class="kpi kpi-soon"><div class="kpi-top"><span>تنتهي خلال 7 أيام</span><span class="kpi-icon">◷</span></div><div class="num" id="kSoon">0</div><div class="kpi-hint">تحتاج متابعة قريبة</div></div>
+            <div class="kpi kpi-visits"><div class="kpi-top"><span>إجمالي الزيارات</span><span class="kpi-icon">↗</span></div><div class="num" id="kVisits">0</div><div class="kpi-hint">حركة مواقع المطاعم</div></div>
           </div>
-          <div class="created-row">
-            <span class="link-lbl" style="min-width:125px">2. إدارة المنيو:</span>
-            <input id="outAdminUrl" type="text" readonly />
-            <button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button>
-            <a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a>
-          </div>
-          <div class="actions">
-            <button class="btn accent" type="button" onclick="copyBothCreatedLinks()">نسخ الرابطين معاً</button>
-          </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="cards" id="cardsGrid"></div>
+        <section class="section-block" id="monthlyAnalytics" aria-labelledby="monthlyAnalyticsTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">تحليل النشاط</span><h2 id="monthlyAnalyticsTitle">الزيارات ومشاهدات المنيو شهرياً</h2><p>إحصاءات شهرية لكل مطعم من سجل التحليلات في قاعدة البيانات. الفصل بين الزيارة ومشاهدة المنيو يبدأ بعد تطبيق تحديث قاعدة البيانات؛ السجلات السابقة كانت تجمعهما.</p></div>
+            <div class="actions"><input id="analyticsMonth" type="month" aria-label="شهر التحليلات" /><button class="btn ghost" type="button" onclick="loadMonthlyAnalytics()">↻ تحديث</button></div>
+          </div>
+          <div class="status" id="monthlyAnalyticsStatus">جاري تحميل التحليلات...</div>
+          <div class="cards" id="monthlyAnalyticsRows"></div>
+        </section>
 
-      <div class="panel pager" id="pagerBar">
-        <div class="slug" id="pagerInfo">الصفحة 1</div>
-        <div class="actions">
-          <button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button>
-          <button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button>
-        </div>
-      </div>
+        <section class="section-block" id="restaurants">
+          <div class="section-heading"><div><span class="section-kicker">إدارة العملاء</span><h2>المطاعم والاشتراكات</h2><p>ابحث عن أي مطعم، راجع حالته، وافتح أدواته عند الحاجة.</p></div></div>
+          <div class="toolbar-panel">
+            <div class="search-field"><span>⌕</span><input id="searchSlug" placeholder="ابحث باسم المطعم أو معرّف الرابط..." oninput="onFilterChange()" /></div>
+            <select id="filterStatus" onchange="onFilterChange()"><option value="all">كل الحالات</option><option value="active">فعال</option><option value="soon">ينتهي قريباً (≤7 أيام)</option><option value="expired">منتهي / موقوف</option></select>
+            <div class="status" id="status"></div>
+          </div>
+          <p class="hint">اضغط على بطاقة أي مطعم لعرض التفاصيل والإجراءات المتاحة له.</p>
+          <div class="cards" id="cardsGrid"></div>
+          <div class="panel pager" id="pagerBar"><div class="slug" id="pagerInfo">الصفحة 1</div><div class="actions"><button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button><button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button></div></div>
+        </section>
+
+        <section class="section-block" id="storage" aria-labelledby="storageTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">مراقبة الموارد</span><h2 id="storageTitle">ذاكرة تخزين المطاعم والاستهلاك</h2><p>تفاصيل الصور والملفات والبيانات لكل مطعم، مع مؤشرات مبكرة للاستهلاك.</p></div>
+            <button class="btn ghost" type="button" onclick="loadStorageUsage()">↻ تحديث القياسات</button>
+          </div>
+          <div class="status" id="storageStatus">اضغط تحديث القياسات لقراءة آخر الأرقام.</div>
+          <div class="storage-global-grid" id="storageGlobal"></div>
+          <div class="storage-note">ملاحظة: حجم الصور والملفات محسوب من بيانات الملفات المسجلة في Storage. حجم قاعدة البيانات الكلي رقم فعلي للمشروع، أما الحجم المنسوب لكل مطعم فهو تقديري من سجلاته ولا يمثل قسمة فعلية لمساحة PostgreSQL. الزيارات والطلبات مؤشرات نشاط وليست قياساً للباندويث.</div>
+          <div class="storage-capacity" aria-label="مؤشرات الزيارات ونقل البيانات">
+            <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
+            <div class="traffic-explain"><strong>شنو معنى «بانتظار الربط»؟</strong>لوحة الإدارة جاهزة لعرض المؤشرات، لكن مصدر قياس نقل البيانات من الاستضافة لم يُوصَل بعد. لذلك ماكو رقم حقيقي متاح حالياً، وما راح نعرض أرقاماً تقديرية أو أشرطة استهلاك وهمية.</div>
+            <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>كمية البيانات التي يرسلها الموقع للزوار، مثل صور المنيو والصفحات، وتقاس عادةً بـ MB أو GB خلال الشهر.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات دخول الزوار إلى الموقع خلال الشهر. الزيارة قد تحتوي عدة صفحات، وليست بالضرورة عدد الأشخاص.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات فتح صفحات المطاعم أو عرض قوائم الطعام، ويمكن لاحقاً معرفة المطاعم الأكثر مشاهدة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا يمكن حسابها الآن</div><small>حد نقل البيانات الشهري ناقص الاستهلاك الفعلي. لا نعرف المتبقي قبل معرفة الحد والاستهلاك من المصدر.</small></article>
+            </div>
+            <div class="storage-note">حتى تظهر الأرقام، نحتاج ربط إحصائيات نقل البيانات من مزود الاستضافة. الزيارات ومشاهدات المنيو تُعرض من سجلات التحليلات بعد ربطها بالمؤشرات المناسبة. عدم ظهور هذه الأرقام لا يعني وجود خلل بالموقع.</div>
+          </div>
+          <div class="storage-list-head"><h3>تفاصيل كل مطعم</h3><span id="storageUpdatedAt" class="slug"></span></div>
+          <div class="cards" id="storageRestaurants"><div class="card">جاري انتظار القياسات...</div></div>
+        </section>
+
+        <section class="section-block" id="applications">
+          <div class="section-heading"><div><span class="section-kicker">طلبات جديدة</span><h2>طلبات انضمام المطاعم</h2><p>راجع بيانات النشاط قبل الموافقة أو الرفض.</p></div><button class="btn ghost" type="button" onclick="loadApplications()">↻ تحديث الطلبات</button></div>
+          <div class="applications-panel"><div class="status" id="applicationsStatus"></div><div class="cards" id="applicationsGrid"></div></div>
+        </section>
+
+        <section class="section-block" id="create">
+          <div class="section-heading"><div><span class="section-kicker">إعداد حساب جديد</span><h2>إضافة مطعم</h2><p>أنشئ مساحة المطعم وجهّز روابطه من مكان واحد.</p></div></div>
+          <details class="create-accordion"><summary><span><b>＋</b> فتح نموذج إنشاء مطعم جديد</span><small>توليد روابط الزبائن والإدارة تلقائياً</small></summary>
+            <div class="create-body">
+              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم + تجربة 7 أيام</button></div>
+              <div class="status" id="createdLinksBox"></div>
+              <div class="created-box" id="createdLinksCard">
+                <div style="font-size:13px;font-weight:900" id="createdTitle">روابط المطعم الجاهزة</div>
+                <div class="created-row"><span class="link-lbl">موقع الزبائن:</span><input id="outCustomerUrl" type="text" readonly /><button class="btn ghost" type="button" onclick="copyField('outCustomerUrl', 'تم نسخ رابط الزبائن')">نسخ</button><a class="btn ghost" id="openCustomerUrl" target="_blank" rel="noopener">فتح</a></div>
+                <div class="created-row"><span class="link-lbl">إدارة المنيو:</span><input id="outAdminUrl" type="text" readonly /><button class="btn ghost" type="button" onclick="copyField('outAdminUrl', 'تم نسخ رابط الإدارة')">نسخ</button><a class="btn ghost" id="openAdminUrl" target="_blank" rel="noopener">فتح</a></div>
+                <div class="actions"><button class="btn accent" type="button" onclick="copyBothCreatedLinks()">نسخ الرابطين معاً</button></div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="section-block" id="plans">
+          <div class="section-heading"><div><span class="section-kicker">المنتج والتسعير</span><h2>الباقات والأسعار</h2><p>مواصفات وحدود كل باقة كما تظهر لأصحاب المطاعم.</p></div></div>
+          <details class="plan-details"><summary><span>عرض تفاصيل الباقات الثلاث</span><small>Basic · Pro · Premium</small></summary>
+            <div class="plans-panel"><div class="plans-grid">
+            <article class="plan-card"><div class="plan-card-top"><strong>الأساسية</strong><span class="plan-chip">BASIC</span></div><div class="plan-price">20,000 <small>د.ع شهرياً · 200,000 سنوياً</small></div><ul class="plan-features"><li>150 صنفاً و250 صورة</li><li>موظف واحد وفرع واحد</li><li>إدارة الطلبات والمنيو والأحجام والأسعار</li><li>مناطق التوصيل ونقاط الولاء</li><li>ثيمان للموقع و4 ألوان و3 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card"><div class="plan-card-top"><strong>الاحترافية</strong><span class="plan-chip">PRO</span></div><div class="plan-price">35,000 <small>د.ع شهرياً · 350,000 سنوياً</small></div><ul class="plan-features"><li>300 صنف و500 صورة</li><li>5 موظفين وفرع واحد</li><li>كل ميزات الأساسية</li><li>الكوبونات والعروض العامة حتى 20 عرضاً نشطاً</li><li>التقارير المتقدمة</li><li>4 ثيمات و7 ألوان و7 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card featured"><div class="plan-card-top"><strong>المميزة</strong><span class="plan-chip">PREMIUM</span></div><div class="plan-price">50,000 <small>د.ع شهرياً · 500,000 سنوياً</small></div><ul class="plan-features"><li>أصناف غير محدودة و1500 صورة</li><li>15 موظفاً و5 فروع</li><li>كل ميزات الاحترافية</li><li>عروض مخصصة للأقسام والأصناف بلا حد نشط</li><li>5 ثيمات و10 ألوان و10 تصاميم للأقسام</li><li>جميع التصاميم الموسمية</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+          </div>
+            <div class="plan-foot">التجربة المجانية: 7 أيام مع إتاحة تجربة جميع الثيمات والألوان والتصاميم. بعد انتهاء التجربة تُطبّق حدود الباقة المختارة. الدفع يدوي وتأكيد التحويل من الإدارة العليا؛ لا يوجد تفعيل تلقائي بمجرد فتح واتساب.</div>
+            </div>
+          </details>
+        </section>
+        <footer class="app-footer"><span>AMEER RESTAURANTS</span><span>منصة واحدة · مطاعم متعددة · إدارة موحّدة</span></footer>
+      </main>
     </div>
   </div>
 
@@ -171,23 +335,69 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
+    const SUPABASE_URL = "https://ndthxabscezowspddxbn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf";
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
     const TRIAL_DAYS = 7;
     const PAGE_SIZE = 12;
+    const PLAN_LABELS = { trial: "تجريبي", basic: "الأساسية", pro: "الاحترافية", premium: "المميزة" };
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-superadmin-auth-v1" }
     });
 
     const $ = (id) => document.getElementById(id);
+
+    // Make the management navigation work consistently on desktop and mobile.
+    // Native hash scrolling can be swallowed by embedded/mobile webviews, so
+    // route every menu click directly to its matching section.
+    const adminNav = document.querySelector(".rail-nav");
+    if (adminNav) {
+      const activateSection = (link) => {
+        if (!link || !adminNav.contains(link)) return;
+        const targetId = decodeURIComponent((link.getAttribute("href") || "").slice(1));
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const overviewHero = document.getElementById("overview");
+        const overviewStats = document.getElementById("overviewStats");
+        document.querySelectorAll(".main-stage > .section-block").forEach(section => {
+          section.style.display = section.id === targetId ? "block" : "none";
+        });
+        if (overviewHero) overviewHero.style.display = targetId === "overview" ? "flex" : "none";
+        if (overviewStats) overviewStats.style.display = targetId === "overview" ? "block" : "none";
+        adminNav.querySelectorAll("a[href^='#']").forEach(item => {
+          const active = item === link;
+          item.classList.toggle("active", active);
+          if (active) item.setAttribute("aria-current", "location");
+          else item.removeAttribute("aria-current");
+        });
+        history.replaceState(null, "", "#" + encodeURIComponent(targetId));
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+        if (targetId === "storage") window.loadStorageUsage();
+      };
+      adminNav.addEventListener("click", (event) => {
+        const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const link = origin?.closest("a[href^='#']");
+        if (!link || !adminNav.contains(link)) return;
+        event.preventDefault();
+        activateSection(link);
+      });
+      // Also support keyboard activation and browsers that dispatch only the
+      // anchor's native navigation event inside embedded mobile webviews.
+      adminNav.querySelectorAll("a[href^='#']").forEach(link => {
+        link.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activateSection(link);
+          }
+        });
+      });
+    }
     let rows = [];
     let currentPage = 1;
     let totalCount = 0;
@@ -299,23 +509,30 @@
 
         const isAdmin = await verifySuperAdminOnServer(userId);
         if (isAdmin === false) {
-          await supabase.auth.signOut();
-          showAuthView("هذا الحساب لا يملك صلاحية الإدارة العليا (super_admins).");
+          // Do not sign out: this origin shares one Supabase session across the
+          // super-admin, owner, and employee dashboards. A role mismatch here
+          // must not destroy a valid session used by another dashboard.
+          showAuthView("هذا الحساب لا يملك صلاحية الإدارة العليا. جلستك باقية؛ افتح لوحة الحساب المناسبة.");
+          return;
+        }
+        if (isAdmin !== true) {
+          showAuthView("تعذر التحقق من صلاحية الإدارة العليا مؤقتاً. لم نسجل خروجك؛ أعد المحاولة بعد لحظات.");
           return;
         }
 
         if (fromManualLogin) clearAuthInputs();
         hideBoot();
         $("authPanel").style.display = "none";
-        $("superApp").style.display = "block";
+        // Restore the CSS layout (grid on desktop, stacked on mobile).
+        // Do not force display:block: it collapses the app shell and breaks the navigation layout.
+        $("superApp").style.removeProperty("display");
         if (!panelOpenedOnce) {
           panelOpenedOnce = true;
           syncPreviewLinks();
         }
         await loadAll(silentRefresh);
-        if (isAdmin === null) {
-          $("status").textContent += " (تنبيه: تعذر التحقق من RPC مؤقتاً، الجلسة محفوظة)";
-        }
+        await loadMonthlyAnalytics();
+        await refreshSuperNotifications();
       } finally {
         enteringPanel = false;
       }
@@ -351,6 +568,122 @@
       await loadAll(false);
     };
 
+
+    let storageUsageSnapshot = null;
+    function formatStorageBytes(value) {
+      const bytes = Math.max(0, Number(value) || 0);
+      if (bytes < 1024) return bytes + " بايت";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      if (bytes < 1024 ** 3) return (bytes / (1024 ** 2)).toFixed(2) + " MB";
+      return (bytes / (1024 ** 3)).toFixed(2) + " GB";
+    }
+    function storageMeterClass(percent) {
+      return percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
+    }
+    function renderStorageUsage(payload) {
+      const g = payload?.global || {};
+      const imageLimit = 1024 ** 3;
+      const databaseAlertLimit = 500 * 1024 ** 2;
+      const imagePercent = Math.min(100, Number(g.image_bytes || 0) / imageLimit * 100);
+      const dbPercent = Math.min(100, Number(g.database_bytes || 0) / databaseAlertLimit * 100);
+      $("storageGlobal").innerHTML = [
+        { label:"المطاعم المسجلة", value:Number(g.restaurants_count||0).toLocaleString("en"), sub:"كل مساحات المطاعم" },
+        { label:"الصور المخزنة", value:Number(g.image_count||0).toLocaleString("en"), sub:formatStorageBytes(g.image_bytes) },
+        { label:"كل ملفات المنيو", value:formatStorageBytes(g.media_bytes), sub:Number(g.media_objects||0).toLocaleString("en")+" ملف" },
+        { label:"حجم قاعدة البيانات", value:formatStorageBytes(g.database_bytes), sub:"الحجم الفعلي الكامل للمشروع" },
+        { label:"استهلاك الباندويث", value:"غير متصل", sub:"يتطلب ربط مصدر إحصائيات الاستضافة — لا يُستنتج من عدد الزيارات" },
+        { label:"ملفات تحتاج مراجعة", value:formatStorageBytes(g.unassigned_media_bytes), sub:"ملفات لا ترتبط بمعرّف مطعم معروف" }
+      ].map(x=>'<article class="storage-kpi"><span class="lbl">'+x.label+'</span><strong class="num">'+x.value+'</strong><span class="sub">'+x.sub+'</span></article>').join("");
+      const imageMeter = '<div class="storage-kpi"><span class="lbl">مؤشر مساحة الصور</span><strong class="num">'+imagePercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(imagePercent)+'" style="width:'+imagePercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.image_bytes)+' من 1 GB — حد تنبيه داخلي مبدئي</span></div>';
+      const dbMeter = '<div class="storage-kpi"><span class="lbl">مؤشر قاعدة البيانات</span><strong class="num">'+dbPercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(dbPercent)+'" style="width:'+dbPercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.database_bytes)+' من 500 MB — حد تنبيه داخلي مبدئي</span></div>';
+      $("storageGlobal").insertAdjacentHTML("beforeend",imageMeter+dbMeter);
+      const rows = Array.isArray(payload?.restaurants) ? [...payload.restaurants] : [];
+      rows.sort((a,b)=>Number(b.media_bytes||0)-Number(a.media_bytes||0));
+      $("storageRestaurants").innerHTML = rows.length ? rows.map(r=>{
+        const imageCount=Number(r.image_count||0), imageCap=r.plan_type==="trial"?null:Number(r.plan_image_limit||0), percent=imageCap?Math.min(100,imageCount/imageCap*100):0;
+        const published=r.is_published?"منشور":"مسودة / غير منشور";
+        const plan=PLAN_LABELS[r.plan_type]||r.plan_type||"غير محدد";
+        const subStatus=({active:"فعال",trial:"تجريبي",suspended:"موقوف",expired:"منتهي",pending:"بانتظار التفعيل"})[r.subscription_status]||r.subscription_status||"غير محدد";
+        const safeName=escapeApplicationText(r.restaurant_name),safeSlug=escapeApplicationText(r.slug);
+        const lastUpload=r.last_upload_at?new Date(r.last_upload_at).toLocaleString("ar-IQ"):"لا يوجد رفع مسجل";
+        const dbEstimate=Number(r.estimated_db_bytes||0);
+        return '<details class="storage-restaurant"><summary><div class="storage-restaurant-title"><strong>'+safeName+'</strong><small>'+safeSlug+' · '+plan+' · '+published+' · الاشتراك: '+subStatus+'</small></div><span class="storage-badge">'+formatStorageBytes(r.image_bytes)+'</span></summary><div class="storage-restaurant-body"><div class="storage-plan-line"><span>عدد الصور مقابل حد الباقة</span><strong>'+imageCount.toLocaleString("en")+' / '+(imageCap?imageCap.toLocaleString("en"):"غير محدود")+'</strong></div>'+(imageCap?'<div class="storage-meter"><i class="'+storageMeterClass(percent)+'" style="width:'+percent+'%"></i></div>':'<div class="storage-note">حد الصور غير محدود خلال التجربة المجانية.</div>')+'<div class="storage-stats">'+
+          '<div class="storage-stat"><span>حجم الصور</span><strong>'+formatStorageBytes(r.image_bytes)+'</strong></div>'+
+          '<div class="storage-stat"><span>كل ملفات المطعم</span><strong>'+formatStorageBytes(r.media_bytes)+' · '+Number(r.media_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong></div>'+
+          '<div class="storage-stat"><span>حجم المنيو</span><strong>'+formatStorageBytes(r.menu_bytes)+'</strong></div>'+
+          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>بلاغات الدعم</span><strong>'+Number(r.issues_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong></div>'+
+          '</div></div></details>';
+      }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
+      $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
+    }
+    window.loadStorageUsage = async () => {
+      $("storageStatus").textContent = "جاري قراءة أحجام الصور والبيانات...";
+      $("storageRestaurants").innerHTML = "<div class='card'>جاري تحميل تفاصيل المطاعم...</div>";
+      const {data,error}=await supabase.rpc("get_super_admin_storage_usage");
+      if(error){$("storageStatus").textContent="تعذر تحميل القياسات: "+error.message;$("storageRestaurants").innerHTML="<div class='card'>لم نتمكن من جلب التقرير. تحقق من صلاحية الإدارة والاتصال.</div>";return;}
+      storageUsageSnapshot=Array.isArray(data)?data[0]:data;
+      renderStorageUsage(storageUsageSnapshot);
+      const g=storageUsageSnapshot?.global||{},imagePct=Number(g.image_bytes||0)/(1024**3)*100,dbPct=Number(g.database_bytes||0)/(500*1024**2)*100,warnings=[];
+      if(imagePct>=90)warnings.push("مساحة الصور تجاوزت 90% من حد التنبيه الداخلي");else if(imagePct>=70)warnings.push("مساحة الصور تجاوزت 70% من حد التنبيه الداخلي");
+      if(dbPct>=90)warnings.push("قاعدة البيانات تجاوزت 90% من حد التنبيه الداخلي");else if(dbPct>=70)warnings.push("قاعدة البيانات تجاوزت 70% من حد التنبيه الداخلي");
+      $("storageStatus").textContent=warnings.length?"تنبيه مبكر: "+warnings.join(" · "):"تم تحديث القياسات — الاستهلاك ضمن حدود التنبيه الداخلية.";
+    };
+
+    function currentAnalyticsMonth() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+    window.loadMonthlyAnalytics = async () => {
+      const monthInput = $("analyticsMonth");
+      const monthValue = monthInput?.value || currentAnalyticsMonth();
+      if (monthInput && !monthInput.value) monthInput.value = monthValue;
+      const status = $("monthlyAnalyticsStatus");
+      const container = $("monthlyAnalyticsRows");
+      if (!/^\d{4}-\d{2}$/.test(monthValue)) {
+        status.textContent = "يرجى اختيار شهر صحيح.";
+        return;
+      }
+      status.textContent = "جاري تحميل بيانات الشهر...";
+      container.innerHTML = "<div class='card'>جاري التحميل...</div>";
+      const monthStart = monthValue + "-01";
+      const { data, error } = await supabase.rpc("get_super_admin_monthly_analytics", { p_month: monthStart });
+      if (error) {
+        status.textContent = "تعذر تحميل التحليلات الشهرية: " + error.message;
+        container.innerHTML = "<div class='card'>لم تصل بيانات التحليلات. تحقق من صلاحية الإدارة والاتصال.</div>";
+        return;
+      }
+      const analyticsRows = Array.isArray(data) ? data : [];
+      if (!analyticsRows.length) {
+        status.textContent = "لا توجد زيارات مسجلة لهذا الشهر حتى الآن.";
+        container.innerHTML = "";
+        return;
+      }
+      const restaurantIds = [...new Set(analyticsRows.map(row => row.restaurant_id).filter(Boolean))];
+      const { data: restaurantsData, error: restaurantsError } = await supabase
+        .from("restaurants").select("id,name,slug").in("id", restaurantIds);
+      if (restaurantsError) {
+        status.textContent = "تم جلب الأرقام، لكن تعذر جلب أسماء المطاعم: " + restaurantsError.message;
+        return;
+      }
+      const restaurantNames = Object.fromEntries((restaurantsData || []).map(row => [row.id, row.name || row.slug || "مطعم"]));
+      analyticsRows.sort((a,b) => Number(b.visits_count || 0) - Number(a.visits_count || 0));
+      container.innerHTML = analyticsRows.map(row => {
+        const name = escapeApplicationText(restaurantNames[row.restaurant_id] || "مطعم غير معروف");
+        return '<article class="card"><strong>' + name + '</strong><div style="margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="kpi"><span>الزيارات</span><strong class="num">' + Number(row.visits_count || 0).toLocaleString("en") + '</strong></div><div class="kpi"><span>مشاهدات المنيو</span><strong class="num">' + Number(row.menu_views_count || 0).toLocaleString("en") + '</strong></div></div></article>';
+      }).join("");
+      const totals = analyticsRows.reduce((sum,row) => ({visits:sum.visits+Number(row.visits_count||0),views:sum.views+Number(row.menu_views_count||0)}),{visits:0,views:0});
+      status.textContent = "إجمالي الشهر: " + totals.visits.toLocaleString("en") + " زيارة · " + totals.views.toLocaleString("en") + " مشاهدة منيو · " + analyticsRows.length + " مطعم";
+    };
+
     async function loadKpis() {
       try {
         const { data, error } = await supabase.rpc("get_super_admin_kpis");
@@ -366,14 +699,29 @@
         }
       } catch (_) {}
 
-      const [{ count: total }, { data: visitsRows }] = await Promise.all([
+      const [restaurantRes, subscriptionRes, statsRes] = await Promise.all([
         supabase.from("restaurants").select("id", { count: "exact", head: true }),
+        supabase.from("subscriptions").select("plan_type, billing_period, status, payment_status, expires_at, trial_ends_at"),
         supabase.from("restaurant_stats").select("visits_count")
       ]);
-      $("kTotal").textContent = total ?? rows.length;
-      $("kActive").textContent = rows.filter(r => r.isActive).length;
-      $("kSoon").textContent = rows.filter(r => r.isActive && r.daysLeft <= 7).length;
-      $("kVisits").textContent = (visitsRows || []).reduce((a, b) => a + Number(b.visits_count || 0), 0);
+      if (restaurantRes.error || subscriptionRes.error || statsRes.error) {
+        $("kTotal").textContent = restaurantRes.count ?? "—";
+        $("kActive").textContent = "—";
+        $("kSoon").textContent = "—";
+        $("kVisits").textContent = "—";
+        return;
+      }
+      const now = Date.now();
+      const expiryOf = sub => {
+        const value = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        return value ? new Date(value).getTime() : 0;
+      };
+      const active = (subscriptionRes.data || []).filter(sub => sub.status === "active" && expiryOf(sub) > now && (sub.plan_type === "trial" || sub.payment_status === "paid"));
+      const soon = active.filter(sub => expiryOf(sub) <= now + 7 * 86400000);
+      $("kTotal").textContent = restaurantRes.count ?? rows.length;
+      $("kActive").textContent = active.length;
+      $("kSoon").textContent = soon.length;
+      $("kVisits").textContent = (statsRes.data || []).reduce((sum, item) => sum + Number(item.visits_count || 0), 0);
     }
 
     window.loadAll = async (silent = false) => {
@@ -383,6 +731,7 @@
       const statusFilter = $("filterStatus")?.value || "all";
       const from = (currentPage - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
+      const filterByStatus = statusFilter !== "all";
 
       let query = supabase
         .from("restaurants")
@@ -394,7 +743,9 @@
         query = query.or(`name.ilike.%${safe}%,slug.ilike.%${safe}%`);
       }
 
-      const { data: rests, error: rErr, count } = await query.range(from, to);
+      // Status depends on each restaurant's subscription dates/payment state.
+      // Fetch the filtered search set first, then apply status and pagination consistently.
+      const { data: rests, error: rErr, count } = await query.range(filterByStatus ? 0 : from, filterByStatus ? 999 : to);
       if (rErr) {
         $("status").textContent = "خطأ الصلاحية أو الاستعلام: " + rErr.message;
         return;
@@ -407,7 +758,7 @@
       if (ids.length) {
         const [subRes, statRes, menuRes] = await Promise.all([
           supabase.from("subscriptions")
-            .select("restaurant_id, plan_type, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
+            .select("restaurant_id, plan_type, billing_period, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
             .in("restaurant_id", ids),
           supabase.from("restaurant_stats")
             .select("restaurant_id, visits_count, orders_count")
@@ -441,13 +792,14 @@
         const effectiveDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         const daysLeft = calcDaysLeft(effectiveDate);
         const isSuspended = sub.status === "suspended";
-        const isActive = !isSuspended && (sub.status === "active" || sub.status === "trialing") && daysLeft > 0;
+        const isActive = !isSuspended && sub.status === "active" && daysLeft > 0 && (isTrial || sub.payment_status === "paid");
 
         return {
           ...r,
           num: from + idx + 1,
           phone,
           plan_type: sub.plan_type || "trial",
+          billing_period: sub.billing_period || "monthly",
           status: sub.status,
           expires_at: sub.expires_at,
           trial_started_at: sub.trial_started_at,
@@ -462,13 +814,16 @@
         };
       });
 
-      if (statusFilter !== "all") {
+      if (filterByStatus) {
         rows = rows.filter(r => {
           if (statusFilter === "active") return r.isActive;
           if (statusFilter === "soon") return r.isActive && r.daysLeft <= 7;
           if (statusFilter === "expired") return !r.isActive;
           return true;
         });
+        totalCount = rows.length;
+        rows = rows.slice(from, to + 1);
+        rows.forEach((r, idx) => { r.num = from + idx + 1; });
       }
 
       const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -478,7 +833,123 @@
       $("nextPageBtn").disabled = currentPage >= totalPages;
 
       await loadKpis();
+      await loadApplications();
       renderCards();
+    };
+
+    function escapeApplicationText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+
+    const superReadKey="ameer_superadmin_notifications_read_v1";
+    let superNotificationRows=[];
+    let superNotificationSnapshot=null;
+    let superNotificationAudio=null;
+    const superToneKey="ameer_superadmin_notification_tone_v1";
+    function superToneValue(){return localStorage.getItem(superToneKey)||"iphone";}
+    function scheduleSuperTone(tone=superToneValue(),volume=.065){
+      try{
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
+        if(!superNotificationAudio)superNotificationAudio=new AudioContextClass();
+        const ctx=superNotificationAudio;if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(ctx.state!=="running"||tone==="none")return;
+        const patterns=tone==="message"?[[784,0,.105],[988,.115,.105],[1174.66,.23,.16]]:tone==="bell"?[[880,0,.22],[1174.66,.13,.25]]:tone==="soft"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
+        const start=ctx.currentTime;
+        patterns.forEach(([hz,delay,duration])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;osc.type="sine";osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);});
+      }catch{}
+    }
+    function playSuperNotificationSound(){if(superToneValue()!=="none")scheduleSuperTone(superToneValue(),.065);}
+    window.saveSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||"iphone";localStorage.setItem(superToneKey,tone);if(tone==="none")showToast("تم إيقاف صوت إشعارات الإدارة العليا");else showToast("تم حفظ نغمة إشعارات الإدارة العليا");};
+    window.previewSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||superToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}scheduleSuperTone(tone,.09);showToast("هذه معاينة نغمة الإشعارات");};
+    document.addEventListener("pointerdown",()=>{if(superNotificationAudio?.state==="suspended")superNotificationAudio.resume().catch(()=>{});},{passive:true});
+    document.addEventListener("DOMContentLoaded",()=>{if($("superNotificationTone"))$("superNotificationTone").value=superToneValue();});
+    function getSuperReadIds(){try{return new Set(JSON.parse(localStorage.getItem(superReadKey)||"[]"));}catch{return new Set();}}
+    async function refreshSuperNotifications(){
+      const [appRes,subRes]=await Promise.all([
+        supabase.from("restaurant_applications").select("id,business_name,requested_slug,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(100),
+        supabase.from("subscriptions").select("id,restaurant_id,plan_type,status,payment_status,expires_at,trial_ends_at").order("updated_at",{ascending:false}).limit(250)
+      ]);
+      const items=[];
+      if(!appRes.error)(appRes.data||[]).forEach(a=>items.push({id:"application:"+a.id,section:"applications",title:"طلب انضمام مطعم جديد",detail:(a.business_name||"مطعم جديد")+" · "+(a.requested_slug||""),date:a.created_at}));
+      const subscriptions=subRes.error?[]:(subRes.data||[]);
+      const restaurantIds=[...new Set(subscriptions.map(x=>x.restaurant_id).filter(Boolean))];
+      let names={};
+      if(restaurantIds.length){
+        const {data}=await supabase.from("restaurants").select("id,name,slug").in("id",restaurantIds);
+        names=Object.fromEntries((data||[]).map(x=>[x.id,x.name||x.slug||"مطعم"]));
+      }
+      const now=Date.now();
+      subscriptions.forEach(sub=>{
+        const name=names[sub.restaurant_id]||"مطعم";
+        if(sub.plan_type!=="trial"&&sub.status==="active"&&sub.payment_status!=="paid"){
+          items.push({id:"payment:"+sub.id,section:"restaurants",title:"اشتراك بانتظار تأكيد الدفع",detail:name+" · يحتاج مراجعة الدفع",date:sub.updated_at||sub.expires_at});
+        }
+        const expiry=sub.plan_type==="trial"?(sub.trial_ends_at||sub.expires_at):sub.expires_at;
+        const left=expiry?new Date(expiry).getTime()-now:0;
+        if(sub.status==="active"&&left>0&&left<=7*86400000){
+          items.push({id:"expiry:"+sub.id,section:"restaurants",title:"اشتراك يقترب من الانتهاء",detail:name+" · متبقي "+Math.max(1,Math.ceil(left/86400000))+" يوم",date:expiry});
+        }
+      });
+      superNotificationRows=items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,80);
+      const readIds=getSuperReadIds(),unreadIds=new Set(superNotificationRows.filter(item=>!readIds.has(item.id)).map(item=>item.id));
+      if(superNotificationSnapshot&&[...unreadIds].some(id=>!superNotificationSnapshot.has(id)))playSuperNotificationSound();
+      superNotificationSnapshot=unreadIds;
+      renderSuperNotifications();
+    }
+    function renderSuperNotifications(){
+      const list=$("superNotificationList"),badge=$("superNotificationCount");if(!list||!badge)return;
+      const read=getSuperReadIds(),unread=superNotificationRows.filter(x=>!read.has(x.id));
+      badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=!unread.length;
+      list.innerHTML=superNotificationRows.length?superNotificationRows.map(item=>`<button type="button" class="super-notification-item ${read.has(item.id)?"":"unread"}" onclick="openSuperNotification('${item.section}','${item.id}')"><span class="super-notification-dot"></span><span class="super-notification-copy"><strong>${escapeApplicationText(item.title)}</strong><small>${escapeApplicationText(item.detail)} · ${item.date?escapeApplicationText(new Date(item.date).toLocaleString("ar-IQ")):"الآن"}</small></span></button>`).join(""):`<div class="super-notification-empty">لا توجد إشعارات جديدة حالياً ✨</div>`;
+    }
+    window.toggleSuperNotifications=()=>{const panel=$("superNotificationPanel"),bell=$("superNotificationBell");if(!panel||!bell)return;panel.hidden=!panel.hidden;bell.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)refreshSuperNotifications();};
+    window.openSuperNotification=(section,id)=>{const read=getSuperReadIds();read.add(id);localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));$("superNotificationPanel").hidden=true;$("superNotificationBell")?.setAttribute("aria-expanded","false");const link=document.querySelector('.rail-nav a[href="#'+section+'"]');if(link)link.click();};
+    window.markAllSuperNotificationsRead=()=>{const read=getSuperReadIds();superNotificationRows.forEach(x=>read.add(x.id));localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));renderSuperNotifications();};
+    document.addEventListener("click",event=>{const wrap=document.querySelector(".super-notification-wrap"),panel=$("superNotificationPanel"),bell=$("superNotificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
+    setInterval(()=>{if(panelOpenedOnce)refreshSuperNotifications();},60000);
+
+    window.loadApplications = async () => {
+      const box = $("applicationsGrid"), status = $("applicationsStatus");
+      if (!box) return;
+      status.textContent = "جاري تحميل طلبات الانضمام...";
+      const { data, error } = await supabase.from("restaurant_applications")
+        .select("id,user_id,contact_email,business_name,requested_slug,phone,city,business_type,details,created_at")
+        .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
+      if (error) { status.textContent = "تعذر تحميل الطلبات: " + error.message; box.innerHTML = ""; return; }
+      status.textContent = "طلبات بانتظار المراجعة: " + (data || []).length;
+      if(typeof renderSuperNotifications==="function")renderSuperNotifications();
+      box.innerHTML = (data || []).map(app => `
+        <div class="card">
+          <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">قيد المراجعة</span></div>
+          <div class="meta">
+            <div>البريد: <strong>${escapeApplicationText(app.contact_email)}</strong></div><div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
+            <div>الهاتف: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>
+            <div>النشاط: <strong>${escapeApplicationText(app.business_type)}</strong></div>
+            <div>التفاصيل: ${escapeApplicationText(app.details || "لا توجد تفاصيل إضافية")}</div>
+            <div>تاريخ التقديم: ${new Date(app.created_at).toLocaleString("ar-IQ")}</div>
+          </div>
+          <div class="actions">
+            <button class="btn ok" onclick="approveApplication('${app.id}')">موافقة وإنشاء المطعم</button>
+            <button class="btn danger" onclick="rejectApplication('${app.id}')">رفض الطلب</button>
+          </div>
+        </div>`).join("") || '<div class="slug">لا توجد طلبات جديدة بانتظار المراجعة.</div>';
+    };
+
+    window.approveApplication = async (applicationId) => {
+      if (!confirm("تأكيد الموافقة؟ سيتم إنشاء المطعم والمنيو والاشتراك التجريبي لمدة 7 أيام لحساب صاحب الطلب.")) return;
+      const { data, error } = await supabase.rpc("approve_restaurant_application", { p_application_id: applicationId });
+      if (error) { toast("تعذرت الموافقة: " + error.message); return; }
+      const created = Array.isArray(data) ? data[0] : data;
+      toast("تمت الموافقة وإنشاء المطعم: " + (created?.slug || ""));
+      await loadAll();
+    };
+
+    window.rejectApplication = async (applicationId) => {
+      const note = prompt("سبب الرفض أو ملاحظة لصاحب الطلب (اختياري):") || "";
+      const { data, error } = await supabase.rpc("reject_restaurant_application", { p_application_id: applicationId, p_review_note: note });
+      if (error) { toast("تعذر رفض الطلب: " + error.message); return; }
+      if (data !== true) { toast("الطلب لم يعد قيد المراجعة."); return; }
+      toast("تم رفض الطلب وتسجيل الملاحظة.");
+      await loadAll();
     };
 
     window.createRestaurant = async () => {
@@ -486,57 +957,102 @@
       const slug = normalizeSlug($("newSlug").value);
       const phone = $("newPhone").value.trim();
       const ownerId = $("newOwnerId").value.trim();
+      const createBtn = document.querySelector('button[onclick="createRestaurant()"]');
       if (!name || !slug) { toast("أدخل اسم المطعم والـ slug"); return; }
       if (!ownerId) { toast("أدخل Owner UUID للمالك"); return; }
+      if (createBtn?.disabled) return;
 
-      const { data: rest, error } = await supabase
-        .from("restaurants")
-        .insert({ name, slug, owner_id: ownerId })
-        .select("id")
-        .single();
-      if (error) { toast("خطأ: " + error.message); return; }
+      if (createBtn) { createBtn.disabled = true; createBtn.textContent = "جاري الإنشاء..."; }
+      $("createdLinksBox").textContent = "جاري تجهيز المطعم والاشتراك والمنيو بالتسلسل الآمن...";
+      try {
+        // Recover safely from a previous partial attempt instead of creating a duplicate.
+        const { data: existing, error: lookupError } = await supabase
+          .from("restaurants")
+          .select("id, name, owner_id")
+          .eq("slug", slug)
+          .maybeSingle();
+        if (lookupError) throw new Error("تعذر التحقق من الرابط قبل الإنشاء: " + lookupError.message);
 
-      const nowIso = new Date().toISOString();
-      const trialEndIso = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
+        let restaurantId = existing?.id;
+        if (existing) {
+          if (existing.owner_id !== ownerId) {
+            throw new Error("هذا الرابط مستخدم لمطعم مرتبط بمالك آخر. لم يتم إجراء أي تغيير.");
+          }
+          const resume = confirm(`يوجد مطعم مسجل مسبقاً بهذا الرابط (${slug}). هل تريد استكمال إعداد الاشتراك والمنيو لهذا المطعم بدلاً من إنشاء نسخة مكررة؟`);
+          if (!resume) {
+            $("createdLinksBox").textContent = "تم إلغاء الاستكمال. لم يتم إجراء أي تغيير.";
+            return;
+          }
+        } else {
+          const { data: rest, error: restaurantError } = await supabase
+            .from("restaurants")
+            .insert({ name, slug, owner_id: ownerId })
+            .select("id")
+            .single();
+          if (restaurantError) throw new Error("تعذر إنشاء سجل المطعم: " + restaurantError.message);
+          restaurantId = rest.id;
+        }
 
-      await Promise.all([
-        supabase.from("subscriptions").upsert({
-          restaurant_id: rest.id, plan_type: "trial", status: "trialing",
+        const nowIso = new Date().toISOString();
+        const trialEndIso = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
+
+        // The menu limit trigger requires an active subscription, so these writes
+        // must remain sequential. Never run them together with Promise.all().
+        const { error: subError } = await supabase.from("subscriptions").upsert({
+          restaurant_id: restaurantId, plan_type: "trial", status: "active",
           trial_started_at: nowIso, trial_ends_at: trialEndIso, expires_at: trialEndIso,
           payment_status: "pending", payment_method: "cash",
           payment_note: phone ? `تجربة 7 أيام | هاتف: ${phone}` : "تجربة 7 أيام"
-        }, { onConflict: "restaurant_id" }),
-        supabase.from("restaurant_menus").upsert({
-          restaurant_id: rest.id,
+        }, { onConflict: "restaurant_id" });
+        if (subError) {
+          $("createdLinksBox").textContent = `سجل المطعم موجود، لكن تعذر إنشاء الاشتراك التجريبي: ${subError.message}. لم تُحذف أي بيانات. صحح السبب ثم اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود.`;
+          toast("تعذر إكمال الاشتراك — بيانات المطعم محفوظة");
+          await loadAll();
+          return;
+        }
+
+        const { error: menuError } = await supabase.from("restaurant_menus").upsert({
+          restaurant_id: restaurantId,
           data: {
             restaurant: { name, subtitle: "تجربة مذاق عصرية", phone, whatsapp: phone.replace(/\D/g, "") || ADMIN_WA, currency: "د.ع", hours: "09:00 - 23:59", orderingEnabled: true },
             categories: [], items: []
           },
           updated_at: nowIso
-        }, { onConflict: "restaurant_id" })
-      ]);
+        }, { onConflict: "restaurant_id" });
+        if (menuError) {
+          $("createdLinksBox").textContent = `تم تسجيل المطعم والاشتراك التجريبي، لكن تعذر تجهيز المنيو: ${menuError.message}. لم تُحذف أي بيانات. اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود لإعادة محاولة تجهيز المنيو بأمان.`;
+          toast("الاشتراك جاهز والمنيو يحتاج استكمال");
+          await loadAll();
+          return;
+        }
 
-      $("createdLinksBox").textContent = `تم إنشاء (${name}) وتفعيل 7 أيام تجريبي`;
-      syncPreviewLinks(`تم إنشاء (${name}) — الروابط الجاهزة:`);
-      $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
-      toast("تم إنشاء المطعم وتفعيل 7 أيام تجريبي");
-      await loadAll();
+        $("createdLinksBox").textContent = `تم تجهيز (${name}) والاشتراك والمنيو بنجاح — تجربة 7 أيام.`;
+        syncPreviewLinks(`تم تجهيز (${name}) — الروابط الجاهزة:`);
+        $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
+        toast("تم إنشاء المطعم وتجهيز الاشتراك والمنيو بنجاح");
+        await loadAll();
+      } catch (err) {
+        $("createdLinksBox").textContent = "تعذر إكمال العملية: " + (err?.message || "خطأ غير معروف") + " لم يتم حذف أي بيانات.";
+        toast("تعذر إنشاء المطعم — راجع التفاصيل");
+      } finally {
+        if (createBtn) { createBtn.disabled = false; createBtn.textContent = "+ إنشاء وتفعيل 7 أيام تجريبي"; }
+      }
     };
 
-    window.renewPlan = async (restaurantId, planType, days, method) => {
+    window.renewPlan = async (restaurantId, planType, billingPeriod) => {
+      const days = billingPeriod === "yearly" ? 365 : 30;
       const current = rows.find(r => r.id === restaurantId);
-      const baseDate = current?.isActive && current.expires_at ? current.expires_at : null;
+      const baseDate = current?.status === "active" && current.expires_at ? current.expires_at : null;
       const baseTime = baseDate && new Date(baseDate).getTime() > Date.now() ? new Date(baseDate).getTime() : Date.now();
       const nextExp = new Date(baseTime + days * 86400000).toISOString();
-      const note = method === "master" ? `تحويل ماستر ${MASTER_ACCOUNT}` : "تحصيل نقدي باليد";
-
+      const label = PLAN_LABELS[planType] || planType;
       const { error } = await supabase.from("subscriptions").upsert({
-        restaurant_id: restaurantId, plan_type: planType, status: "active", expires_at: nextExp,
-        payment_status: "paid", payment_method: method, payment_note: note
+        restaurant_id: restaurantId, plan_type: planType, billing_period: billingPeriod,
+        status: "active", expires_at: nextExp, payment_status: "pending",
+        payment_method: "cash", payment_note: `تجديد ${label} ${billingPeriod === "yearly" ? "سنوي" : "شهري"} — بانتظار تأكيد التحصيل`
       }, { onConflict: "restaurant_id" });
-
-      if (error) { toast("خطأ التفعيل: " + error.message); return; }
-      toast("تم تفعيل الاشتراك");
+      if (error) { toast("خطأ تسجيل التجديد: " + error.message); return; }
+      toast("تم تسجيل التجديد بانتظار تأكيد الدفع. لن يُفتح الموقع قبل تأكيد التحصيل.");
       await loadAll();
     };
 
@@ -549,14 +1065,16 @@
 
     window.resumeRestaurant = async (restaurantId) => {
       const current = rows.find(r => r.id === restaurantId);
-      const isTrial = current?.plan_type === "trial";
-      const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current?.expires_at;
+      if (!current || current.status !== "suspended") { toast("يمكن إلغاء الإيقاف للمطاعم الموقوفة فقط"); return; }
+      const isTrial = current.plan_type === "trial";
+      const targetDate = isTrial ? (current.trial_ends_at || current.expires_at) : current.expires_at;
       const hasValidFuture = targetDate && new Date(targetDate).getTime() > Date.now();
-      const nextExp = hasValidFuture ? targetDate : new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
-      const payload = isTrial ? { status: "trialing", trial_ends_at: nextExp, expires_at: nextExp } : { status: "active", expires_at: nextExp };
-      const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId);
+      if (!hasValidFuture) { toast("انتهت مدة الاشتراك؛ سجّل تجديداً جديداً بدلاً من إعادة التفعيل"); return; }
+      if (!isTrial && current.payment_status !== "paid") { toast("لا يمكن إعادة التفعيل قبل تأكيد الدفع"); return; }
+      const payload = { status: "active" };
+      const { error } = await supabase.from("subscriptions").update(payload).eq("restaurant_id", restaurantId).eq("status", "suspended");
       if (error) { toast("خطأ إلغاء الإيقاف: " + error.message); return; }
-      toast("تم إلغاء الإيقاف وإعادة التفعيل");
+      toast("تم إلغاء الإيقاف؛ بقيت مدة الاشتراك كما هي");
       await loadAll();
     };
 
@@ -582,12 +1100,25 @@
         $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
         return;
       }
-      await Promise.all([
+      while (true) {
+        const { data: storedFiles, error: listStorageError } = await supabase.storage.from("menu-media").list(`restaurants/${target.slug}`, { limit: 1000, offset: 0 });
+        if (listStorageError) { $("deleteModalError").textContent = "تعذر فحص صور المطعم: " + listStorageError.message; return; }
+        const filePaths = (storedFiles || []).filter(file => file.id && file.name).map(file => `restaurants/${target.slug}/${file.name}`);
+        if (!filePaths.length) break;
+        const { error: removeStorageError } = await supabase.storage.from("menu-media").remove(filePaths);
+        if (removeStorageError) { $("deleteModalError").textContent = "تعذر حذف صور المطعم: " + removeStorageError.message; return; }
+        if (filePaths.length < 1000) break;
+      }
+      const cleanupResults = await Promise.all([
         supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
+        supabase.from("restaurant_reviews").delete().eq("restaurant_id", target.id),
+        supabase.from("site_issues").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_menus").delete().eq("restaurant_id", target.id),
         supabase.from("restaurant_stats").delete().eq("restaurant_id", target.id),
         supabase.from("subscriptions").delete().eq("restaurant_id", target.id)
       ]);
+      const cleanupError = cleanupResults.find(result => result.error)?.error;
+      if (cleanupError) { $("deleteModalError").textContent = "تعذر حذف بعض بيانات المطعم: " + cleanupError.message; return; }
       const { data, error } = await supabase.from("restaurants").delete().eq("id", target.id).select("id");
       if (error) { $("deleteModalError").textContent = "خطأ الحذف: " + error.message; return; }
       if (!data || !data.length) { $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS."; return; }
@@ -598,9 +1129,10 @@
 
     window.savePaymentNote = async (restaurantId) => {
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
-      const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note }).eq("restaurant_id", restaurantId);
+      if(status==="paid" && !confirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.")) return;
+      const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note, ...(status==="paid"?{status:"active"}:{}) }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الحفظ: " + error.message); return; }
-      toast("تم حفظ حالة الدفع");
+      toast(status==="paid"?"تم تأكيد وصول المبلغ وتفعيل الباقة تلقائياً":"تم حفظ حالة الدفع — الباقة ما زالت غير مفعّلة");
       await loadAll();
     };
 
@@ -610,7 +1142,7 @@
         `• رابط موقع الزبائن: ${customerUrl(slug)}\n` +
         `• رابط لوحة إدارة المنيو: ${adminUrl(slug)}\n` +
         `• فترة تجريبية: ${TRIAL_DAYS} أيام\n` +
-        `• الاشتراكات: 25,000 د.ع شهري | 250,000 د.ع سنوي\n` +
+        `• الباقات: الأساسية 20,000/200,000 (150 صنفاً، 250 صورة، ثيمان، 4 ألوان، 3 تصاميم، ثيم الشتاء) | الاحترافية 35,000/350,000 (300 صنف، 500 صورة، 4 ثيمات، 7 ألوان، 7 تصاميم، ثيمات الكرسمس والشتاء ورأس السنة ورمضان والعيد) | المميزة 50,000/500,000 (أصناف غير محدودة، 1500 صورة، 5 ثيمات، 10 ألوان، 10 تصاميم، جميع المواسم) د.ع\\n` +
         `• رقم الماستر: ${MASTER_ACCOUNT} (أو الدفع النقدي)\n` +
         `• الدعم: ${ADMIN_WA}`
       );
@@ -619,55 +1151,79 @@
 
     function renderCards() {
       $("cardsGrid").innerHTML = rows.map(r => {
-        const badgeClass = !r.isActive ? "off" : (r.daysLeft <= 7 ? "warn" : "ok");
+        const awaitingPayment = r.plan_type !== "trial" && r.payment_status !== "paid" && r.status === "active" && r.daysLeft > 0;
+        const badgeClass = awaitingPayment || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
-        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`));
+        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
+        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
-        const toggleBtn = !r.isActive ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>`;
+        const canResume = r.isSuspended && r.daysLeft > 0 && (r.isTrial || r.payment_status === "paid");
+        const toggleBtn = r.isActive ? `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>` : (canResume ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : "");
         return `
-          <div class="card">
-            <div class="card-top">
-              <div><h3>#${r.num} — ${r.name}</h3><div class="slug">slug: ${r.slug} | هاتف: ${r.phone}</div></div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
-            </div>
+          <details class="card restaurant-card">
+            <summary class="restaurant-summary">
+              <div class="restaurant-summary-main">
+                <h3>#${r.num} — ${escapeApplicationText(r.name)}</h3>
+                <div class="restaurant-summary-meta">
+                  <span class="slug">${escapeApplicationText(r.slug)}</span>
+                  <span class="restaurant-plan-mini">${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</span>
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                </div>
+              </div>
+            </summary>
+            <div class="restaurant-details">
+            <div class="slug">هاتف المطعم: ${escapeApplicationText(r.phone)}</div>
             <div class="links-box">
-              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${cUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${cUrl}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
-              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${aUrl}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${aUrl}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" onclick="sendHandoverWhatsapp('${r.slug}', '${r.name.replace(/'/g, "\\'")}')">إرسال واتساب</button></div></div>
+              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${escapeApplicationText(cUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${escapeApplicationText(cUrl)}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
+              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${escapeApplicationText(aUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${escapeApplicationText(aUrl)}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" type="button" data-handover="1" data-slug="${escapeApplicationText(r.slug)}" data-name="${escapeApplicationText(r.name)}">إرسال واتساب</button></div></div>
             </div>
             <div class="meta">
-              <div>الباقة: <strong>${r.plan_type}</strong> | الحالة: <strong>${r.status}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"}</strong></div>
-              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${r.payment_note}` : ""}</div>
+              <div>الباقة: <strong>${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${escapeApplicationText(r.status)}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
+              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${escapeApplicationText(r.payment_note)}` : ""}</div>
             </div>
             <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
             <div class="form-grid" style="margin-top:0">
               <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
-              <select id="ps_${r.id}"><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option><option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option></select>
-              <input id="pn_${r.id}" value="${r.payment_note.replace(/"/g, "&quot;")}" placeholder="ملاحظة / حوالة" />
+              <select id="ps_${r.id}"><option value="pending" ${r.payment_status !== "paid" ? "selected" : ""}>بانتظار التأكيد</option><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>تم استلام المبلغ</option></select>
+              <input id="pn_${r.id}" value="${escapeApplicationText(r.payment_note || "")}" placeholder="ملاحظة / حوالة" />
             </div>
             <div class="actions">
-              <button class="btn ok" onclick="renewPlan('${r.id}', 'monthly', 30, 'master')">تجديد شهري (+30)</button>
-              <button class="btn accent" onclick="renewPlan('${r.id}', 'yearly', 365, 'master')">تجديد سنوي (+365)</button>
-              <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'monthly')">أساسية شهري 20 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'yearly')">أساسية سنوي 200 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'monthly')">احترافية شهري 35 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'yearly')">احترافية سنوي 350 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'monthly')">مميزة شهري 50 ألف</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'yearly')">مميزة سنوي 500 ألف</button>
+              <button class="btn accent" onclick="savePaymentNote('${r.id}')">حفظ / تأكيد وصول المبلغ</button>
               ${toggleBtn}
               <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
             </div>
-          </div>
+            </div>
+          </details>
         `;
       }).join("") || `<p style="color:var(--muted)">لا توجد مطاعم مطابقة.</p>`;
+      $("cardsGrid").querySelectorAll("[data-handover]").forEach(button => {
+        button.addEventListener("click", () => sendHandoverWhatsapp(button.dataset.slug || "", button.dataset.name || ""));
+      });
     }
 
+    // Supabase auth callbacks run while its internal auth lock may be held.
+    // Defer all follow-up work so RPC/REST calls cannot block session restoration.
     supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session?.user) {
-        showAuthView();
-        return;
-      }
-      if (event === "TOKEN_REFRESHED") {
-        if (panelOpenedOnce) loadAll(true);
-        return;
-      }
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        enterSuperPanel(session, false, panelOpenedOnce);
-      }
+      setTimeout(() => {
+        if (event === "SIGNED_OUT") {
+          showAuthView();
+          return;
+        }
+        if (event === "TOKEN_REFRESHED") {
+          if (panelOpenedOnce && session?.user) loadAll(true);
+          return;
+        }
+        // INITIAL_SESSION is handled once by the explicit getSession() below.
+        if (event === "SIGNED_IN" && session?.user) {
+          enterSuperPanel(session, false, panelOpenedOnce);
+        }
+      }, 0);
     });
 
     const { data: { session } } = await supabase.auth.getSession();

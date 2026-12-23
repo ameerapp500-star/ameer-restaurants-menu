@@ -1,0 +1,199 @@
+name: Static audit
+
+on:
+  push:
+    branches:
+      - audit-fixes-2026-12-22
+      - feature/complete-restaurant-suite-2026-12-23
+      - qa/integrated-platform-review-2026-12-23
+      - main
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "admin.html"
+      - "superadmin.html"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-security-shape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract inline module scripts
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          files = ["index.html", "admin.html", "superadmin.html", "apply.html"]
+          out = pathlib.Path("/tmp/ameer-inline-js")
+          out.mkdir(parents=True, exist_ok=True)
+          for name in files:
+              source = pathlib.Path(name).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script([^>]*)>(.*?)</script[ ]*>', source, re.I | re.S)
+              inline = [(attrs, body) for attrs, body in scripts if not re.search(r'src[ ]*=', attrs, re.I)]
+              if not inline:
+                  raise SystemExit(f"No inline script found in {name}")
+              for index, (_, body) in enumerate(inline, 1):
+                  (out / f"{pathlib.Path(name).stem}-{index}.mjs").write_text(body, encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          for file in /tmp/ameer-inline-js/*.mjs; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Check isolated database migration invariants
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          migration = Path("supabase/migrations/20261222132736_initial_menu_platform.sql").read_text().lower()
+          for table in ["restaurants", "restaurant_menus", "restaurant_orders", "restaurant_reviews", "restaurant_stats", "site_issues", "subscriptions", "super_admins"]:
+              assert f"create table public.{table}" in migration, f"Missing table: {table}"
+          assert migration.count("begin;") == 1
+          assert migration.count("commit;") == 1
+          assert "enable row level security" in migration
+          assert "create policy restaurant_orders_customer_insert" in migration
+          assert "create policy menu_media_owner_upload" in migration
+          assert "create or replace function public.get_public_restaurant(" in migration
+          assert "create or replace function public.get_public_order_status(" in migration
+          assert "create or replace function public.get_super_admin_kpis()" in migration
+          assert "sb_secret_" not in migration and "service_role" not in migration
+          application_page = Path("apply.html").read_text().lower()
+          assert "auth.signup" in application_page and "restaurant_applications" in application_page
+          assert "emailredirectto" in application_page
+          applications = Path("supabase/migrations/20261222153740_owner_applications_and_paid_plan_access.sql").read_text().lower()
+          assert "create table if not exists public.restaurant_applications" in applications
+          assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
+          approval_rpc = applications.split("create or replace function public.approve_restaurant_application", 1)[1].split("create or replace function public.reject_restaurant_application", 1)[0]
+          assert approval_rpc.index("insert into public.restaurants") < approval_rpc.index("insert into public.restaurant_menus") < approval_rpc.index("insert into public.subscriptions")
+          assert "restaurant_applications_one_pending_per_user" in applications
+          assert "contact_email text not null default ''" in applications
+          assert "contact_email:session.user.email" in application_page
+          superadmin_source = Path("superadmin.html").read_text().lower()
+          assert 'current.status !== "suspended"' in superadmin_source
+          assert "if (!hasvalidfuture)" in superadmin_source
+          assert 'current.payment_status !== "paid"' in superadmin_source
+          assert "const canresume = r.issuspended && r.daysleft > 0" in superadmin_source
+          admin_source = Path("admin.html").read_text().lower()
+          assert 'id="periodyearly"' in admin_source
+          assert "window.updatestaffassignment=async(id)=>" in admin_source
+          assert "staffbranch_" in admin_source
+          billing = Path("supabase/migrations/20261222153938_tighten_public_insert_policies_and_billing_kpis.sql").read_text().lower()
+          assert "payment_status='paid'" in billing
+          assert "restaurant_stats_superadmin_update" in billing
+          event_guard = Path("supabase/migrations/20261222132921_revoke_client_execute_rls_event_trigger.sql").read_text().lower()
+          assert "create event trigger ensure_rls" in event_guard
+          assert "revoke all on function public.rls_auto_enable()" in event_guard
+          review_guard = Path("supabase/migrations/20261222154316_prevent_applicants_forging_review_notes.sql").read_text().lower()
+          assert "review_note is null" in review_guard
+          plan_limits = Path("supabase/migrations/20261222160430_enforce_restaurant_plan_limits.sql").read_text().lower()
+          assert "max_items" in plan_limits and "max_images" in plan_limits
+          assert "when 'pro' then 300" in plan_limits and "when 'premium' then 1500" in plan_limits
+          assert "get_restaurant_plan_usage" in plan_limits
+          assert "enforce_restaurant_menu_plan_limits" in plan_limits
+          assert "enforce_menu_media_plan_limits" in plan_limits
+          owner_admin = Path("admin.html").read_text().lower()
+          assert "150 صنفاً" in owner_admin and "250 صورة" in owner_admin
+          assert "function categoryavailability(c)" in owner_admin
+          for state in ["available", "coming_soon", "sold_out", "unavailable"]:
+              assert state in owner_admin, f"Missing category availability state: {state}"
+          assert 'const catsforpicker = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
+          assert 'const availableitemcategories = state.categories.filter(c => categoryavailability(c) === "available")' in owner_admin
+          assert "itemcatsel.disabled = availableitemcategories.length === 0" in owner_admin
+          assert "لا يمكن إضافة وجبة قبل اختيار قسم متاح" in owner_admin
+          assert "confirm(" in owner_admin and "window.deleteorder" in owner_admin
+          assert '["owner", "manager", "super_admin"].includes(currentaccessrole)' in owner_admin
+          storefront = Path("index.html").read_text().lower()
+          for helper in ["getcategoryavailability", "getcategorystatuslabel", "isitemorderable"]:
+              assert helper in storefront, f"Missing customer availability guard: {helper}"
+          assert "blockedcount" in storefront
+          superadmin = Path("superadmin.html").read_text().lower()
+          assert "escapeapplicationtext(r.name)" in superadmin
+          assert "escapeapplicationtext(r.phone)" in superadmin
+          assert "escapeapplicationtext(r.payment_note" in superadmin
+          assert 'data-handover="1"' in superadmin
+          assert '<details class="card restaurant-card">' in superadmin
+          assert '<summary class="restaurant-summary">' in superadmin
+          assert '.restaurant-details {' in superadmin
+          assert '.restaurant-card { overflow: hidden; padding: 0; display: block;' in superadmin
+          assert '.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;' in superadmin
+          assert "مركز قيادة المنصة" in superadmin and "المطاعم والاشتراكات" in superadmin
+          assert "const filterbystatus = statusfilter !== \"all\"" in superadmin
+          assert "query.range(filterbystatus ? 0 : from, filterbystatus ? 999 : to)" in superadmin
+          assert "totalcount = rows.length" in superadmin
+          assert "rows = rows.slice(from, to + 1)" in superadmin
+          assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
+          assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
+          assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin
+          feature_migration = "\n".join(path.read_text().lower() for path in Path("supabase/migrations").glob("*.sql") if any(part in path.name for part in ["staff", "branch", "offer"]) or path.name.endswith("_enforce_restaurant_plan_limits.sql"))
+          for token in ["create table if not exists public.restaurant_branches","create table if not exists public.restaurant_staff","create table if not exists public.restaurant_offers","add_restaurant_staff_by_email","get_restaurant_access","get_public_restaurant_branches","get_public_restaurant_offers","staff_can_access_order","is_public_active_branch","validate_public_order"]:
+              assert token in feature_migration, f"Missing feature migration invariant: {token}"
+          assert "max_staff" in feature_migration and "max_branches" in feature_migration and "max_active_offers" in feature_migration
+          customer = Path("index.html").read_text().lower()
+          assert "get_public_restaurant_offers" in customer and "get_public_restaurant_branches" in customer
+          assert "branch_id: selectedbranchid" in customer and "getdiscountedprice" in customer
+          owner_admin = Path("admin.html").read_text().lower()
+          assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
+          assert 'if (tabid === "t-staff" && currentaccessrole !== "owner") return' in owner_admin
+          assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
+          assert 'data-owner-only="true"' in owner_admin
+          owner_admin_compact = "".join(owner_admin.split())
+          assert "el.hidden=!ownerview" in owner_admin_compact
+          assert 'data-owner-only="true"hidden' in owner_admin_compact
+          assert "subscription-showcase" in owner_admin and 'data-owner-only="true"' in owner_admin
+          assert 'id="subbanner" data-owner-only="true"' in owner_admin
+          assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
+          employee_page = Path("apply.html").read_text().lower()
+          assert "staffmode" in employee_page and "copystaffsignuplink" in owner_admin and 'searchparams.set("staff","1")' in owner_admin and 'searchparams.set("r",slug)' in owner_admin and "apply.html?staff=1" not in owner_admin
+          assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
+          deploy = Path(".github/workflows/deploy-pages.yml").read_text()
+          assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
+          assert "path: site" in deploy
+          server_hardening = Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
+          assert "v_category_availability" in server_hardening
+          assert "coming_soon" in server_hardening and "sold_out" in server_hardening and "unavailable" in server_hardening
+          assert "email_confirmed_at" in server_hardening
+          for index_name in ["restaurant_staff_signup_requests_branch_id_idx", "restaurant_staff_signup_requests_reviewed_by_idx", "restaurant_staff_signup_requests_user_id_idx"]:
+              assert index_name in server_hardening, f"Missing staff request index: {index_name}"
+          assert "private.validate_public_order" in Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
+          publication = Path("admin.html").read_text().lower()
+          assert 'add column if not exists is_published boolean not null default false' not in publication  # schema is managed by the Supabase migration
+          assert 'update({ is_published: true })' in publication
+          assert 'from("restaurants")' in publication and '.eq("slug", slug)' in publication
+          assert '.select("*")' in publication
+          assert 'get_public_restaurant", { p_slug: slug }' in publication
+          db_migrations = list(Path("supabase/migrations").glob("*.sql"))
+          assert len(db_migrations) == 58, f"Expected 58 applied migration files, found {len(db_migrations)}"
+          assert len({p.name for p in db_migrations}) == len(db_migrations)
+          publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
+          assert publication_migration.exists(), "Missing applied publication/security migration"
+          assert len(list(Path("supabase/migrations").glob("*_secure_publication_and_table_privileges.sql"))) == 1, "Expected one canonical publication migration file"
+          assert "is_published" in publication_migration.read_text().lower() and "get_public_restaurant_status" in publication_migration.read_text().lower()
+          owner_ui = Path("admin.html").read_text().lower()
+          assert 'id="ownernotificationtone"' in owner_ui
+          assert "window.saveownernotificationtone" in owner_ui and "window.previewownernotificationtone" in owner_ui
+          assert 'value="message"' in owner_ui and 'tone==="message"' in owner_ui
+          assert "@keyframes ownercardenter" in owner_ui
+          assert "function applyroleui()" in owner_ui and "applyroleui();" in owner_ui
+          assert 'window.savepreviewdraft = async () =>' in owner_ui
+          assert 'window.publishtocloud = async () =>' in owner_ui
+          assert 'if (!["owner","super_admin"].includes(currentaccessrole))' in owner_ui
+          superadmin_ui = Path("superadmin.html").read_text().lower()
+          assert 'id="supernotificationtone"' in superadmin_ui
+          assert "window.savesupernotificationtone" in superadmin_ui and "window.previewsupernotificationtone" in superadmin_ui
+          assert 'value="message"' in superadmin_ui and 'tone==="message"' in superadmin_ui
+          assert 'id="storage"' in superadmin_ui and "get_super_admin_storage_usage" in superadmin_ui
+          assert "get_super_admin_monthly_analytics" in superadmin_ui
+          assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
+          print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
+          PY

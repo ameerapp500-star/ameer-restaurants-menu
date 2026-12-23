@@ -12,7 +12,7 @@
   <meta property="og:description" content="تصفح الأقسام والوجبات وأرسل طلبك مباشرة عبر واتساب." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" />
   <title>منيو إلكتروني | AMEER RESTAURANTS</title>
-  <link rel="preconnect" href="https://bkttitcnbyksspuduedl.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://ndthxabscezowspddxbn.supabase.co" crossorigin />
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,6 +64,42 @@
       100% { transform: translateY(106vh) translateX(-16px) rotate(320deg); opacity: 0.12; }
     }
     @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
+
+    /* Christmas: a richer winter-card look without covering menu content. */
+    body[data-seasonal="christmas"] .seasonal-layer::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 58px; pointer-events: none; opacity: .78;
+      background: radial-gradient(circle, #ffe7a0 0 2px, transparent 3px) 0 0/42px 30px repeat-x,
+                  linear-gradient(180deg, rgba(18,55,39,.20), transparent);
+      filter: drop-shadow(0 2px 5px rgba(180,130,45,.45)); animation: christmasGlow 3.8s ease-in-out infinite alternate;
+    }
+    body[data-seasonal="christmas"] .seasonal-layer::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+      background: radial-gradient(circle at 8% 22%, rgba(255,218,128,.45) 0 2px, transparent 3px),
+                  radial-gradient(circle at 91% 34%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+                  radial-gradient(circle at 74% 76%, rgba(190,225,255,.36) 0 2px, transparent 3px);
+    }
+    body[data-seasonal="christmas"] .seasonal-banner {
+      position: relative; isolation: isolate; overflow: hidden; color: #fff8e8;
+      background: linear-gradient(112deg, #173d30 0%, #24543d 38%, #8b1e3f 72%, #5b172b 100%);
+      border: 1px solid rgba(225,190,112,.78); box-shadow: 0 10px 26px rgba(62,28,28,.18), inset 0 1px rgba(255,255,255,.18);
+    }
+    body[data-seasonal="christmas"] .seasonal-banner::before {
+      content: ""; position: absolute; z-index: -1; inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,.16) 48%, transparent 72%);
+      transform: translateX(-110%); animation: christmasSheen 8s ease-in-out infinite;
+    }
+    body[data-seasonal="christmas"] .seasonal-music-pill,
+    body[data-seasonal="christmas"] .seasonal-year-pill,
+    body[data-seasonal="christmas"] .seasonal-sound-btn { box-shadow: 0 2px 8px rgba(0,0,0,.16); }
+    body[data-seasonal="christmas"] .seasonal-music-pill { background: rgba(255,248,232,.96); color: #214333; border-color: #d9bd7a; }
+    body[data-seasonal="christmas"] .seasonal-year-pill { background: #d5ad61; color: #3e2020; }
+    body[data-seasonal="christmas"] .seasonal-sound-btn { background: #fff8e8; color: #214333; border-color: #d9bd7a; }
+    body[data-seasonal="christmas"] .brand-meta { border-color: rgba(184,137,67,.38); box-shadow: 0 10px 26px rgba(65,38,30,.08); }
+    body[data-seasonal="christmas"] .hero { border-bottom-color: rgba(184,137,67,.42); }
+    body[data-seasonal="christmas"] .flake.prop { filter: drop-shadow(0 3px 8px rgba(94,34,37,.32)); }
+    @keyframes christmasGlow { from { opacity: .48; } to { opacity: .92; } }
+    @keyframes christmasSheen { 0%, 65% { transform: translateX(-110%); } 90%, 100% { transform: translateX(110%); } }
+    @media (prefers-reduced-motion: reduce) { body[data-seasonal="christmas"] .seasonal-banner::before, body[data-seasonal="christmas"] .seasonal-layer::before { animation: none; } }
 
     .hero { position: relative; height: clamp(230px, 34vw, 340px); background: #f5f1ea; overflow: hidden; border-bottom: 1px solid rgba(23, 20, 18, 0.12); box-shadow: 0 10px 26px rgba(18, 16, 14, 0.06); }
     .hero img { width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: 1; transform: none; display: block; padding: 12px 16px; }
@@ -167,6 +203,8 @@
     .cat-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.86), rgba(0,0,0,0.08)); }
     .cat-badge { position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.94); color: #171412; }
     .cat-badge.soon { background: var(--accent); color: #fff; }
+    .cat-badge.sold-out { background: #991b1b; color: #fff; }
+    .cat-badge.unavailable { background: #57534e; color: #fff; }
     .cat-badge.fire { left: 10px; right: auto; background: linear-gradient(135deg, #dc2626, #f97316); color: #fff; }
     .cat-label { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 2; color: #fff; font-size: 16px; font-weight: 900; }
     .cats-grid[data-cat-tpl="double"] .cat-tile::before { content: ""; position: absolute; inset: 8px; z-index: 2; border: 1.5px solid rgba(255,255,255,0.62); border-radius: 16px; pointer-events: none; }
@@ -258,6 +296,9 @@
     .brand-text .top { font-size: 13px; font-weight: 900; letter-spacing: 0.14em; color: var(--ink); }
     .brand-text .sub { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
     .brand-tagline { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    .coupon-row input{text-transform:uppercase}.coupon-row .btn{white-space:nowrap}
+    #deliveryZoneWrap label{color:var(--muted)}
   </style>
 </head>
 <body>
@@ -312,6 +353,7 @@
       <span id="seasonalText"></span>
       <div class="seasonal-actions">
         <span class="seasonal-music-pill" id="seasonalMusicPill">🎵 Jingle Bells</span>
+        <a id="seasonalMusicCredit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="font-size:9px;font-weight:700;color:inherit;opacity:.78;text-decoration:underline">Music credits</a>
         <span class="seasonal-year-pill" id="seasonalYearPill">2027</span>
         <span id="seasonalBadge" style="font-size:15px"></span>
         <button class="seasonal-sound-btn" id="seasonalSoundBtn" type="button" onclick="toggleSeasonalSound()">🎵 إيقاف الموسيقى</button>
@@ -323,7 +365,7 @@
       <button class="btn ghost" type="button" onclick="openCartModal()">تعديل الطلب</button>
     </div>
 
-    <div class="notice-box" id="noticeBox"></div>
+    <div class="notice-box" id="noticeBox"></div><div class="notice-box" id="tableOrderBanner" style="display:none"></div><div id="activeOffersBanner" class="notice-box" style="display:none;background:#fff7e8;border:1px solid #e5c27d;color:#65420d"></div>
 
     <div class="quick-actions">
       <a id="callLink" href="tel:07700000000">اتصال</a>
@@ -464,11 +506,14 @@
             <input id="custPhone" type="tel" placeholder="07800492739" />
           </div>
           <input class="full" id="custAddress" type="text" placeholder="العنوان (المنطقة / أقرب نقطة دالة)" />
+          <div class="full" id="deliveryZoneWrap" style="display:none"><label for="custDeliveryZone" style="display:block;font-size:12px;font-weight:800;margin-bottom:5px">منطقة التوصيل</label><select id="custDeliveryZone" onchange="selectedDeliveryZoneId=this.value;updateCart()"><option value="">اختر منطقة التوصيل</option></select></div>
           <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
         </div>
       </div>
-      <div id="cartItemsList"></div>
+      <div id="orderBranchWrap" class="rating-field" style="display:none"><label for="orderBranch">اختر الفرع</label><select id="orderBranch" onchange="selectedBranchId=this.value"></select></div><div id="cartItemsList"></div>
       <div class="hint" id="deliveryFeeHint" style="display:none"></div>
+      <div class="coupon-row" style="display:flex;gap:7px;margin-top:9px"><input id="couponCodeInput" maxlength="24" placeholder="رمز الكوبون (اختياري)" oninput="appliedCoupon=null;document.getElementById('couponStatus').style.display='none';updateCart()" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn ghost" type="button" onclick="applyOrderCoupon()">تطبيق</button></div><div class="hint" id="couponStatus" style="display:none;margin-top:4px"></div>
+      <div class="hint" id="loyaltyHint" style="display:none;margin-top:4px"></div>
       <div class="upsell-box" id="upsellBox" style="display:none"><span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span><button class="btn accent" onclick="addUpsell()">+ إضافة</button></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn accent" id="sendOrderBtn" style="flex:1" onclick="sendWhatsApp(false)">إرسال الطلب عبر واتساب</button>
@@ -482,16 +527,18 @@
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const $ = (id) => document.getElementById(id);
-    const SUPABASE_URL = "https://bkttitcnbyksspuduedl.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable__5e8wTeqUSSffbMY49Xmuw_5V-wbkqa";
+    const SUPABASE_URL = "https://ndthxabscezowspddxbn.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf";
     const params = new URLSearchParams(location.search);
+    const PREVIEW_REQUESTED = params.get("preview") === "1";
+    let PRIVATE_PREVIEW = false;
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
-    let activeEditOrderCode = (params.get("edit_order") || "").trim();
+    const ACTIVE_ORDER_KEY = "ameer_active_order_" + RESTAURANT_SLUG;
+    let activeEditOrderCode = (params.get("edit_order") || localStorage.getItem(ACTIVE_ORDER_KEY) || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const MENU_CACHE_KEY = "ameer_menu_cache_" + RESTAURANT_SLUG;
     const FAV_KEY = "ameer_fav_" + RESTAURANT_SLUG;
     const RATINGS_KEY = "ameer_ratings_" + RESTAURANT_SLUG;
-    const ORDER_SEQ_KEY = "ameer_order_seq_" + RESTAURANT_SLUG;
     const DRAFT_ORDER_PREFIX = "ameer_order_draft_" + RESTAURANT_SLUG + "_";
     const CLEARED_DRAFT_PREFIX = "ameer_order_cleared_" + RESTAURANT_SLUG + "_";
     const SEASONAL_MUTE_KEY = "ameer_seasonal_muted_" + RESTAURANT_SLUG;
@@ -545,7 +592,7 @@
       return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-owner-auth-v1" } });
 
     const SITE_THEMES = {
       "linen-luxury": { bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", accent: "#b47b2b", radius: "22px", font: '"Cairo", system-ui, -apple-system, sans-serif' },
@@ -586,18 +633,19 @@
         instagram: "", tiktok: "", facebook: "",
         heroImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80", logoImage: "",
         autoHotEnabled: true, autoHotCategoryId: "", seasonalTheme: "none", seasonalMusicName: "", seasonalYear: "2027",
-        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft"
+        seasonalSoundEnabled: true, seasonalSoundVolume: 0.25, seasonalFxIntensity: "soft", seasonalMusicTracks: {}
       },
       categories: [], items: []
     };
 
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar";
+    const TABLE_NUMBER = String(new URLSearchParams(location.search).get("table") || "").trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null, activeLoyaltyConfig = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
-    let seasonalAudioCtx = null, seasonalMusicTimer = null, seasonalMusicPlaying = false, seasonalNoteIdx = 0, currentSeasonalKey = "none";
+    let seasonalAudioEl = null, seasonalMusicPlaying = false, currentSeasonalKey = "none";
 
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const escapeJsAttr = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -645,6 +693,12 @@
       if (otherItems.length) { const firstImg = otherItems.map(i => safeUrl(i?.image, "")).find(Boolean) || FALLBACK_IMG; result.push({ id: "auto_all_menu", name: buckets.size ? "أصناف أخرى" : "منيو المطعم", image: firstImg, comingSoon: false, _isVirtual: true, _items: otherItems }); }
       virtualCategories = result; return result;
     }
+    // Category availability is enforced in the customer UI; server-side RPC validation still needs a separately approved migration.
+    function getCategoryAvailability(cat) { const value = cat?.availability || (cat?.comingSoon ? "coming_soon" : "available"); return ["available", "coming_soon", "sold_out", "unavailable"].includes(value) ? value : "available"; }
+    function getCategoryStatusLabel(value) { return ({ available: "متاح الآن", coming_soon: "قريباً", sold_out: "نفد", unavailable: "غير متوفر" })[value] || "متاح الآن"; }
+    function isCategoryOrderable(cat) { return getCategoryAvailability(cat) === "available"; }
+    function getItemCategory(item) { return buildEffectiveCategories().find(c => c._isVirtual ? (c._items || []).some(x => String(x.id) === String(item?.id)) : String(c.id) === String(item?.categoryId)) || null; }
+    function isItemOrderable(item) { return Boolean(item && item.available !== false && isCategoryOrderable(getItemCategory(item))); }
     function getItemsForCategory(catId) { if (state.categories.length) return state.items.filter(i => String(i.categoryId) === String(catId)); const virt = virtualCategories.find(c => String(c.id) === String(catId)); return virt ? virt._items : state.items; }
     function getCategoryImage(cat) {
       const byCat = matchKeywordEntry(cat?.name || "");
@@ -700,9 +754,9 @@
       if (!ratingStars) { showToast("اختر عدد النجوم أولاً"); return; } if (!comment) { showToast("اكتب تعليقك قبل الإرسال"); return; }
       const btn = $("rateSubmitBtn"); if (btn) btn.disabled = true; let savedInDb = false;
       try { const prev = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]"); prev.unshift({ stars: ratingStars, phone, name, comment, date: new Date().toISOString() }); localStorage.setItem(RATINGS_KEY, JSON.stringify(prev.slice(0, 50))); } catch {}
-      if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: true }); if (!error) savedInDb = true; } catch {} }
+      if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: false }); if (!error) savedInDb = true; } catch {} }
       if ($("rateComment")) $("rateComment").value = ""; closeRatingModal(); await loadReviews();
-      if (savedInDb) showToast("تم حفظ تقييمك وتحديث المتوسط!");
+      if (savedInDb) showToast("تم استلام تقييمك، وسيظهر بعد مراجعة الإدارة.");
       else { const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars); const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`; if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); showToast("شكراً لتقييمك!"); }
       if (btn) btn.disabled = false;
     };
@@ -726,39 +780,52 @@
     }
 
     function isSeasonalMuted() { return localStorage.getItem(SEASONAL_MUTE_KEY) === "1"; }
-    function stopSeasonalMusic() { seasonalMusicPlaying = false; if (seasonalMusicTimer) { clearTimeout(seasonalMusicTimer); seasonalMusicTimer = null; } syncSeasonalSoundBtn(); }
-    function syncSeasonalSoundBtn() { const btn = $("seasonalSoundBtn"); if (!btn) return; const allowed = state.restaurant.seasonalSoundEnabled !== false && currentSeasonalKey !== "none" && menuActive; btn.style.display = allowed ? "inline-flex" : "none"; const active = !isSeasonalMuted() && seasonalMusicPlaying; btn.textContent = active ? "🎵 إيقاف الموسيقى" : "🔇 تشغيل الموسيقى"; }
-    function playNoteChime(freq, dur, peak, wave) {
-      if (!freq || freq <= 0) return;
-      try {
-        if (!seasonalAudioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) seasonalAudioCtx = new Ctx(); }
-        if (!seasonalAudioCtx) return;
-        if (seasonalAudioCtx.state === "suspended") seasonalAudioCtx.resume().catch(() => {});
-        if (seasonalAudioCtx.state !== "running") return;
-        const now = seasonalAudioCtx.currentTime; const osc = seasonalAudioCtx.createOscillator(), gain = seasonalAudioCtx.createGain();
-        osc.type = wave || "triangle"; osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0008, now); gain.gain.exponentialRampToValueAtTime(peak, now + 0.025); gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-        osc.connect(gain); gain.connect(seasonalAudioCtx.destination); osc.start(now); osc.stop(now + dur + 0.03);
-      } catch {}
+    function selectedSeasonalTrack() { return state.restaurant.seasonalMusicTracks?.[currentSeasonalKey] || null; }
+    function stopSeasonalMusic() {
+      seasonalMusicPlaying = false;
+      if (seasonalAudioEl) { seasonalAudioEl.pause(); seasonalAudioEl.currentTime = 0; seasonalAudioEl = null; }
+      syncSeasonalSoundBtn();
+    }
+    function syncSeasonalSoundBtn() {
+      const btn = $("seasonalSoundBtn"); if (!btn) return;
+      const track = selectedSeasonalTrack();
+      const allowed = state.restaurant.seasonalSoundEnabled !== false && currentSeasonalKey !== "none" && menuActive && Boolean(track?.audioUrl);
+      btn.style.display = allowed ? "inline-flex" : "none";
+      btn.textContent = !isSeasonalMuted() && seasonalMusicPlaying ? "🎵 إيقاف الموسيقى" : "🔇 تشغيل الموسيقى";
     }
     function startSeasonalMusicLoop(force = false) {
-      const cfg = SEASONAL_THEMES[currentSeasonalKey];
-      if (!cfg || !cfg.notes?.length || currentSeasonalKey === "none" || !menuActive) { stopSeasonalMusic(); return; }
+      const track = selectedSeasonalTrack();
+      if (!track?.audioUrl || currentSeasonalKey === "none" || !menuActive) { stopSeasonalMusic(); return; }
       if (state.restaurant.seasonalSoundEnabled === false && !force) return;
       if (isSeasonalMuted() && !force) return;
-      try { if (!seasonalAudioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) seasonalAudioCtx = new Ctx(); } if (seasonalAudioCtx && seasonalAudioCtx.state === "suspended") seasonalAudioCtx.resume().catch(() => {}); } catch {}
-      if (seasonalMusicPlaying && !force) return;
-      stopSeasonalMusic(); seasonalMusicPlaying = true; syncSeasonalSoundBtn();
-      const peak = Math.max(0.06, Math.min(0.45, Number(state.restaurant.seasonalSoundVolume ?? 0.25)));
-      const step = () => {
-        if (!seasonalMusicPlaying || currentSeasonalKey === "none" || !menuActive || isSeasonalMuted()) { stopSeasonalMusic(); return; }
-        const [freq, dur] = cfg.notes[seasonalNoteIdx % cfg.notes.length]; seasonalNoteIdx += 1;
-        playNoteChime(freq, dur * 0.92, peak, cfg.wave); seasonalMusicTimer = setTimeout(step, dur * 1000);
-      };
-      step();
+      if (seasonalMusicPlaying && !force && seasonalAudioEl?.src === track.audioUrl) return;
+      stopSeasonalMusic();
+      try {
+        seasonalAudioEl = new Audio(track.audioUrl);
+        seasonalAudioEl.loop = true;
+        seasonalAudioEl.preload = "none";
+        seasonalAudioEl.volume = Math.max(0.03, Math.min(0.65, Number(state.restaurant.seasonalSoundVolume ?? 0.25)));
+        const activeAudio = seasonalAudioEl;
+        activeAudio.addEventListener("ended", () => { if (seasonalAudioEl === activeAudio) seasonalMusicPlaying = false; syncSeasonalSoundBtn(); });
+        activeAudio.addEventListener("error", () => { if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); } });
+        const playPromise = activeAudio.play();
+        if (playPromise && typeof playPromise.then === "function") playPromise.then(() => {
+          if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = true; syncSeasonalSoundBtn(); }
+        }).catch(() => { if (seasonalAudioEl === activeAudio) { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); } });
+        else { seasonalMusicPlaying = true; syncSeasonalSoundBtn(); }
+      } catch { seasonalMusicPlaying = false; syncSeasonalSoundBtn(); }
     }
-    window.toggleSeasonalSound = () => { const nextMuted = !isSeasonalMuted(); localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0"); if (nextMuted) { stopSeasonalMusic(); showToast("تم إيقاف موسيقى الثيم"); } else { seasonalNoteIdx = 0; startSeasonalMusicLoop(true); const name = SEASONAL_THEMES[currentSeasonalKey]?.musicName || "الموسيقى"; showToast(`تم تشغيل موسيقى ${name} 🎵`); } };
-    ["pointerdown", "touchstart", "click"].forEach((ev) => { document.addEventListener(ev, () => { if (currentSeasonalKey !== "none" && menuActive && state.restaurant.seasonalSoundEnabled !== false && !isSeasonalMuted() && !seasonalMusicPlaying) startSeasonalMusicLoop(false); }, { passive: true }); });
+    window.toggleSeasonalSound = () => {
+      const nextMuted = !isSeasonalMuted(); localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0");
+      if (nextMuted) { stopSeasonalMusic(); showToast("تم إيقاف موسيقى الثيم"); }
+      else { startSeasonalMusicLoop(true); showToast(`تم طلب تشغيل موسيقى ${selectedSeasonalTrack()?.title || "الثيم"} 🎵`); }
+    };
+    ["pointerdown", "touchstart", "click"].forEach((ev) => {
+      document.addEventListener(ev, (event) => {
+        if (event.target?.closest?.("#seasonalSoundBtn")) return;
+        if (currentSeasonalKey !== "none" && menuActive && state.restaurant.seasonalSoundEnabled !== false && !isSeasonalMuted() && !seasonalMusicPlaying) startSeasonalMusicLoop(false);
+      }, { passive: true });
+    });
 
     function saveCartToStorage() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
     function loadCartFromStorage() { try { const raw = JSON.parse(localStorage.getItem(CART_KEY) || "{}"); Object.keys(cart).forEach(k => delete cart[k]); if (raw && typeof raw === "object") Object.entries(raw).forEach(([k, q]) => { if (Number(q) > 0) cart[k] = Number(q); }); } catch {} }
@@ -768,7 +835,7 @@
       if ($("custAddress")) $("custAddress").value = "";
       if ($("orderNote")) $("orderNote").value = "";
     }
-    function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
+    function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
@@ -780,29 +847,56 @@
       return m ? Math.max(0, Number(m[1].replace(/,/g, ""))) : 0;
     }
 
+    function getDiscountedPrice(basePrice,item=null) {
+      const base=Math.max(0,Number(basePrice||0));let best=base;
+      for(const offer of activeOffers) {
+        const targets=Array.isArray(offer.target_ids)?offer.target_ids.map(String):[];
+        const applies=offer.applies_to==="all"||(offer.applies_to==="category"&&targets.includes(String(item?.categoryId??"")))||(offer.applies_to==="items"&&targets.includes(String(item?.id??"")));
+        if(!applies)continue;
+        const value=Number(offer.discount_value||0);if(value<=0)continue;
+        const candidate=offer.discount_type==="percent"?base*(1-value/100):Math.max(base*0.1,base-value);
+        if(candidate<best)best=candidate;
+      }
+      return Math.round(best*100)/100;
+    }
+    function renderBranchPicker() {
+      const wrap=$("orderBranchWrap"),select=$("orderBranch");if(!wrap||!select)return;
+      wrap.style.display=activeBranches.length>1?"block":"none";
+      select.innerHTML=activeBranches.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}${b.address?" — "+escapeHtml(b.address):""}</option>`).join("");
+      if(!activeBranches.some(b=>b.id===selectedBranchId))selectedBranchId=activeBranches[0]?.id||null;
+      select.value=selectedBranchId||"";
+    }
+    function renderOffersBanner() {
+      const box=$("activeOffersBanner"); if(!box)return;
+      const rows=activeOffers.filter(o=>o.applies_to==="all");
+      box.style.display=rows.length?"block":"none";
+      box.innerHTML=rows.map(o=>`<div style="padding:7px 0"><strong>🎁 ${escapeHtml(o.title)}</strong> — خصم ${o.discount_type==="percent"?Number(o.discount_value)+"%":fmt(o.discount_value)}${o.description?" · "+escapeHtml(o.description):""}</div>`).join("");
+    }
     function getItemPriceAndLabel(item, idx = 0) {
       const vars = normalizeVariants(item.variants);
-      const basePrice = Math.max(0, Number(item.price || 0));
+      const itemBase = Math.max(0, Number(item.price || 0));
       const labelPrice = extractPriceFromLabel(item.name);
       if (vars.length) {
         const safeIdx = idx >= 0 && idx < vars.length ? idx : 0;
         const v = vars[safeIdx];
         const vPrice = Number(v.price || 0);
-        const resolved = vPrice > 0 ? vPrice : (basePrice > 0 ? basePrice : labelPrice);
-        return { price: resolved, label: v.label, hasVariants: true, variants: vars, missingPrice: resolved <= 0 };
+        const base = vPrice > 0 ? vPrice : (itemBase > 0 ? itemBase : labelPrice);
+        const resolved=getDiscountedPrice(base,item);
+        return { price: resolved, basePrice:base, label: v.label, hasVariants: true, variants: vars, missingPrice: resolved <= 0 };
       }
-      const resolved = basePrice > 0 ? basePrice : labelPrice;
-      return { price: resolved, label: "", hasVariants: false, variants: [], missingPrice: resolved <= 0 };
+      const base = itemBase > 0 ? itemBase : labelPrice;
+      const resolved=getDiscountedPrice(base,item);
+      return { price: resolved, basePrice:base, label: "", hasVariants: false, variants: [], missingPrice: resolved <= 0 };
     }
 
     function toIntlWhatsapp(raw) { const digits = String(raw || "").replace(/\D/g, ""); if (!digits) return ""; if (digits.startsWith("00")) return digits.slice(2); if (digits.startsWith("07")) return "964" + digits.slice(1); return digits; }
-    function nextOrderNumber() { const cur = Number(localStorage.getItem(ORDER_SEQ_KEY) || "0") + 1; localStorage.setItem(ORDER_SEQ_KEY, String(cur)); return String(cur); }
+    function nextOrderNumber() { const bytes = new Uint8Array(10); crypto.getRandomValues(bytes); return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase(); }
     function syncEditModeButtons() { const isEditing = Boolean(activeEditOrderCode); if ($("replaceOrderBtn")) $("replaceOrderBtn").style.display = isEditing ? "inline-block" : "none"; if ($("sendOrderBtn")) $("sendOrderBtn").textContent = isEditing ? "إرسال كطلب جديد عبر واتساب" : "إرسال الطلب عبر واتساب"; }
 
     function applySeasonalTheme() {
       const rawTheme = String(state.restaurant.seasonalTheme || state.restaurant.seasonal_theme || "none").trim().toLowerCase();
       const themeKey = SEASONAL_THEMES[rawTheme] ? rawTheme : "none";
-      if (themeKey !== currentSeasonalKey) { stopSeasonalMusic(); seasonalNoteIdx = 0; }
+      if (themeKey !== currentSeasonalKey) stopSeasonalMusic();
       currentSeasonalKey = themeKey;
       const cfg = SEASONAL_THEMES[themeKey];
       const year = String(state.restaurant.seasonalYear || "2027").trim() || "2027";
@@ -811,7 +905,18 @@
       document.documentElement.style.setProperty("--accent", cfg.accent);
       document.documentElement.style.setProperty("--accent-soft", hexToRgba(cfg.accent, 0.14));
       if ($("seasonalText")) $("seasonalText").textContent = `${cfg.label} ${year}`;
-      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${state.restaurant.seasonalMusicName || cfg.musicName}`;
+      const selectedTrack = state.restaurant.seasonalMusicTracks?.[themeKey];
+      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${selectedTrack?.title || state.restaurant.seasonalMusicName || cfg.musicName}`;
+      const credit = $("seasonalMusicCredit");
+      if (credit) {
+        if (selectedTrack?.artist && selectedTrack?.licenseUrl) {
+          credit.textContent = `الموسيقى: ${selectedTrack.artist} · ${selectedTrack.license || "Creative Commons"}`;
+          credit.href = selectedTrack.licenseUrl;
+          credit.title = `تفاصيل المقطوعة: ${selectedTrack.url || ""}`;
+        } else {
+          credit.textContent = "Music credits"; credit.href = "https://creativecommons.org/licenses/by/3.0/";
+        }
+      }
       if ($("seasonalYearPill")) $("seasonalYearPill").textContent = year;
       if ($("seasonalBadge")) $("seasonalBadge").textContent = cfg.badge;
       syncSeasonalSoundBtn();
@@ -846,6 +951,7 @@
         pending: "بانتظار تأكيد المطعم ⏳",
         preparing: "قيد التجهيز 👨‍🍳",
         ready: "جاهز للتسليم أو التوصيل 📦",
+        completed: "مكتمل بنجاح 🎉",
         confirmed: `مؤكد — التوصيل خلال ${Number(ord.eta_minutes || 30)} دقيقة ✅`,
         unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️",
         cancelled: "ملغى ❌"
@@ -858,24 +964,20 @@
       const banner = $("orderStatusBanner"); if (!banner) return;
       if (!activeEditOrderCode || !currentRestaurantId) { banner.classList.remove("show"); return; }
       try {
-        const { data: ord } = await supabase.from("restaurant_orders").select("order_code, status, eta_minutes").eq("restaurant_id", currentRestaurantId).eq("order_code", activeEditOrderCode).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        renderOrderStatusBannerRow(ord);
+        const { data, error } = await supabase.rpc("get_public_order_status", { p_restaurant_id: currentRestaurantId, p_order_code: activeEditOrderCode });
+        if (error) { banner.classList.remove("show"); return; }
+        const ord = Array.isArray(data) ? data[0] : data;
+        renderOrderStatusBannerRow(ord || null);
       } catch { banner.classList.remove("show"); }
     }
 
     function subscribeTrackedOrderRealtime() {
       if (orderStatusChannel) { supabase.removeChannel(orderStatusChannel); orderStatusChannel = null; }
+      if (window.__ameerOrderStatusPoll) { clearInterval(window.__ameerOrderStatusPoll); window.__ameerOrderStatusPoll = null; }
       if (!activeEditOrderCode || !currentRestaurantId) return;
-      orderStatusChannel = supabase
-        .channel(`cust-order-${currentRestaurantId}-${activeEditOrderCode}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${currentRestaurantId}` }, (payload) => {
-          const row = payload.new;
-          if (row && String(row.order_code || "") === String(activeEditOrderCode)) {
-            renderOrderStatusBannerRow(row);
-            showToast(`تحديث حالة الطلب رقم ${activeEditOrderCode}`);
-          }
-        })
-        .subscribe();
+      window.__ameerOrderStatusPoll = setInterval(() => {
+        if (document.visibilityState === "visible") checkTrackedOrderStatus();
+      }, 15000);
     }
 
     window.setPhoneTab = (tab) => { phoneTab = tab; document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab)); const inp = $("custPhone"); if (inp) inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150..."; };
@@ -904,49 +1006,57 @@
         $("logoFrame").textContent = (r.name || "م").trim().slice(0, 1);
       }
     }
-    function renderChipStrip() { if (!menuActive) { $("chipStrip").innerHTML = ""; return; } const cats = buildEffectiveCategories().filter(c => !c.comingSoon), hasPopular = state.items.some(i => isItemHot(i)); $("chipStrip").innerHTML = [`<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`, ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []), ...cats.map(c => `<button class="chip ${String(c.id) === String(activeCatId) ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}', false)">${escapeHtml(c.name)}</button>`)].join(""); }
-    window.showCategories = () => { favOnlyView = false; activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip(); const cats = buildEffectiveCategories(); $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو"; $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none"; $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid"; $("catsGrid").innerHTML = cats.length ? cats.map((c, idx) => `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}', ${Boolean(c.comingSoon)})"><img src="${escapeHtml(getCategoryImage(c))}" alt="${escapeHtml(c.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${c.comingSoon ? "soon" : ""}">${c.comingSoon ? "قريباً" : getItemsForCategory(c.id).length + " صنف"}</span>${isCategoryHot(c) ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`; };
+    function renderChipStrip() { if (!menuActive) { $("chipStrip").innerHTML = ""; return; } const cats = buildEffectiveCategories().filter(isCategoryOrderable), hasPopular = state.items.some(i => isItemHot(i) && isItemOrderable(i)); $("chipStrip").innerHTML = [`<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`, ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []), ...cats.map(c => `<button class="chip ${String(c.id) === String(activeCatId) ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}')">${escapeHtml(c.name)}</button>`)].join(""); }
+    window.showCategories = () => { favOnlyView = false; activeCatId = null; $("suggestionBar").classList.remove("show"); renderChipStrip(); const cats = buildEffectiveCategories(); $("sectionTitle").textContent = menuActive ? (state.categories.length ? "الأقسام" : "الأقسام التلقائية") : "حالة المنيو"; $("backBtn").style.display = "none"; $("itemsGrid").style.display = "none"; $("catsGrid").style.display = state.restaurant.catTemplate === "scroll" ? "flex" : "grid"; $("catsGrid").innerHTML = cats.length ? cats.map((c, idx) => { const status = getCategoryAvailability(c), statusClass = status === "coming_soon" ? "soon" : (status === "sold_out" ? "sold-out" : (status === "unavailable" ? "unavailable" : "")), badgeText = status === "available" ? getItemsForCategory(c.id).length + " صنف" : getCategoryStatusLabel(status); return `<div class="cat-tile" onclick="openCategory('${escapeJsAttr(c.id)}')"><img src="${escapeHtml(getCategoryImage(c))}" alt="${escapeHtml(c.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"><span class="cat-badge ${statusClass}">${escapeHtml(badgeText)}</span>${isCategoryHot(c) ? `<span class="cat-badge fire">🔥 HOT</span>` : ""}<div class="cat-label">0${idx + 1} · ${escapeHtml(c.name)}</div></div>`; }).join("") : `<p style="color:var(--muted)">${escapeHtml(menuActive ? "لا توجد أقسام أو وجبات منشورة بعد." : "هذا المنيو متوقف مؤقتاً أو انتهى اشتراكه.")}</p>`; };
     window.showPopular = () => { if (!menuActive) return; favOnlyView = false; activeCatId = null; $("sectionTitle").textContent = "الأكثر طلباً"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(state.items.filter(i => isItemHot(i))); };
-    window.openCategory = (catId, comingSoon) => { if (!menuActive) return; if (comingSoon) { showToast("هذا القسم قريباً"); return; } favOnlyView = false; activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip(); const cat = buildEffectiveCategories().find(c => String(c.id) === String(catId)); $("sectionTitle").textContent = cat ? cat.name : "الأصناف"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(getItemsForCategory(catId)); };
+    window.openCategory = (catId) => { if (!menuActive) return; const cat = buildEffectiveCategories().find(c => String(c.id) === String(catId)); if (!isCategoryOrderable(cat)) { showToast(cat ? "هذا القسم: " + getCategoryStatusLabel(getCategoryAvailability(cat)) : "القسم غير متاح"); return; } favOnlyView = false; activeCatId = catId; $("suggestionBar").classList.remove("show"); renderChipStrip(); $("sectionTitle").textContent = cat ? cat.name : "الأصناف"; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(getItemsForCategory(catId)); };
     window.handleSearch = (q) => { if (!menuActive) return; favOnlyView = false; activeCatId = null; const t = normalizeAr(q.trim()); if (!t) { $("suggestionBar").classList.remove("show"); showCategories(); return; } const direct = state.items.filter(i => normalizeAr(i.name).includes(t) || normalizeAr(i.desc || "").includes(t)); const catNames = buildEffectiveCategories().map(c => c.name), candidates = [...state.items.map(i => i.name), ...catNames]; let best = "", bestDist = Infinity; for (const cand of candidates) { const nc = normalizeAr(cand), d = levenshtein(t, nc.slice(0, Math.max(t.length, 3))); if (d < bestDist) { bestDist = d; best = cand; } } const bar = $("suggestionBar"); if (!direct.length && best && bestDist <= 3) { $("suggestionText").textContent = `هل تقصد: "${best}"؟`; $("suggestionBtn").onclick = () => { $("searchInput").value = best; handleSearch(best); }; bar.classList.add("show"); } else bar.classList.remove("show"); $("sectionTitle").textContent = `نتائج البحث (${direct.length})`; $("backBtn").style.display = "inline-block"; $("catsGrid").style.display = "none"; $("itemsGrid").style.display = "grid"; renderItems(direct); };
     window.selectVariant = (itemId, idx) => { selectedVariantIdx[String(itemId)] = Number(idx) || 0; renderItems(lastRenderedRows); };
 
     function renderItems(rows) {
       lastRenderedRows = rows; const canOrder = menuActive && state.restaurant.orderingEnabled !== false;
       $("itemsGrid").innerHTML = rows.length ? rows.map(i => {
-        const keyId = String(i.id), isFav = favorites.has(keyId), isHot = isItemHot(i), activeVIdx = selectedVariantIdx[keyId] || 0, info = getItemPriceAndLabel(i, activeVIdx);
-        const pillsHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, idx) => { const vPrice = Number(v.price || 0) > 0 ? Number(v.price || 0) : Number(i.price || 0); return `<button type="button" class="size-pill ${idx === activeVIdx ? "active" : ""}" onclick="selectVariant('${escapeJsAttr(keyId)}', ${idx})">${escapeHtml(v.label)}${vPrice > 0 ? ` · ${fmt(vPrice)}` : ""}</button>`; }).join("")}</div>` : "";
-        const priceHtml = info.price > 0 ? `<span class="price">${fmt(info.price)}</span>` : `<span class="price" style="font-size:12.5px;color:var(--muted)">حسب الطلب</span>`;
-        return `<div class="dish-card"><div class="dish-thumb">${isHot ? `<span class="hot-photo-badge">🔥 HOT</span>` : ""}<img src="${escapeHtml(getItemImage(i))}" alt="${escapeHtml(i.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"></div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(i.name)}</span>${i.tag ? `<span class="tag">${escapeHtml(i.tag)}</span>` : ""}<button class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite('${escapeJsAttr(keyId)}')" aria-label="مفضلة">★</button></div><div class="dish-desc">${escapeHtml(i.desc || "")}</div>${pillsHtml}<div class="dish-foot">${priceHtml}${i.available ? (canOrder ? `<button class="btn accent" onclick="addToCart('${escapeJsAttr(keyId)}')">+ إضافة</button>` : "") : `<span style="font-size:12px;color:var(--danger);font-weight:800">نفد</span>`}</div></div></div>`;
+        const keyId = String(i.id), isFav = favorites.has(keyId), isHot = isItemHot(i), activeVIdx = selectedVariantIdx[keyId] || 0, info = getItemPriceAndLabel(i, activeVIdx), itemOrderable = isItemOrderable(i), categoryStatus = getCategoryAvailability(getItemCategory(i));
+        const pillsHtml = info.hasVariants ? `<div class="size-pills">${info.variants.map((v, idx) => { const vPrice = getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price || 0) : Number(i.price || 0),i); return `<button type="button" class="size-pill ${idx === activeVIdx ? "active" : ""}" onclick="selectVariant('${escapeJsAttr(keyId)}', ${idx})">${escapeHtml(v.label)}${vPrice > 0 ? ` · ${fmt(vPrice)}` : ""}</button>`; }).join("")}</div>` : "";
+        const priceHtml = info.price > 0 ? (info.hasVariants ? `<div style="display:grid;gap:2px"><small style="font-size:10.5px;color:var(--muted);font-weight:800">السعر الأساسي: ${fmt(Number(i.price || 0))}</small><span class="price">سعر الحجم المحدد: ${fmt(info.price)}</span></div>` : (info.price < info.basePrice ? `<span class="price">${fmt(info.price)} <del style="font-size:11px;color:var(--muted)">${fmt(info.basePrice)}</del></span>` : `<span class="price">${fmt(info.price)}</span>`)) : `<span class="price" style="font-size:12.5px;color:var(--muted)">حسب الطلب</span>`;
+        return `<div class="dish-card"><div class="dish-thumb">${isHot ? `<span class="hot-photo-badge">🔥 HOT</span>` : ""}<img src="${escapeHtml(getItemImage(i))}" alt="${escapeHtml(i.name)}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'"></div><div class="dish-info"><div class="dish-name"><span>${escapeHtml(i.name)}</span>${i.tag ? `<span class="tag">${escapeHtml(i.tag)}</span>` : ""}<button class="fav-toggle ${isFav ? "active" : ""}" onclick="toggleFavorite('${escapeJsAttr(keyId)}')" aria-label="مفضلة">★</button></div><div class="dish-desc">${escapeHtml(i.desc || "")}</div>${pillsHtml}<div class="dish-foot">${priceHtml}${itemOrderable ? (canOrder ? `<button class="btn accent" onclick="addToCart('${escapeJsAttr(keyId)}')">+ إضافة</button>` : "") : `<span style="font-size:12px;color:var(--danger);font-weight:800">${escapeHtml(i.available === false ? "نفد" : getCategoryStatusLabel(categoryStatus))}</span>`}</div></div></div>`;
       }).join("") : `<p style="color:var(--muted)">لا توجد وجبات مطابقة.</p>`;
     }
 
     function cartKeyOf(item, vIdx = 0) { const info = getItemPriceAndLabel(item, vIdx); return info.hasVariants ? `${item.id}::${vIdx}` : String(item.id); }
     function parseCartKey(key) { const [idPart, vPart] = String(key).split("::"); return { itemId: idPart, vIdx: vPart !== undefined ? Number(vPart) : 0 }; }
-    window.addToCart = (id) => { if (!menuActive || state.restaurant.orderingEnabled === false) return; const it = state.items.find(x => String(x.id) === String(id)); if (!it || !it.available) return; const vIdx = selectedVariantIdx[String(it.id)] || 0, k = cartKeyOf(it, vIdx); cart[k] = (cart[k] || 0) + 1; saveCartToStorage(); updateCart(); showToast(`أُضيف ${it.name}`); };
+    window.addToCart = (id) => { if (!menuActive || state.restaurant.orderingEnabled === false) return; const it = state.items.find(x => String(x.id) === String(id)); if (!it) return; if (!isItemOrderable(it)) { showToast("هذا الصنف غير متاح للطلب حالياً"); return; } const vIdx = selectedVariantIdx[String(it.id)] || 0, k = cartKeyOf(it, vIdx); cart[k] = (cart[k] || 0) + 1; saveCartToStorage(); updateCart(); showToast(`أُضيف ${it.name}`); };
     window.changeQty = (key, d) => { if (!menuActive) return; cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; saveCartToStorage(); updateCart(); openCartModal(); };
-    window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); saveCartToStorage(); updateCart(); openCartModal(); };
+    window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; saveCartToStorage(); updateCart(); openCartModal(); };
     window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); const dBox = $("deliveryBox"); if (dBox) dBox.style.display = m === "توصيل" ? "block" : "none"; updateCart(); };
+    function renderDeliveryZonePicker(){const wrap=$("deliveryZoneWrap"),select=$("custDeliveryZone");if(!wrap||!select)return;wrap.style.display=activeDeliveryZones.length?"block":"none";select.innerHTML='<option value="">اختر منطقة التوصيل</option>'+activeDeliveryZones.map(z=>`<option value="${escapeHtml(z.id)}">${escapeHtml(z.name)} — ${fmt(z.fee)}${Number(z.free_delivery_threshold||0)>0?" · مجاني من "+fmt(z.free_delivery_threshold):""}</option>`).join("");if(!activeDeliveryZones.some(z=>z.id===selectedDeliveryZoneId))selectedDeliveryZoneId=null;select.value=selectedDeliveryZoneId||"";}
+    function getSelectedDeliveryZone(){return activeDeliveryZones.find(z=>z.id===selectedDeliveryZoneId)||null;}
+    function getCurrentCouponDiscount(subtotal){if(!appliedCoupon)return 0;const min=Number(appliedCoupon.minimum_order_total||0);if(subtotal<min)return 0;let d=appliedCoupon.discount_type==="percent"?subtotal*Number(appliedCoupon.discount_value||0)/100:Math.min(subtotal,Number(appliedCoupon.discount_value||0));if(appliedCoupon.max_discount!=null)d=Math.min(d,Number(appliedCoupon.max_discount));return Math.round(Math.min(subtotal,Math.max(0,d))*100)/100;}
+    window.applyOrderCoupon=async()=>{const code=String($("couponCodeInput")?.value||"").trim().toUpperCase(),{subtotal,count}=collectOrderItems(),status=$("couponStatus");if(!code){appliedCoupon=null;if(status)status.style.display="none";updateCart();return;}if(!count||!currentRestaurantId){showToast("أضف وجبات إلى السلة أولاً");return;}if(status){status.style.display="block";status.textContent="جاري التحقق من الكوبون...";}const {data,error}=await supabase.rpc("preview_public_coupon",{p_restaurant_id:currentRestaurantId,p_code:code,p_subtotal:subtotal});if(error||!data?.valid){appliedCoupon=null;if(status){status.textContent=data?.message||"تعذر التحقق من الكوبون";status.style.color="var(--danger)";}updateCart();return;}appliedCoupon={code:data.code,discount_type:data.discount_type,discount_value:Number(data.discount_value),minimum_order_total:Number(data.minimum_order_total||0),max_discount:data.max_discount==null?null:Number(data.max_discount)};if(status){status.textContent="تم تطبيق "+code+" — خصم "+fmt(data.discount);status.style.color="var(--ok)";}updateCart();};
+    if(TABLE_NUMBER){window.setOrderMode("طاولة");const tableBanner=$("tableOrderBanner");if(tableBanner){tableBanner.textContent="طلبك مرتبط بالطاولة رقم "+TABLE_NUMBER;tableBanner.style.display="block";}}
     window.addUpsell = () => { const extra = state.items.find(i => i.available && /مشروب|عصير|بيبسي|بطاطا|كولا|ماء|شاي/i.test(i.name)) || state.items.find(i => i.available); if (extra) { addToCart(String(extra.id)); openCartModal(); } };
-    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
+    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; const zone=getSelectedDeliveryZone(),subtotal=collectOrderItems().subtotal;if(zone){const threshold=Number(zone.free_delivery_threshold||0);return threshold>0&&subtotal>=threshold?0:Math.max(0,Number(zone.fee||0));}return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
 
     function updateCart() {
-      let total = 0, count = 0, hasZeroPrice = false;
-      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; const info = getItemPriceAndLabel(it, vIdx); total += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; });
-      const fee = getDeliveryFeeAmount();
+      let subtotal = 0, count = 0, hasZeroPrice = false;
+      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; const info = getItemPriceAndLabel(it, vIdx); subtotal += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; });
+      const fee = getDeliveryFeeAmount(), discount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-discount)+fee;
       if ($("topCartCount")) $("topCartCount").textContent = String(count);
       const feeHint = $("deliveryFeeHint");
       if (feeHint) {
-        if (count > 0 && orderMode === "توصيل" && fee > 0) {
+        if (count > 0) {
           feeHint.style.display = "block";
-          feeHint.textContent = `المجموع الفرعي: ${fmt(total)} + أجرة التوصيل: ${fmt(fee)} = الإجمالي: ${fmt(total + fee)}${hasZeroPrice ? " (تنبيه: يوجد صنف سعره 0)" : ""}`;
-        } else if (count > 0) {
-          feeHint.style.display = "block";
-          feeHint.textContent = `الإجمالي: ${fmt(total)}${hasZeroPrice ? " (تنبيه: يوجد صنف سعره 0)" : ""}`;
-        } else {
-          feeHint.style.display = "none";
-        }
+          const parts = ["المجموع الفرعي: "+fmt(subtotal)];
+          if(discount>0)parts.push("خصم الكوبون: -"+fmt(discount));
+          if(orderMode==="توصيل"&&fee>0)parts.push("أجرة التوصيل: "+fmt(fee));
+          parts.push("الإجمالي: "+fmt(total));
+          if(hasZeroPrice)parts.push("تنبيه: يوجد صنف سعره 0");
+          feeHint.textContent=parts.join(" + ");
+        } else feeHint.style.display = "none";
       }
+      const couponStatus=$("couponStatus");
+      if(couponStatus&&appliedCoupon&&subtotal<Number(appliedCoupon.minimum_order_total||0)){couponStatus.style.display="block";couponStatus.style.color="var(--danger)";couponStatus.textContent="الكوبون يحتاج حداً أدنى قدره "+fmt(appliedCoupon.minimum_order_total);}
+      const loyaltyHint=$("loyaltyHint");if(loyaltyHint){if(count>0&&activeLoyaltyConfig?.is_enabled){const points=Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1);loyaltyHint.style.display="block";loyaltyHint.textContent=points>0?"ستكسب تقريباً "+points.toLocaleString("en")+" نقطة بعد اكتمال الطلب.":"تُضاف نقاط الولاء بعد اكتمال الطلب حسب قيمة الفاتورة.";}else loyaltyHint.style.display="none";}
       $("upsellBox").style.display = count > 0 ? "flex" : "none";
     }
 
@@ -963,45 +1073,77 @@
     window.closeConfirmModal = (ok) => { $("confirmModal").classList.remove("open"); if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(ok); } };
 
     function collectOrderItems() {
-      const orderItems = []; let subtotal = 0, count = 0, hasZeroPrice = false;
-      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; const info = getItemPriceAndLabel(it, vIdx); subtotal += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; orderItems.push({ id: it.id, name: it.name, variant: info.label, qty, price: info.price }); });
-      return { orderItems, subtotal, count, hasZeroPrice };
+      const orderItems = []; let subtotal = 0, count = 0, hasZeroPrice = false, blockedCount = 0;
+      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; if (!isItemOrderable(it)) { blockedCount += Number(qty) || 0; return; } const info = getItemPriceAndLabel(it, vIdx); subtotal += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; orderItems.push({ id: it.id, name: it.name, variant: info.label, qty, price: info.price }); });
+      return { orderItems, subtotal, count, hasZeroPrice, blockedCount };
     }
-    async function saveOrderToSupabase(orderCode, orderItems, total, customer, isReplacement = false) {
+    async function saveOrderToSupabase(orderCode, orderItems, total, customer, isReplacement = false, couponCode = null, zoneId = null, couponDiscount = 0, deliveryFee = 0) {
       if (!currentRestaurantId) return { ok: false, error: "missing restaurant_id" };
       const orderType = orderMode === "توصيل" ? "delivery" : (orderMode === "استلام" ? "pickup" : "dine_in");
-      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : ""].filter(Boolean).join(" — ");
-      try { const { error } = await supabase.from("restaurant_orders").insert({ restaurant_id: currentRestaurantId, order_code: orderCode, customer_name: customer.name || null, customer_phone: customer.phone || null, customer_address: customer.address || null, order_type: orderType, items: orderItems, total, notes: notesWithMode || null, status: "pending", is_replacement: Boolean(isReplacement) }); if (error) return { ok: false, error: error.message }; return { ok: true }; } catch (e) { return { ok: false, error: e?.message || String(e) }; }
+      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : "", TABLE_NUMBER ? "رقم الطاولة: " + TABLE_NUMBER : ""].filter(Boolean).join(" — ");
+      try {
+        if (isReplacement) {
+          const { data, error } = await supabase.rpc("replace_public_order", {
+            p_restaurant_id: currentRestaurantId, p_order_code: orderCode,
+            p_customer_name: customer.name || null, p_customer_phone: customer.phone || null,
+            p_customer_address: customer.address || null, p_order_type: orderType,
+            p_items: orderItems, p_total: total, p_notes: notesWithMode || null, p_coupon_code: couponCode, p_delivery_zone_id: zoneId
+          });
+          if (error) return { ok: false, error: error.message };
+          if (data !== true) return { ok: false, error: "الطلب السابق لم يعد بانتظار التأكيد، لذلك لم يتم استبداله." };
+          return { ok: true };
+        }
+        const { error } = await supabase.from("restaurant_orders").insert({
+          restaurant_id: currentRestaurantId, order_code: orderCode,
+          customer_name: customer.name || null, customer_phone: customer.phone || null,
+          customer_address: customer.address || null, order_type: orderType,
+          items: orderItems, total, notes: notesWithMode || null, coupon_code: couponCode, coupon_discount: couponDiscount, delivery_zone_id: zoneId, delivery_fee: deliveryFee,
+          status: "pending", is_replacement: false, branch_id: selectedBranchId
+        });
+        if (error) return { ok: false, error: error.message };
+        return { ok: true };
+      } catch (e) { return { ok: false, error: e?.message || String(e) }; }
     }
 
     window.sendWhatsApp = async (replacePrevious = false) => {
       if (!menuActive || state.restaurant.orderingEnabled === false || isSendingOrder) return;
-      const { orderItems, subtotal, count, hasZeroPrice } = collectOrderItems(); if (!count) return;
+      const { orderItems, subtotal, count, hasZeroPrice, blockedCount } = collectOrderItems(); if (blockedCount > 0) { showToast("توجد أصناف في السلة لم تعد متاحة. احذفها ثم أعد المحاولة."); return; } if (!count) return;
       const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), custAddress = ($("custAddress")?.value || "").trim(), note = ($("orderNote")?.value || "").trim();
       if (orderMode === "توصيل" && (!custName || !custPhone || !custAddress)) { showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل"); return; }
+      if(orderMode==="توصيل"&&activeDeliveryZones.length&&!getSelectedDeliveryZone()){showToast("يرجى اختيار منطقة التوصيل");return;}
 
       if (hasZeroPrice) {
         const okZero = await openConfirmModal("تنبيه سعر صفري", "يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟");
         if (!okZero) return;
       }
 
+      const selectedBranch=activeBranches.find(b=>b.id===selectedBranchId)||null;
+      const waDigits = toIntlWhatsapp(selectedBranch?.whatsapp || selectedBranch?.phone || state.restaurant.whatsapp || state.restaurant.phone);
+      if (!waDigits) { showToast("رقم واتساب المطعم غير مضبوط. يرجى التواصل مع المطعم."); return; }
+      const waWindow = window.open("about:blank", "_blank");
+      if (!waWindow) { showToast("المتصفح منع فتح واتساب. اسمح بالنوافذ المنبثقة ثم أعد المحاولة."); return; }
+
       isSendingOrder = true;
       const sendBtn = $("sendOrderBtn"), replaceBtn = $("replaceOrderBtn");
       if (sendBtn) sendBtn.disabled = true;
       if (replaceBtn) replaceBtn.disabled = true;
+      let waNavigated = false;
 
       try {
-        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), total = subtotal + fee;
-        const dbResult = await saveOrderToSupabase(orderCode, orderItems, total, { name: custName, phone: custPhone, address: custAddress, note }, isReplacing);
+        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), couponDiscount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-couponDiscount)+fee, couponCode = appliedCoupon?.code || null, zoneId = orderMode==="توصيل" ? selectedDeliveryZoneId : null; const loyaltyPoints=activeLoyaltyConfig?.is_enabled?Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1):0;
+        const dbResult = await saveOrderToSupabase(orderCode, orderItems, total, { name: custName, phone: custPhone, address: custAddress, note }, isReplacing, couponCode, zoneId, couponDiscount, fee);
         if (!dbResult.ok) { showToast("تعذر تسجيل الطلب في النظام: " + dbResult.error); return; }
         try { localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({ order_code: orderCode, items: orderItems, total, customer_name: custName, customer_phone: custPhone, customer_address: custAddress, notes: note, status: "pending" })); localStorage.removeItem(CLEARED_DRAFT_PREFIX + orderCode); } catch {}
         const lines = orderItems.map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty} (${(it.price * it.qty).toLocaleString("en-US")})`);
         const header = isReplacing ? `طلب محدث (بديل عن رقم ${orderCode}) — ${state.restaurant.name}` : `طلب رقم ${orderCode} — ${state.restaurant.name}`;
-        const msg = [header, `النوع: ${orderMode}`, custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
-        const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone);
-        if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-        activeEditOrderCode = orderCode; syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
+        const branchLine=selectedBranch? `الفرع: ${selectedBranch.name}` : "";
+        const selectedZone=orderMode==="توصيل"?getSelectedDeliveryZone():null;
+        const msg = [header, branchLine, `النوع: ${orderMode}`, TABLE_NUMBER ? `رقم الطاولة: ${TABLE_NUMBER}` : "", selectedZone ? `منطقة التوصيل: ${selectedZone.name}` : "", custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", couponDiscount > 0 ? `كوبون ${couponCode}: خصم ${couponDiscount.toLocaleString("en-US")} ${state.restaurant.currency}` : "", loyaltyPoints > 0 ? `نقاط الولاء المتوقعة بعد إكمال الطلب: ${loyaltyPoints}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
+        waWindow.location.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+        waNavigated = true;
+        activeEditOrderCode = orderCode; try { localStorage.setItem(ACTIVE_ORDER_KEY, orderCode); } catch {} syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
       } finally {
+        if (!waNavigated) { try { waWindow.close(); } catch {} }
         isSendingOrder = false;
         if (sendBtn) sendBtn.disabled = false;
         if (replaceBtn) replaceBtn.disabled = false;
@@ -1037,42 +1179,105 @@
 
     async function loadCloudMenu() {
       const hasCache = loadCachedMenuSnapshot();
-      const { data: rest, error: rErr } = await supabase.from("restaurants").select("id, slug, name").eq("slug", RESTAURANT_SLUG).maybeSingle();
+      if (PREVIEW_REQUESTED) {
+        try {
+          const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+          const user = sessionData?.session?.user;
+          if (sessionError || !user) throw new Error("يلزم فتح المعاينة من لوحة المالك بعد تسجيل الدخول.");
+          const { data: privateRest, error: restError } = await supabase
+            .from("restaurants").select("*").eq("slug", RESTAURANT_SLUG).maybeSingle();
+          if (restError || !privateRest) throw new Error("تعذر العثور على المطعم أو التحقق من صلاحية الحساب.");
+          const { data: accessRole, error: accessError } = await supabase.rpc(
+            "get_restaurant_access", { p_restaurant_id: privateRest.id }
+          );
+          if (accessError || accessRole !== "owner") throw new Error("المعاينة الخاصة متاحة لمالك المطعم فقط.");
+          const { data: menuRow, error: menuError } = await supabase
+            .from("restaurant_menus").select("data").eq("restaurant_id", privateRest.id).maybeSingle();
+          if (menuError) throw menuError;
+          if (!menuRow?.data) throw new Error("احفظ بيانات المنيو من لوحة المالك أولاً حتى تظهر في المعاينة.");
+          currentRestaurantId = privateRest.id;
+          applyMenuPayload(menuRow.data);
+          PRIVATE_PREVIEW = true;
+          menuActive = true;
+          state.restaurant.orderingEnabled = false;
+          activeOffers = [];
+          activeBranches = [];
+          activeDeliveryZones = [];
+          activeLoyaltyConfig = null;
+          const notice = $("noticeBox");
+          if (notice) { notice.textContent = ""; notice.classList.remove("show"); }
+          const previewTag = document.createElement("div");
+          previewTag.textContent = "وضع معاينة خاص — لا يمكن للزبائن الوصول إلى هذه الصفحة ولا يمكن إرسال طلبات";
+          previewTag.setAttribute("role", "status");
+          previewTag.style.cssText = "margin:12px auto 0;max-width:820px;padding:10px 14px;border:1px solid rgba(180,123,43,.35);border-radius:14px;background:rgba(180,123,43,.12);color:var(--ink);font-size:12px;font-weight:900;text-align:center;position:relative;z-index:25";
+          document.querySelector(".wrap")?.prepend(previewTag);
+          renderRestaurant(); applyPalette(); renderChipStrip(); showCategories();
+          loadCartFromStorage(); updateCart();
+          return;
+        } catch (previewError) {
+          menuActive = false;
+          const notice = $("noticeBox");
+          if (notice) {
+            notice.textContent = previewError?.message || "تعذر فتح المعاينة الخاصة. ارجع إلى لوحة المالك وحاول مرة أخرى.";
+            notice.classList.add("show");
+          }
+          applyPalette(); showCategories();
+          return;
+        }
+      }
+      const { data: publicRows, error: rErr } = await supabase.rpc("get_public_restaurant", { p_slug: RESTAURANT_SLUG });
+      const rest = Array.isArray(publicRows) ? publicRows[0] : publicRows;
       if (rErr || !rest) {
         if (!hasCache) {
-          menuActive = false; $("noticeBox").textContent = "هذا الرابط غير متوفر حالياً."; $("noticeBox").classList.add("show"); applyPalette(); showCategories();
+          menuActive = false; $("noticeBox").textContent = rErr ? "تعذر الاتصال بالخدمة حالياً. تحقق من الإنترنت ثم أعد تحديث الصفحة." : "هذا المنيو غير متاح حالياً: قد يكون غير منشور أو أن الاشتراك غير نشط أو أن الرابط غير صحيح."; $("noticeBox").classList.add("show"); applyPalette(); showCategories();
         }
         return;
       }
       currentRestaurantId = rest.id;
 
-      const [subRes, menuRes, ordersRes] = await Promise.allSettled([
-        supabase.from("subscriptions").select("plan_type, status, expires_at, trial_ends_at").eq("restaurant_id", rest.id).maybeSingle(),
+      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes, loyaltyRes] = await Promise.allSettled([
+        supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
         supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
-        supabase.from("restaurant_orders").select("items").eq("restaurant_id", rest.id).neq("status", "cancelled").limit(300)
+        supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_delivery_zones", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_loyalty_settings", { p_restaurant_id: rest.id })
       ]);
 
-      let nextMenuActive = true;
-      let noticeText = "";
+      activeOffers = offersRes.status === "fulfilled" && !offersRes.value.error && Array.isArray(offersRes.value.data) ? offersRes.value.data : [];
+      activeBranches = branchesRes.status === "fulfilled" && !branchesRes.value.error && Array.isArray(branchesRes.value.data) ? branchesRes.value.data : [];
+      activeDeliveryZones = zonesRes.status === "fulfilled" && !zonesRes.value.error && Array.isArray(zonesRes.value.data) ? zonesRes.value.data : [];
+      activeLoyaltyConfig = loyaltyRes.status === "fulfilled" && !loyaltyRes.value.error && Array.isArray(loyaltyRes.value.data) ? (loyaltyRes.value.data[0]||null) : null;
+      renderOffersBanner();renderBranchPicker();renderDeliveryZonePicker();
+      let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
+      let noticeText = statusRes.status !== "fulfilled" || statusRes.value?.error
+        ? "تعذر التحقق من حالة المنيو حالياً. يرجى تحديث الصفحة بعد قليل."
+        : (nextMenuActive ? "" : "هذا المنيو متوقف حالياً أو أن الاشتراك غير نشط.");
 
-      if (subRes.status === "fulfilled" && !subRes.value.error && subRes.value.data) {
-        const sub = subRes.value.data;
-        const status = String(sub.status || "").toLowerCase();
-        const isBlockedStatus = ["expired", "cancelled", "canceled", "suspended", "inactive", "past_due"].includes(status);
-        const targetDate = sub.plan_type === "trial" ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
-        const expiryMs = targetDate ? new Date(targetDate).getTime() : NaN;
-        const isExpired = Number.isFinite(expiryMs) && expiryMs <= Date.now();
-        if (isBlockedStatus || isExpired) {
-          nextMenuActive = false;
-          noticeText = "عذراً، هذا المنيو متوقف حالياً أو انتهى اشتراك المطعم.";
-        }
-      }
-
-      const menuRow = menuRes.status === "fulfilled" ? menuRes.value.data : null;
+      const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;
       if (menuData) applyMenuPayload(menuData);
+      renderOffersBanner();
 
       menuActive = nextMenuActive;
+      if (menuActive) {
+        // Count unique daily visits separately from menu views (one per tab session).
+        try {
+          const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
+          if (!localStorage.getItem(visitKey)) {
+            const { data: visitRecorded, error: visitError } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id });
+            if (!visitError && visitRecorded === true) localStorage.setItem(visitKey, "1");
+          }
+        } catch {}
+        try {
+          const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
+          if (!sessionStorage.getItem(viewKey)) {
+            const { data: viewRecorded, error: viewError } = await supabase.rpc("record_public_menu_view", { p_restaurant_id: rest.id });
+            if (!viewError && viewRecorded === true) sessionStorage.setItem(viewKey, "1");
+          }
+        } catch {}
+      }
       if (!menuActive) {
         $("noticeBox").textContent = noticeText;
         $("noticeBox").classList.add("show");
@@ -1080,8 +1285,10 @@
         $("noticeBox").classList.remove("show");
       }
 
-      const ordersRows = ordersRes.status === "fulfilled" && !ordersRes.value.error ? ordersRes.value.data : [];
-      applyAutoHotFromOrders(ordersRows);
+      // Only item identifiers and their public rank are returned; no order or customer rows are exposed.
+      const popularRows = hotRes.status === "fulfilled" && !hotRes.value.error && Array.isArray(hotRes.value.data) ? hotRes.value.data : [];
+      const rankedItems = popularRows.map((item, index) => ({ id: item.item_id, name: item.item_name, qty: popularRows.length - index }));
+      applyAutoHotFromOrders([{ items: rankedItems }]);
 
       if (menuData) {
         try { localStorage.setItem(MENU_CACHE_KEY, serializeCacheSnapshot(menuData, menuActive)); } catch {}

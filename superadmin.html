@@ -1107,8 +1107,9 @@
     window.renewPlan = async (restaurantId, planType, billingPeriod) => {
       const target=rows.find(r=>r.id===restaurantId), planName=PLAN_LABELS[planType]||planType;
       const periodName=billingPeriod==="yearly"?"سنوية":"شهرية";
-      const actionName=target&&target.plan_type===planType&&target.billing_period===billingPeriod?"تجديد":"تغيير";
-      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد "+actionName+" باقة مطعم ("+(target?.name||"المطعم")+") إلى "+planName+" "+periodName+"؟","نعم","لا"))return;
+      const hasSubscription = !!(target && target.status && target.status !== "inactive" && (target.expires_at || target.trial_ends_at));
+      const actionName = !hasSubscription ? "تفعيل اشتراك" : (target.plan_type===planType&&target.billing_period===billingPeriod ? "تجديد" : "تغيير");
+      if(!await window.showPlanConfirm("هل تريد "+actionName+" مطعم ("+(target?.name||"المطعم")+") على الباقة "+planName+" "+periodName+"؟","نعم","لا"))return;
       const days = billingPeriod === "yearly" ? 365 : 30;
       const current = rows.find(r => r.id === restaurantId);
       const baseDate = current?.status === "active" && current.expires_at ? current.expires_at : null;
@@ -1237,6 +1238,11 @@
     };
 
     window.savePaymentNote = async (restaurantId) => {
+      const target = rows.find(r => r.id === restaurantId);
+      if (!target || (target.status === "inactive" && !target.expires_at && !target.trial_ends_at) || target.plan_type === "trial") {
+        toast("اختر باقة مدفوعة للمطعم أولاً، أو فعّل له التجربة المجانية.");
+        return;
+      }
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
       if(status==="paid" && !await window.showPlanConfirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.","نعم، وصل المبلغ","لا")) return;
       const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note, ...(status==="paid"?{status:"active"}:{}) }).eq("restaurant_id", restaurantId);
@@ -1268,8 +1274,9 @@
         const awaitingPayment = r.plan_type !== "trial" && r.payment_status !== "paid" && r.status === "active" && r.daysLeft > 0;
         const badgeClass = awaitingPayment || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
-        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
-        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "تم استلام المبلغ" : "بانتظار تأكيد التحصيل");
+        const awaitingActivation = r.status === "inactive" && !r.expires_at && !r.trial_ends_at;
+        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingActivation ? "بانتظار تفعيل الاشتراك" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`))));
+        const paymentLabel = awaitingActivation ? "لم يتم اختيار أو تفعيل باقة بعد" : (r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "تم استلام المبلغ" : "بانتظار تأكيد التحصيل"));
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
         const canResume = r.isSuspended && r.daysLeft > 0 && (r.isTrial || r.payment_status === "paid");
         const toggleBtn = r.isActive ? `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>` : (canResume ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : "");

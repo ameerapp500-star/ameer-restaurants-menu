@@ -471,7 +471,8 @@
           <div class="form-grid">
             <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgPhone" placeholder="رقم الاتصال">
             <input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
-            <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)"><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
+            <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)"><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل الافتراضية (د.ع)"><input id="cfgFreeDeliveryThreshold" type="number" min="0" placeholder="توصيل مجاني عند وصول الطلب إلى (د.ع) — 0 للإيقاف"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
+            <label style="grid-column:1/-1">مناطق التوصيل (كل سطر: اسم المنطقة | أجرة التوصيل | حد التوصيل المجاني، والحد اختياري)<textarea id="cfgDeliveryZones" rows="4" placeholder="الحي الصناعي | 3000 | 25000\nوسط المدينة | 2000 | 20000\nمناطق أخرى | 4000"></textarea></label>
             <select id="cfgOrdering"><option value="true">تفعيل السلة والطلب</option><option value="false">منيو عرض فقط</option></select>
             <select id="cfgAutoHot"><option value="true">HOT التلقائي: تشغيل (الأكثر طلباً)</option><option value="false">HOT التلقائي: إيقاف</option></select>
             <select id="cfgAutoHotCat"><option value="">نطاق HOT: كل الأقسام</option></select>
@@ -1474,6 +1475,7 @@
         : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
+      if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
@@ -1601,7 +1603,7 @@
 
     function fillConfigForm() {
       const r = state.restaurant;
-      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
+      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgFreeDeliveryThreshold")) $("cfgFreeDeliveryThreshold").value = Number(r.freeDeliveryThreshold || 0); if ($("cfgDeliveryZones")) $("cfgDeliveryZones").value = (Array.isArray(r.deliveryZones)?r.deliveryZones:[]).map(z=>`${z.name||""} | ${Number(z.fee||0)} | ${Number(z.freeDeliveryAt||0)||""}`).join("\n"); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = r.autoHotCategoryId || ""; }
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || ""; $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
       if ($("cfgSeasonalYear")) $("cfgSeasonalYear").value = String(r.seasonalYear || "2027");
@@ -1613,9 +1615,20 @@
       setText("seasonalVolLabel", `${volPct}%`);
     }
 
+    function parseDeliveryZonesInput(raw) {
+      const lines=String(raw||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),zones=[];
+      for(let n=0;n<lines.length;n++){
+        const parts=lines[n].split("|").map(x=>x.trim()),name=parts[0],fee=parts[1]==null?NaN:Number(parts[1]),free=parts[2]?Number(parts[2]):0;
+        if(!name||name.length>100||!Number.isFinite(fee)||fee<0||!Number.isFinite(free)||free<0)return null;
+        zones.push({id:"zone-"+(n+1),name,fee:Math.round(fee),freeDeliveryAt:Math.round(free)});
+      }
+      return zones;
+    }
     window.saveConfig = async () => {
+      const deliveryZones=parseDeliveryZonesInput($("cfgDeliveryZones")?.value||"");
+      if(deliveryZones===null){showToast("راجع مناطق التوصيل: اكتب اسم المنطقة ثم | ثم أجرة صحيحة ثم | وحد التوصيل المجاني إن وجد");return;}
       state.restaurant = {
-        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
+        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), freeDeliveryThreshold: Math.max(0, Number($("cfgFreeDeliveryThreshold")?.value || 0)), deliveryZones, waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
         seasonalMusicName: SEASONAL_THEMES.find(t => t.id === (state.restaurant.seasonalTheme || "none"))?.musicLabel || "",
         seasonalYear: String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027",
         seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",

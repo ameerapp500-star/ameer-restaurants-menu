@@ -176,5 +176,21 @@ jobs:
           assert publication_migration.exists(), "Missing applied publication/security migration"
           assert not Path("supabase/migrations/20261223000100_secure_publication_and_table_privileges.sql").exists(), "Duplicate migration filename"
           assert "is_published" in publication_migration.read_text().lower() and "get_public_restaurant_status" in publication_migration.read_text().lower()
-          print("Isolated database, onboarding, billing and deployment invariants: PASS")
+          owner_ui = Path("admin.html").read_text().lower()
+          assert 'id="ownernotificationtone"' in owner_ui
+          assert "window.saveownernotificationtone" in owner_ui and "window.previewownernotificationtone" in owner_ui
+          assert 'value="message"' in owner_ui and 'tone==="message"' in owner_ui
+          assert "@keyframes ownercardenter" in owner_ui
+          assert "function applyroleui()" in owner_ui and "applyroleui();" in owner_ui
+          assert 'window.savepreviewdraft = async () =>' in owner_ui
+          assert 'window.publishtocloud = async () =>' in owner_ui
+          assert 'if (!["owner","super_admin"].includes(currentaccessrole))' in owner_ui
+          superadmin_ui = Path("superadmin.html").read_text().lower()
+          assert 'id="supernotificationtone"' in superadmin_ui
+          assert "window.savesupernotificationtone" in superadmin_ui and "window.previewsupernotificationtone" in superadmin_ui
+          assert 'value="message"' in superadmin_ui and 'tone==="message"' in superadmin_ui
+          assert 'id="storage"' in superadmin_ui and "get_super_admin_storage_usage" in superadmin_ui
+          assert "get_super_admin_monthly_analytics" in superadmin_ui
+          assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
+          print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

@@ -952,6 +952,9 @@
           showAuthGate("تعذر تأكيد صلاحية الحساب حالياً. جلستك محفوظة؛ أعد المحاولة.");
           return;
         }
+        // Apply the verified staff role before showing the dashboard. This prevents
+        // the previous owner's UI from remaining visible if cloud loading is slow.
+        applyRoleUi();
         currentUserId = sessionUser.id;
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
@@ -1352,6 +1355,9 @@
           setAuthStatus("هذا الحساب غير مخوّل لإدارة هذا المطعم. جلستك باقية؛ افتح لوحة الحساب المصرّح بها.");
           return;
         }
+        // Apply the verified role immediately; never expose the owner view while
+        // the employee dashboard is still loading.
+        applyRoleUi();
         authPassedForSlug = slug;
         saveAuthSession(slug, currentUserId);
         applyPanelTheme();
@@ -1424,6 +1430,7 @@
     };
 
     window.savePreviewDraft = async () => {
+      if (!["owner","super_admin"].includes(currentAccessRole)) { showToast("حفظ المعاينة متاح لصاحب المطعم فقط"); return; }
       if (!isSubActive) { showToast("لا يمكن حفظ المعاينة لأن الاشتراك أو التجربة غير نشط"); return; }
       setStatus("جاري حفظ نسخة المعاينة الخاصة...");
       try {
@@ -1441,6 +1448,7 @@
     };
 
     window.publishToCloud = async () => {
+      if (!["owner","super_admin"].includes(currentAccessRole)) { showToast("نشر المنيو متاح لصاحب المطعم فقط"); return; }
       if (!isSubActive) { showToast("انتهت التجربة أو الاشتراك متوقف — جدّد أولاً"); return; }
       if ($("publishBtn")) $("publishBtn").disabled = true;
       setStatus("جاري فحص البيانات والنشر...");

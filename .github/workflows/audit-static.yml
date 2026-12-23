@@ -134,7 +134,7 @@ jobs:
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin
-          feature_migration = "\\n".join(path.read_text().lower() for path in Path("supabase/migrations").glob("*.sql") if any(part in path.name for part in ["staff", "branch", "offer"]) or path.name.endswith("_enforce_restaurant_plan_limits.sql"))
+          feature_migration = "\n".join(path.read_text().lower() for path in Path("supabase/migrations").glob("*.sql") if any(part in path.name for part in ["staff", "branch", "offer"]) or path.name.endswith("_enforce_restaurant_plan_limits.sql"))
           for token in ["create table if not exists public.restaurant_branches","create table if not exists public.restaurant_staff","create table if not exists public.restaurant_offers","add_restaurant_staff_by_email","get_restaurant_access","get_public_restaurant_branches","get_public_restaurant_offers","staff_can_access_order","is_public_active_branch","validate_public_order"]:
               assert token in feature_migration, f"Missing feature migration invariant: {token}"
           assert "max_staff" in feature_migration and "max_branches" in feature_migration and "max_active_offers" in feature_migration

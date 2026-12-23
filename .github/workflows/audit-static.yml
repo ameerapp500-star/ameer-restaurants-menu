@@ -63,9 +63,9 @@ jobs:
           assert "enable row level security" in migration
           assert "create policy restaurant_orders_customer_insert" in migration
           assert "create policy menu_media_owner_upload" in migration
-          assert "create function public.get_public_restaurant(" in migration
-          assert "create function public.get_public_order_status(" in migration
-          assert "create function public.get_super_admin_kpis()" in migration
+          assert "create or replace function public.get_public_restaurant(" in migration
+          assert "create or replace function public.get_public_order_status(" in migration
+          assert "create or replace function public.get_super_admin_kpis()" in migration
           assert "sb_secret_" not in migration and "service_role" not in migration
           application_page = Path("apply.html").read_text().lower()
           assert "auth.signup" in application_page and "restaurant_applications" in application_page

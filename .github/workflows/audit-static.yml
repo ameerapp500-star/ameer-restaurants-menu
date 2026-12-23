@@ -55,7 +55,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          migration = Path("supabase/migrations/20261222000200_initial_menu_platform.sql").read_text().lower()
+          migration = Path("supabase/migrations/20261222132736_initial_menu_platform.sql").read_text().lower()
           for table in ["restaurants", "restaurant_menus", "restaurant_orders", "restaurant_reviews", "restaurant_stats", "site_issues", "subscriptions", "super_admins"]:
               assert f"create table public.{table}" in migration, f"Missing table: {table}"
           assert migration.count("begin;") == 1
@@ -70,7 +70,7 @@ jobs:
           application_page = Path("apply.html").read_text().lower()
           assert "auth.signup" in application_page and "restaurant_applications" in application_page
           assert "emailredirectto" in application_page
-          applications = Path("supabase/migrations/20261222000900_owner_applications_and_plan_access.sql").read_text().lower()
+          applications = Path("supabase/migrations/20261222153740_owner_applications_and_paid_plan_access.sql").read_text().lower()
           assert "create table if not exists public.restaurant_applications" in applications
           assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
           approval_rpc = applications.split("create or replace function public.approve_restaurant_application", 1)[1].split("create or replace function public.reject_restaurant_application", 1)[0]
@@ -87,15 +87,15 @@ jobs:
           assert 'id="periodyearly"' in admin_source
           assert "window.updatestaffassignment=async(id)=>" in admin_source
           assert "staffbranch_" in admin_source
-          billing = Path("supabase/migrations/20261222001000_tighten_policies_and_billing_kpis.sql").read_text().lower()
+          billing = Path("supabase/migrations/20261222153938_tighten_public_insert_policies_and_billing_kpis.sql").read_text().lower()
           assert "payment_status='paid'" in billing
           assert "restaurant_stats_superadmin_update" in billing
-          event_guard = Path("supabase/migrations/20261222000210_revoke_client_execute_rls_event_trigger.sql").read_text().lower()
+          event_guard = Path("supabase/migrations/20261222132921_revoke_client_execute_rls_event_trigger.sql").read_text().lower()
           assert "create event trigger ensure_rls" in event_guard
           assert "revoke all on function public.rls_auto_enable()" in event_guard
-          review_guard = Path("supabase/migrations/20261222001500_protect_application_review_fields.sql").read_text().lower()
+          review_guard = Path("supabase/migrations/20261222154316_prevent_applicants_forging_review_notes.sql").read_text().lower()
           assert "review_note is null" in review_guard
-          plan_limits = Path("supabase/migrations/20261222001700_enforce_plan_usage_limits.sql").read_text().lower()
+          plan_limits = Path("supabase/migrations/20261222160430_enforce_restaurant_plan_limits.sql").read_text().lower()
           assert "max_items" in plan_limits and "max_images" in plan_limits
           assert "when 'pro' then 300" in plan_limits and "when 'premium' then 1500" in plan_limits
           assert "get_restaurant_plan_usage" in plan_limits
@@ -134,7 +134,7 @@ jobs:
           assert "300 صنف" in owner_admin and "500 صورة" in owner_admin
           assert "1500 صورة" in owner_admin and "get_restaurant_plan_usage" in owner_admin
           assert "5 موظفين" in owner_admin and "20 عرضاً" in owner_admin
-          feature_migration = Path("supabase/migrations/20261222001800_staff_branches_offers_reports.sql").read_text().lower()
+          feature_migration = "\\n".join(path.read_text().lower() for path in Path("supabase/migrations").glob("*.sql") if any(part in path.name for part in ["staff", "branch", "offer"]) or path.name.endswith("_enforce_restaurant_plan_limits.sql"))
           for token in ["create table if not exists public.restaurant_branches","create table if not exists public.restaurant_staff","create table if not exists public.restaurant_offers","add_restaurant_staff_by_email","get_restaurant_access","get_public_restaurant_branches","get_public_restaurant_offers","staff_can_access_order","is_public_active_branch","validate_public_order"]:
               assert token in feature_migration, f"Missing feature migration invariant: {token}"
           assert "max_staff" in feature_migration and "max_branches" in feature_migration and "max_active_offers" in feature_migration
@@ -172,9 +172,11 @@ jobs:
           assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
+          assert len(db_migrations) == 58, f"Expected 58 applied migration files, found {len(db_migrations)}"
+          assert len({p.name for p in db_migrations}) == len(db_migrations)
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"
-          assert not Path("supabase/migrations/20261223000100_secure_publication_and_table_privileges.sql").exists(), "Duplicate migration filename"
+          assert len(list(Path("supabase/migrations").glob("*_secure_publication_and_table_privileges.sql"))) == 1, "Expected one canonical publication migration file"
           assert "is_published" in publication_migration.read_text().lower() and "get_public_restaurant_status" in publication_migration.read_text().lower()
           owner_ui = Path("admin.html").read_text().lower()
           assert 'id="ownernotificationtone"' in owner_ui

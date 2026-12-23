@@ -296,6 +296,9 @@
     .brand-text .top { font-size: 13px; font-weight: 900; letter-spacing: 0.14em; color: var(--ink); }
     .brand-text .sub { font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); }
     .brand-tagline { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+    .coupon-row input{text-transform:uppercase}.coupon-row .btn{white-space:nowrap}
+    #deliveryZoneWrap label{color:var(--muted)}
   </style>
 </head>
 <body>
@@ -362,7 +365,7 @@
       <button class="btn ghost" type="button" onclick="openCartModal()">تعديل الطلب</button>
     </div>
 
-    <div class="notice-box" id="noticeBox"></div><div id="activeOffersBanner" class="notice-box" style="display:none;background:#fff7e8;border:1px solid #e5c27d;color:#65420d"></div>
+    <div class="notice-box" id="noticeBox"></div><div class="notice-box" id="tableOrderBanner" style="display:none"></div><div id="activeOffersBanner" class="notice-box" style="display:none;background:#fff7e8;border:1px solid #e5c27d;color:#65420d"></div>
 
     <div class="quick-actions">
       <a id="callLink" href="tel:07700000000">اتصال</a>
@@ -503,11 +506,14 @@
             <input id="custPhone" type="tel" placeholder="07800492739" />
           </div>
           <input class="full" id="custAddress" type="text" placeholder="العنوان (المنطقة / أقرب نقطة دالة)" />
+          <div class="full" id="deliveryZoneWrap" style="display:none"><label for="custDeliveryZone" style="display:block;font-size:12px;font-weight:800;margin-bottom:5px">منطقة التوصيل</label><select id="custDeliveryZone" onchange="selectedDeliveryZoneId=this.value;updateCart()"><option value="">اختر منطقة التوصيل</option></select></div>
           <input class="full" id="orderNote" type="text" placeholder="ملاحظات (إضافات، وقت مناسب...)" />
         </div>
       </div>
       <div id="orderBranchWrap" class="rating-field" style="display:none"><label for="orderBranch">اختر الفرع</label><select id="orderBranch" onchange="selectedBranchId=this.value"></select></div><div id="cartItemsList"></div>
       <div class="hint" id="deliveryFeeHint" style="display:none"></div>
+      <div class="coupon-row" style="display:flex;gap:7px;margin-top:9px"><input id="couponCodeInput" maxlength="24" placeholder="رمز الكوبون (اختياري)" oninput="appliedCoupon=null;document.getElementById('couponStatus').style.display='none';updateCart()" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn ghost" type="button" onclick="applyOrderCoupon()">تطبيق</button></div><div class="hint" id="couponStatus" style="display:none;margin-top:4px"></div>
+      <div class="hint" id="loyaltyHint" style="display:none;margin-top:4px"></div>
       <div class="upsell-box" id="upsellBox" style="display:none"><span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span><button class="btn accent" onclick="addUpsell()">+ إضافة</button></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn accent" id="sendOrderBtn" style="flex:1" onclick="sendWhatsApp(false)">إرسال الطلب عبر واتساب</button>
@@ -634,7 +640,8 @@
 
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null;
+    const TABLE_NUMBER = String(new URLSearchParams(location.search).get("table") || "").trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null, activeLoyaltyConfig = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
@@ -828,7 +835,7 @@
       if ($("custAddress")) $("custAddress").value = "";
       if ($("orderNote")) $("orderNote").value = "";
     }
-    function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
+    function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
@@ -878,7 +885,7 @@
         return { price: resolved, basePrice:base, label: v.label, hasVariants: true, variants: vars, missingPrice: resolved <= 0 };
       }
       const base = itemBase > 0 ? itemBase : labelPrice;
-      const resolved=getDiscountedPrice(base);
+      const resolved=getDiscountedPrice(base,item);
       return { price: resolved, basePrice:base, label: "", hasVariants: false, variants: [], missingPrice: resolved <= 0 };
     }
 
@@ -1020,28 +1027,36 @@
     function parseCartKey(key) { const [idPart, vPart] = String(key).split("::"); return { itemId: idPart, vIdx: vPart !== undefined ? Number(vPart) : 0 }; }
     window.addToCart = (id) => { if (!menuActive || state.restaurant.orderingEnabled === false) return; const it = state.items.find(x => String(x.id) === String(id)); if (!it) return; if (!isItemOrderable(it)) { showToast("هذا الصنف غير متاح للطلب حالياً"); return; } const vIdx = selectedVariantIdx[String(it.id)] || 0, k = cartKeyOf(it, vIdx); cart[k] = (cart[k] || 0) + 1; saveCartToStorage(); updateCart(); showToast(`أُضيف ${it.name}`); };
     window.changeQty = (key, d) => { if (!menuActive) return; cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; saveCartToStorage(); updateCart(); openCartModal(); };
-    window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); saveCartToStorage(); updateCart(); openCartModal(); };
+    window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; saveCartToStorage(); updateCart(); openCartModal(); };
     window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); const dBox = $("deliveryBox"); if (dBox) dBox.style.display = m === "توصيل" ? "block" : "none"; updateCart(); };
+    function renderDeliveryZonePicker(){const wrap=$("deliveryZoneWrap"),select=$("custDeliveryZone");if(!wrap||!select)return;wrap.style.display=activeDeliveryZones.length?"block":"none";select.innerHTML='<option value="">اختر منطقة التوصيل</option>'+activeDeliveryZones.map(z=>`<option value="${escapeHtml(z.id)}">${escapeHtml(z.name)} — ${fmt(z.fee)}${Number(z.free_delivery_threshold||0)>0?" · مجاني من "+fmt(z.free_delivery_threshold):""}</option>`).join("");if(!activeDeliveryZones.some(z=>z.id===selectedDeliveryZoneId))selectedDeliveryZoneId=null;select.value=selectedDeliveryZoneId||"";}
+    function getSelectedDeliveryZone(){return activeDeliveryZones.find(z=>z.id===selectedDeliveryZoneId)||null;}
+    function getCurrentCouponDiscount(subtotal){if(!appliedCoupon)return 0;const min=Number(appliedCoupon.minimum_order_total||0);if(subtotal<min)return 0;let d=appliedCoupon.discount_type==="percent"?subtotal*Number(appliedCoupon.discount_value||0)/100:Math.min(subtotal,Number(appliedCoupon.discount_value||0));if(appliedCoupon.max_discount!=null)d=Math.min(d,Number(appliedCoupon.max_discount));return Math.round(Math.min(subtotal,Math.max(0,d))*100)/100;}
+    window.applyOrderCoupon=async()=>{const code=String($("couponCodeInput")?.value||"").trim().toUpperCase(),{subtotal,count}=collectOrderItems(),status=$("couponStatus");if(!code){appliedCoupon=null;if(status)status.style.display="none";updateCart();return;}if(!count||!currentRestaurantId){showToast("أضف وجبات إلى السلة أولاً");return;}if(status){status.style.display="block";status.textContent="جاري التحقق من الكوبون...";}const {data,error}=await supabase.rpc("preview_public_coupon",{p_restaurant_id:currentRestaurantId,p_code:code,p_subtotal:subtotal});if(error||!data?.valid){appliedCoupon=null;if(status){status.textContent=data?.message||"تعذر التحقق من الكوبون";status.style.color="var(--danger)";}updateCart();return;}appliedCoupon={code:data.code,discount_type:data.discount_type,discount_value:Number(data.discount_value),minimum_order_total:Number(data.minimum_order_total||0),max_discount:data.max_discount==null?null:Number(data.max_discount)};if(status){status.textContent="تم تطبيق "+code+" — خصم "+fmt(data.discount);status.style.color="var(--ok)";}updateCart();};
+    if(TABLE_NUMBER){window.setOrderMode("طاولة");const tableBanner=$("tableOrderBanner");if(tableBanner){tableBanner.textContent="طلبك مرتبط بالطاولة رقم "+TABLE_NUMBER;tableBanner.style.display="block";}}
     window.addUpsell = () => { const extra = state.items.find(i => i.available && /مشروب|عصير|بيبسي|بطاطا|كولا|ماء|شاي/i.test(i.name)) || state.items.find(i => i.available); if (extra) { addToCart(String(extra.id)); openCartModal(); } };
-    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
+    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; const zone=getSelectedDeliveryZone(),subtotal=collectOrderItems().subtotal;if(zone){const threshold=Number(zone.free_delivery_threshold||0);return threshold>0&&subtotal>=threshold?0:Math.max(0,Number(zone.fee||0));}return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
 
     function updateCart() {
-      let total = 0, count = 0, hasZeroPrice = false;
-      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; const info = getItemPriceAndLabel(it, vIdx); total += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; });
-      const fee = getDeliveryFeeAmount();
+      let subtotal = 0, count = 0, hasZeroPrice = false;
+      Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; const info = getItemPriceAndLabel(it, vIdx); subtotal += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; });
+      const fee = getDeliveryFeeAmount(), discount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-discount)+fee;
       if ($("topCartCount")) $("topCartCount").textContent = String(count);
       const feeHint = $("deliveryFeeHint");
       if (feeHint) {
-        if (count > 0 && orderMode === "توصيل" && fee > 0) {
+        if (count > 0) {
           feeHint.style.display = "block";
-          feeHint.textContent = `المجموع الفرعي: ${fmt(total)} + أجرة التوصيل: ${fmt(fee)} = الإجمالي: ${fmt(total + fee)}${hasZeroPrice ? " (تنبيه: يوجد صنف سعره 0)" : ""}`;
-        } else if (count > 0) {
-          feeHint.style.display = "block";
-          feeHint.textContent = `الإجمالي: ${fmt(total)}${hasZeroPrice ? " (تنبيه: يوجد صنف سعره 0)" : ""}`;
-        } else {
-          feeHint.style.display = "none";
-        }
+          const parts = ["المجموع الفرعي: "+fmt(subtotal)];
+          if(discount>0)parts.push("خصم الكوبون: -"+fmt(discount));
+          if(orderMode==="توصيل"&&fee>0)parts.push("أجرة التوصيل: "+fmt(fee));
+          parts.push("الإجمالي: "+fmt(total));
+          if(hasZeroPrice)parts.push("تنبيه: يوجد صنف سعره 0");
+          feeHint.textContent=parts.join(" + ");
+        } else feeHint.style.display = "none";
       }
+      const couponStatus=$("couponStatus");
+      if(couponStatus&&appliedCoupon&&subtotal<Number(appliedCoupon.minimum_order_total||0)){couponStatus.style.display="block";couponStatus.style.color="var(--danger)";couponStatus.textContent="الكوبون يحتاج حداً أدنى قدره "+fmt(appliedCoupon.minimum_order_total);}
+      const loyaltyHint=$("loyaltyHint");if(loyaltyHint){if(count>0&&activeLoyaltyConfig?.is_enabled){const points=Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1);loyaltyHint.style.display="block";loyaltyHint.textContent=points>0?"ستكسب تقريباً "+points.toLocaleString("en")+" نقطة بعد اكتمال الطلب.":"تُضاف نقاط الولاء بعد اكتمال الطلب حسب قيمة الفاتورة.";}else loyaltyHint.style.display="none";}
       $("upsellBox").style.display = count > 0 ? "flex" : "none";
     }
 
@@ -1062,17 +1077,17 @@
       Object.entries(cart).forEach(([key, qty]) => { const { itemId, vIdx } = parseCartKey(key), it = state.items.find(x => String(x.id) === String(itemId)); if (!it) return; if (!isItemOrderable(it)) { blockedCount += Number(qty) || 0; return; } const info = getItemPriceAndLabel(it, vIdx); subtotal += info.price * qty; count += qty; if (info.missingPrice) hasZeroPrice = true; orderItems.push({ id: it.id, name: it.name, variant: info.label, qty, price: info.price }); });
       return { orderItems, subtotal, count, hasZeroPrice, blockedCount };
     }
-    async function saveOrderToSupabase(orderCode, orderItems, total, customer, isReplacement = false) {
+    async function saveOrderToSupabase(orderCode, orderItems, total, customer, isReplacement = false, couponCode = null, zoneId = null, couponDiscount = 0, deliveryFee = 0) {
       if (!currentRestaurantId) return { ok: false, error: "missing restaurant_id" };
       const orderType = orderMode === "توصيل" ? "delivery" : (orderMode === "استلام" ? "pickup" : "dine_in");
-      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : ""].filter(Boolean).join(" — ");
+      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : "", TABLE_NUMBER ? "رقم الطاولة: " + TABLE_NUMBER : ""].filter(Boolean).join(" — ");
       try {
         if (isReplacement) {
           const { data, error } = await supabase.rpc("replace_public_order", {
             p_restaurant_id: currentRestaurantId, p_order_code: orderCode,
             p_customer_name: customer.name || null, p_customer_phone: customer.phone || null,
             p_customer_address: customer.address || null, p_order_type: orderType,
-            p_items: orderItems, p_total: total, p_notes: notesWithMode || null
+            p_items: orderItems, p_total: total, p_notes: notesWithMode || null, p_coupon_code: couponCode, p_delivery_zone_id: zoneId
           });
           if (error) return { ok: false, error: error.message };
           if (data !== true) return { ok: false, error: "الطلب السابق لم يعد بانتظار التأكيد، لذلك لم يتم استبداله." };
@@ -1082,7 +1097,7 @@
           restaurant_id: currentRestaurantId, order_code: orderCode,
           customer_name: customer.name || null, customer_phone: customer.phone || null,
           customer_address: customer.address || null, order_type: orderType,
-          items: orderItems, total, notes: notesWithMode || null,
+          items: orderItems, total, notes: notesWithMode || null, coupon_code: couponCode, coupon_discount: couponDiscount, delivery_zone_id: zoneId, delivery_fee: deliveryFee,
           status: "pending", is_replacement: false, branch_id: selectedBranchId
         });
         if (error) return { ok: false, error: error.message };
@@ -1095,6 +1110,7 @@
       const { orderItems, subtotal, count, hasZeroPrice, blockedCount } = collectOrderItems(); if (blockedCount > 0) { showToast("توجد أصناف في السلة لم تعد متاحة. احذفها ثم أعد المحاولة."); return; } if (!count) return;
       const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), custAddress = ($("custAddress")?.value || "").trim(), note = ($("orderNote")?.value || "").trim();
       if (orderMode === "توصيل" && (!custName || !custPhone || !custAddress)) { showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل"); return; }
+      if(orderMode==="توصيل"&&activeDeliveryZones.length&&!getSelectedDeliveryZone()){showToast("يرجى اختيار منطقة التوصيل");return;}
 
       if (hasZeroPrice) {
         const okZero = await openConfirmModal("تنبيه سعر صفري", "يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟");
@@ -1114,14 +1130,15 @@
       let waNavigated = false;
 
       try {
-        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), total = subtotal + fee;
-        const dbResult = await saveOrderToSupabase(orderCode, orderItems, total, { name: custName, phone: custPhone, address: custAddress, note }, isReplacing);
+        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), couponDiscount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-couponDiscount)+fee, couponCode = appliedCoupon?.code || null, zoneId = orderMode==="توصيل" ? selectedDeliveryZoneId : null; const loyaltyPoints=activeLoyaltyConfig?.is_enabled?Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1):0;
+        const dbResult = await saveOrderToSupabase(orderCode, orderItems, total, { name: custName, phone: custPhone, address: custAddress, note }, isReplacing, couponCode, zoneId, couponDiscount, fee);
         if (!dbResult.ok) { showToast("تعذر تسجيل الطلب في النظام: " + dbResult.error); return; }
         try { localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({ order_code: orderCode, items: orderItems, total, customer_name: custName, customer_phone: custPhone, customer_address: custAddress, notes: note, status: "pending" })); localStorage.removeItem(CLEARED_DRAFT_PREFIX + orderCode); } catch {}
         const lines = orderItems.map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty} (${(it.price * it.qty).toLocaleString("en-US")})`);
         const header = isReplacing ? `طلب محدث (بديل عن رقم ${orderCode}) — ${state.restaurant.name}` : `طلب رقم ${orderCode} — ${state.restaurant.name}`;
         const branchLine=selectedBranch? `الفرع: ${selectedBranch.name}` : "";
-        const msg = [header, branchLine, `النوع: ${orderMode}`, custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
+        const selectedZone=orderMode==="توصيل"?getSelectedDeliveryZone():null;
+        const msg = [header, branchLine, `النوع: ${orderMode}`, TABLE_NUMBER ? `رقم الطاولة: ${TABLE_NUMBER}` : "", selectedZone ? `منطقة التوصيل: ${selectedZone.name}` : "", custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", couponDiscount > 0 ? `كوبون ${couponCode}: خصم ${couponDiscount.toLocaleString("en-US")} ${state.restaurant.currency}` : "", loyaltyPoints > 0 ? `نقاط الولاء المتوقعة بعد إكمال الطلب: ${loyaltyPoints}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
         waWindow.location.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
         waNavigated = true;
         activeEditOrderCode = orderCode; try { localStorage.setItem(ACTIVE_ORDER_KEY, orderCode); } catch {} syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
@@ -1185,6 +1202,8 @@
           state.restaurant.orderingEnabled = false;
           activeOffers = [];
           activeBranches = [];
+          activeDeliveryZones = [];
+          activeLoyaltyConfig = null;
           const notice = $("noticeBox");
           if (notice) { notice.textContent = ""; notice.classList.remove("show"); }
           const previewTag = document.createElement("div");
@@ -1216,17 +1235,21 @@
       }
       currentRestaurantId = rest.id;
 
-      const [statusRes, menuRes, hotRes, offersRes, branchesRes] = await Promise.allSettled([
+      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes, loyaltyRes] = await Promise.allSettled([
         supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
         supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
         supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id }),
-        supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id })
+        supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_delivery_zones", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_loyalty_settings", { p_restaurant_id: rest.id })
       ]);
 
       activeOffers = offersRes.status === "fulfilled" && !offersRes.value.error && Array.isArray(offersRes.value.data) ? offersRes.value.data : [];
       activeBranches = branchesRes.status === "fulfilled" && !branchesRes.value.error && Array.isArray(branchesRes.value.data) ? branchesRes.value.data : [];
-      renderOffersBanner();renderBranchPicker();
+      activeDeliveryZones = zonesRes.status === "fulfilled" && !zonesRes.value.error && Array.isArray(zonesRes.value.data) ? zonesRes.value.data : [];
+      activeLoyaltyConfig = loyaltyRes.status === "fulfilled" && !loyaltyRes.value.error && Array.isArray(loyaltyRes.value.data) ? (loyaltyRes.value.data[0]||null) : null;
+      renderOffersBanner();renderBranchPicker();renderDeliveryZonePicker();
       let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
       let noticeText = statusRes.status !== "fulfilled" || statusRes.value?.error
         ? "تعذر التحقق من حالة المنيو حالياً. يرجى تحديث الصفحة بعد قليل."

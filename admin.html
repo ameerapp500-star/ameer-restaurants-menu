@@ -2082,7 +2082,7 @@
       draftSizes = [];
       activeSizeKeys.clear();
       renderDraftSizes(); renderAdmin();
-      showToast(finalPrice > 0 ? "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن" : "أُضيفت الوجبة بدون سعر — يُفضل تحديد سعر قبل النشر");
+      showToast(pricingMode==="sizes" ? "تمت إضافة الوجبة بأسعار الأحجام — اضغط حفظ ونشر للزبائن" : "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن");
     };
 
     function itemAvailability(item) { const value = item?.availability || (item?.available === false ? "unavailable" : "available"); return ["available","coming_soon","unavailable"].includes(value) ? value : "available"; }
@@ -2145,7 +2145,7 @@
         let control;
         if (f.type === "sizes") {
           editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
-          control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>السعر الأساسي يبقى ثابتاً، والأحجام أسعار مستقلة.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
+          control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>حدد سعراً لكل حجم؛ ويمكنك اختيار سعر أساسي أيضاً من طريقة التسعير.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
         } else if (f.type === "select") {
           control = `<select id="ef_${f.id}" style="margin-top:4px" ${f.id==="pricingMode"?"onchange=\"syncEditPricingMode()\"":""}>${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {

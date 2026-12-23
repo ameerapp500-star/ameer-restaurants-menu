@@ -330,7 +330,7 @@
           <div class="section-heading"><div><span class="section-kicker">إعداد حساب جديد</span><h2>إضافة مطعم</h2><p>أنشئ مساحة المطعم وجهّز روابطه من مكان واحد.</p></div></div>
           <details class="create-accordion"><summary><span><b>＋</b> فتح نموذج إنشاء مطعم جديد</span><small>توليد روابط الزبائن والإدارة تلقائياً</small></summary>
             <div class="create-body">
-              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم + تجربة 7 أيام</button></div>
+              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" maxlength="63" autocapitalize="none" spellcheck="false" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" onblur="this.value=normalizeSlug(this.value);syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم + تجربة 7 أيام</button></div>
               <div class="status" id="createdLinksBox"></div>
               <div class="created-box" id="createdLinksCard">
                 <div style="font-size:13px;font-weight:900" id="createdTitle">روابط المطعم الجاهزة</div>
@@ -471,7 +471,16 @@
     function adminUrl(slug) { return `${BASE_URL}admin.html?r=${encodeURIComponent(slug)}`; }
 
     function normalizeSlug(raw) {
-      return String(raw || "").trim().toLowerCase().replace(/\s+/g, "-");
+      return String(raw ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 63)
+        .replace(/-+$/g, "");
     }
 
     window.syncPreviewLinks = (prefixTitle = "") => {
@@ -1001,11 +1010,19 @@
 
     window.createRestaurant = async () => {
       const name = $("newName").value.trim();
-      const slug = normalizeSlug($("newSlug").value);
+      const rawSlug = $("newSlug").value;
+      const slug = normalizeSlug(rawSlug);
       const phone = $("newPhone").value.trim();
       const ownerId = $("newOwnerId").value.trim();
       const createBtn = document.querySelector('button[onclick="createRestaurant()"]');
-      if (!name || !slug) { toast("أدخل اسم المطعم والـ slug"); return; }
+      if (!name) { toast("أدخل اسم المطعم"); return; }
+      if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(slug)) {
+        $("createdLinksBox").textContent = "معرّف الرابط غير صالح. استخدم حرفين على الأقل من الإنجليزية الصغيرة أو الأرقام، ويمكن الفصل بشرطة (-). مثال: al-noor";
+        toast("تحقق من معرّف رابط المطعم");
+        return;
+      }
+      $("newSlug").value = slug;
+      syncPreviewLinks();
       if (!ownerId) { toast("أدخل Owner UUID للمالك"); return; }
       if (createBtn?.disabled) return;
 

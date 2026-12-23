@@ -291,6 +291,7 @@
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
             
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
+          <button class="tab-btn" data-tab="t-kitchen" onclick="switchTab('t-kitchen')">شاشة المطبخ 🍳</button>
           <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-reviews" onclick="switchTab('t-reviews')">التقييمات <span class="hint" id="reviewsCountTag" style="margin:0"></span></button>
           <button class="tab-btn" data-tab="t-reports" onclick="switchTab('t-reports')">التقارير 📊</button>
@@ -411,6 +412,11 @@
           <div id="ordersList"><div class="hint">لا توجد طلبات حتى الآن.</div></div>
         </div>
 
+        <div class="tab-pane" id="t-kitchen" hidden>
+          <div class="sec-head"><div><h3>شاشة تجهيز الطلبات</h3><div class="hint">تعرض الطلبات النشطة فقط، وتتحدث مع وصول الطلبات الجديدة.</div></div><button class="btn ghost" onclick="loadOrders()">تحديث الطلبات</button></div>
+          <div id="kitchenOrdersList"><div class="hint">لا توجد طلبات قيد التجهيز.</div></div>
+        </div>
+
         <div class="tab-pane" id="t-issues" hidden>
           <div class="sec-head">
             <div><h3>مشاكل زبائن الموقع والأخطاء التلقائية</h3><div class="hint" style="margin-top:2px" id="issuesSummary">مفتوحة: 0 | قيد المعالجة: 0 | محلولة: 0</div></div>
@@ -475,6 +481,7 @@
             <button class="btn accent" data-lock="1" onclick="saveConfig()">حفظ ونشر الهوية</button>
             <button class="btn ghost" onclick="copyMenuLink()">نسخ رابط المنيو</button>
             <button class="btn ghost" onclick="showQrModal()">QR للطباعة</button>
+            <button class="btn ghost" onclick="downloadMenuBackup()">تنزيل نسخة احتياطية للمنيو</button>
           </div>
         </div>
 
@@ -1190,7 +1197,7 @@
     document.addEventListener("click",event=>{const wrap=document.querySelector(".owner-notification-wrap"),panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
     function subscribeOrdersRealtime(restaurantId) { if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => { const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id); await loadOrders({ alertNew: false }); if (isNew) notifyNewOrder(payload.new); }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED")); ordersPollTimer = setInterval(() => { if (document.visibilityState === "visible" && currentRestaurantId) loadOrders({ alertNew: true }).catch(() => {}); }, 12000); }
 
-    window.loadOrders = async (opts = {}) => { const alertNew = Boolean(opts?.alertNew); if (!currentRestaurantId) return; const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80); if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; } const nextOrders = Array.isArray(data) ? data : [], hadBaseline = knownOrderIds.size > 0, newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : []; orders = nextOrders; knownOrderIds = new Set(orders.map(o => o.id)); updateOrdersBadge(); renderOrders(); renderOwnerNotifications(); if (alertNew && newlyArrived.length) newlyArrived.forEach(o => notifyNewOrder(o)); };
+    window.loadOrders = async (opts = {}) => { const alertNew = Boolean(opts?.alertNew); if (!currentRestaurantId) return; const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80); if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; } const nextOrders = Array.isArray(data) ? data : [], hadBaseline = knownOrderIds.size > 0, newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : []; orders = nextOrders; knownOrderIds = new Set(orders.map(o => o.id)); updateOrdersBadge(); renderOrders(); renderKitchenOrders(); renderOwnerNotifications(); if (alertNew && newlyArrived.length) newlyArrived.forEach(o => notifyNewOrder(o)); };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
     window.loadIssuesAndReviews = async () => {
@@ -1235,6 +1242,18 @@
       if (!data?.length) { showToast("لم يتم الحذف (تحقق من صلاحيات RLS أو المطعم)"); return; }
       showToast("تم حذف التقييم");
       await loadIssuesAndReviews();
+    };
+
+    window.renderKitchenOrders = () => {
+      const box = $("kitchenOrdersList"); if (!box) return;
+      const active = orders.filter(o => ["pending","confirmed","preparing","ready"].includes(o.status || "pending"));
+      if (!active.length) { box.innerHTML = '<div class="hint">المطبخ هادئ حالياً — لا توجد طلبات نشطة ✨</div>'; return; }
+      const nextAction = { pending: ["confirmed","تأكيد الطلب"], confirmed: ["preparing","بدء التحضير"], preparing: ["ready","تجهيز الطلب"], ready: ["completed","تسليم الطلب"] };
+      box.innerHTML = active.map(o => {
+        const cust = getCustomerInfo(o), items = Array.isArray(o.items) ? o.items : [], action = nextAction[o.status || "pending"];
+        const itemRows = items.map(it => '<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--border)"><span><strong>'+escapeHtml(it.name || "صنف")+'</strong>'+(it.variant?' · '+escapeHtml(it.variant):'')+'</span><strong>× '+Math.max(1,Number(it.qty||1))+'</strong></div>').join("");
+        return '<article class="order-card '+escapeHtml(o.status||"pending")+'" style="margin-bottom:12px"><div class="order-top"><div><strong>'+escapeHtml(formatOrderNumber(o,orders.indexOf(o)>=0?orders.length-orders.indexOf(o):0))+'</strong> <span class="chip '+escapeHtml(o.status||"pending")+'">'+escapeHtml(STATUS_LABELS[o.status]||o.status||"جديد")+'</span></div><strong>'+fmt(o.total)+'</strong></div><div class="customer-meta"><div>الزبون: <strong>'+escapeHtml(cust.name)+'</strong></div><div>نوع الطلب: <strong>'+escapeHtml(cust.typeLabel)+'</strong></div><div>الهاتف: '+escapeHtml(cust.phone||"—")+'</div></div><div class="order-items">'+(itemRows||'<div class="hint">لا توجد أصناف</div>')+'</div>'+(o.notes?'<div class="hint" style="white-space:pre-line">ملاحظات: '+escapeHtml(o.notes)+'</div>':'')+(action?'<div class="actions" style="margin-top:10px"><button class="btn accent" onclick="changeOrderStatus(\''+o.id+'\',\''+action[0]+'\')">'+action[1]+'</button></div>':'')+'</article>';
+      }).join("");
     };
 
     window.renderOrders = () => { const filter = $("orderFilter")?.value || "all", totalCount = orders.length, indexed = orders.map((o, i) => ({ order: o, seq: totalCount - i })), list = filter === "all" ? indexed : indexed.filter(x => x.order.status === filter); if (!list.length) { $("ordersList").innerHTML = `<div class="hint">لا توجد طلبات مطابقة للفلتر.</div>`; return; } $("ordersList").innerHTML = list.map(({ order: o, seq }) => { const cust = getCustomerInfo(o), items = Array.isArray(o.items) ? o.items : [], itemsHtml = items.map((it, idx) => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)"><span>${idx + 1}. ${escapeHtml(it.name)} ${it.variant ? `(${escapeHtml(it.variant)})` : ""} × <strong>${Number(it.qty || 1)}</strong></span><span>${fmt(Number(it.price || 0) * Number(it.qty || 1))}</span></div>`).join(""), created = o.created_at ? new Date(o.created_at).toLocaleString("ar-IQ") : "", st = o.status || "pending", orderTitle = formatOrderNumber(o, seq), statusOptions = Object.entries(STATUS_LABELS).map(([k, lbl]) => `<option value="${k}" ${st === k ? "selected" : ""}>${lbl}</option>`).join(""), phoneLink = cust.phone ? `<a href="tel:${escapeHtml(cust.phone)}" style="color:var(--accent);text-decoration:none">${escapeHtml(cust.phone)}</a>` : "غير متوفر"; return `<div class="order-card ${st}"><div class="order-top"><div><strong>${escapeHtml(orderTitle)}</strong> <span class="chip ${st}">${STATUS_LABELS[st] || st}</span> <span class="hint" style="margin-right:6px">${escapeHtml(created)}</span></div><strong style="color:var(--accent)">${fmt(o.total)}</strong></div><div class="customer-meta"><div>الزبون: <strong>${escapeHtml(cust.name)}</strong></div><div>الهاتف: ${phoneLink}</div><div>النوع: <strong>${escapeHtml(cust.typeLabel)}</strong></div><div>العنوان: <strong>${escapeHtml(cust.address || "—")}</strong></div></div>${o.notes ? `<div class="hint" style="margin:0 0 8px;white-space:pre-line">ملاحظات الطلب: ${escapeHtml(o.notes)}</div>` : ""}<div class="order-items">${itemsHtml || "بدون أصناف"}</div><div class="actions"><select class="status-select" aria-label="حالة الطلب" onchange="changeOrderStatus('${o.id}', this.value)">${statusOptions}</select><button class="btn ok" onclick="confirmOrderModal('${o.id}')">تأكيد وإرسال واتساب</button><button class="btn ghost" onclick="editOrderModal('${o.id}')">تعديل الطلب</button>${st !== "cancelled" ? `<button class="btn ghost" onclick="setOrderStatus('${o.id}','cancelled', true)">إلغاء</button>` : ""}${["owner", "manager", "super_admin"].includes(currentAccessRole) ? `<button class="btn danger" onclick="deleteOrder('${o.id}')">حذف</button>` : ""}</div></div>`; }).join(""); };
@@ -1451,10 +1470,10 @@
     function applyRoleUi() {
       const role=currentAccessRole||"owner", plan=planName();
       let allowed=role==="owner"||role==="super_admin" ? null
-        : role==="manager" ? ["t-orders","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
-        : role==="order_manager" ? ["t-orders","t-reports"]
+        : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
+        : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports");
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
@@ -1888,6 +1907,16 @@
       await resolveRestaurantAndSubscription();
       showToast("سُجل طلب الباقة — التفعيل بعد تأكيد وصول المبلغ فقط");
     };
+    window.downloadMenuBackup = () => {
+      if (!state || !Array.isArray(state.categories) || !Array.isArray(state.items)) { showToast("لا توجد بيانات منيو صالحة لإنشاء نسخة احتياطية"); return; }
+      const payload = { format: "ameer-menu-backup", version: 1, exported_at: new Date().toISOString(), restaurant_slug: getSlug(), data: { restaurant: state.restaurant, categories: state.categories, items: state.items } };
+      const blob = new Blob(["\\uFEFF", JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = url; link.download = "ameer-menu-" + (getSlug() || "backup") + "-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("تم تجهيز نسخة احتياطية من المنيو على جهازك");
+    };
+
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };
 

@@ -267,7 +267,7 @@
             <div><div class="storage-hero-title">مؤشرات استهلاك المنصة</div><div class="storage-hero-note">قراءة مباشرة من ملفات التخزين وسجلات المنيو المتاحة.</div></div>
             <div class="storage-totals"><div class="storage-total"><span>إجمالي الصور والملفات</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الملفات</span><strong id="storageTotalFiles">—</strong></div></div>
             <div class="storage-meter-row"><div class="storage-meter-head"><strong>أكبر مساحة صور لمطعم واحد</strong><span id="storageLargestLabel">—</span></div><div class="storage-meter"><i id="storageLargestBar"></i></div></div>
-            <div class="storage-meter-row"><div class="storage-meter-head"><strong>حجم بيانات المنيو المحسوب</strong><span id="storageMenuTotal">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div></div>
+            <div class="storage-meter-row"><div class="storage-meter-head"><strong>حصة بيانات المنيو من إجمالي الموارد</strong><span id="storageMenuTotal">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div></div>
             <div class="storage-hero-note">تنبيه: بيانات المنيو محسوبة من حجم JSON المقروء، وليست قياساً لحجم قرص قاعدة PostgreSQL الفعلي. لا توجد حدود تخزين افتراضية في هذه المؤشرات.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
@@ -570,7 +570,7 @@
         $("storageLargestLabel").textContent=largest?formatStorageBytes(largest.bytes):"0 B";
         $("storageLargestBar").style.width=largest&&totalBytes?(largest.bytes/totalBytes*100)+"%":"0%";
         $("storageMenuTotal").textContent=formatStorageBytes(totalMenu);
-        $("storageMenuBar").style.width=totalMenu?"100%":"0%";
+        $("storageMenuBar").style.width=(totalMenu+totalBytes)?(totalMenu/(totalMenu+totalBytes)*100)+"%":"0%";
         list.innerHTML=results.length?results.map(r=>{
           const share=totalBytes?r.bytes/totalBytes*100:0;
           const state=r.errorText?'<span class="storage-state error">تعذر الفحص</span>':r.files?'<span class="storage-state">مقروء</span>':'<span class="storage-state warn">لا توجد صور</span>';

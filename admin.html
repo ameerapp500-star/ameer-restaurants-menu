@@ -2037,7 +2037,7 @@
       await refreshPlanUsage(currentRestaurantId);
       return data.publicUrl;
     }
-    function setImageTargetValue(target, val) { if (target === "hero") $("cfgHero").value = val; if (target === "logo") $("cfgLogo").value = val; if (target === "cat") $("catImg").value = val; if (target === "item") $("itemImg").value = val; }
+    function setImageTargetValue(target, val) { if (target === "hero") $("cfgHero").value = val; if (target === "logo") $("cfgLogo").value = val; if (target === "cat") $("catImg").value = val; if (target === "item") $("itemImg").value = val; if (target === "editImage" && $("ef_image")) $("ef_image").value = val; }
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => { const file = e.target.files?.[0]; if (!file || !pickerTarget) return; if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 15MB)"); return; } const target = pickerTarget, reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = target === "logo" ? 320 : 720, scale = Math.min(1, maxW / (img.width || maxW)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round((img.width || maxW) * scale)); canvas.height = Math.max(1, Math.round((img.height || maxW) * scale)); const ctx = canvas.getContext("2d"); if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; } ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70), origKb = Math.max(1, Math.round((file.size || 0) / 1024)), blob = dataUrlToBlob(compressed, mime), compKb = Math.max(1, Math.round(blob.size / 1024)); try { showToast("جاري رفع الصورة إلى التخزين..."); const publicUrl = await uploadImageToStorage(blob, ext, target); setImageTargetValue(target, publicUrl); showToast(`تم رفع الصورة (${format}) إلى Storage: ${origKb}KB ← ${compKb}KB`); } catch (err) { showToast(`تعذر رفع الصورة: ${err?.message || "خطأ غير معروف"} — لم تُحفظ الصورة`); } finally { pickerTarget = null; } }; img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); }; img.src = reader.result; }; reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); }; reader.readAsDataURL(file); };
 
@@ -2084,7 +2084,7 @@
         { id: "name", label: "اسم الوجبة", value: it.name },
         { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
-        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
+        { id: "image", label: "صورة الوجبة", type: "image", value: it.image || "" },
         { id: "availability", label: "حالة الوجبة", type: "select", value: itemAvailability(it), options: [{ value: "available", label: "متوفر" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "unavailable", label: "غير متوفر" }] },
         { id: "sizes", label: "الأحجام الإضافية (اختياري)", type: "sizes", value: normalizeVariants(it.variants) }
       ], vals => {
@@ -2124,6 +2124,8 @@
           control = `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {
           control = `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>`;
+        } else if (f.type === "image") {
+          control = `<div class="picker-row" style="margin-top:4px"><input id="ef_${f.id}" type="url" value="${escapeHtml(String(f.value ?? ""))}" placeholder="رابط الصورة أو اختر من الجهاز"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('editImage')">اختيار صورة</button></div>`;
         } else {
           control = `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`;
         }

@@ -211,6 +211,7 @@ jobs:
           superadmin_ui = Path("superadmin.html").read_text().lower()
           manual_create = superadmin_ui.split("window.createrestaurant = async", 1)[1].split("window.showplanconfirm", 1)[0]
           assert 'from("subscriptions")' not in manual_create, "Manual restaurant creation must not activate a trial automatically"
+          assert "إنشاء مطعم + تجربة 7 أيام" not in superadmin_ui
           assert "existingmenu" in manual_create and 'from("restaurant_menus").insert' in manual_create, "Setup recovery must preserve an existing menu"
           assert "window.requestfreetrial" in owner_admin and "request_restaurant_trial" in owner_admin
           assert "restaurant_subscription_requests" in owner_admin and "restaurant_subscription_requests" in superadmin_ui

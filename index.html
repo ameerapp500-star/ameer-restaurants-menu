@@ -878,7 +878,7 @@
         return { price: resolved, basePrice:base, label: v.label, hasVariants: true, variants: vars, missingPrice: resolved <= 0 };
       }
       const base = itemBase > 0 ? itemBase : labelPrice;
-      const resolved=getDiscountedPrice(base);
+      const resolved=getDiscountedPrice(base,item);
       return { price: resolved, basePrice:base, label: "", hasVariants: false, variants: [], missingPrice: resolved <= 0 };
     }
 

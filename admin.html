@@ -1616,7 +1616,7 @@
     }
 
     function parseDeliveryZonesInput(raw) {
-      const lines=String(raw||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),zones=[];
+      const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),zones=[];
       for(let n=0;n<lines.length;n++){
         const parts=lines[n].split("|").map(x=>x.trim()),name=parts[0],fee=parts[1]==null?NaN:Number(parts[1]),free=parts[2]?Number(parts[2]):0;
         if(!name||name.length>100||!Number.isFinite(fee)||fee<0||!Number.isFinite(free)||free<0)return null;

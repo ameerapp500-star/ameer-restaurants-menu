@@ -109,6 +109,11 @@
     .welcome-copy{position:relative;z-index:1;max-width:620px}.welcome-kicker{color:#d7b982}.welcome-copy h1{font-size:clamp(27px,4vw,42px);line-height:1.3;margin:8px 0 7px;font-weight:900}.welcome-copy h1 em{font-style:normal;color:#dfbd82}.welcome-copy p{color:#d0d7c9;font-size:13px;max-width:540px}.welcome-foot{position:absolute;right:34px;bottom:19px;left:34px;display:flex;justify-content:space-between;color:#aeb9a8;font-size:9px;letter-spacing:1.2px;font-weight:800}
     .welcome-orbit{width:190px;height:150px;position:relative;flex:0 0 190px;margin-left:5%}.orbit-core{position:absolute;inset:37px 54px;width:82px;height:82px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(231,199,146,.65);background:linear-gradient(145deg,rgba(230,201,155,.23),rgba(230,201,155,.04));font-size:43px;color:#e6c995;font-weight:900;box-shadow:0 0 40px rgba(220,183,121,.14)}.orbit-ring{position:absolute;border:1px solid rgba(225,197,150,.23);border-radius:50%;transform:rotate(-25deg)}.ring-one{inset:20px 12px}.ring-two{inset:5px 30px;transform:rotate(40deg)}.orbit-star{position:absolute;top:13px;right:28px;color:#e4c18b;font-size:22px}
     .section-block{display:none;margin:0 0 16px;scroll-margin-top:12px}.section-block#overviewStats{display:block}#overview{scroll-margin-top:12px}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:10px}.section-heading h2{font-size:18px;font-weight:900;margin:2px 0}.section-heading p,.section-note{color:var(--muted);font-size:11px}.section-note{padding-bottom:3px}
+    .section-block:not(#overviewStats){background:#fff;border:1px solid var(--border);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+    #storageMemory .storage-hero{background:#11110f;color:#f7f3e9;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:18px;display:grid;gap:15px;box-shadow:0 16px 38px rgba(0,0,0,.14)}
+    .storage-hero-title{font-size:17px;font-weight:900}.storage-hero-note{font-size:11px;color:#b8b4aa}.storage-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.storage-total{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px}.storage-total span{display:block;color:#c4beb1;font-size:11px}.storage-total strong{display:block;color:#fff;font-size:22px;font-weight:900;direction:ltr;text-align:right}.storage-meter-row{display:grid;gap:7px}.storage-meter-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.storage-meter-head strong{font-size:13px}.storage-meter-head span{font-size:12px;color:#e6dfd2;direction:ltr}.storage-meter{height:13px;background:#343431;border-radius:99px;overflow:hidden}.storage-meter>i{height:100%;display:block;width:0;border-radius:99px;background:linear-gradient(90deg,#b9853d,#e0b45f)}.storage-meter.green>i{background:linear-gradient(90deg,#5c9275,#a6c9ae)}
+    .storage-list{display:grid;gap:9px;margin-top:13px}.storage-row{border:1px solid var(--border);border-radius:15px;background:#fff;padding:12px;display:grid;gap:8px}.storage-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.storage-row-top strong{font-size:13px}.storage-row-meta{font-size:10px;color:var(--muted);display:flex;gap:9px;flex-wrap:wrap}.storage-row .storage-meter{height:8px;background:#ecebe6}.storage-state{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:#eaf2eb;color:#47795a}.storage-state.warn{background:#fbf0df;color:#9b6c2f}.storage-state.error{background:#fae9e9;color:#ad4242}.storage-empty{border:1px dashed var(--border);border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:12px}
+    @media(max-width:520px){.section-block:not(#overviewStats){padding:11px}.storage-total{padding:9px}.storage-total strong{font-size:17px}.storage-hero{padding:13px!important}}
     .grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0}.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:15px;padding:11px 13px;min-height:96px;box-shadow:0 7px 22px rgba(30,38,29,.035)}.kpi:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;left:-32px;bottom:-45px;background:rgba(197,154,91,.08)}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800}.kpi-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#f6f0e5;color:#a67b43;font-size:16px}.kpi .num{font-size:25px;line-height:1.2;font-weight:900;margin:6px 0 2px;color:#263327}.kpi-hint{font-size:10px;color:#9a9f94}.kpi-active .kpi-icon{background:#eaf2eb;color:#4b7a58}.kpi-soon .kpi-icon{background:#f8f0e3;color:#a77b3d}.kpi-visits .kpi-icon{background:#edf0f3;color:#5b7182}
     .super-notification-wrap{position:relative;display:flex;align-items:center}
     .super-notification-bell{position:relative;width:43px;height:43px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 5px 16px rgba(18,16,14,.05)}
@@ -171,6 +176,7 @@
           <a href="#applications"><span>✧</span> طلبات الانضمام</a>
           <a href="#create"><span>＋</span> إضافة مطعم</a>
           <a href="#plans"><span>◇</span> الباقات والأسعار</a>
+          <a href="#storageMemory"><span>▤</span> ذاكرة التخزين</a>
         </nav>
         <div class="rail-footer"><span class="live-dot"></span> نظام الإدارة متصل</div>
       </aside>
@@ -255,6 +261,18 @@
             </div>
           </details>
         </section>
+        <section class="section-block" id="storageMemory" aria-labelledby="storageMemoryTitle">
+          <div class="section-heading"><div><span class="section-kicker">مراقبة موارد المنصة</span><h2 id="storageMemoryTitle">ذاكرة تخزين المطاعم</h2><p>تفاصيل الصور وبيانات المنيو لكل مطعم.</p></div><button class="btn ghost" type="button" onclick="loadStorageMemory()">↻ تحديث التخزين</button></div>
+          <div class="storage-hero">
+            <div><div class="storage-hero-title">مؤشرات استهلاك المنصة</div><div class="storage-hero-note">قراءة مباشرة من ملفات التخزين وسجلات المنيو المتاحة.</div></div>
+            <div class="storage-totals"><div class="storage-total"><span>إجمالي الصور والملفات</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الملفات</span><strong id="storageTotalFiles">—</strong></div></div>
+            <div class="storage-meter-row"><div class="storage-meter-head"><strong>أكبر مساحة صور لمطعم واحد</strong><span id="storageLargestLabel">—</span></div><div class="storage-meter"><i id="storageLargestBar"></i></div></div>
+            <div class="storage-meter-row"><div class="storage-meter-head"><strong>حجم بيانات المنيو المحسوب</strong><span id="storageMenuTotal">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div></div>
+            <div class="storage-hero-note">تنبيه: بيانات المنيو محسوبة من حجم JSON المقروء، وليست قياساً لحجم قرص قاعدة PostgreSQL الفعلي. لا توجد حدود تخزين افتراضية في هذه المؤشرات.</div>
+          </div>
+          <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
+          <div class="storage-list" id="storageMemoryList"><div class="storage-empty">لم يتم تحميل بيانات التخزين بعد.</div></div>
+        </section>
         <footer class="app-footer"><span>AMEER RESTAURANTS</span><span>منصة واحدة · مطاعم متعددة · إدارة موحّدة</span></footer>
       </main>
     </div>
@@ -308,6 +326,7 @@
         });
         if (overviewHero) overviewHero.style.display = targetId === "overview" ? "flex" : "none";
         if (overviewStats) overviewStats.style.display = targetId === "overview" ? "block" : "none";
+        if (targetId === "storageMemory") loadStorageMemory();
         adminNav.querySelectorAll("a[href^='#']").forEach(item => {
           const active = item === link;
           item.classList.toggle("active", active);
@@ -505,6 +524,67 @@
       if (next === currentPage) return;
       currentPage = next;
       await loadAll(false);
+    };
+
+    function formatStorageBytes(bytes) {
+      const value = Math.max(0, Number(bytes) || 0);
+      if (value < 1024) return value + " B";
+      if (value < 1048576) return (value / 1024).toFixed(1) + " KB";
+      if (value < 1073741824) return (value / 1048576).toFixed(2) + " MB";
+      return (value / 1073741824).toFixed(2) + " GB";
+    }
+    window.loadStorageMemory = async () => {
+      const status=$("storageMemoryStatus"), list=$("storageMemoryList");
+      if(!status||!list)return;
+      status.textContent="جاري فحص ملفات المطاعم وحساب الأحجام...";
+      list.innerHTML='<div class="storage-empty">جاري قراءة التخزين...</div>';
+      try{
+        const {data:rests,error:rErr}=await supabase.from("restaurants").select("id,name,slug").order("name").limit(1000);
+        if(rErr)throw rErr;
+        const ids=(rests||[]).map(x=>x.id);
+        let menus=[];
+        if(ids.length){const {data,error}=await supabase.from("restaurant_menus").select("restaurant_id,data").in("restaurant_id",ids);if(error)throw error;menus=data||[];}
+        const menuMap=Object.fromEntries(menus.map(x=>[x.restaurant_id,x.data]));
+        const results=[];let totalBytes=0,totalFiles=0,totalMenu=0;
+        for(const rest of (rests||[])){
+          let bytes=0,files=0,errorText="";
+          const queue=["restaurants/"+rest.slug],seen=new Set();
+          try{
+            while(queue.length){
+              const prefix=queue.shift();if(seen.has(prefix))continue;seen.add(prefix);
+              const {data,error}=await supabase.storage.from("menu-media").list(prefix,{limit:1000,offset:0});
+              if(error)throw error;
+              for(const file of (data||[])){
+                if(file.id==null&&!file.metadata?.size)queue.push(prefix+"/"+file.name);
+                else{bytes+=Math.max(0,Number(file.metadata?.size)||0);files++;}
+              }
+            }
+          }catch(e){errorText=e?.message||"تعذر قراءة الملفات";}
+          const menuBytes=menuMap[rest.id]?new Blob([JSON.stringify(menuMap[rest.id])]).size:0;
+          totalBytes+=bytes;totalFiles+=files;totalMenu+=menuBytes;
+          results.push({...rest,bytes,files,menuBytes,errorText});
+        }
+        const largest=results.reduce((a,b)=>b.bytes>(a?.bytes||0)?b:a,null);
+        $("storageTotalImages").textContent=formatStorageBytes(totalBytes);
+        $("storageTotalFiles").textContent=String(totalFiles);
+        $("storageLargestLabel").textContent=largest?formatStorageBytes(largest.bytes):"0 B";
+        $("storageLargestBar").style.width=largest&&totalBytes?(largest.bytes/totalBytes*100)+"%":"0%";
+        $("storageMenuTotal").textContent=formatStorageBytes(totalMenu);
+        $("storageMenuBar").style.width=totalMenu?"100%":"0%";
+        list.innerHTML=results.length?results.map(r=>{
+          const share=totalBytes?r.bytes/totalBytes*100:0;
+          const state=r.errorText?'<span class="storage-state error">تعذر الفحص</span>':r.files?'<span class="storage-state">مقروء</span>':'<span class="storage-state warn">لا توجد صور</span>';
+          return `<article class="storage-row"><div class="storage-row-top"><strong>${escapeApplicationText(r.name||r.slug)}</strong>${state}</div>
+            <div class="storage-row-meta"><span>الرابط: ${escapeApplicationText(r.slug)}</span><span>الملفات: ${r.files}</span><span>الحجم: ${formatStorageBytes(r.bytes)}</span><span>من إجمالي الصور: ${share.toFixed(1)}%</span></div>
+            <div class="storage-meter"><i style="width:${share}%"></i></div>
+            <div class="storage-row-meta"><span>بيانات المنيو المقدّرة: ${formatStorageBytes(r.menuBytes)}</span>${r.errorText?'<span>السبب: '+escapeApplicationText(r.errorText)+'</span>':''}</div></article>`;
+        }).join(""):'<div class="storage-empty">لا توجد مطاعم مسجلة لعرضها.</div>';
+        status.textContent=`اكتمل الفحص: ${results.length} مطعماً · ${totalFiles} ملفاً · ${formatStorageBytes(totalBytes)} صور وملفات.`;
+      }catch(e){
+        status.textContent="تعذر تحميل مؤشرات التخزين: "+(e?.message||"خطأ غير معروف");
+        list.innerHTML='<div class="storage-empty">لم نعرض أرقاماً تخمينية؛ تحقق من صلاحيات قراءة بيانات المطاعم والتخزين.</div>';
+        $("storageTotalImages").textContent="—";$("storageTotalFiles").textContent="—";
+      }
     };
 
     async function loadKpis() {

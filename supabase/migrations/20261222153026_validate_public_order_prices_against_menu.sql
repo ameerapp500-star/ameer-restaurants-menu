@@ -89,7 +89,7 @@ begin
     end if;
 
     if v_price <= 0 then
-      v_raw := substring(coalesce(v_menu_item->>'name','') from '\\(([0-9][0-9,]*)\\)');
+      v_raw := substring(coalesce(v_menu_item->>'name','') from '\(([0-9][0-9,]*)\)');
       if v_raw is not null then
         v_price := replace(v_raw, ',', '')::numeric;
       end if;

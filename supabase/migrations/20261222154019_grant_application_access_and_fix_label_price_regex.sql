@@ -28,7 +28,7 @@ for v_item in select value from jsonb_array_elements(p_items) loop
   v_price:=coalesce(nullif(v_menu_item->>'price','')::numeric,0);
  end if;
  if v_price<=0 then
-  v_raw:=substring(coalesce(v_menu_item->>'name','') from '\\(([0-9][0-9,]*)\\)');
+  v_raw:=substring(coalesce(v_menu_item->>'name','') from '\(([0-9][0-9,]*)\)');
   if v_raw is not null then v_price:=replace(v_raw,',','')::numeric; end if;
  end if;
  if v_price<=0 or coalesce(nullif(v_item->>'price','')::numeric,-1)<>v_price then return false; end if;

@@ -28,3 +28,4 @@ end;
 $$;
 revoke all on function public.submit_my_staff_signup_request(text) from public, anon;
 grant execute on function public.submit_my_staff_signup_request(text) to authenticated;
+

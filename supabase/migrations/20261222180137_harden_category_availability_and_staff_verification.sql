@@ -1,6 +1,6 @@
--- Applied to the isolated AMEER Menu Supabase project on 2026-12-22.
--- Enforce category availability at the database boundary, require verified staff
--- email before approval, and cover staff signup request foreign keys with indexes.
+
+-- Server-side enforcement for category availability and verified staff accounts.
+-- Also add covering indexes for the staff signup request foreign keys.
 
 create or replace function private.validate_public_order(
   p_restaurant_id uuid,
@@ -77,8 +77,8 @@ begin
       return false;
     end if;
 
-    -- Mirror the storefront's four-state category availability behavior.
-    -- Legacy/virtual categories without a matching category record stay orderable.
+    -- Match the storefront's four-state category availability rules.
+    -- Legacy/virtual categories without a matching category record remain orderable.
     v_category := null;
     v_category_availability := 'available';
     if jsonb_typeof(v_menu->'categories') = 'array'
@@ -154,7 +154,7 @@ begin
       if v_offer.discount_type = 'percent' then
         v_candidate := v_base_price * (1 - v_offer.discount_value / 100);
       else
-        v_candidate := greatest(v_base_price * 0.1,v_base_price - v_offer.discount_value);
+        v_candidate := greatest(v_base_price * 0.1, v_base_price - v_offer.discount_value);
       end if;
       if v_candidate < v_best_price then
         v_best_price := v_candidate;
@@ -297,3 +297,4 @@ create index if not exists restaurant_staff_signup_requests_reviewed_by_idx
   on public.restaurant_staff_signup_requests(reviewed_by);
 create index if not exists restaurant_staff_signup_requests_user_id_idx
   on public.restaurant_staff_signup_requests(user_id);
+

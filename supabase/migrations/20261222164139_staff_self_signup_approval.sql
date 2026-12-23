@@ -130,3 +130,4 @@ revoke all on function public.get_my_staff_signup_status() from public, anon;
 grant execute on function public.get_restaurant_staff_signup_requests(uuid) to authenticated;
 grant execute on function public.review_restaurant_staff_signup_request(uuid,text,text,uuid) to authenticated;
 grant execute on function public.get_my_staff_signup_status() to authenticated;
+

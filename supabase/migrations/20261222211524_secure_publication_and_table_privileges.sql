@@ -1,4 +1,3 @@
-begin;
 
 alter table public.restaurants
   add column if not exists is_published boolean not null default false;
@@ -50,4 +49,3 @@ $block$;
 alter default privileges for role postgres in schema public
   revoke truncate, references, trigger, maintain on tables from anon, authenticated;
 
-commit;

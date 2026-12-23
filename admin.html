@@ -34,6 +34,27 @@
     .subscription-countdown.urgent .countdown-icon,.subscription-countdown.expired .countdown-icon { background:rgba(185,28,28,.09); color:var(--danger); }
     @media(max-width:520px){.subscription-countdown{padding:9px 11px;margin-bottom:10px}.subscription-countdown .countdown-value{font-size:13px}.subscription-countdown .countdown-icon{width:32px;height:32px;flex-basis:32px}}
 
+    .owner-top-tools{display:flex;align-items:stretch;gap:10px;margin:8px 0 4px;position:relative;z-index:20}
+    .owner-top-tools .subscription-countdown{flex:1;min-width:0;margin:0;min-height:66px;padding:9px 13px}
+    .owner-top-tools .countdown-value{font-variant-numeric:tabular-nums;letter-spacing:.25px}
+    .countdown-arrow{color:var(--muted);font-size:18px;font-weight:900}
+    .owner-notification-wrap{position:relative;flex:0 0 54px}
+    .notification-bell{position:relative;width:54px;height:100%;min-height:58px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink);font-size:25px;cursor:pointer;box-shadow:0 5px 18px rgba(18,16,14,.04)}
+    .notification-count{position:absolute;top:3px;right:3px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-weight:900;border:2px solid var(--surface)}
+    .notification-panel{position:absolute;top:calc(100% + 8px);left:0;width:min(360px,calc(100vw - 36px));max-height:min(440px,70vh);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 48px rgba(18,16,14,.18);z-index:60}
+    .notification-panel-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px}
+    .notification-read-all{border:0;background:transparent;color:var(--accent);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+    .notification-list{display:grid}
+    .notification-item{width:100%;display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:0;border-bottom:1px solid var(--border);background:var(--surface);color:var(--ink);text-align:right;cursor:pointer}
+    .notification-item.unread{background:var(--accent-soft)}
+    .notification-item:last-child{border-bottom:0}
+    .notification-dot{flex:0 0 9px;width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--accent)}
+    .notification-item:not(.unread) .notification-dot{background:transparent;border:1px solid var(--muted)}
+    .notification-copy{display:grid;gap:2px;min-width:0}
+    .notification-copy strong{font-size:12px;font-weight:900}
+    .notification-copy small{font-size:10px;color:var(--muted);font-weight:700}
+    .notification-empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+    @media(max-width:520px){.owner-top-tools{gap:7px}.owner-top-tools .subscription-countdown{padding:8px 9px;min-height:60px}.owner-top-tools .countdown-value{font-size:12px}.owner-top-tools .countdown-note{font-size:9px}.owner-notification-wrap{flex-basis:48px}.notification-bell{width:48px;min-height:54px}}
     .pay-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.75); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
@@ -298,6 +319,22 @@
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
+        <div class="owner-top-tools" data-owner-only="true" hidden>
+          <button class="subscription-countdown" id="subscriptionCountdown" type="button" hidden onclick="openSubscriptionDetails()" aria-live="polite">
+            <span class="countdown-icon" id="countdownIcon" aria-hidden="true">◷</span>
+            <span class="countdown-copy"><span class="countdown-kicker" id="countdownKicker">الفترة التجريبية</span><strong class="countdown-value" id="countdownValue">جاري التحقق...</strong><span class="countdown-note" id="countdownNote">الوقت المتبقي حتى انتهاء التجربة</span></span>
+            <span aria-hidden="true" class="countdown-arrow">‹</span>
+          </button>
+          <div class="owner-notification-wrap">
+            <button class="notification-bell" id="notificationBell" type="button" aria-label="الإشعارات" aria-expanded="false" aria-controls="ownerNotificationPanel" onclick="toggleOwnerNotifications()">
+              <span aria-hidden="true">♧</span><span class="notification-count" id="notificationCount" hidden>0</span>
+            </button>
+            <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
+              <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
+              <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
+            </section>
+          </div>
+        </div>
         <div class="status" id="status"></div>
       </div>
 
@@ -306,11 +343,6 @@
 
         <div class="tab-pane" id="t-subscriptions" hidden>
           <div class="sec-head"><div><h3>الاشتراكات والباقات</h3><div class="hint">تفاصيل اشتراك المطعم والباقة وطرق التجديد.</div></div></div>
-                  <button class="subscription-countdown" id="subscriptionCountdown" type="button" data-owner-only="true" hidden onclick="openSubscriptionDetails()" aria-live="polite">
-                    <span class="countdown-icon" id="countdownIcon" aria-hidden="true">◷</span>
-                    <span class="countdown-copy"><span class="countdown-kicker" id="countdownKicker">حالة اشتراكك</span><strong class="countdown-value" id="countdownValue">جاري التحقق...</strong><span class="countdown-note" id="countdownNote">اضغط لعرض تفاصيل الباقة</span></span>
-                    <span aria-hidden="true" style="color:var(--muted);font-size:18px;font-weight:900">‹</span>
-                  </button>
                   <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
                   <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
                   <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
@@ -944,7 +976,7 @@
       if (subscriptionPaymentPending) {
         bar.hidden = false; bar.className = "subscription-countdown soon"; $("countdownIcon").textContent = "◷";
         $("countdownKicker").textContent = "طلب الاشتراك"; $("countdownValue").textContent = "بانتظار تأكيد وصول المبلغ";
-        $("countdownNote").textContent = "تتفعل الباقة تلقائياً بعد تأكيد الإدارة العليا — اضغط للتفاصيل"; return;
+        $("countdownNote").textContent = "التفعيل بعد تأكيد الإدارة استلام المبلغ"; return;
       }
       if (!subscriptionEndsAt || !Number.isFinite(subscriptionEndsAt)) {
         bar.hidden = false; bar.className = "subscription-countdown expired"; $("countdownIcon").textContent = "!";
@@ -958,21 +990,23 @@
         $("countdownValue").textContent = "انتهت الفترة — اختَر باقتك للاستمرار";
         $("countdownNote").textContent = "بيانات مطعمك محفوظة؛ اضغط لعرض الباقات"; return;
       }
-      const totalMinutes = Math.floor(remaining / 60000), days = Math.floor(totalMinutes / 1440), hours = Math.floor((totalMinutes % 1440) / 60), minutes = totalMinutes % 60;
-      const value = days > 0 ? `باقي ${days} ${days === 1 ? "يوم" : "أيام"} و${hours} ساعة` : hours > 0 ? `باقي ${hours} ساعة و${minutes} دقيقة` : `باقي ${Math.max(1, minutes)} دقيقة`;
-      const urgent = remaining <= 3 * 3600000, soon = remaining <= 24 * 3600000;
-      bar.hidden = false; bar.className = "subscription-countdown" + (urgent ? " urgent" : soon ? " soon" : "");
-      $("countdownIcon").textContent = urgent ? "!" : soon ? "◷" : "✓";
-      $("countdownKicker").textContent = subscriptionIsTrial ? (soon ? "تنبيه: التجربة توشك على الانتهاء" : "الفترة التجريبية") : (soon ? "تنبيه: موعد تجديد الاشتراك قريب" : "اشتراكك فعّال");
-      $("countdownValue").textContent = value;
-      $("countdownNote").textContent = soon ? "لا تفقد الوصول — اضغط لمراجعة الباقات والتجديد" : "العداد يتحدث تلقائياً • اضغط لعرض تفاصيل الاشتراك";
+      const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
+      const pad=n=>String(n).padStart(2,"0");
+      const value=`${days} يوم · ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      const urgent=remaining<=3*3600000,soon=remaining<=24*3600000;
+      bar.hidden=false;bar.className="subscription-countdown"+(urgent?" urgent":soon?" soon":"");
+      $("countdownIcon").textContent=urgent?"!":soon?"◷":"✓";
+      $("countdownKicker").textContent=subscriptionIsTrial?"الفترة التجريبية المجانية":"الوقت المتبقي للاشتراك";
+      $("countdownValue").textContent=value;
+      $("countdownNote").textContent=soon?"اقترب موعد الانتهاء — اضغط لمراجعة الباقات":"العداد يتحدث تلقائياً كل ثانية";
     }
-    function setSubscriptionCountdown(targetDate, isTrial, pending = false) {
-      subscriptionEndsAt = targetDate ? new Date(targetDate).getTime() : null;
-      subscriptionIsTrial = !!isTrial; subscriptionPaymentPending = !!pending;
+    function setSubscriptionCountdown(targetDate,isTrial,pending=false){
+      subscriptionEndsAt=targetDate?new Date(targetDate).getTime():null;
+      subscriptionIsTrial=!!isTrial;subscriptionPaymentPending=!!pending;
       renderSubscriptionCountdown();
-      if (subscriptionTimerId) clearInterval(subscriptionTimerId);
-      subscriptionTimerId = setInterval(renderSubscriptionCountdown, 60000);
+      if(subscriptionTimerId)clearInterval(subscriptionTimerId);
+      subscriptionTimerId=setInterval(renderSubscriptionCountdown,1000);
+      renderOwnerNotifications();
     }
     function applyLockUi() { if ($("publishBtn")) $("publishBtn").disabled = !isSubActive; document.querySelectorAll("[data-lock='1']").forEach(el => { el.disabled = !isSubActive; }); }
     function renderPlanUsage() {
@@ -1129,9 +1163,29 @@
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
     function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}` }); }
+    const ownerReadKey=()=>`ameer_owner_notifications_read_${getSlug()}`;
+    function getOwnerReadIds(){try{return new Set(JSON.parse(localStorage.getItem(ownerReadKey())||"[]"));}catch{return new Set();}}
+    function buildOwnerNotifications(){
+      const items=[];
+      orders.filter(o=>o.status==="pending").forEach(o=>items.push({id:"order:"+o.id,tab:"t-orders",title:"طلب جديد بانتظار التأكيد",detail:`${o.customer_name||"زبون"} · ${fmt(o.total)}`,date:o.created_at}));
+      siteIssues.filter(i=>i.status==="open").forEach(i=>items.push({id:"issue:"+i.id,tab:"t-issues",title:"بلاغ أو مشكلة من زبون",detail:String(i.message||i.issue_type||"تحتاج مراجعة").slice(0,90),date:i.created_at}));
+      reviews.filter(r=>r.is_approved===false).forEach(r=>items.push({id:"review:"+r.id,tab:"t-reviews",title:"تقييم جديد يحتاج مراجعة",detail:`تقييم ${r.rating||"—"} من 5`,date:r.created_at}));
+      if(subscriptionPaymentPending)items.push({id:"subscription:pending",tab:"t-subscriptions",title:"طلب اشتراك بانتظار التأكيد",detail:"التفعيل بعد تأكيد وصول المبلغ",date:new Date().toISOString()});
+      return items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,30);
+    }
+    function renderOwnerNotifications(){
+      const list=$("ownerNotificationList"),badge=$("notificationCount");if(!list||!badge)return;
+      const read=getOwnerReadIds(),items=buildOwnerNotifications(),unread=items.filter(x=>!read.has(x.id));
+      badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=unread.length===0;
+      list.innerHTML=items.length?items.map(item=>`<button type="button" class="notification-item ${read.has(item.id)?"":"unread"}" onclick="openOwnerNotification('${escapeHtml(item.tab)}','${escapeHtml(item.id)}')"><span class="notification-dot"></span><span class="notification-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)} · ${item.date?escapeHtml(new Date(item.date).toLocaleString("ar-IQ")):"الآن"}</small></span></button>`).join(""):`<div class="notification-empty">كل شيء هادئ حالياً ✨</div>`;
+    }
+    window.toggleOwnerNotifications=()=>{const panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(!panel||!bell)return;panel.hidden=!panel.hidden;bell.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)renderOwnerNotifications();};
+    window.openOwnerNotification=(tab,id)=>{const read=getOwnerReadIds();read.add(id);localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));$("ownerNotificationPanel").hidden=true;$("notificationBell")?.setAttribute("aria-expanded","false");switchTab(tab);};
+    window.markAllOwnerNotificationsRead=()=>{const read=getOwnerReadIds();buildOwnerNotifications().forEach(x=>read.add(x.id));localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));renderOwnerNotifications();};
+    document.addEventListener("click",event=>{const wrap=document.querySelector(".owner-notification-wrap"),panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
     function subscribeOrdersRealtime(restaurantId) { if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => { const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id); await loadOrders({ alertNew: false }); if (isNew) notifyNewOrder(payload.new); }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED")); ordersPollTimer = setInterval(() => { if (document.visibilityState === "visible" && currentRestaurantId) loadOrders({ alertNew: true }).catch(() => {}); }, 12000); }
 
-    window.loadOrders = async (opts = {}) => { const alertNew = Boolean(opts?.alertNew); if (!currentRestaurantId) return; const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80); if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; } const nextOrders = Array.isArray(data) ? data : [], hadBaseline = knownOrderIds.size > 0, newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : []; orders = nextOrders; knownOrderIds = new Set(orders.map(o => o.id)); updateOrdersBadge(); renderOrders(); if (alertNew && newlyArrived.length) newlyArrived.forEach(o => notifyNewOrder(o)); };
+    window.loadOrders = async (opts = {}) => { const alertNew = Boolean(opts?.alertNew); if (!currentRestaurantId) return; const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80); if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; } const nextOrders = Array.isArray(data) ? data : [], hadBaseline = knownOrderIds.size > 0, newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : []; orders = nextOrders; knownOrderIds = new Set(orders.map(o => o.id)); updateOrdersBadge(); renderOrders(); renderOwnerNotifications(); if (alertNew && newlyArrived.length) newlyArrived.forEach(o => notifyNewOrder(o)); };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
 
     window.loadIssuesAndReviews = async () => {
@@ -1146,6 +1200,7 @@
         siteIssues = Array.isArray(issRes.data) ? issRes.data : [];
         updateIssuesAndReviewsMeta();
         renderIssues();
+        renderOwnerNotifications();
       }
       if (revRes.error) {
         $("reviewsList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل التقييمات: ${escapeHtml(revRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`;
@@ -1153,6 +1208,7 @@
         reviews = Array.isArray(revRes.data) ? revRes.data : [];
         updateIssuesAndReviewsMeta();
         renderReviews();
+        renderOwnerNotifications();
       }
     };
     function updateIssuesAndReviewsMeta() { const openCount = siteIssues.filter(i => i.status === "open").length, progCount = siteIssues.filter(i => i.status === "in_progress").length, resCount = siteIssues.filter(i => i.status === "resolved").length, badge = $("issuesBadge"); if (badge) { badge.textContent = String(openCount); badge.style.display = openCount > 0 ? "inline-block" : "none"; } setText("issuesSummary", `مفتوحة: ${openCount} | قيد المعالجة: ${progCount} | محلولة: ${resCount}`); const approved = reviews.filter(r => r.is_approved !== false), countTag = $("reviewsCountTag"); if (countTag) countTag.textContent = approved.length ? `(${approved.length})` : ""; if (!approved.length) setText("reviewsSummary", `المتوسط: — (إجمالي السجلات: ${reviews.length})`); else { const avg = (approved.reduce((a, b) => a + Number(b.rating || 0), 0) / approved.length).toFixed(1); setText("reviewsSummary", `المتوسط: ⭐ ${avg} من 5 (${approved.length} تقييم ظاهر)`); } }

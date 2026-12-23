@@ -330,7 +330,7 @@
           <div class="section-heading"><div><span class="section-kicker">إعداد حساب جديد</span><h2>إضافة مطعم</h2><p>أنشئ مساحة المطعم وجهّز روابطه من مكان واحد.</p></div></div>
           <details class="create-accordion"><summary><span><b>＋</b> فتح نموذج إنشاء مطعم جديد</span><small>توليد روابط الزبائن والإدارة تلقائياً</small></summary>
             <div class="create-body">
-              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" maxlength="63" autocapitalize="none" spellcheck="false" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" onblur="this.value=normalizeSlug(this.value);syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم + تجربة 7 أيام</button></div>
+              <div class="form-grid"><input id="newName" placeholder="اسم المطعم (مثال: مطعم النور)" oninput="syncPreviewLinks()" /><input id="newSlug" maxlength="63" autocapitalize="none" spellcheck="false" placeholder="معرّف الرابط (مثال: al-noor)" oninput="syncPreviewLinks()" onblur="this.value=normalizeSlug(this.value);syncPreviewLinks()" /><input id="newPhone" placeholder="رقم هاتف / واتساب المطعم" /><input id="newOwnerId" placeholder="Owner UUID (من Auth Users)" /><button class="btn accent" onclick="createRestaurant()">إنشاء مطعم</button></div>
               <div class="status" id="createdLinksBox"></div>
               <div class="created-box" id="createdLinksCard">
                 <div style="font-size:13px;font-weight:900" id="createdTitle">روابط المطعم الجاهزة</div>

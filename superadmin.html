@@ -1245,6 +1245,10 @@
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
       if(status==="paid") {
         if(!await window.showPlanConfirm("هل تأكدت فعلاً من وصول المبلغ؟ ستبدأ مدة الباقة من لحظة التأكيد.","نعم، وصل المبلغ","لا")) return;
+        const { error: noteError } = await supabase.rpc("update_superadmin_subscription_request_note", {
+          p_request_id: request.id, p_payment_method: method, p_payment_note: note
+        });
+        if (noteError) { toast("تعذر حفظ بيانات التحصيل: " + noteError.message); return; }
         const { error } = await supabase.rpc("confirm_restaurant_subscription_request_payment", { p_request_id: request.id });
         if (error) { toast("تعذر تأكيد الدفع: " + error.message); return; }
         toast("تم تأكيد استلام المبلغ وتفعيل الباقة؛ بدأ احتساب المدة الآن.");

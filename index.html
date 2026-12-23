@@ -362,7 +362,7 @@
       <button class="btn ghost" type="button" onclick="openCartModal()">تعديل الطلب</button>
     </div>
 
-    <div class="notice-box" id="noticeBox"></div><div id="activeOffersBanner" class="notice-box" style="display:none;background:#fff7e8;border:1px solid #e5c27d;color:#65420d"></div>
+    <div class="notice-box" id="noticeBox"></div><div class="notice-box" id="tableOrderBanner" style="display:none"></div><div id="activeOffersBanner" class="notice-box" style="display:none;background:#fff7e8;border:1px solid #e5c27d;color:#65420d"></div>
 
     <div class="quick-actions">
       <a id="callLink" href="tel:07700000000">اتصال</a>
@@ -634,6 +634,7 @@
 
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
+    const TABLE_NUMBER = String(new URLSearchParams(location.search).get("table") || "").trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
     let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
@@ -1022,6 +1023,7 @@
     window.changeQty = (key, d) => { if (!menuActive) return; cart[key] = (cart[key] || 0) + d; if (cart[key] <= 0) delete cart[key]; saveCartToStorage(); updateCart(); openCartModal(); };
     window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); saveCartToStorage(); updateCart(); openCartModal(); };
     window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); const dBox = $("deliveryBox"); if (dBox) dBox.style.display = m === "توصيل" ? "block" : "none"; updateCart(); };
+    if(TABLE_NUMBER){window.setOrderMode("طاولة");const tableBanner=$("tableOrderBanner");if(tableBanner){tableBanner.textContent="طلبك مرتبط بالطاولة رقم "+TABLE_NUMBER;tableBanner.style.display="block";}}
     window.addUpsell = () => { const extra = state.items.find(i => i.available && /مشروب|عصير|بيبسي|بطاطا|كولا|ماء|شاي/i.test(i.name)) || state.items.find(i => i.available); if (extra) { addToCart(String(extra.id)); openCartModal(); } };
     function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
 
@@ -1065,7 +1067,7 @@
     async function saveOrderToSupabase(orderCode, orderItems, total, customer, isReplacement = false) {
       if (!currentRestaurantId) return { ok: false, error: "missing restaurant_id" };
       const orderType = orderMode === "توصيل" ? "delivery" : (orderMode === "استلام" ? "pickup" : "dine_in");
-      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : ""].filter(Boolean).join(" — ");
+      const notesWithMode = [customer.note, orderMode === "طاولة" ? "طلب طاولة" : "", TABLE_NUMBER ? "رقم الطاولة: " + TABLE_NUMBER : ""].filter(Boolean).join(" — ");
       try {
         if (isReplacement) {
           const { data, error } = await supabase.rpc("replace_public_order", {
@@ -1121,7 +1123,7 @@
         const lines = orderItems.map(it => `• ${it.name}${it.variant ? ` (${it.variant})` : ""} × ${it.qty} (${(it.price * it.qty).toLocaleString("en-US")})`);
         const header = isReplacing ? `طلب محدث (بديل عن رقم ${orderCode}) — ${state.restaurant.name}` : `طلب رقم ${orderCode} — ${state.restaurant.name}`;
         const branchLine=selectedBranch? `الفرع: ${selectedBranch.name}` : "";
-        const msg = [header, branchLine, `النوع: ${orderMode}`, custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
+        const msg = [header, branchLine, `النوع: ${orderMode}`, TABLE_NUMBER ? `رقم الطاولة: ${TABLE_NUMBER}` : "", custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
         waWindow.location.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
         waNavigated = true;
         activeEditOrderCode = orderCode; try { localStorage.setItem(ACTIVE_ORDER_KEY, orderCode); } catch {} syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");

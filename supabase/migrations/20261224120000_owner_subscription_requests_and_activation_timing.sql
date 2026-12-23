@@ -79,7 +79,9 @@ create policy restaurant_subscription_requests_owner_or_superadmin_select
       where r.id=restaurant_id and r.owner_id=auth.uid())
   );
 
-create or replace function public.request_restaurant_plan(
+drop function if exists public.request_restaurant_plan(uuid,text,text);
+
+create function public.request_restaurant_plan(
   p_restaurant_id uuid,p_plan_type text,p_billing_period text
 )
 returns uuid

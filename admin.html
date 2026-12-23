@@ -269,6 +269,7 @@
           <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-reviews" onclick="switchTab('t-reviews')">التقييمات <span class="hint" id="reviewsCountTag" style="margin:0"></span></button>
           <button class="tab-btn" data-tab="t-reports" onclick="switchTab('t-reports')">التقارير 📊</button>
+          <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">الاشتراكات والباقات</button>
           <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
           <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
@@ -297,66 +298,70 @@
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
-        <button class="subscription-countdown" id="subscriptionCountdown" type="button" data-owner-only="true" hidden onclick="openSubscriptionDetails()" aria-live="polite">
-          <span class="countdown-icon" id="countdownIcon" aria-hidden="true">◷</span>
-          <span class="countdown-copy"><span class="countdown-kicker" id="countdownKicker">حالة اشتراكك</span><strong class="countdown-value" id="countdownValue">جاري التحقق...</strong><span class="countdown-note" id="countdownNote">اضغط لعرض تفاصيل الباقة</span></span>
-          <span aria-hidden="true" style="color:var(--muted);font-size:18px;font-weight:900">‹</span>
-        </button>
-        <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
-        <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
-        <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
-          <div class="subscription-heading">
-            <div class="pay-title">باقات اشتراك مطاعم أمير</div>
-            <div class="pay-meta">اختر الباقة المناسبة بعد انتهاء التجربة. خلال الأيام السبعة الأولى جميع ميزات المنصة مفتوحة بالكامل دون حدود الباقات.</div>
-          </div>
-          <div class="subscription-period">
-            <label>اختر مدة الاشتراك</label>
-            <div class="subscription-period-options" role="group" aria-label="مدة الاشتراك">
-              <button class="period-option active" id="periodMonthly" type="button" aria-pressed="true" onclick="setRenewPeriod('monthly')">شهري</button>
-              <button class="period-option" id="periodYearly" type="button" aria-pressed="false" onclick="setRenewPeriod('yearly')">سنوي<small>وفّر قيمة شهرين</small></button>
-            </div>
-            <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
-            <select id="renewPeriod" aria-label="مدة الاشتراك" style="display:none">
-              <option value="monthly">شهري</option>
-              <option value="yearly">سنوي</option>
-            </select>
-          </div>
-          <div class="subscription-grid">
-            <article class="subscription-card">
-              <div class="subscription-card-head"><strong>الباقة الأساسية</strong><span class="subscription-tag">BASIC</span></div>
-              <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
-              <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul>
-              
-              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
-            </article>
-            <article class="subscription-card">
-              <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
-              <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
-              <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul>
-              
-              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
-            </article>
-            <article class="subscription-card featured">
-              <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
-              <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
-              <ul><li>أصناف غير محدودة</li><li>1500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض نشطة غير محدودة</li></ul>
-              
-              <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
-            </article>
-          </div>
-          <div class="subscription-payment shared-payment"><span>حساب التحويل</span><strong dir="ltr">7141189832</strong><span>واتساب تأكيد الدفع</span><strong dir="ltr">07800492739</strong></div>
-          <div class="subscription-note">حوّل المبلغ ثم اضغط اشتراك لإرسال بيانات الباقة. التفعيل يتم بعد تأكيد وصول المبلغ من الإدارة.</div>
-          <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
-          <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
-            <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
-          </select>
-          <div class="actions"><button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button><button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button></div>
-        </div>
         <div class="status" id="status"></div>
       </div>
 
       <div class="panel workspace-panel">
         
+
+        <div class="tab-pane" id="t-subscriptions" hidden>
+          <div class="sec-head"><div><h3>الاشتراكات والباقات</h3><div class="hint">تفاصيل اشتراك المطعم والباقة وطرق التجديد.</div></div></div>
+                  <button class="subscription-countdown" id="subscriptionCountdown" type="button" data-owner-only="true" hidden onclick="openSubscriptionDetails()" aria-live="polite">
+                    <span class="countdown-icon" id="countdownIcon" aria-hidden="true">◷</span>
+                    <span class="countdown-copy"><span class="countdown-kicker" id="countdownKicker">حالة اشتراكك</span><strong class="countdown-value" id="countdownValue">جاري التحقق...</strong><span class="countdown-note" id="countdownNote">اضغط لعرض تفاصيل الباقة</span></span>
+                    <span aria-hidden="true" style="color:var(--muted);font-size:18px;font-weight:900">‹</span>
+                  </button>
+                  <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
+                  <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
+                  <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
+                    <div class="subscription-heading">
+                      <div class="pay-title">باقات اشتراك مطاعم أمير</div>
+                      <div class="pay-meta">اختر الباقة المناسبة بعد انتهاء التجربة. خلال الأيام السبعة الأولى جميع ميزات المنصة مفتوحة بالكامل دون حدود الباقات.</div>
+                    </div>
+                    <div class="subscription-period">
+                      <label>اختر مدة الاشتراك</label>
+                      <div class="subscription-period-options" role="group" aria-label="مدة الاشتراك">
+                        <button class="period-option active" id="periodMonthly" type="button" aria-pressed="true" onclick="setRenewPeriod('monthly')">شهري</button>
+                        <button class="period-option" id="periodYearly" type="button" aria-pressed="false" onclick="setRenewPeriod('yearly')">سنوي<small>وفّر قيمة شهرين</small></button>
+                      </div>
+                      <div class="pay-meta" id="renewPrice" aria-live="polite">قيمة الاشتراك: 20,000 د.ع</div>
+                      <select id="renewPeriod" aria-label="مدة الاشتراك" style="display:none">
+                        <option value="monthly">شهري</option>
+                        <option value="yearly">سنوي</option>
+                      </select>
+                    </div>
+                    <div class="subscription-grid">
+                      <article class="subscription-card">
+                        <div class="subscription-card-head"><strong>الباقة الأساسية</strong><span class="subscription-tag">BASIC</span></div>
+                        <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
+                        <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul>
+                        
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
+                      </article>
+                      <article class="subscription-card">
+                        <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
+                        <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
+                        <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul>
+                        
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
+                      </article>
+                      <article class="subscription-card featured">
+                        <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
+                        <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
+                        <ul><li>أصناف غير محدودة</li><li>1500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض نشطة غير محدودة</li></ul>
+                        
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
+                      </article>
+                    </div>
+                    <div class="subscription-payment shared-payment"><span>حساب التحويل</span><strong dir="ltr">7141189832</strong><span>واتساب تأكيد الدفع</span><strong dir="ltr">07800492739</strong></div>
+                    <div class="subscription-note">حوّل المبلغ ثم اضغط اشتراك لإرسال بيانات الباقة. التفعيل يتم بعد تأكيد وصول المبلغ من الإدارة.</div>
+                    <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
+                    <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
+                      <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
+                    </select>
+                    <div class="actions"><button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button><button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button></div>
+                  </div>
+        </div>
 
         <div class="tab-pane active" id="t-orders"><div id="basicStatsSummary" class="stats-row" style="margin-bottom:14px"><div><strong>—</strong>الزيارات</div><div><strong>—</strong>الطلبات المسجلة</div></div>
           <div class="sec-head">

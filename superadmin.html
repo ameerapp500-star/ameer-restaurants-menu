@@ -224,6 +224,15 @@
           </div>
         </section>
 
+        <section class="section-block" id="monthlyAnalytics" aria-labelledby="monthlyAnalyticsTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">تحليل النشاط</span><h2 id="monthlyAnalyticsTitle">الزيارات ومشاهدات المنيو شهرياً</h2><p>إحصاءات شهرية لكل مطعم من سجل التحليلات في قاعدة البيانات.</p></div>
+            <div class="actions"><input id="analyticsMonth" type="month" aria-label="شهر التحليلات" /><button class="btn ghost" type="button" onclick="loadMonthlyAnalytics()">↻ تحديث</button></div>
+          </div>
+          <div class="status" id="monthlyAnalyticsStatus">جاري تحميل التحليلات...</div>
+          <div class="cards" id="monthlyAnalyticsRows"></div>
+        </section>
+
         <section class="section-block" id="restaurants">
           <div class="section-heading"><div><span class="section-kicker">إدارة العملاء</span><h2>المطاعم والاشتراكات</h2><p>ابحث عن أي مطعم، راجع حالته، وافتح أدواته عند الحاجة.</p></div></div>
           <div class="toolbar-panel">
@@ -498,6 +507,7 @@
           syncPreviewLinks();
         }
         await loadAll(silentRefresh);
+        await loadMonthlyAnalytics();
         await refreshSuperNotifications();
       } finally {
         enteringPanel = false;
@@ -601,6 +611,52 @@
       if(imagePct>=90)warnings.push("مساحة الصور تجاوزت 90% من حد التنبيه الداخلي");else if(imagePct>=70)warnings.push("مساحة الصور تجاوزت 70% من حد التنبيه الداخلي");
       if(dbPct>=90)warnings.push("قاعدة البيانات تجاوزت 90% من حد التنبيه الداخلي");else if(dbPct>=70)warnings.push("قاعدة البيانات تجاوزت 70% من حد التنبيه الداخلي");
       $("storageStatus").textContent=warnings.length?"تنبيه مبكر: "+warnings.join(" · "):"تم تحديث القياسات — الاستهلاك ضمن حدود التنبيه الداخلية.";
+    };
+
+    function currentAnalyticsMonth() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+    window.loadMonthlyAnalytics = async () => {
+      const monthInput = $("analyticsMonth");
+      const monthValue = monthInput?.value || currentAnalyticsMonth();
+      if (monthInput && !monthInput.value) monthInput.value = monthValue;
+      const status = $("monthlyAnalyticsStatus");
+      const container = $("monthlyAnalyticsRows");
+      if (!/^\\d{4}-\\d{2}$/.test(monthValue)) {
+        status.textContent = "يرجى اختيار شهر صحيح.";
+        return;
+      }
+      status.textContent = "جاري تحميل بيانات الشهر...";
+      container.innerHTML = "<div class='card'>جاري التحميل...</div>";
+      const monthStart = monthValue + "-01";
+      const { data, error } = await supabase.rpc("get_super_admin_monthly_analytics", { p_month: monthStart });
+      if (error) {
+        status.textContent = "تعذر تحميل التحليلات الشهرية: " + error.message;
+        container.innerHTML = "<div class='card'>لم تصل بيانات التحليلات. تحقق من صلاحية الإدارة والاتصال.</div>";
+        return;
+      }
+      const analyticsRows = Array.isArray(data) ? data : [];
+      if (!analyticsRows.length) {
+        status.textContent = "لا توجد زيارات مسجلة لهذا الشهر حتى الآن.";
+        container.innerHTML = "";
+        return;
+      }
+      const restaurantIds = [...new Set(analyticsRows.map(row => row.restaurant_id).filter(Boolean))];
+      const { data: restaurantsData, error: restaurantsError } = await supabase
+        .from("restaurants").select("id,name,slug").in("id", restaurantIds);
+      if (restaurantsError) {
+        status.textContent = "تم جلب الأرقام، لكن تعذر جلب أسماء المطاعم: " + restaurantsError.message;
+        return;
+      }
+      const restaurantNames = Object.fromEntries((restaurantsData || []).map(row => [row.id, row.name || row.slug || "مطعم"]));
+      analyticsRows.sort((a,b) => Number(b.visits_count || 0) - Number(a.visits_count || 0));
+      container.innerHTML = analyticsRows.map(row => {
+        const name = escapeApplicationText(restaurantNames[row.restaurant_id] || "مطعم غير معروف");
+        return '<article class="card"><strong>' + name + '</strong><div class="grid-2" style="margin-top:10px"><div class="kpi"><span>الزيارات</span><strong class="num">' + Number(row.visits_count || 0).toLocaleString("en") + '</strong></div><div class="kpi"><span>مشاهدات المنيو</span><strong class="num">' + Number(row.menu_views_count || 0).toLocaleString("en") + '</strong></div></div></article>';
+      }).join("");
+      const totals = analyticsRows.reduce((sum,row) => ({visits:sum.visits+Number(row.visits_count||0),views:sum.views+Number(row.menu_views_count||0)}),{visits:0,views:0});
+      status.textContent = "إجمالي الشهر: " + totals.visits.toLocaleString("en") + " زيارة · " + totals.views.toLocaleString("en") + " مشاهدة منيو · " + analyticsRows.length + " مطعم";
     };
 
     async function loadKpis() {

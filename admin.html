@@ -1339,24 +1339,49 @@
     };
 
     window.switchTab = (tabId) => {
-      // Employee management is an owner-only area, including when a super-admin opens this dashboard.
+      // Each navigation item owns exactly one content pane; no controls from
+      // the previous section remain visible, focusable, or interactive.
       if (tabId === "t-staff" && currentAccessRole !== "owner") return;
-      const target = document.getElementById(tabId);
-      if (!target || !target.classList.contains("tab-pane")) return;
       const app = document.getElementById("adminApp");
-      app.querySelectorAll(".owner-rail-nav .tab-btn[data-tab]").forEach(b => {
-        const active = b.dataset.tab === tabId;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-current", active ? "page" : "false");
+      if (!app) return;
+      const target = app.querySelector('.tab-pane[id="' + tabId + '"]');
+      if (!target) return;
+
+      app.querySelectorAll(".owner-rail-nav .tab-btn[data-tab]").forEach(button => {
+        const active = button.dataset.tab === tabId;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+        button.setAttribute("aria-controls", button.dataset.tab);
       });
-      app.querySelectorAll(".tab-pane[id]").forEach(p => {
-        const active = p.id === tabId;
-        p.classList.toggle("active", active);
-        p.hidden = !active;
-        p.setAttribute("aria-hidden", String(!active));
+
+      app.querySelectorAll(".workspace-panel > .tab-pane[id]").forEach(pane => {
+        const active = pane === target;
+        pane.classList.toggle("active", active);
+        pane.hidden = !active;
+        pane.inert = !active;
+        pane.setAttribute("aria-hidden", String(!active));
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
+
+    // Enforce a single visible section immediately on first render as well.
+    (() => {
+      const app = document.getElementById("adminApp");
+      if (!app) return;
+      const initial = app.querySelector(".owner-rail-nav .tab-btn.active[data-tab]")?.dataset.tab || "t-orders";
+      app.querySelectorAll(".workspace-panel > .tab-pane[id]").forEach(pane => {
+        const active = pane.id === initial;
+        pane.classList.toggle("active", active);
+        pane.hidden = !active;
+        pane.inert = !active;
+        pane.setAttribute("aria-hidden", String(!active));
+      });
+      app.querySelectorAll(".owner-rail-nav .tab-btn[data-tab]").forEach(button => {
+        const active = button.dataset.tab === initial;
+        button.setAttribute("aria-controls", button.dataset.tab);
+        button.setAttribute("aria-current", active ? "page" : "false");
+      });
+    })();
     function applyRoleUi() {
       const role=currentAccessRole||"owner", plan=planName();
       let allowed=role==="owner"||role==="super_admin" ? null

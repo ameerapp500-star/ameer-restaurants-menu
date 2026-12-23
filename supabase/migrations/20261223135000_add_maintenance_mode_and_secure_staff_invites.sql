@@ -94,6 +94,13 @@ grant execute on function public.get_restaurant_maintenance_mode(uuid) to authen
 revoke all on function public.set_restaurant_maintenance_mode(uuid, boolean) from public, anon;
 grant execute on function public.set_restaurant_maintenance_mode(uuid, boolean) to authenticated;
 
+drop policy if exists restaurant_staff_signup_requests_deny_direct_access on public.restaurant_staff_signup_requests;
+create policy restaurant_staff_signup_requests_deny_direct_access
+  on public.restaurant_staff_signup_requests
+  for all to anon, authenticated
+  using (false)
+  with check (false);
+
 create table if not exists public.restaurant_staff_invites (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,

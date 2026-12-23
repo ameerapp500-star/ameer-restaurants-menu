@@ -1134,6 +1134,14 @@
       await loadAll();
     };
 
+    window.cancelRestaurantSubscription = async (restaurantId) => {
+      const target=rows.find(r=>r.id===restaurantId); if(!target)return;
+      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد إلغاء باقة مطعم ("+target.name+")؟ سيصبح الاشتراك منتهياً ولن يتم تجديده تلقائياً.","نعم، ألغِ الباقة","لا"))return;
+      const {error}=await supabase.from("subscriptions").update({status:"expired"}).eq("restaurant_id",restaurantId);
+      if(error){toast("تعذر إلغاء الاشتراك: "+error.message);return;}
+      toast("تم إلغاء باقة المطعم"); await loadAll();
+    };
+
     window.resumeRestaurant = async (restaurantId) => {
       const current = rows.find(r => r.id === restaurantId);
       if (!current || current.status !== "suspended") { toast("يمكن إلغاء الإيقاف للمطاعم الموقوفة فقط"); return; }
@@ -1312,6 +1320,7 @@
               </section>
               <div class="actions restaurant-actions">
                 ${toggleBtn}
+                ${r.plan_type !== "trial" && r.status !== "expired" ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
                 <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
               </div>
             </div>

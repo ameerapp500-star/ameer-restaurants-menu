@@ -564,13 +564,13 @@
       $("storageGlobal").insertAdjacentHTML("beforeend",imageMeter+dbMeter);
       const rows = Array.isArray(payload?.restaurants) ? payload.restaurants : [];
       $("storageRestaurants").innerHTML = rows.length ? rows.map(r=>{
-        const imageCount=Number(r.image_count||0), imageCap=Math.max(1,Number(r.plan_image_limit||0)), percent=Math.min(100,imageCount/imageCap*100);
+        const imageCount=Number(r.image_count||0), imageCap=r.plan_type==="trial"?null:Number(r.plan_image_limit||0), percent=imageCap?Math.min(100,imageCount/imageCap*100):0;
         const published=r.is_published?"منشور":"مسودة / غير منشور";
         const plan=PLAN_LABELS[r.plan_type]||r.plan_type||"غير محدد";
         const safeName=escapeApplicationText(r.restaurant_name),safeSlug=escapeApplicationText(r.slug);
         const lastUpload=r.last_upload_at?new Date(r.last_upload_at).toLocaleString("ar-IQ"):"لا يوجد رفع مسجل";
         const dbEstimate=Number(r.estimated_db_bytes||0);
-        return '<details class="storage-restaurant"><summary><div class="storage-restaurant-title"><strong>'+safeName+'</strong><small>'+safeSlug+' · '+plan+' · '+published+'</small></div><span class="storage-badge">'+formatStorageBytes(r.image_bytes)+'</span></summary><div class="storage-restaurant-body"><div class="storage-plan-line"><span>عدد الصور مقابل حد الباقة</span><strong>'+imageCount.toLocaleString("en")+' / '+imageCap.toLocaleString("en")+'</strong></div><div class="storage-meter"><i class="'+storageMeterClass(percent)+'" style="width:'+percent+'%"></i></div><div class="storage-stats">'+
+        return '<details class="storage-restaurant"><summary><div class="storage-restaurant-title"><strong>'+safeName+'</strong><small>'+safeSlug+' · '+plan+' · '+published+'</small></div><span class="storage-badge">'+formatStorageBytes(r.image_bytes)+'</span></summary><div class="storage-restaurant-body"><div class="storage-plan-line"><span>عدد الصور مقابل حد الباقة</span><strong>'+imageCount.toLocaleString("en")+' / '+(imageCap?imageCap.toLocaleString("en"):"غير محدود")+'</strong></div>'+(imageCap?'<div class="storage-meter"><i class="'+storageMeterClass(percent)+'" style="width:'+percent+'%"></i></div>':'<div class="storage-note">حد الصور غير محدود خلال التجربة المجانية.</div>')+'<div class="storage-stats">'+
           '<div class="storage-stat"><span>حجم الصور</span><strong>'+formatStorageBytes(r.image_bytes)+'</strong></div>'+
           '<div class="storage-stat"><span>كل ملفات المطعم</span><strong>'+formatStorageBytes(r.media_bytes)+' · '+Number(r.media_count||0)+'</strong></div>'+
           '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong></div>'+

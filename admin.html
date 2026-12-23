@@ -353,7 +353,7 @@
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
-              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="message">رسائل آيفون</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -964,7 +964,7 @@
     function ownerToneValue(){return localStorage.getItem(ownerToneKey())||"iphone";}
     function scheduleNotificationTone(ctx,tone="iphone",volume=0.065){
       if(!ctx||ctx.state!=="running"||tone==="none")return;
-      const patterns=tone==="bell"?[[880,0,.22],[1174.66,.13,.25]]:tone==="soft"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
+      const patterns=tone==="message"?[[784,0,.105],[988,.115,.105],[1174.66,.23,.16]]:tone==="bell"?[[880,0,.22],[1174.66,.13,.25]]:tone==="soft"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
       const start=ctx.currentTime;
       patterns.forEach(([hz,delay,duration])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;osc.type=tone==="bell"?"sine":"sine";osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);});
     }

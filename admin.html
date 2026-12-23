@@ -2254,6 +2254,10 @@
     });
 
     window.renewSelectedPlan = async plan => {
+      if (isSubActive && currentSubscriptionPlan === plan) {
+        showToast("أنت مشترك حالياً بهذه الباقة بالفعل.");
+        return;
+      }
       const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice();
       const selected=RENEW_LABELS[plan] || plan, period=$("renewPeriod")?.value||"monthly";
       const confirmed=await window.showPlanConfirm("هل تريد الاشتراك فعلاً بباقة "+selected+" ("+(period==="yearly"?"سنوية":"شهرية")+")؟","نعم، اشترك","لا");

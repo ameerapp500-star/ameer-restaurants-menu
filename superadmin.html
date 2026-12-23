@@ -562,7 +562,8 @@
       const imageMeter = '<div class="storage-kpi"><span class="lbl">مؤشر مساحة الصور</span><strong class="num">'+imagePercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(imagePercent)+'" style="width:'+imagePercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.image_bytes)+' من 1 GB — حد تنبيه داخلي مبدئي</span></div>';
       const dbMeter = '<div class="storage-kpi"><span class="lbl">مؤشر قاعدة البيانات</span><strong class="num">'+dbPercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(dbPercent)+'" style="width:'+dbPercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.database_bytes)+' من 500 MB — حد تنبيه داخلي مبدئي</span></div>';
       $("storageGlobal").insertAdjacentHTML("beforeend",imageMeter+dbMeter);
-      const rows = Array.isArray(payload?.restaurants) ? payload.restaurants : [];
+      const rows = Array.isArray(payload?.restaurants) ? [...payload.restaurants] : [];
+      rows.sort((a,b)=>Number(b.media_bytes||0)-Number(a.media_bytes||0));
       $("storageRestaurants").innerHTML = rows.length ? rows.map(r=>{
         const imageCount=Number(r.image_count||0), imageCap=r.plan_type==="trial"?null:Number(r.plan_image_limit||0), percent=imageCap?Math.min(100,imageCount/imageCap*100):0;
         const published=r.is_published?"منشور":"مسودة / غير منشور";

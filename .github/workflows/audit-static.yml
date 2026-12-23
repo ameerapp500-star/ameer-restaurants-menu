@@ -3,7 +3,7 @@ name: Static audit
 on:
   push:
     branches:
-      - audit-fixes-2026-12-22
+      - monthly-analytics-safe-link
   pull_request:
     branches:
       - main

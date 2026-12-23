@@ -440,6 +440,7 @@
                       <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
                     </select>
                     <div class="actions"><button class="btn ghost" type="button" onclick="copyMaster()">نسخ رقم الماستر</button><button class="btn ghost" type="button" onclick="copyAdminWhatsapp()">نسخ رقم واتساب</button></div>
+                    <div class="actions" style="margin-top:8px"><button class="btn danger" type="button" onclick="requestCancelPlan()">طلب إلغاء الباقة الحالية</button></div>
                   </div>
         </div>
 
@@ -2230,7 +2231,41 @@
       updateRenewPrice();
     };
     $("renewPlan")?.addEventListener("change",updateRenewPrice); $("renewPeriod")?.addEventListener("change",updateRenewPrice); updateRenewPrice();
-    window.renewSelectedPlan = plan => { const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice(); window.renewViaWhatsapp(); };
+
+    // Reusable in-page confirmation card for sensitive subscription actions.
+    window.showPlanConfirm = (message, yesLabel = "نعم", noLabel = "لا") => new Promise(resolve => {
+      let layer = document.getElementById("planConfirmLayer");
+      if (!layer) {
+        layer = document.createElement("div");
+        layer.id = "planConfirmLayer";
+        layer.innerHTML = '<div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="planConfirmTitle"><div style="font-size:22px;margin-bottom:8px">⚠️</div><h3 id="planConfirmTitle" style="font-size:17px;margin-bottom:8px">تأكيد العملية</h3><p id="planConfirmMessage" style="font-size:13px;color:var(--muted);font-weight:700;line-height:1.8;margin-bottom:18px"></p><div class="actions" style="justify-content:flex-start"><button type="button" class="btn ok" id="planConfirmYes">نعم</button><button type="button" class="btn ghost" id="planConfirmNo">لا</button></div></div>';
+        layer.style.cssText = "display:none;position:fixed;inset:0;z-index:10000;background:rgba(18,16,14,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px";
+        layer.querySelector(".dialog-card").style.cssText = "width:100%;max-width:420px;background:var(--surface,#fff);color:var(--ink,#171412);border:1px solid var(--border,rgba(0,0,0,.1));border-radius:20px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.24)";
+        document.body.appendChild(layer);
+      }
+      layer.querySelector("#planConfirmMessage").textContent = message;
+      const yes = layer.querySelector("#planConfirmYes"), no = layer.querySelector("#planConfirmNo");
+      yes.textContent = yesLabel; no.textContent = noLabel;
+      const finish = value => { layer.style.display = "none"; yes.onclick = no.onclick = null; layer.onclick = null; resolve(value); };
+      yes.onclick = () => finish(true); no.onclick = () => finish(false);
+      layer.onclick = event => { if (event.target === layer) finish(false); };
+      layer.style.display = "flex";
+      no.focus();
+    });
+
+    window.renewSelectedPlan = async plan => {
+      const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice();
+      const selected=RENEW_LABELS[plan] || plan, period=$("renewPeriod")?.value||"monthly";
+      const confirmed=await window.showPlanConfirm("هل تريد الاشتراك فعلاً بباقة "+selected+" ("+(period==="yearly"?"سنوية":"شهرية")+")؟","نعم، اشترك","لا");
+      if(confirmed) window.renewViaWhatsapp();
+    };
+    window.requestCancelPlan = async () => {
+      const confirmed=await window.showPlanConfirm("هل أنت متأكد أنك تريد طلب إلغاء باقتك الحالية؟ سيبقى الاشتراك كما هو إلى أن تراجع الإدارة طلب الإلغاء.","نعم، أرسل طلب الإلغاء","لا");
+      if(!confirmed)return;
+      const plan=RENEW_LABELS[currentSubscriptionPlan] || "الحالية";
+      const message="مرحباً، أطلب إلغاء اشتراك مطعمي في منصة أمير للمطاعم.\\nالمطعم: "+($("cfgName")?.value?.trim()||getSlug())+"\\nالباقة الحالية: "+plan+"\\nيرجى مراجعة طلب الإلغاء.";
+      window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message),"_blank","noopener");
+    };
     window.renewViaWhatsapp = async () => {
       const plan=$("renewPlan")?.value||"basic", period=$("renewPeriod")?.value||"monthly", amount=RENEW_PRICES[plan][period];
       const restaurantName=$("cfgName")?.value?.trim()||getSlug();

@@ -127,7 +127,7 @@ jobs:
           superadmin = Path("superadmin.html").read_text().lower()
           assert "escapeapplicationtext(r.name)" in superadmin
           assert "escapeapplicationtext(r.phone)" in superadmin
-          assert "escapeapplicationtext(r.payment_note" in superadmin
+          assert "escapeapplicationtext(request.payment_note" in superadmin
           assert 'data-handover="1"' in superadmin
           assert '<details class="card restaurant-card">' in superadmin
           assert '<summary class="restaurant-summary">' in superadmin

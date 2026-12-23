@@ -653,7 +653,7 @@
       analyticsRows.sort((a,b) => Number(b.visits_count || 0) - Number(a.visits_count || 0));
       container.innerHTML = analyticsRows.map(row => {
         const name = escapeApplicationText(restaurantNames[row.restaurant_id] || "مطعم غير معروف");
-        return '<article class="card"><strong>' + name + '</strong><div class="grid-2" style="margin-top:10px"><div class="kpi"><span>الزيارات</span><strong class="num">' + Number(row.visits_count || 0).toLocaleString("en") + '</strong></div><div class="kpi"><span>مشاهدات المنيو</span><strong class="num">' + Number(row.menu_views_count || 0).toLocaleString("en") + '</strong></div></div></article>';
+        return '<article class="card"><strong>' + name + '</strong><div style="margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="kpi"><span>الزيارات</span><strong class="num">' + Number(row.visits_count || 0).toLocaleString("en") + '</strong></div><div class="kpi"><span>مشاهدات المنيو</span><strong class="num">' + Number(row.menu_views_count || 0).toLocaleString("en") + '</strong></div></div></article>';
       }).join("");
       const totals = analyticsRows.reduce((sum,row) => ({visits:sum.visits+Number(row.visits_count||0),views:sum.views+Number(row.menu_views_count||0)}),{visits:0,views:0});
       status.textContent = "إجمالي الشهر: " + totals.visits.toLocaleString("en") + " زيارة · " + totals.views.toLocaleString("en") + " مشاهدة منيو · " + analyticsRows.length + " مطعم";

@@ -122,10 +122,15 @@ begin
   if not found then raise exception 'المطعم غير موجود'; end if;
   if v_owner is distinct from auth.uid() then raise exception 'غير مخول لطلب تجربة هذا المطعم'; end if;
   select * into v_sub from public.subscriptions where restaurant_id=p_restaurant_id for update;
-  if found and v_sub.status='active' and coalesce(
+  if v_sub.trial_started_at is not null
+     or exists(select 1 from public.restaurant_subscription_requests
+       where restaurant_id=p_restaurant_id and request_type='trial' and status='approved') then
+    raise exception 'سبق تفعيل التجربة المجانية لهذا المطعم؛ لا يمكن طلب تجربة ثانية';
+  end if;
+  if v_sub.status in ('active','suspended') and coalesce(
       case when v_sub.plan_type='trial' then v_sub.trial_ends_at else v_sub.expires_at end,
       '-infinity'::timestamptz)>now()
-  then raise exception 'لديك اشتراك فعال بالفعل؛ لا يمكن طلب تجربة أخرى'; end if;
+  then raise exception 'لديك اشتراك فعال أو موقوف مؤقتاً بمدة متبقية؛ لا يمكن طلب تجربة أخرى'; end if;
   insert into public.restaurant_subscription_requests(
     restaurant_id,requested_by,request_type,plan_type,billing_period,payment_status,payment_method,payment_note
   ) values(
@@ -177,10 +182,15 @@ begin
   if not public.is_super_admin() then raise exception 'Not authorized'; end if;
   if not exists(select 1 from public.restaurants where id=p_restaurant_id) then raise exception 'المطعم غير موجود'; end if;
   select * into v_sub from public.subscriptions where restaurant_id=p_restaurant_id for update;
-  if found and v_sub.status='active' and coalesce(
+  if v_sub.trial_started_at is not null
+     or exists(select 1 from public.restaurant_subscription_requests
+       where restaurant_id=p_restaurant_id and request_type='trial' and status='approved') then
+    raise exception 'سبق تفعيل التجربة المجانية لهذا المطعم؛ لا يمكن تفعيل تجربة ثانية';
+  end if;
+  if v_sub.status in ('active','suspended') and coalesce(
     case when v_sub.plan_type='trial' then v_sub.trial_ends_at else v_sub.expires_at end,
     '-infinity'::timestamptz)>v_start
-  then raise exception 'لدى المطعم اشتراك فعال بالفعل'; end if;
+  then raise exception 'لدى المطعم اشتراك فعال أو موقوف مؤقتاً بمدة متبقية'; end if;
   select * into v_req from public.restaurant_subscription_requests
     where restaurant_id=p_restaurant_id and status='pending' for update;
   if found and v_req.request_type<>'trial' then raise exception 'يوجد طلب باقة مدفوعة قيد المراجعة؛ ارفضه أولاً قبل تفعيل التجربة'; end if;

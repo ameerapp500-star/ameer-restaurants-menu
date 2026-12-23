@@ -298,6 +298,8 @@
           <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">الاشتراكات والباقات</button>
           <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
+          <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
+          <button class="tab-btn" data-tab="t-coupons" onclick="switchTab('t-coupons')">الكوبونات 🎟️</button>
           <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
           <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
           <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
@@ -450,6 +452,34 @@
         <div class="tab-pane" id="t-staff" hidden>
           <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أرسل رابط التسجيل الخاص بمطعمك للموظف، ثم أضف بريده وحدد صلاحياته للموافقة عليه.</div></div><div class="actions"><button class="btn ghost" onclick="copyStaffSignupLink()">نسخ رابط تسجيل الموظف</button><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div></div>
           <div class="hint">أرسل رابط التسجيل للموظف. بمجرد إنشاء حسابه سيظهر طلبه هنا تلقائياً. اختر الصلاحية والفرع ثم وافق أو ارفض؛ لن يصل الموظف إلى بيانات المطعم قبل الموافقة.</div><h4 style="margin:14px 0 6px">طلبات انضمام بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
+        </div>
+        <div class="tab-pane" id="t-delivery" hidden>
+          <div class="sec-head"><div><h3>مناطق التوصيل</h3><div class="hint">حدد أجرة كل منطقة، ويمكنك تحديد حد يصبح عنده التوصيل مجانياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="form-grid">
+            <label>اسم المنطقة<input id="zoneName" maxlength="100" placeholder="مثلاً: حي الجامعة"></label>
+            <label>أجرة التوصيل (د.ع)<input id="zoneFee" type="number" min="0" step="250" value="2000"></label>
+            <label>توصيل مجاني عند وصول الطلب إلى (د.ع)<input id="zoneFreeAt" type="number" min="0" step="500" value="0"></label>
+          </div>
+          <div class="actions"><button class="btn accent" onclick="addDeliveryZone()">إضافة المنطقة</button></div>
+          <div class="hint">إذا أضفت مناطق فعالة، سيُطلب من الزبون اختيار منطقته قبل إرسال طلب التوصيل. إذا لم تضف مناطق، تبقى أجرة التوصيل الافتراضية كما هي.</div>
+          <div id="deliveryZonesList" style="margin-top:12px"></div>
+        </div>
+        <div class="tab-pane" id="t-coupons" hidden>
+          <div class="sec-head"><div><h3>إدارة الكوبونات</h3><div class="hint">أنشئ رمزاً خاصاً، وحدد قيمته ومدة صلاحيته والحد الأدنى وعدد مرات الاستخدام.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="form-grid">
+            <label>رمز الكوبون<input id="couponCode" maxlength="24" placeholder="WELCOME20" autocapitalize="characters"></label>
+            <label>وصف الكوبون<input id="couponDescription" maxlength="180" placeholder="خصم للطلب الأول"></label>
+            <label>نوع الخصم<select id="couponType"><option value="percent">نسبة مئوية %</option><option value="fixed">مبلغ ثابت</option></select></label>
+            <label>قيمة الخصم<input id="couponValue" type="number" min="1" step="1" value="10"></label>
+            <label>الحد الأدنى للطلب (د.ع)<input id="couponMinimum" type="number" min="0" step="500" value="0"></label>
+            <label>أقصى خصم (اختياري)<input id="couponMaxDiscount" type="number" min="1" step="500" placeholder="بدون حد"></label>
+            <label>عدد مرات الاستخدام (اختياري)<input id="couponUsageLimit" type="number" min="1" step="1" placeholder="غير محدود"></label>
+            <label>يبدأ (اختياري)<input id="couponStarts" type="datetime-local"></label>
+            <label>ينتهي (اختياري)<input id="couponEnds" type="datetime-local"></label>
+          </div>
+          <div class="actions"><button class="btn accent" onclick="addRestaurantCoupon()">إنشاء الكوبون</button></div>
+          <div class="hint">تقدر توقف الكوبون مؤقتاً، تعدل شروطه، أو تحذفه. عدد الاستخدامات يُحسب من قاعدة البيانات عند تسجيل الطلب، مو من المتصفح.</div>
+          <div id="couponsList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-offers" hidden>
           <div class="sec-head"><div><h3>العروض والخصومات</h3><div class="hint" id="offerPlanHint">العروض متاحة في Pro وPremium.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -743,7 +773,7 @@
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], lastReportRows = [];
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], lastReportRows = [];
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
@@ -1473,7 +1503,7 @@
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
@@ -1507,20 +1537,27 @@
       const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
       $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${s.branch_id===b.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ الصلاحية والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(o.title)+'</strong><div class="hint">'+(o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value))+' · '+(o.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleOffer(\''+o.id+'\','+(!o.is_active)+')">'+(o.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantOffer(\''+o.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantOffer(\''+o.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
+      $("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل. ستُستخدم الأجرة الافتراضية من إعدادات المطعم.</p>";
+      $("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong style="letter-spacing:1px">'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+' · '+(c.is_active?"فعال":"متوقف")+'</div><div class="hint">الحد الأدنى: '+fmt(c.minimum_order_total||0)+(c.max_discount? ' · أقصى خصم: '+fmt(c.max_discount):"")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
+
     }
     window.loadBusinessTools=async()=>{
       if(!currentRestaurantId || !["owner","super_admin"].includes(currentAccessRole))return;
-      const [b,s,q,o]=await Promise.all([
+      const [b,s,q,o,c,z]=await Promise.all([
         supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
         supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}),
         supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}),
-        supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false})
+        supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
+        supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
+        supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at")
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
       if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);
       if(q.error)showToast("تعذر تحميل طلبات الموظفين: "+q.error.message);
       if(o.error)showToast("تعذر تحميل العروض: "+o.error.message);
-      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];renderBusinessLists();
+      if(c.error)showToast("تعذر تحميل الكوبونات: "+c.error.message);
+      if(z.error)showToast("تعذر تحميل مناطق التوصيل: "+z.error.message);
+      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];renderBusinessLists();
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}
@@ -1578,6 +1615,65 @@
       const {data,error}=await supabase.from("restaurant_offers").delete().eq("id",id).eq("restaurant_id",currentRestaurantId).select("id");
       if(error||!data?.length){showToast("تعذر حذف العرض: "+(error?.message||"لا توجد صلاحية"));return;}
       await loadBusinessTools();showToast("تم حذف العرض");
+    };
+
+    window.addDeliveryZone=async()=>{
+      const name=$("zoneName").value.trim(),fee=Number($("zoneFee").value),free=Number($("zoneFreeAt").value||0);
+      if(name.length<2||!Number.isFinite(fee)||fee<0||!Number.isFinite(free)||free<0){showToast("تحقق من اسم المنطقة وأجورها");return;}
+      const {error}=await supabase.from("restaurant_delivery_zones").insert({restaurant_id:currentRestaurantId,name,fee,free_delivery_threshold:free});
+      if(error){showToast("تعذر إضافة المنطقة: "+error.message);return;}
+      ["zoneName"].forEach(id=>$(id).value="");$("zoneFee").value="2000";$("zoneFreeAt").value="0";await loadBusinessTools();showToast("تمت إضافة منطقة التوصيل");
+    };
+    window.toggleDeliveryZone=async(id,active)=>{const {error}=await supabase.from("restaurant_delivery_zones").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر تحديث المنطقة: "+error.message);return;}await loadBusinessTools();};
+    window.editDeliveryZone=id=>{
+      const z=businessDeliveryZones.find(x=>x.id===id);if(!z)return;
+      openEditModal("تعديل منطقة التوصيل",[
+        {id:"name",label:"اسم المنطقة",value:z.name},
+        {id:"fee",label:"أجرة التوصيل",type:"number",value:z.fee},
+        {id:"free",label:"حد التوصيل المجاني",type:"number",value:z.free_delivery_threshold}
+      ],async v=>{
+        const name=String(v.name||"").trim(),fee=Number(v.fee),free=Number(v.free);
+        if(name.length<2||!Number.isFinite(fee)||fee<0||!Number.isFinite(free)||free<0){showToast("تحقق من بيانات المنطقة");return false;}
+        const {error}=await supabase.from("restaurant_delivery_zones").update({name,fee,free_delivery_threshold:free}).eq("id",id).eq("restaurant_id",currentRestaurantId);
+        if(error){showToast("تعذر تعديل المنطقة: "+error.message);return false;}await loadBusinessTools();return true;
+      });
+    };
+    window.deleteDeliveryZone=async id=>{
+      const z=businessDeliveryZones.find(x=>x.id===id);if(!z||!confirm("حذف منطقة "+z.name+"؟"))return;
+      const {error}=await supabase.from("restaurant_delivery_zones").delete().eq("id",id).eq("restaurant_id",currentRestaurantId);
+      if(error){showToast("تعذر حذف المنطقة: "+error.message);return;}await loadBusinessTools();showToast("تم حذف المنطقة");
+    };
+    window.addRestaurantCoupon=async()=>{
+      const code=$("couponCode").value.trim().toUpperCase(),value=Number($("couponValue").value),type=$("couponType").value;
+      const minimum=Number($("couponMinimum").value||0),maxDiscount=$("couponMaxDiscount").value.trim()?Number($("couponMaxDiscount").value):null,usage=$("couponUsageLimit").value.trim()?Number($("couponUsageLimit").value):null;
+      const toIso=id=>$(id).value?new Date($(id).value).toISOString():null,starts=toIso("couponStarts"),ends=toIso("couponEnds");
+      if(!/^[A-Z0-9_-]{3,24}$/.test(code)||!Number.isFinite(value)||value<=0||(type==="percent"&&value>90)||!Number.isFinite(minimum)||minimum<0||(maxDiscount!==null&&(!Number.isFinite(maxDiscount)||maxDiscount<=0))||(usage!==null&&(!Number.isInteger(usage)||usage<1))||(starts&&ends&&new Date(ends)<=new Date(starts))){showToast("تحقق من رمز الكوبون وقيمته وحدوده وتواريخه");return;}
+      const {error}=await supabase.from("restaurant_coupons").insert({restaurant_id:currentRestaurantId,code,description:$("couponDescription").value.trim()||null,discount_type:type,discount_value:value,minimum_order_total:minimum,max_discount:maxDiscount,usage_limit:usage,starts_at:starts,ends_at:ends});
+      if(error){showToast(error.code==="23505"?"هذا الرمز مستخدم مسبقاً في مطعمك":"تعذر إنشاء الكوبون: "+error.message);return;}
+      ["couponCode","couponDescription","couponMaxDiscount","couponUsageLimit","couponStarts","couponEnds"].forEach(id=>$(id).value="");$("couponValue").value="10";$("couponMinimum").value="0";await loadBusinessTools();showToast("تم إنشاء الكوبون");
+    };
+    window.toggleRestaurantCoupon=async(id,active)=>{const {error}=await supabase.from("restaurant_coupons").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر تحديث الكوبون: "+error.message);return;}await loadBusinessTools();};
+    window.editRestaurantCoupon=id=>{
+      const c=businessCoupons.find(x=>x.id===id);if(!c)return;
+      openEditModal("تعديل الكوبون "+c.code,[
+        {id:"code",label:"رمز الكوبون",value:c.code},
+        {id:"description",label:"الوصف",value:c.description||""},
+        {id:"type",label:"نوع الخصم",type:"select",value:c.discount_type,options:[{value:"percent",label:"نسبة مئوية %"},{value:"fixed",label:"مبلغ ثابت"}]},
+        {id:"value",label:"قيمة الخصم",type:"number",value:c.discount_value},
+        {id:"minimum",label:"الحد الأدنى للطلب",type:"number",value:c.minimum_order_total||0},
+        {id:"max",label:"أقصى خصم (0 بلا حد)",type:"number",value:c.max_discount||0},
+        {id:"limit",label:"حد الاستخدام (0 بلا حد)",type:"number",value:c.usage_limit||0}
+      ],async v=>{
+        const code=String(v.code||"").trim().toUpperCase(),value=Number(v.value),minimum=Number(v.minimum),max=Number(v.max||0),limit=Number(v.limit||0),type=v.type;
+        if(!/^[A-Z0-9_-]{3,24}$/.test(code)||!Number.isFinite(value)||value<=0||(type==="percent"&&value>90)||!Number.isFinite(minimum)||minimum<0||!Number.isFinite(max)||max<0||!Number.isInteger(limit)||limit<0){showToast("تحقق من بيانات الكوبون");return false;}
+        const {error}=await supabase.from("restaurant_coupons").update({code,description:String(v.description||"").trim()||null,discount_type:type,discount_value:value,minimum_order_total:minimum,max_discount:max||null,usage_limit:limit||null}).eq("id",id).eq("restaurant_id",currentRestaurantId);
+        if(error){showToast("تعذر تعديل الكوبون: "+error.message);return false;}await loadBusinessTools();return true;
+      });
+    };
+    window.deleteRestaurantCoupon=async id=>{
+      const c=businessCoupons.find(x=>x.id===id);if(!c||!confirm("حذف الكوبون "+c.code+"؟"))return;
+      const {error}=await supabase.from("restaurant_coupons").delete().eq("id",id).eq("restaurant_id",currentRestaurantId);
+      if(error){showToast("تعذر حذف الكوبون: "+error.message);return;}await loadBusinessTools();showToast("تم حذف الكوبون");
     };
     window.renderOfferTargetOptions=()=>{
       const kind=$("offerAppliesTo")?.value||"all",wrap=$("offerTargetsWrap"),sel=$("offerTargets");if(!wrap||!sel)return;

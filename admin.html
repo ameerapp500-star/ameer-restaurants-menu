@@ -834,11 +834,11 @@
       const box = $("planUsage"); if (!box) return;
       if (!currentPlanUsage) { box.textContent = "تعذر تحميل تفاصيل استهلاك الباقة حالياً؛ تبقى حدود الخادم مفعّلة."; return; }
       const itemLimit = currentPlanUsage.item_limit == null ? "غير محدود" : Number(currentPlanUsage.item_limit).toLocaleString("en-US");
-      const imageLimit = Number(currentPlanUsage.image_limit || 0).toLocaleString("en-US");
+      const imageLimit = currentPlanUsage.image_limit == null ? "غير محدود" : Number(currentPlanUsage.image_limit).toLocaleString("en-US");
       const itemsUsed = Array.isArray(state?.items) ? state.items.length : Number(currentPlanUsage.items_used || 0);
       const itemText = currentPlanUsage.item_limit == null ? `${itemsUsed.toLocaleString("en-US")} / غير محدود صنف` : `${itemsUsed.toLocaleString("en-US")} / ${itemLimit} صنف`;
-      const staffText = currentPlanUsage.staff_limit == null ? "" : ` · الموظفون: ${Number(currentPlanUsage.staff_used||0)}/${Number(currentPlanUsage.staff_limit)}`;
-      const branchText = currentPlanUsage.branch_limit == null ? "" : ` · الفروع: ${Number(currentPlanUsage.branches_used||0)}/${Number(currentPlanUsage.branch_limit)}`;
+      const staffText = ` · الموظفون: ${Number(currentPlanUsage.staff_used||0)}/${currentPlanUsage.staff_limit == null ? "غير محدود" : Number(currentPlanUsage.staff_limit)}`;
+      const branchText = ` · الفروع: ${Number(currentPlanUsage.branches_used||0)}/${currentPlanUsage.branch_limit == null ? "غير محدود" : Number(currentPlanUsage.branch_limit)}`;
       box.textContent = `استهلاك الباقة: ${itemText} · الصور: ${Number(currentPlanUsage.images_used || 0).toLocaleString("en-US")} / ${imageLimit}${staffText}${branchText}`;
     }
     async function refreshPlanUsage(restaurantId = currentRestaurantId) {
@@ -1631,8 +1631,8 @@
       const {data,error}=await supabase.rpc("request_restaurant_plan",{p_restaurant_id:currentRestaurantId,p_plan_type:plan,p_billing_period:period});
       if(error){waWindow.close();showToast(error.message||"تعذر تسجيل طلب الاشتراك");return;}
       const message=["مرحباً، أود الاشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة المطلوبة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"تم تسجيل طلبي في المنصة، والاشتراك يبقى غير مفعل إلى أن تؤكد الإدارة استلام المبلغ."].join("\n");
-      await resolveRestaurantAndSubscription();
       waWindow.location.href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message);
+      await resolveRestaurantAndSubscription();
       showToast("سُجل طلب الباقة — التفعيل بعد تأكيد وصول المبلغ فقط");
     };
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };

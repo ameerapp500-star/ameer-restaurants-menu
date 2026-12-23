@@ -2182,7 +2182,7 @@
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> (${categoryAvailabilityLabel(categoryAvailability(c))}) ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
       $("adminItems").innerHTML = state.items.map((i, idx) => {
         const vars = normalizeVariants(i.variants), basePrice = Number(i.price || 0);
-        const priceLabel = basePrice > 0 ? fmt(basePrice) : "غير محدد";
+        const priceLabel = basePrice > 0 ? fmt(basePrice) : vars.length ? "حسب الأحجام" : "غير محدد";
         const sizeSummary = vars.length ? `${vars.length} أحجام` : "سعر أساسي";
         const description = String(i.desc || "").trim();
         const status = itemAvailability(i);

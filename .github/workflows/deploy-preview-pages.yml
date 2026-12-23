@@ -1,0 +1,63 @@
+name: Deploy QA preview beside the existing GitHub Pages site
+
+on:
+  push:
+    branches:
+      - qa/integrated-platform-review-2026-12-23
+    paths:
+      - "index.html"
+      - "admin.html"
+      - "superadmin.html"
+      - "apply.html"
+      - ".github/workflows/deploy-preview-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}preview/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout QA branch
+        uses: actions/checkout@v4
+        with:
+          path: qa
+
+      - name: Checkout the current published branch
+        uses: actions/checkout@v4
+        with:
+          ref: audit-fixes-2026-12-22
+          path: production
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble production root and isolated preview path
+        run: |
+          set -euo pipefail
+          mkdir -p site/preview
+          cp production/index.html production/admin.html production/superadmin.html production/apply.html site/
+          cp qa/index.html qa/admin.html qa/superadmin.html qa/apply.html site/preview/
+          test -s site/index.html
+          test -s site/preview/index.html
+          echo "Production root copied from audit-fixes-2026-12-22"
+          echo "QA preview copied from qa/integrated-platform-review-2026-12-23"
+
+      - name: Upload combined GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy combined site to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1089,10 +1089,18 @@
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات النظام"); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل إشعارات النظام والصوت. اترك لوحة الإدارة مفتوحة في تبويب بالخلفية لاستلام التنبيهات." : "لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة."); };
 
-    function openSubscriptionDetails() {
+    window.openSubscriptionDetails = () => {
+      const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');
+      if (tabButton) tabButton.click();
       const target = document.querySelector(".subscription-showcase");
-      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); target.style.outline = "2px solid var(--accent)"; setTimeout(() => { target.style.outline = ""; }, 1400); }
-    }
+      if (target) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          target.style.outline = "2px solid var(--accent)";
+          setTimeout(() => { target.style.outline = ""; }, 1400);
+        });
+      }
+    };
     function renderSubscriptionCountdown() {
       const bar = $("subscriptionCountdown"); if (!bar) return;
       if (subscriptionPaymentPending) {

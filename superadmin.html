@@ -137,6 +137,19 @@
     @media(max-width:720px){.app-shell{display:block}.side-rail{position:relative;height:auto;padding:13px 14px 10px;gap:10px}.brand-lockup{padding:0 4px}.brand-mark{width:36px;height:36px;border-radius:12px;font-size:21px}.rail-caption,.rail-footer{display:none}.rail-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.rail-nav a{white-space:nowrap;padding:8px 10px;font-size:11px;gap:6px}.rail-nav a span{font-size:14px;width:auto}.main-stage{padding:16px 12px 22px}.topbar{align-items:flex-start;margin-bottom:15px}.topbar-title{font-size:17px}.top-actions{justify-content:flex-end}.admin-pill{display:none}.top-actions .btn{font-size:11px;padding:7px 9px}.welcome-panel{min-height:190px;padding:23px 20px 37px;border-radius:21px;margin-bottom:25px}.welcome-copy h1{font-size:27px}.welcome-copy p{font-size:11px;max-width:75%}.welcome-orbit{position:absolute;left:3px;top:25px;transform:scale(.66);transform-origin:left top;opacity:.7}.welcome-foot{right:20px;left:20px;bottom:13px}.section-block{margin-bottom:26px}.section-heading h2{font-size:18px}.section-note{display:none}.toolbar-panel{grid-template-columns:1fr}.toolbar-panel .status{grid-column:auto}.grid-4{gap:8px}.kpi{min-height:115px;padding:12px}.kpi .num{font-size:25px}.kpi-top{font-size:10px}.kpi-hint{font-size:9px}.create-accordion>summary,.plan-details>summary{padding:14px}.create-accordion>summary small,.plan-details>summary small{display:none}.create-body{padding:0 12px 14px}.created-row{align-items:stretch}.created-row input{min-width:100%;flex-basis:100%}.app-footer{font-size:9px;flex-wrap:wrap}}
     @media(prefers-reduced-motion:no-preference){.rail-nav a,.btn,.kpi,.restaurant-card{transition:transform .18s ease,box-shadow .18s ease}.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,38,29,.07)}}
 
+
+    .storage-global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+    .storage-kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px;box-shadow:var(--shadow);display:grid;gap:5px;min-width:0}
+    .storage-kpi .lbl{font-size:11px;color:var(--muted);font-weight:800}.storage-kpi .num{font-size:21px;font-weight:900;overflow-wrap:anywhere}.storage-kpi .sub{font-size:10px;color:var(--muted);font-weight:700}
+    .storage-meter{height:9px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--border)}.storage-meter>i{display:block;height:100%;width:0;border-radius:99px;background:var(--ok)}.storage-meter>i.warn{background:var(--warn)}.storage-meter>i.danger{background:var(--danger)}
+    .storage-note{font-size:11px;color:var(--muted);font-weight:700;padding:10px 12px;border-radius:13px;background:var(--bg);border:1px solid var(--border);line-height:1.8;margin:10px 0 16px}
+    .storage-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 9px}.storage-list-head h3{font-size:15px;font-weight:900}
+    .storage-restaurant{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 5px 16px rgba(18,16,14,.035)}
+    .storage-restaurant summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px}.storage-restaurant summary::-webkit-details-marker{display:none}.storage-restaurant summary:after{content:"＋";width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--accent);font-weight:900}.storage-restaurant[open] summary:after{content:"−"}
+    .storage-restaurant-title{min-width:0;display:grid;gap:2px}.storage-restaurant-title strong{font-size:13px}.storage-restaurant-title small{font-size:10px;color:var(--muted);font-weight:700}.storage-restaurant-body{padding:12px;border-top:1px solid var(--border);display:grid;gap:10px}
+    .storage-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.storage-stat{padding:9px;border-radius:12px;background:var(--bg);border:1px solid var(--border);display:grid;gap:2px}.storage-stat span{font-size:10px;color:var(--muted);font-weight:700}.storage-stat strong{font-size:13px;font-weight:900;overflow-wrap:anywhere}
+    .storage-plan-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.storage-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+    @media(max-width:520px){.storage-global-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-kpi{padding:10px}.storage-kpi .num{font-size:17px}.storage-restaurant summary{padding:10px}.storage-restaurant-body{padding:9px}}
   </style>
 </head>
 <body>
@@ -168,6 +181,7 @@
         <nav class="rail-nav" aria-label="التنقل الرئيسي">
           <a class="active" href="#overview"><span>◈</span> نظرة عامة</a>
           <a href="#restaurants"><span>▦</span> المطاعم والاشتراكات</a>
+          <a href="#storage"><span>▤</span> مراقبة التخزين والاستهلاك</a>
           <a href="#applications"><span>✧</span> طلبات الانضمام</a>
           <a href="#create"><span>＋</span> إضافة مطعم</a>
           <a href="#plans"><span>◇</span> الباقات والأسعار</a>
@@ -220,6 +234,18 @@
           <p class="hint">اضغط على بطاقة أي مطعم لعرض التفاصيل والإجراءات المتاحة له.</p>
           <div class="cards" id="cardsGrid"></div>
           <div class="panel pager" id="pagerBar"><div class="slug" id="pagerInfo">الصفحة 1</div><div class="actions"><button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button><button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button></div></div>
+        </section>
+
+        <section class="section-block" id="storage" aria-labelledby="storageTitle">
+          <div class="section-heading">
+            <div><span class="section-kicker">مراقبة الموارد</span><h2 id="storageTitle">ذاكرة تخزين المطاعم والاستهلاك</h2><p>تفاصيل الصور والملفات والبيانات لكل مطعم، مع مؤشرات مبكرة للاستهلاك.</p></div>
+            <button class="btn ghost" type="button" onclick="loadStorageUsage()">↻ تحديث القياسات</button>
+          </div>
+          <div class="status" id="storageStatus">اضغط تحديث القياسات لقراءة آخر الأرقام.</div>
+          <div class="storage-global-grid" id="storageGlobal"></div>
+          <div class="storage-note">ملاحظة: حجم الصور والملفات محسوب من بيانات الملفات المسجلة في Storage. حجم قاعدة البيانات الكلي رقم فعلي للمشروع، أما الحجم المنسوب لكل مطعم فهو تقديري من سجلاته ولا يمثل قسمة فعلية لمساحة PostgreSQL. الزيارات والطلبات مؤشرات نشاط وليست قياساً للباندويث.</div>
+          <div class="storage-list-head"><h3>تفاصيل كل مطعم</h3><span id="storageUpdatedAt" class="slug"></span></div>
+          <div class="cards" id="storageRestaurants"><div class="card">جاري انتظار القياسات...</div></div>
         </section>
 
         <section class="section-block" id="applications">
@@ -319,6 +345,7 @@
           top: 0,
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
         });
+        if (targetId === "storage") window.loadStorageUsage();
       };
       adminNav.addEventListener("click", (event) => {
         const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
@@ -505,6 +532,66 @@
       if (next === currentPage) return;
       currentPage = next;
       await loadAll(false);
+    };
+
+
+    let storageUsageSnapshot = null;
+    function formatStorageBytes(value) {
+      const bytes = Math.max(0, Number(value) || 0);
+      if (bytes < 1024) return bytes + " بايت";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      if (bytes < 1024 ** 3) return (bytes / (1024 ** 2)).toFixed(2) + " MB";
+      return (bytes / (1024 ** 3)).toFixed(2) + " GB";
+    }
+    function storageMeterClass(percent) {
+      return percent >= 90 ? "danger" : percent >= 70 ? "warn" : "";
+    }
+    function renderStorageUsage(payload) {
+      const g = payload?.global || {};
+      const imageLimit = 1024 ** 3;
+      const databaseAlertLimit = 500 * 1024 ** 2;
+      const imagePercent = Math.min(100, Number(g.image_bytes || 0) / imageLimit * 100);
+      const dbPercent = Math.min(100, Number(g.database_bytes || 0) / databaseAlertLimit * 100);
+      $("storageGlobal").innerHTML = [
+        { label:"المطاعم المسجلة", value:Number(g.restaurants_count||0).toLocaleString("en"), sub:"كل مساحات المطاعم" },
+        { label:"الصور المخزنة", value:Number(g.image_count||0).toLocaleString("en"), sub:formatStorageBytes(g.image_bytes) },
+        { label:"كل ملفات المنيو", value:formatStorageBytes(g.media_bytes), sub:Number(g.media_objects||0).toLocaleString("en")+" ملف" },
+        { label:"حجم قاعدة البيانات", value:formatStorageBytes(g.database_bytes), sub:"الحجم الفعلي الكامل للمشروع" },
+        { label:"ملفات تحتاج مراجعة", value:formatStorageBytes(g.unassigned_media_bytes), sub:"ملفات لا ترتبط بمعرّف مطعم معروف" }
+      ].map(x=>'<article class="storage-kpi"><span class="lbl">'+x.label+'</span><strong class="num">'+x.value+'</strong><span class="sub">'+x.sub+'</span></article>').join("");
+      const imageMeter = '<div class="storage-kpi"><span class="lbl">مؤشر مساحة الصور</span><strong class="num">'+imagePercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(imagePercent)+'" style="width:'+imagePercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.image_bytes)+' من 1 GB — حد تنبيه داخلي مبدئي</span></div>';
+      const dbMeter = '<div class="storage-kpi"><span class="lbl">مؤشر قاعدة البيانات</span><strong class="num">'+dbPercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(dbPercent)+'" style="width:'+dbPercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.database_bytes)+' من 500 MB — حد تنبيه داخلي مبدئي</span></div>';
+      $("storageGlobal").insertAdjacentHTML("beforeend",imageMeter+dbMeter);
+      const rows = Array.isArray(payload?.restaurants) ? payload.restaurants : [];
+      $("storageRestaurants").innerHTML = rows.length ? rows.map(r=>{
+        const imageCount=Number(r.image_count||0), imageCap=Math.max(1,Number(r.plan_image_limit||0)), percent=Math.min(100,imageCount/imageCap*100);
+        const published=r.is_published?"منشور":"مسودة / غير منشور";
+        const plan=PLAN_LABELS[r.plan_type]||r.plan_type||"غير محدد";
+        const safeName=escapeApplicationText(r.restaurant_name),safeSlug=escapeApplicationText(r.slug);
+        const lastUpload=r.last_upload_at?new Date(r.last_upload_at).toLocaleString("ar-IQ"):"لا يوجد رفع مسجل";
+        const dbEstimate=Number(r.estimated_db_bytes||0);
+        return '<details class="storage-restaurant"><summary><div class="storage-restaurant-title"><strong>'+safeName+'</strong><small>'+safeSlug+' · '+plan+' · '+published+'</small></div><span class="storage-badge">'+formatStorageBytes(r.image_bytes)+'</span></summary><div class="storage-restaurant-body"><div class="storage-plan-line"><span>عدد الصور مقابل حد الباقة</span><strong>'+imageCount.toLocaleString("en")+' / '+imageCap.toLocaleString("en")+'</strong></div><div class="storage-meter"><i class="'+storageMeterClass(percent)+'" style="width:'+percent+'%"></i></div><div class="storage-stats">'+
+          '<div class="storage-stat"><span>حجم الصور</span><strong>'+formatStorageBytes(r.image_bytes)+'</strong></div>'+
+          '<div class="storage-stat"><span>كل ملفات المطعم</span><strong>'+formatStorageBytes(r.media_bytes)+' · '+Number(r.media_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong></div>'+
+          '<div class="storage-stat"><span>حجم المنيو</span><strong>'+formatStorageBytes(r.menu_bytes)+'</strong></div>'+
+          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong></div>'+
+          '</div></div></details>';
+      }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
+      $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
+    }
+    window.loadStorageUsage = async () => {
+      $("storageStatus").textContent = "جاري قراءة أحجام الصور والبيانات...";
+      $("storageRestaurants").innerHTML = "<div class='card'>جاري تحميل تفاصيل المطاعم...</div>";
+      const {data,error}=await supabase.rpc("get_super_admin_storage_usage");
+      if(error){$("storageStatus").textContent="تعذر تحميل القياسات: "+error.message;$("storageRestaurants").innerHTML="<div class='card'>لم نتمكن من جلب التقرير. تحقق من صلاحية الإدارة والاتصال.</div>";return;}
+      storageUsageSnapshot=Array.isArray(data)?data[0]:data;
+      renderStorageUsage(storageUsageSnapshot);
+      $("storageStatus").textContent="تم تحديث قياسات المنصة بنجاح.";
     };
 
     async function loadKpis() {

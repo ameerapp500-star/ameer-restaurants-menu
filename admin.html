@@ -13,11 +13,11 @@
     [hidden] { display: none !important; }
     html:not(.role-ready) [data-owner-only='true'] { display: none !important; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
-    body { background: var(--bg); color: var(--ink); padding: 16px; line-height: 1.55; }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    .panel { background: var(--surface); border: var(--card-border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    body { background: var(--bg); color: var(--ink); padding: 18px clamp(12px,2vw,28px); line-height: 1.55; }
+    .wrap { max-width: 1480px; margin: 0 auto; }
+    .panel { background: var(--surface); border: var(--card-border); border-radius: 19px; padding: 14px; box-shadow: 0 10px 28px rgba(18,16,14,.045); margin-bottom: 12px; }
     .boot-loader { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sec-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
     .sub-banner { background: rgba(21,128,61,0.08); border: 1px solid rgba(21,128,61,0.25); color: var(--ok); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 8px; }
     .sub-banner.soon { border-color: rgba(180,83,9,0.35); color: var(--warn); background: rgba(180,83,9,0.09); }
     .sub-banner.warn { border-color: rgba(185,28,28,0.35); color: var(--danger); background: rgba(185,28,28,0.08); }
@@ -53,13 +53,13 @@
     .subscription-price small { display:block; font-size:11px; color:var(--muted); font-weight:700; }
     .subscription-card ul { list-style:none; display:grid; gap:5px; font-size:12px; font-weight:700; color:var(--muted); }
     .subscription-card li:before { content:"✓"; color:var(--ok); font-weight:900; margin-left:7px; }
-    .subscription-payment { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:var(--bg); font-size:11px; align-items:center; margin-top:auto; }
+    .subscription-payment { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:var(--bg); font-size:11px; align-items:center; margin-top:auto; } .shared-payment { grid-template-columns:1fr auto 1fr auto; margin-top:10px; }
     .subscription-payment strong { direction:ltr; font-size:12px; }
     .subscription-action { width:100%; min-height:42px; }
     .subscription-note { font-size:11.5px; font-weight:700; color:var(--muted); padding:9px 10px; border-radius:12px; background:var(--accent-soft); }
-    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; margin-bottom: 14px; }
-    .tab-btn { position: relative; padding: 10px 8px; border-radius: calc(var(--radius) * 0.55); border: var(--card-border); background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .workspace-panel { display:grid; grid-template-columns:210px minmax(0,1fr); gap:16px; align-items:start; padding:14px; } .tabs { grid-column:1; grid-row:1 / span 30; display:flex; flex-direction:column; gap:5px; margin:0; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; padding:2px 0 2px 3px; }
+    .tab-btn { position:relative; min-height:39px; padding:8px 11px; border-radius:11px; border:1px solid transparent; background:transparent; color:var(--muted); font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:flex-start; gap:7px; text-align:right; }
+    .tab-btn.active { background:var(--accent-soft); color:var(--ink); border-color:rgba(180,123,43,.2); box-shadow:inset -3px 0 var(--accent); } .tab-pane { grid-column:2; min-width:0; }
     .badge { background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 900; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -167,6 +167,8 @@
     .meal-size-line{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:var(--soft-bg,rgba(127,127,127,.07));border-radius:9px;font-size:12px}
     .meal-admin-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px 12px}
     .meal-admin-actions .actions{display:flex;flex-wrap:wrap;gap:6px}
+    @media(max-width:900px){.workspace-panel{grid-template-columns:1fr;gap:10px}.tabs{grid-column:1;grid-row:auto;position:static;max-height:none;display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:0 0 7px;border-bottom:1px solid var(--border)}.tab-btn{flex:0 0 auto;justify-content:center;padding:8px 11px}.tab-pane{grid-column:1}}
+    @media(max-width:560px){body{padding:10px}.panel{padding:11px;border-radius:16px}.workspace-panel{padding:10px}.shared-payment{grid-template-columns:1fr auto}.subscription-grid{grid-template-columns:1fr}.subscription-card{padding:12px}.sec-head h2{font-size:17px}}
     @media(max-width:560px){.meal-admin-details>summary{padding:11px}.meal-admin-actions{align-items:flex-start;flex-direction:column}.meal-admin-actions .actions{width:100%}.meal-admin-actions .actions .btn{flex:1}}
   </style>
 </head>
@@ -199,7 +201,6 @@
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo&preview=1" target="_blank" rel="noopener noreferrer">معاينة موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
-            <button class="btn ghost" type="button" onclick="logout()">قفل اللوحة</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
@@ -232,25 +233,26 @@
               <div class="subscription-card-head"><strong>الباقة الأساسية</strong><span class="subscription-tag">BASIC</span></div>
               <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
               <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد</li><li>فرع واحد</li></ul>
-              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
             </article>
             <article class="subscription-card">
               <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
               <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
               <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين</li><li>فرع واحد</li><li>20 عرضاً نشطاً</li></ul>
-              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
             </article>
             <article class="subscription-card featured">
               <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
               <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
               <ul><li>أصناف غير محدودة</li><li>1500 صورة</li><li>15 موظفاً</li><li>5 فروع</li><li>عروض نشطة غير محدودة</li></ul>
-              <div class="subscription-payment"><span>حساب الماستر</span><strong dir="ltr">7141189832</strong><span>تأكيد الدفع واتساب</span><strong dir="ltr">07800492739</strong></div>
+              
               <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
             </article>
           </div>
-          <div class="subscription-note">بعد التحويل، اضغط زر الاشتراك لإرسال بيانات الباقة والمبلغ إلى واتساب الإدارة. يتم تفعيل الاشتراك بعد مراجعة الدفع يدوياً.</div>
+          <div class="subscription-payment shared-payment"><span>حساب التحويل</span><strong dir="ltr">7141189832</strong><span>واتساب تأكيد الدفع</span><strong dir="ltr">07800492739</strong></div>
+          <div class="subscription-note">حوّل المبلغ ثم اضغط اشتراك لإرسال بيانات الباقة. التفعيل يتم بعد تأكيد وصول المبلغ من الإدارة.</div>
           <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
           <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
             <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
@@ -260,7 +262,7 @@
         <div class="status" id="status"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel workspace-panel">
         <div class="tabs">
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>

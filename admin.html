@@ -637,13 +637,14 @@
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
-            <input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (إجباري — د.ع)">
+            <select id="itemPricingMode" onchange="onPricingModeChange()"><option value="base">سعر أساسي واحد</option><option value="sizes">أسعار حسب الأحجام</option><option value="both">سعر أساسي + أحجام</option></select>
+            <div id="itemBasePriceWrap"><input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (د.ع)"></div>
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
             <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
             <input id="itemDesc" placeholder="وصف مختصر">
           </div>
 
-          <details class="size-builder" id="draftSizeDetails">
+          <details class="size-builder" id="draftSizeDetails" hidden>
             <summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>إذا لم تضف أحجاماً، سيظهر للزبون السعر الأساسي فقط.</small></div><span class="meal-admin-chevron">⌄</span></summary>
             <div class="size-builder-content">
             <div class="actions" style="margin:8px 0">
@@ -1266,6 +1267,13 @@
 
     window.onItemCatChange = () => {
       stickyCategoryId = $("itemCat")?.value || "";
+    };
+    window.onPricingModeChange = () => {
+      const mode=$("itemPricingMode")?.value||"base",baseWrap=$("itemBasePriceWrap"),sizes=$("draftSizeDetails"),price=$("itemPrice");
+      if(baseWrap)baseWrap.hidden=mode==="sizes";
+      if(sizes)sizes.hidden=mode==="base";
+      if(price)price.required=mode!=="sizes";
+      if(mode==="base"&&draftSizes.length){draftSizes=[];activeSizeKeys.clear();renderDraftSizes();}
     };
 
     async function resolveRestaurantAndSubscription(knownRest = null) {
@@ -2062,13 +2070,15 @@
         return;
       }
       stickyCategoryId = chosenCatId;
-      const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
+      const pricingMode=$("itemPricingMode")?.value||"base";
+      const variants = pricingMode==="base" ? [] : normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
       const rawPrice = Number($("itemPrice").value);
-      if (!Number.isFinite(rawPrice) || rawPrice <= 0) { showToast("يرجى إدخال السعر الأساسي للوجبة أولاً"); $("itemPrice").focus(); return; }
+      if (pricingMode!=="sizes" && (!Number.isFinite(rawPrice) || rawPrice <= 0)) { showToast("يرجى إدخال السعر الأساسي للوجبة أولاً"); $("itemPrice").focus(); return; }
+      if (pricingMode!=="base" && !variants.length) { showToast("أضف حجماً واحداً على الأقل وحدد سعره"); $("draftSizeDetails").open=true; return; }
       if (variants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم مضاف"); return; }
-      const finalPrice = Math.round(rawPrice);
+      const finalPrice = pricingMode==="sizes" ? 0 : Math.round(rawPrice);
       state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true, availability: "available" });
-      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; if($("itemPricingMode"))$("itemPricingMode").value="base"; onPricingModeChange();
       draftSizes = [];
       activeSizeKeys.clear();
       renderDraftSizes(); renderAdmin();
@@ -2087,16 +2097,21 @@
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price },
+        { id: "pricingMode", label: "طريقة التسعير", type: "select", value: normalizeVariants(it.variants).length ? (Number(it.price||0)>0?"both":"sizes") : "base", options: [{value:"base",label:"سعر أساسي واحد"},{value:"sizes",label:"أسعار حسب الأحجام"},{value:"both",label:"سعر أساسي + أحجام"}] },
+        { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price || "" },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
         { id: "image", label: "صورة الوجبة", type: "image", value: it.image || "" },
         { id: "availability", label: "حالة الوجبة", type: "select", value: itemAvailability(it), options: [{ value: "available", label: "متوفر" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "unavailable", label: "غير متوفر" }] },
         { id: "sizes", label: "الأحجام الإضافية (اختياري)", type: "sizes", value: normalizeVariants(it.variants) }
       ], vals => {
-        const basePrice = Number(vals.price);
-        const nextVariants = normalizeVariants(vals.sizes);
-        if (!Number.isFinite(basePrice) || basePrice <= 0) { showToast("السعر الأساسي مطلوب ويجب أن يكون أكبر من صفر"); $("ef_price")?.focus(); return; }
-        if (nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
+        const pricingMode=vals.pricingMode||"base";
+        let basePrice = Number(vals.price);
+        let nextVariants = normalizeVariants(vals.sizes);
+        if(pricingMode==="base")nextVariants=[];
+        if(pricingMode==="sizes")basePrice=0;
+        if(pricingMode!=="sizes"&&(!Number.isFinite(basePrice)||basePrice<=0)){showToast("السعر الأساسي مطلوب لهذه الطريقة");$("ef_price")?.focus();return;}
+        if(pricingMode!=="base"&&!nextVariants.length){showToast("أضف حجماً واحداً على الأقل وحدد سعره");$("ef_pricingMode")?.focus();return;}
+        if(nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
         it.name = vals.name.trim() || it.name;
         it.variants = nextVariants;
         it.availability = ["available","coming_soon","unavailable"].includes(vals.availability) ? vals.availability : "available";
@@ -2117,6 +2132,12 @@
     window.addEditSizeRow = () => { if ($("editSizeDetails")) $("editSizeDetails").open = true; editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
     window.updateEditSize = (i, key, value) => { if (editDraftSizes[i]) editDraftSizes[i][key] = value; };
     window.removeEditSize = (i) => { editDraftSizes.splice(i, 1); renderEditSizeRows(); };
+    window.syncEditPricingMode = () => {
+      const mode=$("ef_pricingMode")?.value||"base";
+      const priceField=document.querySelector('[data-edit-field="price"]'),sizesField=document.querySelector('[data-edit-field="sizes"]');
+      if(priceField)priceField.hidden=mode==="sizes";
+      if(sizesField)sizesField.hidden=mode==="base";
+    };
     function openEditModal(title, fields, onSave) {
       $("editTitle").textContent = title;
       editDraftSizes = [];
@@ -2126,7 +2147,7 @@
           editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
           control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>السعر الأساسي يبقى ثابتاً، والأحجام أسعار مستقلة.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
         } else if (f.type === "select") {
-          control = `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
+          control = `<select id="ef_${f.id}" style="margin-top:4px" ${f.id==="pricingMode"?"onchange=\"syncEditPricingMode()\"":""}>${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {
           control = `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>`;
         } else if (f.type === "image") {
@@ -2135,9 +2156,10 @@
           control = `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`;
         }
         const fieldLabel = f.type === "sizes" ? `<div class="edit-field-label">${escapeHtml(f.label)}</div>` : `<label class="edit-field-label" for="ef_${f.id}">${escapeHtml(f.label)}</label>`;
-        return `<div class="edit-field-card">${fieldLabel}${control}</div>`;
+        return `<div class="edit-field-card" data-edit-field="${escapeHtml(f.id)}">${fieldLabel}${control}</div>`;
       }).join("");
       if (fields.some(f => f.type === "sizes")) renderEditSizeRows();
+      if(fields.some(f=>f.id==="pricingMode"))syncEditPricingMode();
       $("editSaveBtn").onclick = async () => {
         const vals = {};
         fields.forEach(f => { vals[f.id] = f.type === "sizes" ? editDraftSizes.filter(r => String(r.label || "").trim()).map(r => ({ label: String(r.label).trim(), price: Math.max(0, Number(r.price || 0)) })) : $("ef_" + f.id).value; });

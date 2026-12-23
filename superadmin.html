@@ -161,7 +161,47 @@
     .storage-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}.storage-stat{padding:9px;border-radius:12px;background:var(--bg);border:1px solid var(--border);display:grid;gap:2px}.storage-stat span{font-size:10px;color:var(--muted);font-weight:700}.storage-stat strong{font-size:13px;font-weight:900;overflow-wrap:anywhere}
     .storage-plan-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.storage-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
     @media(max-width:520px){.storage-global-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-kpi{padding:10px}.storage-kpi .num{font-size:17px}.storage-restaurant summary{padding:10px}.storage-restaurant-body{padding:9px}}
-  </style>
+  
+    /* Restaurant management: clear card-based layout */
+    .restaurant-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .restaurant-info-card,.restaurant-link-card,.restaurant-stat-card,.renew-plan-card{min-width:0;border:1px solid var(--border);border-radius:16px;background:#fff;padding:13px;box-shadow:0 5px 16px rgba(30,38,29,.035)}
+    .restaurant-info-card{display:grid;gap:8px}
+    .restaurant-info-card h4,.restaurant-link-card h4{font-size:12px;font-weight:900;color:#344332}
+    .restaurant-info-card .info-value{font-size:13px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+    .restaurant-info-card .info-sub{font-size:10.5px;color:var(--muted);font-weight:700}
+    .restaurant-info-card.payment-card{grid-column:1/-1}
+    .restaurant-payment-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .restaurant-payment-fields label{display:grid;gap:5px;font-size:10px;font-weight:900;color:var(--muted)}
+    .restaurant-links-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .restaurant-link-card{display:grid;gap:8px}
+    .restaurant-link-card .link-url{min-height:42px;display:flex;align-items:center}
+    .restaurant-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .restaurant-stat-card{display:grid;gap:2px;text-align:center;background:#faf9f5}
+    .restaurant-stat-card strong{font-size:19px;line-height:1.4;color:#293629;overflow-wrap:anywhere}
+    .restaurant-stat-card span{font-size:10px;color:var(--muted);font-weight:800}
+    .renew-section{display:grid;gap:9px}
+    .renew-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900}
+    .renew-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .renew-plan-card{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:15px;background:#faf9f5}
+    .renew-plan-card h4{font-size:12px;font-weight:900}
+    .renew-plan-card .renew-price{font-size:16px;font-weight:900;color:#2d3b2d}
+    .renew-plan-card small{font-size:10px;color:var(--muted);font-weight:700}
+    .renew-plan-card .actions{display:grid;grid-template-columns:1fr 1fr}
+    .renew-plan-card .btn{width:100%;font-size:10px;padding:7px 5px}
+    .restaurant-actions{padding-top:10px;border-top:1px solid var(--border)}
+    @media(max-width:760px){.renew-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){
+      .restaurant-info-grid,.restaurant-links-grid{grid-template-columns:1fr}
+      .restaurant-payment-fields{grid-template-columns:1fr}
+      .restaurant-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      .restaurant-stat-card{padding:9px 5px}
+      .restaurant-stat-card strong{font-size:16px}
+      .renew-plan-grid{grid-template-columns:1fr 1fr;gap:7px}
+      .renew-plan-card{padding:9px}
+      .renew-plan-card .renew-price{font-size:14px}
+    }
+
+</style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -1150,15 +1190,30 @@
     };
 
     function renderCards() {
+      const planOptions = [
+        { key:"basic", name:"الأساسية", monthly:"20,000", yearly:"200,000" },
+        { key:"pro", name:"الاحترافية", monthly:"35,000", yearly:"350,000" },
+        { key:"premium", name:"المميزة", monthly:"50,000", yearly:"500,000" }
+      ];
       $("cardsGrid").innerHTML = rows.map(r => {
         const awaitingPayment = r.plan_type !== "trial" && r.payment_status !== "paid" && r.status === "active" && r.daysLeft > 0;
         const badgeClass = awaitingPayment || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
         const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
-        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
+        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "تم استلام المبلغ" : "بانتظار تأكيد التحصيل");
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
         const canResume = r.isSuspended && r.daysLeft > 0 && (r.isTrial || r.payment_status === "paid");
         const toggleBtn = r.isActive ? `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>` : (canResume ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : "");
+        const renewalCards = planOptions.map(plan => `
+          <article class="renew-plan-card">
+            <h4>${plan.name}</h4>
+            <div><div class="renew-price">${plan.monthly} د.ع</div><small>شهرياً</small></div>
+            <div><div class="renew-price">${plan.yearly} د.ع</div><small>سنوياً</small></div>
+            <div class="actions">
+              <button class="btn ghost" onclick="renewPlan('${r.id}','${plan.key}','monthly')">تجديد شهري</button>
+              <button class="btn ghost" onclick="renewPlan('${r.id}','${plan.key}','yearly')">تجديد سنوي</button>
+            </div>
+          </article>`).join("");
         return `
           <details class="card restaurant-card">
             <summary class="restaurant-summary">
@@ -1172,32 +1227,62 @@
               </div>
             </summary>
             <div class="restaurant-details">
-            <div class="slug">هاتف المطعم: ${escapeApplicationText(r.phone)}</div>
-            <div class="links-box">
-              <div class="link-line"><span class="link-lbl">موقع الزبائن:</span><div class="link-url">${escapeApplicationText(cUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ رابط الزبائن</button><a class="btn ghost" href="${escapeApplicationText(cUrl)}" target="_blank" rel="noopener">فتح المنيو</a></div></div>
-              <div class="link-line"><span class="link-lbl">إدارة المنيو:</span><div class="link-url">${escapeApplicationText(aUrl)}</div><div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ رابط الإدارة</button><a class="btn ghost" href="${escapeApplicationText(aUrl)}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" type="button" data-handover="1" data-slug="${escapeApplicationText(r.slug)}" data-name="${escapeApplicationText(r.name)}">إرسال واتساب</button></div></div>
-            </div>
-            <div class="meta">
-              <div>الباقة: <strong>${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${escapeApplicationText(r.status)}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
-              <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${escapeApplicationText(r.payment_note)}` : ""}</div>
-            </div>
-            <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
-            <div class="form-grid" style="margin-top:0">
-              <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
-              <select id="ps_${r.id}"><option value="pending" ${r.payment_status !== "paid" ? "selected" : ""}>بانتظار التأكيد</option><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>تم استلام المبلغ</option></select>
-              <input id="pn_${r.id}" value="${escapeApplicationText(r.payment_note || "")}" placeholder="ملاحظة / حوالة" />
-            </div>
-            <div class="actions">
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'monthly')">أساسية شهري 20 ألف</button>
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'basic', 'yearly')">أساسية سنوي 200 ألف</button>
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'monthly')">احترافية شهري 35 ألف</button>
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'yearly')">احترافية سنوي 350 ألف</button>
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'monthly')">مميزة شهري 50 ألف</button>
-              <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'yearly')">مميزة سنوي 500 ألف</button>
-              <button class="btn accent" onclick="savePaymentNote('${r.id}')">حفظ / تأكيد وصول المبلغ</button>
-              ${toggleBtn}
-              <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
-            </div>
+              <div class="restaurant-info-grid">
+                <article class="restaurant-info-card">
+                  <h4>بيانات المطعم</h4>
+                  <div class="info-value">${escapeApplicationText(r.name)}</div>
+                  <div class="info-sub">معرّف الرابط: ${escapeApplicationText(r.slug)}</div>
+                  <div class="info-sub">هاتف المطعم: ${escapeApplicationText(r.phone)}</div>
+                </article>
+                <article class="restaurant-info-card">
+                  <h4>باقة الاشتراك الحالية</h4>
+                  <div class="info-value">${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " — سنوي" : " — شهري")}</div>
+                  <div class="info-sub">حالة الاشتراك: ${escapeApplicationText(r.status)}</div>
+                  <div class="info-sub">المدة المتبقية: ${r.daysLeft} ${dayWord}</div>
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                </article>
+                <article class="restaurant-info-card payment-card">
+                  <h4>الدفع والتحصيل</h4>
+                  <div class="info-sub">حالة الدفع الحالية: <strong>${paymentLabel}</strong></div>
+                  <div class="restaurant-payment-fields">
+                    <label>طريقة الدفع
+                      <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
+                    </label>
+                    <label>حالة التحصيل
+                      <select id="ps_${r.id}"><option value="pending" ${r.payment_status !== "paid" ? "selected" : ""}>بانتظار التأكيد</option><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>تم استلام المبلغ</option></select>
+                    </label>
+                    <label>ملاحظة / رقم حوالة
+                      <input id="pn_${r.id}" value="${escapeApplicationText(r.payment_note || "")}" placeholder="أضف ملاحظة..." />
+                    </label>
+                  </div>
+                  <div class="actions"><button class="btn accent" onclick="savePaymentNote('${r.id}')">حفظ / تأكيد وصول المبلغ</button></div>
+                </article>
+              </div>
+              <div class="restaurant-links-grid">
+                <article class="restaurant-link-card">
+                  <h4>موقع الزبائن</h4>
+                  <div class="link-url">${escapeApplicationText(cUrl)}</div>
+                  <div class="actions"><button class="btn ghost" onclick="copyText('${cUrl}', 'تم نسخ رابط الزبائن')">نسخ الرابط</button><a class="btn ghost" href="${escapeApplicationText(cUrl)}" target="_blank" rel="noopener">فتح المنيو</a></div>
+                </article>
+                <article class="restaurant-link-card">
+                  <h4>إدارة المنيو</h4>
+                  <div class="link-url">${escapeApplicationText(aUrl)}</div>
+                  <div class="actions"><button class="btn ghost" onclick="copyText('${aUrl}', 'تم نسخ رابط الإدارة')">نسخ الرابط</button><a class="btn ghost" href="${escapeApplicationText(aUrl)}" target="_blank" rel="noopener">فتح الإدارة</a><button class="btn accent" type="button" data-handover="1" data-slug="${escapeApplicationText(r.slug)}" data-name="${escapeApplicationText(r.name)}">إرسال واتساب</button></div>
+                </article>
+              </div>
+              <div class="restaurant-stat-grid">
+                <article class="restaurant-stat-card"><strong>${Number(r.visits_count).toLocaleString("en")}</strong><span>الزيارات</span></article>
+                <article class="restaurant-stat-card"><strong>${Number(r.orders_count).toLocaleString("en")}</strong><span>الطلبات</span></article>
+                <article class="restaurant-stat-card"><strong>${r.sizeKb} KB</strong><span>حجم المنيو</span></article>
+              </div>
+              <section class="renew-section">
+                <div class="renew-section-title"><span>تجديد أو تغيير باقة الاشتراك</span><span class="slug">اختر الباقة والمدة</span></div>
+                <div class="renew-plan-grid">${renewalCards}</div>
+              </section>
+              <div class="actions restaurant-actions">
+                ${toggleBtn}
+                <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
+              </div>
             </div>
           </details>
         `;

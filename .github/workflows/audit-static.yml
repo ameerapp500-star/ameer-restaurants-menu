@@ -185,6 +185,8 @@ jobs:
           assert 'id="maintenancecard"' in owner_admin and "togglerestaurantmaintenance" in owner_admin
           assert "create_restaurant_staff_invite" in owner_admin and "accept_restaurant_staff_invite" in employee_page
           assert "responsive card tiles" in owner_admin
+          for token in ["private.public_submission_rate_limits","private.enforce_public_submission_rate_limit","restaurant_orders_public_rate_limit","restaurant_reviews_public_rate_limit","v_limit := 8","v_limit := 3","extensions.digest"]:
+              assert token in maintenance_invites, f"Missing public submission rate limit: {token}"
           assert "get_public_restaurant_maintenance" in customer
           assert "نغمة 1" in owner_admin
           assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy

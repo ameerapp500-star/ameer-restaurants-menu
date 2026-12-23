@@ -1090,7 +1090,7 @@
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     async function enableOwnerWebPush(){
- if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("صوت اللوحة يعمل، لكن هذا المتصفح لا يدعم Web Push.");return;}
+ if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة.");return;}
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){showToast("على iPad: افتح مشاركة Safari ثم اختر إضافة إلى الشاشة الرئيسية، وافتح اللوحة من الأيقونة.");return;}
  let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted"){showToast("اسمح بإشعارات النظام من إعدادات الموقع ثم أعد المحاولة.");return;}

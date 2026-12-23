@@ -1033,7 +1033,7 @@
       if (createBtn?.disabled) return;
 
       if (createBtn) { createBtn.disabled = true; createBtn.textContent = "جاري الإنشاء..."; }
-      $("createdLinksBox").textContent = "جاري تجهيز المطعم والاشتراك والمنيو بالتسلسل الآمن...";
+      $("createdLinksBox").textContent = "جاري تجهيز المطعم والمنيو دون تفعيل اشتراك تلقائي...";
       try {
         // Recover safely from a previous partial attempt instead of creating a duplicate.
         const { data: existing, error: lookupError } = await supabase
@@ -1048,7 +1048,7 @@
           if (existing.owner_id !== ownerId) {
             throw new Error("هذا الرابط مستخدم لمطعم مرتبط بمالك آخر. لم يتم إجراء أي تغيير.");
           }
-          const resume = confirm(`يوجد مطعم مسجل مسبقاً بهذا الرابط (${slug}). هل تريد استكمال إعداد الاشتراك والمنيو لهذا المطعم بدلاً من إنشاء نسخة مكررة؟`);
+          const resume = confirm(`يوجد مطعم مسجل مسبقاً بهذا الرابط (${slug}). هل تريد استكمال إعداد المطعم والمنيو لهذا المطعم بدلاً من إنشاء نسخة مكررة؟`);
           if (!resume) {
             $("createdLinksBox").textContent = "تم إلغاء الاستكمال. لم يتم إجراء أي تغيير.";
             return;
@@ -1064,23 +1064,9 @@
         }
 
         const nowIso = new Date().toISOString();
-        const trialEndIso = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString();
 
-        // The menu limit trigger requires an active subscription, so these writes
-        // must remain sequential. Never run them together with Promise.all().
-        const { error: subError } = await supabase.from("subscriptions").upsert({
-          restaurant_id: restaurantId, plan_type: "trial", status: "active",
-          trial_started_at: nowIso, trial_ends_at: trialEndIso, expires_at: trialEndIso,
-          payment_status: "pending", payment_method: "cash",
-          payment_note: phone ? `تجربة 7 أيام | هاتف: ${phone}` : "تجربة 7 أيام"
-        }, { onConflict: "restaurant_id" });
-        if (subError) {
-          $("createdLinksBox").textContent = `سجل المطعم موجود، لكن تعذر إنشاء الاشتراك التجريبي: ${subError.message}. لم تُحذف أي بيانات. صحح السبب ثم اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود.`;
-          toast("تعذر إكمال الاشتراك — بيانات المطعم محفوظة");
-          await loadAll();
-          return;
-        }
-
+        // Super-admin bootstrap can create the empty menu without granting owner entitlements.
+        // The owner must request a paid plan or a seven-day trial, then wait for approval.
         const { error: menuError } = await supabase.from("restaurant_menus").upsert({
           restaurant_id: restaurantId,
           data: {
@@ -1090,22 +1076,22 @@
           updated_at: nowIso
         }, { onConflict: "restaurant_id" });
         if (menuError) {
-          $("createdLinksBox").textContent = `تم تسجيل المطعم والاشتراك التجريبي، لكن تعذر تجهيز المنيو: ${menuError.message}. لم تُحذف أي بيانات. اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود لإعادة محاولة تجهيز المنيو بأمان.`;
-          toast("الاشتراك جاهز والمنيو يحتاج استكمال");
+          $("createdLinksBox").textContent = `تم تسجيل المطعم، لكن تعذر تجهيز المنيو: ${menuError.message}. لم تُحذف أي بيانات. اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود لإعادة محاولة تجهيز المنيو بأمان.`;
+          toast("المطعم محفوظ والمنيو يحتاج استكمال");
           await loadAll();
           return;
         }
 
-        $("createdLinksBox").textContent = `تم تجهيز (${name}) والاشتراك والمنيو بنجاح — تجربة 7 أيام.`;
+        $("createdLinksBox").textContent = `تم تجهيز (${name}) والمنيو. الاشتراك بانتظار اختيار المالك وموافقة الإدارة.`;
         syncPreviewLinks(`تم تجهيز (${name}) — الروابط الجاهزة:`);
         $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
-        toast("تم إنشاء المطعم وتجهيز الاشتراك والمنيو بنجاح");
+        toast("تم إنشاء المطعم والمنيو؛ لم يتم تفعيل اشتراك تلقائياً.");
         await loadAll();
       } catch (err) {
         $("createdLinksBox").textContent = "تعذر إكمال العملية: " + (err?.message || "خطأ غير معروف") + " لم يتم حذف أي بيانات.";
         toast("تعذر إنشاء المطعم — راجع التفاصيل");
       } finally {
-        if (createBtn) { createBtn.disabled = false; createBtn.textContent = "+ إنشاء وتفعيل 7 أيام تجريبي"; }
+        if (createBtn) { createBtn.disabled = false; createBtn.textContent = "+ إنشاء مطعم"; }
       }
     };
 

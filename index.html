@@ -1262,7 +1262,21 @@
 
       menuActive = nextMenuActive;
       if (menuActive) {
-        try { const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`; if (!localStorage.getItem(visitKey)) { const { data: visitRecorded, error: visitError } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id }); if (!visitError && visitRecorded === true) localStorage.setItem(visitKey, "1"); } } catch {}
+        // Count unique daily visits separately from menu views (one per tab session).
+        try {
+          const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
+          if (!localStorage.getItem(visitKey)) {
+            const { data: visitRecorded, error: visitError } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id });
+            if (!visitError && visitRecorded === true) localStorage.setItem(visitKey, "1");
+          }
+        } catch {}
+        try {
+          const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
+          if (!sessionStorage.getItem(viewKey)) {
+            const { data: viewRecorded, error: viewError } = await supabase.rpc("record_public_menu_view", { p_restaurant_id: rest.id });
+            if (!viewError && viewRecorded === true) sessionStorage.setItem(viewKey, "1");
+          }
+        } catch {}
       }
       if (!menuActive) {
         $("noticeBox").textContent = noticeText;

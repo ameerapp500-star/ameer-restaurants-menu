@@ -1067,22 +1067,31 @@
 
         // Super-admin bootstrap can create the empty menu without granting owner entitlements.
         // The owner must request a paid plan or a seven-day trial, then wait for approval.
-        const { error: menuError } = await supabase.from("restaurant_menus").upsert({
-          restaurant_id: restaurantId,
-          data: {
-            restaurant: { name, subtitle: "تجربة مذاق عصرية", phone, whatsapp: phone.replace(/\D/g, "") || ADMIN_WA, currency: "د.ع", hours: "09:00 - 23:59", orderingEnabled: true },
-            categories: [], items: []
-          },
-          updated_at: nowIso
-        }, { onConflict: "restaurant_id" });
-        if (menuError) {
-          $("createdLinksBox").textContent = `تم تسجيل المطعم، لكن تعذر تجهيز المنيو: ${menuError.message}. لم تُحذف أي بيانات. اضغط إنشاء مرة أخرى واختر استكمال المطعم الموجود لإعادة محاولة تجهيز المنيو بأمان.`;
-          toast("المطعم محفوظ والمنيو يحتاج استكمال");
-          await loadAll();
-          return;
+        const { data: existingMenu, error: menuLookupError } = await supabase.from("restaurant_menus")
+          .select("restaurant_id").eq("restaurant_id", restaurantId).maybeSingle();
+        if (menuLookupError) throw new Error("تعذر فحص المنيو الحالي: " + menuLookupError.message);
+        let menuWasCreated = false;
+        if (!existingMenu) {
+          const { error: menuError } = await supabase.from("restaurant_menus").insert({
+            restaurant_id: restaurantId,
+            data: {
+              restaurant: { name, subtitle: "تجربة مذاق عصرية", phone, whatsapp: phone.replace(/\D/g, "") || ADMIN_WA, currency: "د.ع", hours: "09:00 - 23:59", orderingEnabled: true },
+              categories: [], items: []
+            },
+            updated_at: nowIso
+          });
+          if (menuError) {
+            $("createdLinksBox").textContent = `تم تسجيل المطعم، لكن تعذر إنشاء المنيو الأولي: ${menuError.message}. لم تُحذف أو تُستبدل أي بيانات.`;
+            toast("المطعم محفوظ والمنيو يحتاج استكمال");
+            await loadAll();
+            return;
+          }
+          menuWasCreated = true;
         }
 
-        $("createdLinksBox").textContent = `تم تجهيز (${name}) والمنيو. الاشتراك بانتظار اختيار المالك وموافقة الإدارة.`;
+        $("createdLinksBox").textContent = menuWasCreated
+          ? `تم تجهيز (${name}) والمنيو الأولي. الاشتراك بانتظار اختيار المالك وموافقة الإدارة.`
+          : `تم العثور على منيو محفوظ للمطعم (${name}) والحفاظ على بياناته دون استبدال. الاشتراك بانتظار اختيار المالك وموافقة الإدارة.`;
         syncPreviewLinks(`تم تجهيز (${name}) — الروابط الجاهزة:`);
         $("newName").value = ""; $("newSlug").value = ""; $("newPhone").value = ""; $("newOwnerId").value = "";
         toast("تم إنشاء المطعم والمنيو؛ لم يتم تفعيل اشتراك تلقائياً.");

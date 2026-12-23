@@ -1225,6 +1225,23 @@
           return;
         }
       }
+      const {data:maintenanceMode,error:maintenanceError}=await supabase.rpc("get_public_restaurant_maintenance",{p_slug:RESTAURANT_SLUG});
+      if(!maintenanceError&&maintenanceMode===true){
+        menuActive=false;
+        let overlay=document.getElementById("restaurantMaintenanceOverlay");
+        if(!overlay){
+          overlay=document.createElement("section");overlay.id="restaurantMaintenanceOverlay";
+          overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
+          overlay.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#1e2a20,#111913);color:#f7f3e9;text-align:center";
+          const card=document.createElement("div");card.style.cssText="width:min(100%,520px);padding:34px 24px;border:1px solid rgba(213,177,119,.35);border-radius:26px;background:rgba(255,255,255,.07);box-shadow:0 24px 70px rgba(0,0,0,.28)";
+          const icon=document.createElement("div");icon.textContent="🛠️";icon.style.cssText="font-size:42px;margin-bottom:14px";
+          const title=document.createElement("h1");title.textContent="الموقع تحت الصيانة";title.style.cssText="font-size:clamp(23px,5vw,32px);font-weight:900;margin:0 0 12px";
+          const message=document.createElement("p");message.textContent="نعمل حالياً على تحسين تجربة الموقع. سنعود قريباً، شكراً لصبركم وتفهمكم.";message.style.cssText="font-size:14px;line-height:2;color:#d8ddcf;margin:0 0 22px";
+          const retry=document.createElement("button");retry.type="button";retry.textContent="إعادة المحاولة";retry.style.cssText="border:1px solid rgba(213,177,119,.55);border-radius:12px;padding:10px 20px;background:#c59a5b;color:#20291f;font:inherit;font-weight:900;cursor:pointer";retry.addEventListener("click",()=>location.reload());
+          card.append(icon,title,message,retry);overlay.appendChild(card);document.body.appendChild(overlay);
+        }
+        return;
+      }
       const { data: publicRows, error: rErr } = await supabase.rpc("get_public_restaurant", { p_slug: RESTAURANT_SLUG });
       const rest = Array.isArray(publicRows) ? publicRows[0] : publicRows;
       if (rErr || !rest) {

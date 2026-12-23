@@ -1107,8 +1107,9 @@
     window.renewPlan = async (restaurantId, planType, billingPeriod) => {
       const target=rows.find(r=>r.id===restaurantId), planName=PLAN_LABELS[planType]||planType;
       const periodName=billingPeriod==="yearly"?"سنوية":"شهرية";
-      const actionName=target&&target.plan_type===planType&&target.billing_period===billingPeriod?"تجديد":"تغيير";
-      if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد "+actionName+" باقة مطعم ("+(target?.name||"المطعم")+") إلى "+planName+" "+periodName+"؟","نعم","لا"))return;
+      const hasSubscription = !!(target && target.status && target.status !== "inactive" && (target.expires_at || target.trial_ends_at));
+      const actionName = !hasSubscription ? "تفعيل اشتراك" : (target.plan_type===planType&&target.billing_period===billingPeriod ? "تجديد" : "تغيير");
+      if(!await window.showPlanConfirm("هل تريد "+actionName+" مطعم ("+(target?.name||"المطعم")+") على الباقة "+planName+" "+periodName+"؟","نعم","لا"))return;
       const days = billingPeriod === "yearly" ? 365 : 30;
       const current = rows.find(r => r.id === restaurantId);
       const baseDate = current?.status === "active" && current.expires_at ? current.expires_at : null;
@@ -1122,6 +1123,36 @@
       }, { onConflict: "restaurant_id" });
       if (error) { toast("خطأ تسجيل التجديد: " + error.message); return; }
       toast("تم تسجيل التجديد بانتظار تأكيد الدفع. لن يُفتح الموقع قبل تأكيد التحصيل.");
+      await loadAll();
+    };
+
+    window.activateRestaurantTrial = async (restaurantId) => {
+      const target = rows.find(r => r.id === restaurantId);
+      if (!target) { toast("تعذر تحديد المطعم"); return; }
+      if (target.isActive) {
+        toast(target.isTrial
+          ? "هذا المطعم لديه اشتراك تجريبي فعال بالفعل."
+          : "هذا المطعم لديه اشتراك مدفوع فعال؛ لا يمكن استبداله بتجربة مجانية.");
+        return;
+      }
+      const message = "هل تريد تفعيل اشتراك تجريبي لمدة 7 أيام للمطعم (" + target.name + ")؟" +
+        (target.plan_type !== "trial" ? " سيتم استبدال طلب الباقة غير المفعّل إن وجد." : "");
+      if (!await window.showPlanConfirm(message, "نعم، فعّل التجربة", "لا")) return;
+      const startedAt = new Date();
+      const endsAt = new Date(startedAt.getTime() + TRIAL_DAYS * 86400000);
+      const { error } = await supabase.from("subscriptions").upsert({
+        restaurant_id: restaurantId,
+        plan_type: "trial",
+        status: "active",
+        trial_started_at: startedAt.toISOString(),
+        trial_ends_at: endsAt.toISOString(),
+        expires_at: endsAt.toISOString(),
+        payment_status: "pending",
+        payment_method: "cash",
+        payment_note: "تفعيل اشتراك تجريبي يدوي من الإدارة العليا لمدة 7 أيام"
+      }, { onConflict: "restaurant_id" });
+      if (error) { toast("تعذر تفعيل التجربة: " + error.message); return; }
+      toast("تم تفعيل الاشتراك التجريبي لمدة 7 أيام للمطعم (" + target.name + ")");
       await loadAll();
     };
 
@@ -1207,6 +1238,11 @@
     };
 
     window.savePaymentNote = async (restaurantId) => {
+      const target = rows.find(r => r.id === restaurantId);
+      if (!target || (target.status === "inactive" && !target.expires_at && !target.trial_ends_at) || target.plan_type === "trial") {
+        toast("اختر باقة مدفوعة للمطعم أولاً، أو فعّل له التجربة المجانية.");
+        return;
+      }
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
       if(status==="paid" && !await window.showPlanConfirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.","نعم، وصل المبلغ","لا")) return;
       const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note, ...(status==="paid"?{status:"active"}:{}) }).eq("restaurant_id", restaurantId);
@@ -1238,8 +1274,9 @@
         const awaitingPayment = r.plan_type !== "trial" && r.payment_status !== "paid" && r.status === "active" && r.daysLeft > 0;
         const badgeClass = awaitingPayment || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
         const dayWord = r.daysLeft === 1 ? "يوم" : "أيام";
-        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`)));
-        const paymentLabel = r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "تم استلام المبلغ" : "بانتظار تأكيد التحصيل");
+        const awaitingActivation = r.status === "inactive" && !r.expires_at && !r.trial_ends_at;
+        const badgeText = r.isSuspended ? "موقوف مؤقتاً" : (awaitingActivation ? "بانتظار تفعيل الاشتراك" : (awaitingPayment ? "بانتظار الدفع" : (!r.isActive ? "منتهي" : (r.isTrial ? `تجريبي: باقي ${r.daysLeft} ${dayWord}` : `فعال (${r.daysLeft} ${dayWord})`))));
+        const paymentLabel = awaitingActivation ? "لم يتم اختيار أو تفعيل باقة بعد" : (r.isTrial ? "تجربة مجانية" : (r.payment_status === "paid" ? "تم استلام المبلغ" : "بانتظار تأكيد التحصيل"));
         const cUrl = customerUrl(r.slug), aUrl = adminUrl(r.slug);
         const canResume = r.isSuspended && r.daysLeft > 0 && (r.isTrial || r.payment_status === "paid");
         const toggleBtn = r.isActive ? `<button class="btn ghost" onclick="suspendRestaurant('${r.id}')">إيقاف مؤقت</button>` : (canResume ? `<button class="btn ok" onclick="resumeRestaurant('${r.id}')">إلغاء الإيقاف</button>` : "");
@@ -1316,6 +1353,9 @@
               </div>
               <section class="renew-section">
                 <div class="renew-section-title"><span>تجديد أو تغيير باقة الاشتراك</span><span class="slug">اختر الباقة والمدة</span></div>
+                <div class="actions" style="margin:0 0 10px">
+                  <button class="btn ok" type="button" onclick="activateRestaurantTrial('${r.id}')">تفعيل اشتراك تجريبي لمدة 7 أيام</button>
+                </div>
                 <div class="renew-plan-grid">${renewalCards}</div>
               </section>
               <div class="actions restaurant-actions">

@@ -823,7 +823,7 @@
     const STATUS_LABELS = { pending: "بانتظار التأكيد", confirmed: "مؤكد", preparing: "قيد التجهيز", ready: "جاهز", completed: "مكتمل", unavailable: "غير متوفر", cancelled: "ملغى" };
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", confirmed: "تم تأكيد الطلب ✅", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", completed: "تم إكمال الطلب بنجاح 🎉", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
-    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null, currentPlanUsage = null, currentSubscriptionPlan = null;
+    let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = false, toastTimer = null, currentPlanUsage = null, currentSubscriptionPlan = null;
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
@@ -1089,10 +1089,18 @@
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات النظام"); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل إشعارات النظام والصوت. اترك لوحة الإدارة مفتوحة في تبويب بالخلفية لاستلام التنبيهات." : "لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة."); };
 
-    function openSubscriptionDetails() {
+    window.openSubscriptionDetails = () => {
+      const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');
+      if (tabButton) tabButton.click();
       const target = document.querySelector(".subscription-showcase");
-      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); target.style.outline = "2px solid var(--accent)"; setTimeout(() => { target.style.outline = ""; }, 1400); }
-    }
+      if (target) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          target.style.outline = "2px solid var(--accent)";
+          setTimeout(() => { target.style.outline = ""; }, 1400);
+        });
+      }
+    };
     function renderSubscriptionCountdown() {
       const bar = $("subscriptionCountdown"); if (!bar) return;
       if (subscriptionPaymentPending) {
@@ -1512,6 +1520,10 @@
       try {
         const rest = await resolveRestaurantAndSubscription(liveRestaurant); if (!rest) { setStatus("تعذر تحميل المطعم"); return; }
         applyRoleUi();
+        if (!isSubActive && currentAccessRole !== "super_admin") {
+          setStatus(currentAccessRole === "owner" ? "اشتراك المطعم غير مفعّل بعد. تظهر لك صفحة الاشتراكات فقط إلى أن تؤكد الإدارة التفعيل." : "اشتراك المطعم غير مفعّل؛ الوصول إلى أدوات المطعم متوقف حالياً.");
+          return;
+        }
         const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary()); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
@@ -1660,11 +1672,15 @@
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
+      const subscriptionRestricted = roleIsOwner && !isSubActive;
+      if (subscriptionRestricted) allowed = ["t-subscriptions"];
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
+      ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = subscriptionRestricted; });
+      const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = subscriptionRestricted;
       const staffCanEditMenu = role === "manager" || role === "menu_editor";
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");

@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+<link rel="manifest" href="./superadmin.webmanifest"><meta name="theme-color" content="#3d4630"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أمير للإدارة">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
@@ -252,7 +253,7 @@
               </button>
               <section class="super-notification-panel" id="superNotificationPanel" hidden aria-label="إشعارات الإدارة العليا">
                 <div class="super-notification-head"><strong>إشعارات الإدارة العليا</strong><button type="button" onclick="markAllSuperNotificationsRead()">تحديد الكل كمقروء</button></div>
-                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">نغمة 1</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="uploaded">نغمة الرسالة المرفوعة</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableSuperSystemNotifications()">تفعيل إشعارات النظام</button></div>
+                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">نغمة 1</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="uploaded">نغمة الرسالة المرفوعة</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableSuperSystemNotifications()">تفعيل إشعارات النظام خارج الصفحة</button></div>
                 <div id="superNotificationList"><div class="super-notification-empty">جاري تحميل الإشعارات...</div></div>
               </section>
             </div>
@@ -907,7 +908,17 @@
       }catch{}
     }
     function playSuperNotificationSound(){const tone=superToneValue();if(tone==="uploaded")playSuperUploadedTone(.58);else if(tone!=="none")scheduleSuperTone(tone,.065);}
-    window.enableSuperSystemNotifications=async()=>{if(!("Notification" in window)){toast("هذا المتصفح لا يدعم إشعارات النظام");return;}let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();toast(permission==="granted"?"تم تفعيل إشعارات الإدارة العليا. اترك اللوحة مفتوحة في تبويب بالخلفية لاستلام التنبيهات.":"لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة.");};
+    window.enableSuperSystemNotifications=async()=>{
+ if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){toast("هذا المتصفح لا يدعم Web Push.");return;}
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){toast("على iPad: افتح مشاركة Safari ثم اختر إضافة إلى الشاشة الرئيسية، وبعدها افتح اللوحة من الأيقونة.");return;}
+ let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted"){toast("اسمح بإشعارات النظام من إعدادات الموقع ثم أعد المحاولة.");return;}
+ try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("سجّل الدخول بحساب الإدارة العليا أولاً.");
+ const reg=await navigator.serviceWorker.register("./sw.js",{scope:"./"});const kr=await fetch(SUPABASE_URL+"/functions/v1/web-push",{headers:{apikey:SUPABASE_ANON_KEY}});if(!kr.ok)throw new Error("تعذر جلب مفتاح الإشعارات.");const kd=await kr.json();if(!kd.publicKey)throw new Error("مفتاح VAPID العام غير مهيأ.");
+ const v=kd.publicKey,pad=v+"=".repeat((4-v.length%4)%4),raw=atob(pad.replace(/-/g,"+").replace(/_/g,"/")),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
+ let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"superadmin",subscription:sub.toJSON()}});if(error)throw error;toast("تم تفعيل إشعارات الإدارة العليا حتى عند إغلاق اللوحة.");
+ }catch(e){toast("تعذر تفعيل الإشعارات: "+(e.message||"تحقق من إعدادات الجهاز."));}};
     window.saveSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||"iphone";localStorage.setItem(superToneKey,tone);if(tone==="none")showToast("تم إيقاف صوت إشعارات الإدارة العليا");else showToast("تم حفظ نغمة إشعارات الإدارة العليا");};
     window.previewSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||superToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}scheduleSuperTone(tone,.09);showToast("هذه معاينة نغمة الإشعارات");};
     document.addEventListener("pointerdown",()=>{if(superNotificationAudio?.state==="suspended")superNotificationAudio.resume().catch(()=>{});},{passive:true});

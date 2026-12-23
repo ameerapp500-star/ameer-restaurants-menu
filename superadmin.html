@@ -192,7 +192,7 @@
               </button>
               <section class="super-notification-panel" id="superNotificationPanel" hidden aria-label="إشعارات الإدارة العليا">
                 <div class="super-notification-head"><strong>إشعارات الإدارة العليا</strong><button type="button" onclick="markAllSuperNotificationsRead()">تحديد الكل كمقروء</button></div>
-                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="message">رسائل آيفون</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button></div>
+                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="tone1">نغمة 1</option><option value="tone2">نغمة 2</option><option value="tone3">نغمة 3</option><option value="tone4">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button></div>
                 <div id="superNotificationList"><div class="super-notification-empty">جاري تحميل الإشعارات...</div></div>
               </section>
             </div>
@@ -774,19 +774,19 @@
     let superNotificationSnapshot=null;
     let superNotificationAudio=null;
     const superToneKey="ameer_superadmin_notification_tone_v1";
-    function superToneValue(){return localStorage.getItem(superToneKey)||"iphone";}
+    function superToneValue(){const saved=localStorage.getItem(superToneKey),legacy={iphone:"tone1",message:"tone2",bell:"tone3",soft:"tone4"};if(legacy[saved]){localStorage.setItem(superToneKey,legacy[saved]);return legacy[saved];}return saved||"tone1";}
     function scheduleSuperTone(tone=superToneValue(),volume=.065){
       try{
         const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
         if(!superNotificationAudio)superNotificationAudio=new AudioContextClass();
         const ctx=superNotificationAudio;if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(ctx.state!=="running"||tone==="none")return;
-        const patterns=tone==="message"?[[784,0,.105],[988,.115,.105],[1174.66,.23,.16]]:tone==="bell"?[[880,0,.22],[1174.66,.13,.25]]:tone==="soft"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
+        const patterns=tone==="tone2"?[[784,0,.105],[988,.115,.105],[1174.66,.23,.16]]:tone==="tone3"?[[880,0,.22],[1174.66,.13,.25]]:tone==="tone4"?[[587.33,0,.18]]:[[659.25,0,.16],[880,.14,.22]];
         const start=ctx.currentTime;
         patterns.forEach(([hz,delay,duration])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;osc.type="sine";osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);});
       }catch{}
     }
     function playSuperNotificationSound(){if(superToneValue()!=="none")scheduleSuperTone(superToneValue(),.065);}
-    window.saveSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||"iphone";localStorage.setItem(superToneKey,tone);if(tone==="none")showToast("تم إيقاف صوت إشعارات الإدارة العليا");else showToast("تم حفظ نغمة إشعارات الإدارة العليا");};
+    window.saveSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||"tone1";localStorage.setItem(superToneKey,tone);if(tone==="none")showToast("تم إيقاف صوت إشعارات الإدارة العليا");else showToast("تم حفظ نغمة إشعارات الإدارة العليا");};
     window.previewSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||superToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}scheduleSuperTone(tone,.09);showToast("هذه معاينة نغمة الإشعارات");};
     document.addEventListener("pointerdown",()=>{if(superNotificationAudio?.state==="suspended")superNotificationAudio.resume().catch(()=>{});},{passive:true});
     document.addEventListener("DOMContentLoaded",()=>{if($("superNotificationTone"))$("superNotificationTone").value=superToneValue();});

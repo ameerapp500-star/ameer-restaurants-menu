@@ -74,8 +74,15 @@ jobs:
           applications = Path("supabase/migrations/20261222153740_owner_applications_and_paid_plan_access.sql").read_text().lower()
           assert "create table if not exists public.restaurant_applications" in applications
           assert "approve_restaurant_application" in applications and "reject_restaurant_application" in applications
-          approval_rpc = applications.split("create or replace function public.approve_restaurant_application", 1)[1].split("create or replace function public.reject_restaurant_application", 1)[0]
-          assert approval_rpc.index("insert into public.restaurants") < approval_rpc.index("insert into public.restaurant_menus") < approval_rpc.index("insert into public.subscriptions")
+          subscription_flow = Path("supabase/migrations/20261224120000_owner_subscription_requests_and_activation_timing.sql").read_text().lower()
+          approval_rpc = subscription_flow.split("create or replace function public.approve_restaurant_application", 1)[1].split("create table if not exists public.restaurant_subscription_requests", 1)[0]
+          assert "insert into public.restaurants" in approval_rpc and "insert into public.restaurant_menus" in approval_rpc
+          assert "insert into public.subscriptions" not in approval_rpc, "Business approval must not activate a subscription"
+          for token in ["create table if not exists public.restaurant_subscription_requests","request_restaurant_plan","request_restaurant_trial","create_superadmin_subscription_request","activate_restaurant_trial","confirm_restaurant_subscription_request_payment","reject_restaurant_subscription_request","one_pending_per_restaurant"]:
+              assert token in subscription_flow, f"Missing subscription workflow invariant: {token}"
+          payment_confirmation = subscription_flow.split("create or replace function public.confirm_restaurant_subscription_request_payment", 1)[1].split("create or replace function public.reject_restaurant_subscription_request", 1)[0]
+          assert "v_start:=v_sub.expires_at" in payment_confirmation
+          assert "v_end:=v_start+case" in payment_confirmation
           assert "restaurant_applications_one_pending_per_user" in applications
           assert "contact_email text not null default ''" in applications
           assert "contact_email:session.user.email" in application_page
@@ -173,7 +180,7 @@ jobs:
           assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
-          assert len(db_migrations) == 61, f"Expected 60 migration files (all applied to the dedicated project database), found {len(db_migrations)}"
+          assert len(db_migrations) == 62, f"Expected 62 migration files in the development branch, found {len(db_migrations)}"
           assert len({p.name for p in db_migrations}) == len(db_migrations)
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"

@@ -2195,7 +2195,7 @@
           <details class="meal-admin-details">
             <summary><span class="meal-admin-summary-thumb-wrap">${summaryImageBlock}</span><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
             <div class="meal-admin-content">
-              <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">السعر الأساسي</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
+              <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">${basePrice > 0 ? "السعر الأساسي" : "التسعير"}</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
               ${vars.length ? `<div class="meal-sizes-heading">الأحجام وأسعارها</div>${sizesBlock}` : ""}
             </div>
           </details>

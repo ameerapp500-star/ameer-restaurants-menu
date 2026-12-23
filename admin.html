@@ -293,7 +293,7 @@
             <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo&preview=1" target="_blank" rel="noopener noreferrer">معاينة موقع الزبائن</a>
+            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
@@ -993,7 +993,7 @@
       currentPlanUsage = data || null; renderPlanUsage();
     }
     function setSub(msg, mode = "ok") { const el = $("subBanner"); if (!el) return; el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : ""); el.textContent = msg; }
-    function syncCustomerLink() { const link = $("customerLink"); if (link) link.href = `./?r=${encodeURIComponent(getSlug())}&preview=1`; }
+    function syncCustomerLink() { const link = $("customerLink"); if (link) { link.href = `./?r=${encodeURIComponent(getSlug())}`; link.textContent = "فتح موقع الزبائن"; } }
 
     function parseSizesText(raw) {
       return String(raw || "").split(/[،,\n]+/).map(part => {

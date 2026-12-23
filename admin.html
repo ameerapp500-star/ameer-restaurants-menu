@@ -300,6 +300,7 @@
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
           <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
           <button class="tab-btn" data-tab="t-coupons" onclick="switchTab('t-coupons')">الكوبونات 🎟️</button>
+          <button class="tab-btn" data-tab="t-loyalty" onclick="switchTab('t-loyalty')">نقاط الولاء ⭐</button>
           <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
           <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
           <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
@@ -452,6 +453,17 @@
         <div class="tab-pane" id="t-staff" hidden>
           <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أرسل رابط التسجيل الخاص بمطعمك للموظف، ثم أضف بريده وحدد صلاحياته للموافقة عليه.</div></div><div class="actions"><button class="btn ghost" onclick="copyStaffSignupLink()">نسخ رابط تسجيل الموظف</button><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div></div>
           <div class="hint">أرسل رابط التسجيل للموظف. بمجرد إنشاء حسابه سيظهر طلبه هنا تلقائياً. اختر الصلاحية والفرع ثم وافق أو ارفض؛ لن يصل الموظف إلى بيانات المطعم قبل الموافقة.</div><h4 style="margin:14px 0 6px">طلبات انضمام بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
+        </div>
+        <div class="tab-pane" id="t-loyalty" hidden>
+          <div class="sec-head"><div><h3>نظام نقاط الولاء</h3><div class="hint">الزبون يجمع نقاطاً بعد اكتمال الطلب، وإذا أُلغي طلب مكتمل تُعكس نقاطه تلقائياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="form-grid">
+            <label>حالة البرنامج<select id="loyaltyEnabled"><option value="false">متوقف</option><option value="true">فعال</option></select></label>
+            <label>النقاط لكل 1,000 د.ع<input id="loyaltyRate" type="number" min="1" max="100" step="1" value="1"></label>
+          </div>
+          <div class="actions"><button class="btn accent" onclick="saveLoyaltySettings()">حفظ إعدادات الولاء</button></div>
+          <div class="hint" id="loyaltySummary">يتم احتساب النقاط بعد اكتمال الطلب فقط.</div>
+          <h4 style="margin:14px 0 6px">أفضل أرصدة العملاء</h4>
+          <div id="loyaltyAccountsList"></div>
         </div>
         <div class="tab-pane" id="t-delivery" hidden>
           <div class="sec-head"><div><h3>مناطق التوصيل</h3><div class="hint">حدد أجرة كل منطقة، ويمكنك تحديد حد يصبح عنده التوصيل مجانياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -773,7 +785,7 @@
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], lastReportRows = [];
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
@@ -1503,7 +1515,7 @@
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
+      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
@@ -1540,16 +1552,24 @@
       $("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل. ستُستخدم الأجرة الافتراضية من إعدادات المطعم.</p>";
       $("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong style="letter-spacing:1px">'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+' · '+(c.is_active?"فعال":"متوقف")+'</div><div class="hint">الحد الأدنى: '+fmt(c.minimum_order_total||0)+(c.max_discount? ' · أقصى خصم: '+fmt(c.max_discount):"")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
 
+      const loyaltyCfg=businessLoyaltySettings||{is_enabled:false,points_per_1000:1};
+      if($("loyaltyEnabled"))$("loyaltyEnabled").value=loyaltyCfg.is_enabled?"true":"false";
+      if($("loyaltyRate"))$("loyaltyRate").value=Number(loyaltyCfg.points_per_1000||1);
+      if($("loyaltySummary"))$("loyaltySummary").textContent=loyaltyCfg.is_enabled?"البرنامج فعال: "+Number(loyaltyCfg.points_per_1000||1)+" نقطة لكل 1,000 د.ع. تُضاف النقاط عند اكتمال الطلب فقط.":"برنامج الولاء متوقف حالياً.";
+      $("loyaltyAccountsList").innerHTML=businessLoyaltyAccounts.length?businessLoyaltyAccounts.map(a=>'<div class="row" style="border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0"><div><strong>'+escapeHtml(a.customer_name||"عميل")+'</strong><div class="hint">'+escapeHtml(a.customer_phone)+'</div></div><div style="text-align:left"><strong>'+Number(a.points_balance||0).toLocaleString("en")+' نقطة</strong><div class="hint">إجمالي مكتسب: '+Number(a.lifetime_points||0).toLocaleString("en")+'</div></div></div>').join(""):"<p class='hint'>لا توجد أرصدة نقاط بعد. ستظهر الحسابات بعد اكتمال أول طلب مؤهل.</p>";
+
     }
     window.loadBusinessTools=async()=>{
       if(!currentRestaurantId || !["owner","super_admin"].includes(currentAccessRole))return;
-      const [b,s,q,o,c,z]=await Promise.all([
+      const [b,s,q,o,c,z,ls,la]=await Promise.all([
         supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
         supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}),
         supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}),
         supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
         supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
-        supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at")
+        supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
+        supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle(),
+        supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20)
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
       if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);
@@ -1557,7 +1577,9 @@
       if(o.error)showToast("تعذر تحميل العروض: "+o.error.message);
       if(c.error)showToast("تعذر تحميل الكوبونات: "+c.error.message);
       if(z.error)showToast("تعذر تحميل مناطق التوصيل: "+z.error.message);
-      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];renderBusinessLists();
+      if(ls.error)showToast("تعذر تحميل إعدادات الولاء: "+ls.error.message);
+      if(la.error)showToast("تعذر تحميل أرصدة الولاء: "+la.error.message);
+      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];renderBusinessLists();
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}
@@ -1617,6 +1639,13 @@
       await loadBusinessTools();showToast("تم حذف العرض");
     };
 
+    window.saveLoyaltySettings=async()=>{
+      const enabled=$("loyaltyEnabled").value==="true",rate=Number($("loyaltyRate").value);
+      if(!Number.isInteger(rate)||rate<1||rate>100){showToast("النقاط لكل ألف يجب أن تكون بين 1 و100");return;}
+      const {error}=await supabase.from("restaurant_loyalty_settings").upsert({restaurant_id:currentRestaurantId,is_enabled:enabled,points_per_1000:rate},{onConflict:"restaurant_id"});
+      if(error){showToast("تعذر حفظ إعدادات الولاء: "+error.message);return;}
+      await loadBusinessTools();showToast("تم حفظ إعدادات نقاط الولاء");
+    };
     window.addDeliveryZone=async()=>{
       const name=$("zoneName").value.trim(),fee=Number($("zoneFee").value),free=Number($("zoneFreeAt").value||0);
       if(name.length<2||!Number.isFinite(fee)||fee<0||!Number.isFinite(free)||free<0){showToast("تحقق من اسم المنطقة وأجورها");return;}

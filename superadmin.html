@@ -270,14 +270,14 @@
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>مساحة الصور المخصصة للمراقبة</strong><span id="storageImagePercent">—</span></div><div class="storage-meter"><i id="storageImageBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageImageUsed">—</b></span><span>المتبقي: <b id="storageImageRemaining">—</b></span><span>السقف: <b id="storageImageLimit">2 GB</b></span></div><small>سقف تنبيه داخلي للمشروع (2 GB)، وليس ادعاءً بأنه حد باقة Supabase.</small></div>
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>بيانات المنيو المحسوبة</strong><span id="storageMenuPercent">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageMenuTotal">—</b></span><span>المتبقي من مؤشر 500 MB: <b id="storageMenuRemaining">—</b></span><span>السقف: <b>500 MB</b></span></div><small>هذا قياس JSON لبيانات المنيو فقط، وليس الحجم الكامل لقاعدة PostgreSQL.</small></div>
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span id="trafficMonthLabel">هذا الشهر</span></div><div class="storage-hero-note">هنا نراقب استخدام الموقع من الزوار خلال الشهر الحالي، بشكل منفصل عن مساحة الصور وقاعدة البيانات.</div></div>
-            <div class="traffic-explain"><strong>شنو معنى «بانتظار الربط»؟</strong>يعني أن لوحة الإدارة جاهزة لعرض المؤشرات، لكن مصدر قياس الزيارات ونقل البيانات لم يُوصَل بها بعد. لذلك لا يوجد رقم حقيقي متاح الآن، ولن نضع أرقاماً تقديرية أو أشرطة استهلاك وهمية.</div>
+            <div class="traffic-explain"><strong>حالة الربط:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجل الإحصائيات الشهري في قاعدة البيانات. نقل البيانات والحصة المتبقية ينتظران مصدر قياس رسمي من مزود الاستضافة؛ لن نعرض أرقاماً تقديرية.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
-              <article class="traffic-card"><div class="traffic-card-head"><strong>1. نقل البيانات (Bandwidth)</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>كمية البيانات التي أرسلها الموقع للزوار، مثل صور المنيو والصفحات، وتُقاس عادةً بـ MB أو GB خلال الشهر.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>2. زيارات المنصة</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات دخول الزوار إلى الموقع خلال الشهر. الزيارة قد تحتوي عدة صفحات، وليست هي عدد الأشخاص بالضرورة.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>3. مشاهدات منيو المطاعم</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات فتح صفحات المطاعم أو عرض قوائم الطعام. يمكن لاحقاً معرفة المطاعم الأكثر مشاهدة.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>4. الحصة المتبقية</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا يمكن حسابها الآن</div><small>حد نقل البيانات الشهري الذي تسمح به خطة الاستضافة، ناقص ما استُهلك فعلياً. لا نعرف المتبقي قبل معرفة الحد والاستهلاك من المصدر.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>1. نقل البيانات (Bandwidth)</strong><span class="traffic-pending">بانتظار مصدر الاستضافة</span></div><div class="traffic-value pending" id="trafficBandwidthValue">بانتظار الربط</div><small>حجم البيانات الفعلي المرسلة للزوار خلال الشهر، ويحتاج قراءة من لوحة مزود الاستضافة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>2. زيارات المنصة</strong><span class="traffic-live" id="trafficVisitsStatus">مرتبط بقاعدة البيانات</span></div><div class="traffic-value" id="trafficVisitsValue">—</div><small>مجموع الزيارات الشهرية المسجلة لكل المطاعم. الزيارة الفريدة تُحتسب مرة يومياً لكل متصفح ومطعم.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>3. مشاهدات منيو المطاعم</strong><span class="traffic-live" id="trafficViewsStatus">مرتبط بقاعدة البيانات</span></div><div class="traffic-value" id="trafficViewsValue">—</div><small>مشاهدات المنيو المسجلة شهرياً؛ حالياً تُحتسب مع الزيارة الفريدة اليومية لكل متصفح ومطعم.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>4. الحصة المتبقية</strong><span class="traffic-pending">بانتظار حد الاستضافة</span></div><div class="traffic-value pending" id="trafficRemainingValue">تُحسب بعد ربط المصدر</div><small>الحصة الشهرية المتبقية = حد نقل البيانات الرسمي ناقص الاستهلاك الفعلي.</small></article>
             </div>
-            <div class="storage-footnote">الزيارات الشهرية وفتح المنيو الفريد لكل مطعم أصبحت تُسجّل من قاعدة البيانات. أما نقل البيانات (Bandwidth) وإجمالي زيارات المنصة على مستوى الموقع فما زالا بانتظار مصدر قياس من مزود الاستضافة؛ لن نعرض لهما أرقاماً تخمينية.</div>
+            <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. الزيارات ومشاهدات المنيو مرتبطة فعلياً. نقل البيانات والحصة المتبقية لا يمكن حسابهما دون إحصائيات مزود الاستضافة وحد خطته.</div>
             <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الفعلي واستهلاك النطاق الشهري لا يمكن قراءتهما بأمان من واجهة المتصفح الحالية؛ لذلك نفصل بين القياس الفعلي والتقديري.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
@@ -553,8 +553,24 @@
         const {data:rests,error:rErr}=await supabase.from("restaurants").select("id,name,slug").order("name").limit(1000);
         if(rErr)throw rErr;
         const ids=(rests||[]).map(x=>x.id);
-        let menus=[];
-        if(ids.length){const {data,error}=await supabase.from("restaurant_menus").select("restaurant_id,data").in("restaurant_id",ids);if(error)throw error;menus=data||[];}
+        const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+        const monthLabel=monthStart.toLocaleDateString("ar-IQ",{year:"numeric",month:"long"});
+        $("trafficMonthLabel").textContent=monthLabel;
+        let menus=[],monthlyRows=[];
+        const [menuResult,monthlyResult]=await Promise.all([
+          ids.length?supabase.from("restaurant_menus").select("restaurant_id,data").in("restaurant_id",ids):Promise.resolve({data:[],error:null}),
+          supabase.rpc("get_super_admin_monthly_analytics",{p_month:monthStart.toISOString().slice(0,10)})
+        ]);
+        if(menuResult.error)throw menuResult.error;
+        menus=menuResult.data||[];
+        if(monthlyResult.error)throw monthlyResult.error;
+        monthlyRows=(monthlyResult.data||[]).filter(x=>ids.includes(x.restaurant_id));
+        const monthlyVisits=monthlyRows.reduce((sum,x)=>sum+Number(x.visits_count||0),0);
+        const monthlyViews=monthlyRows.reduce((sum,x)=>sum+Number(x.menu_views_count||0),0);
+        $("trafficVisitsValue").textContent=monthlyVisits.toLocaleString("ar-IQ");
+        $("trafficViewsValue").textContent=monthlyViews.toLocaleString("ar-IQ");
+        $("trafficVisitsStatus").textContent="قراءة فعلية";
+        $("trafficViewsStatus").textContent="قراءة فعلية";
         const menuMap=Object.fromEntries(menus.map(x=>[x.restaurant_id,x.data]));
         const results=[];let totalBytes=0,totalFiles=0,totalMenu=0;
         for(const rest of (rests||[])){

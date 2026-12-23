@@ -284,6 +284,18 @@
     .owner-maintenance-card.is-on{border-color:rgba(184,68,68,.35);background:linear-gradient(115deg,#fff,#fff3f1)}.owner-maintenance-card.is-on .maintenance-copy span{color:#b84444}
     .staff-invite-card{display:grid;gap:9px;padding:14px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 5px 16px rgba(30,38,29,.035)}
     @media(max-width:720px){.owner-app-shell .side-rail{margin:8px 8px 0;padding:13px!important}.owner-app-shell .rail-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}.owner-app-shell .rail-nav .tab-btn{min-height:64px!important;padding:9px!important;font-size:10.5px!important}.owner-app-shell .rail-nav .tab-btn:after{font-size:8px}.owner-maintenance-card{margin:9px 0;padding:13px}.owner-maintenance-card>.btn{width:100%}}
+    /* Calm, consistent owner workspace styling across every section */
+    .owner-app-shell .tab-pane{border-radius:22px;box-shadow:0 10px 28px rgba(30,38,29,.045)}
+    .owner-app-shell .tab-pane .sec-head{gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(32,41,31,.07)}
+    .owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3{color:#263427;font-weight:900;letter-spacing:-.2px}
+    .owner-app-shell .tab-pane .form-grid{gap:12px}
+    .owner-app-shell .tab-pane input:not([type=checkbox]):not([type=radio]),.owner-app-shell .tab-pane select,.owner-app-shell .tab-pane textarea{border-radius:12px;border-color:rgba(32,41,31,.12);background:#fff;min-height:42px}
+    .owner-app-shell .tab-pane input:focus,.owner-app-shell .tab-pane select:focus,.owner-app-shell .tab-pane textarea:focus{outline:none;border-color:rgba(197,154,91,.72);box-shadow:0 0 0 3px rgba(197,154,91,.12)}
+    .owner-app-shell .tab-pane .application,.owner-app-shell .tab-pane .editor-box,.owner-app-shell .tab-pane .subscription-card{border-radius:16px;box-shadow:0 4px 16px rgba(30,38,29,.035)}
+    .owner-app-shell .tab-pane .actions{gap:7px}
+    .owner-app-shell .tab-pane .hint{line-height:1.75}
+    .owner-app-shell .tab-pane .btn{min-height:36px}
+    @media(max-width:560px){.owner-app-shell .tab-pane{border-radius:17px}.owner-app-shell .tab-pane .sec-head{align-items:flex-start}.owner-app-shell .tab-pane .form-grid{gap:9px}}
 
 </style>
 </head>
@@ -981,10 +993,11 @@
           showAuthGate("تعذر تأكيد صلاحية الحساب حالياً. جلستك محفوظة؛ أعد المحاولة.");
           return;
         }
+        // Restore the verified identity before applying its saved workspace section.
+        currentUserId = sessionUser.id;
         // Apply the verified staff role before showing the dashboard. This prevents
         // the previous owner's UI from remaining visible if cloud loading is slow.
         applyRoleUi();
-        currentUserId = sessionUser.id;
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
         showAdminGate();
@@ -2147,10 +2160,11 @@
         const statusLabel = status === "coming_soon" ? "يتوفر قريباً" : status === "unavailable" ? "غير متوفر" : "متوفر";
         const statusClass = status === "coming_soon" ? "soon" : status === "unavailable" ? "off" : "";
         const imageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:13px;border:1px solid var(--border)">` : `<div class="meal-admin-summary-thumb" aria-hidden="true">🍽️</div>`;
+        const summaryImageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:48px;height:48px;object-fit:cover;border-radius:12px;border:1px solid var(--border)">` : `<div class="meal-admin-summary-thumb" aria-hidden="true">🍽️</div>`;
         const sizesBlock = vars.length ? `<div class="meal-size-list">${vars.map(v => `<div class="meal-size-line"><span>${escapeHtml(v.label)}</span><strong>${fmt(v.price)}</strong></div>`).join("")}</div>` : `<div class="hint">تعتمد هذه الوجبة على السعر الأساسي فقط.</div>`;
         return `<article class="meal-admin-card" data-meal-id="${escapeHtml(i.id)}">
           <details class="meal-admin-details">
-            <summary><span class="meal-admin-summary-thumb-wrap">${imageBlock}</span><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
+            <summary><span class="meal-admin-summary-thumb-wrap">${summaryImageBlock}</span><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
             <div class="meal-admin-content">
               <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">السعر الأساسي</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
               ${vars.length ? `<div class="meal-sizes-heading">الأحجام وأسعارها</div>${sizesBlock}` : ""}

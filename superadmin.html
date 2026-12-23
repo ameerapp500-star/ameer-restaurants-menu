@@ -952,7 +952,7 @@
     window.openSuperNotification=(section,id)=>{const read=getSuperReadIds();read.add(id);localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));$("superNotificationPanel").hidden=true;$("superNotificationBell")?.setAttribute("aria-expanded","false");const link=document.querySelector('.rail-nav a[href="#'+section+'"]');if(link)link.click();};
     window.markAllSuperNotificationsRead=()=>{const read=getSuperReadIds();superNotificationRows.forEach(x=>read.add(x.id));localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));renderSuperNotifications();};
     document.addEventListener("click",event=>{const wrap=document.querySelector(".super-notification-wrap"),panel=$("superNotificationPanel"),bell=$("superNotificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
-    setInterval(()=>{refreshSuperNotifications();},15000);
+    setInterval(()=>{refreshSuperNotifications();},30000);
 
     window.loadApplications = async () => {
       const box = $("applicationsGrid"), status = $("applicationsStatus");

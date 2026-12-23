@@ -154,7 +154,7 @@ jobs:
           assert 'id="subbanner" data-owner-only="true"' in owner_admin
           assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
           employee_page = Path("apply.html").read_text().lower()
-          assert "staffmode" in employee_page and "copystaffsignuplink" in owner_admin and 'searchparams.set("staff","1")' in owner_admin and 'searchparams.set("r",slug)' in owner_admin and "apply.html?staff=1" not in owner_admin
+          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
@@ -173,12 +173,25 @@ jobs:
           assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
-          assert len(db_migrations) == 58, f"Expected 58 applied migration files, found {len(db_migrations)}"
+          assert len(db_migrations) == 60, f"Expected 60 migration files (all applied to the dedicated project database), found {len(db_migrations)}"
           assert len({p.name for p in db_migrations}) == len(db_migrations)
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"
           assert len(list(Path("supabase/migrations").glob("*_secure_publication_and_table_privileges.sql"))) == 1, "Expected one canonical publication migration file"
           assert "is_published" in publication_migration.read_text().lower() and "get_public_restaurant_status" in publication_migration.read_text().lower()
+          maintenance_invites = Path("supabase/migrations/20261223135000_add_maintenance_mode_and_secure_staff_invites.sql").read_text().lower()
+          for token in ["maintenance_mode boolean not null default false","get_public_restaurant_maintenance","set_restaurant_maintenance_mode","create_restaurant_staff_invite","accept_restaurant_staff_invite","extensions.gen_random_bytes","extensions.digest","expires_at <= now()","using (false)","with check (false)"]:
+              assert token in maintenance_invites, f"Missing maintenance/invitation security invariant: {token}"
+          assert 'id="maintenancecard"' in owner_admin and "togglerestaurantmaintenance" in owner_admin
+          assert "create_restaurant_staff_invite" in owner_admin and "accept_restaurant_staff_invite" in employee_page
+          assert "responsive card tiles" in owner_admin
+          for token in ["private.public_submission_rate_limits","private.enforce_public_submission_rate_limit","restaurant_orders_public_rate_limit","restaurant_reviews_public_rate_limit","v_limit := 8","v_limit := 3","extensions.digest","v_limit is not null and v_count >= v_limit","restaurant_branches(id) on delete cascade","revoke all on function private.enforce_public_submission_rate_limit()"]:
+              assert token in maintenance_invites, f"Missing public submission rate limit: {token}"
+          assert "get_public_restaurant_maintenance" in customer
+          assert "create or replace function public.review_restaurant_staff_signup_request" in maintenance_invites
+          assert "if v_limit is not null and v_count >= v_limit then" in maintenance_invites
+          assert "نغمة 1" in owner_admin
+          assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy
           owner_ui = Path("admin.html").read_text().lower()
           assert 'id="ownernotificationtone"' in owner_ui
           assert "window.saveownernotificationtone" in owner_ui and "window.previewownernotificationtone" in owner_ui
@@ -189,11 +202,24 @@ jobs:
           assert 'window.publishtocloud = async () =>' in owner_ui
           assert 'if (!["owner","super_admin"].includes(currentaccessrole))' in owner_ui
           superadmin_ui = Path("superadmin.html").read_text().lower()
+          assert "نغمة 1" in superadmin_ui
           assert 'id="supernotificationtone"' in superadmin_ui
           assert "window.savesupernotificationtone" in superadmin_ui and "window.previewsupernotificationtone" in superadmin_ui
           assert 'value="message"' in superadmin_ui and 'tone==="message"' in superadmin_ui
           assert 'id="storage"' in superadmin_ui and "get_super_admin_storage_usage" in superadmin_ui
           assert "get_super_admin_monthly_analytics" in superadmin_ui
           assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
+          # Public client bundles must contain only the publishable key and the isolated project URL.
+          for client_name in ["index.html", "admin.html", "superadmin.html", "apply.html"]:
+              client_source = Path(client_name).read_text(encoding="utf-8").lower()
+              for forbidden in ["sb_secret_", "service_role", "service_role_key"]:
+                  assert forbidden not in client_source, f"Privileged credential marker found in {client_name}: {forbidden}"
+              assert "https://ndthxabscezowspddxbn.supabase.co" in client_source, f"Unexpected Supabase project in {client_name}"
+              assert "sb_publishable_" in client_source, f"Missing publishable Supabase key in {client_name}"
+          # The uploaded owner alert sound must be shipped with the static Pages artifact.
+          sound_asset = Path("assets/sounds/COMCell_Message 1 (ID 1111)_BigSoundBank.com.wav")
+          assert sound_asset.is_file() and sound_asset.stat().st_size > 1000, "Owner notification sound asset is missing or empty"
+          assert "assets/sounds/comcell_message%201%20(id%201111)_bigsoundbank.com.wav" in owner_ui
+          assert "if [ -d assets ]; then cp -R assets site/; fi" in deploy
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

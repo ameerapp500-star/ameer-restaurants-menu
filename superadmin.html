@@ -277,7 +277,7 @@
               <article class="traffic-card"><div class="traffic-card-head"><strong>3. مشاهدات منيو المطاعم</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات فتح صفحات المطاعم أو عرض قوائم الطعام. يمكن لاحقاً معرفة المطاعم الأكثر مشاهدة.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>4. الحصة المتبقية</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا يمكن حسابها الآن</div><small>حد نقل البيانات الشهري الذي تسمح به خطة الاستضافة، ناقص ما استُهلك فعلياً. لا نعرف المتبقي قبل معرفة الحد والاستهلاك من المصدر.</small></article>
             </div>
-            <div class="storage-footnote">حتى تظهر الأرقام: نحتاج ربط إحصائيات نقل البيانات من مزود الاستضافة، وربط أداة قياس زيارات للمنصة ومشاهدات المنيو. بعد ذلك يمكن حساب النسبة والمتبقي وإظهار تنبيه قبل بلوغ الحد. هذه المؤشرات لا تعني وجود خلل بالموقع؛ فقط أن القياس لم يُربط بعد.</div>
+            <div class="storage-footnote">الزيارات الشهرية وفتح المنيو الفريد لكل مطعم أصبحت تُسجّل من قاعدة البيانات. أما نقل البيانات (Bandwidth) وإجمالي زيارات المنصة على مستوى الموقع فما زالا بانتظار مصدر قياس من مزود الاستضافة؛ لن نعرض لهما أرقاماً تخمينية.</div>
             <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الفعلي واستهلاك النطاق الشهري لا يمكن قراءتهما بأمان من واجهة المتصفح الحالية؛ لذلك نفصل بين القياس الفعلي والتقديري.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
@@ -687,7 +687,7 @@
           supabase.from("restaurant_menus")
             .select("restaurant_id, data")
             .in("restaurant_id", ids),
-          supabase.rpc("get_super_admin_monthly_analytics")
+          supabase.rpc("get_super_admin_monthly_analytics", { p_month: new Date().toISOString().slice(0, 7) + "-01" })
         ]);
         if (subRes.error || statRes.error || menuRes.error) {
           $("status").textContent = "تنبيه: خطأ جزئي في قراءة الجداول المرتبطة.";

@@ -217,6 +217,25 @@
     @media(max-width:720px){.owner-app-shell{display:block}.owner-app-shell .side-rail{position:relative;height:auto;padding:13px 14px 10px;gap:10px}.owner-app-shell .brand-lockup{padding:0 4px}.owner-app-shell .brand-mark{width:36px;height:36px;border-radius:12px;font-size:21px}.owner-app-shell .rail-caption,.owner-app-shell .rail-footer{display:none}.owner-app-shell .rail-nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px}.owner-app-shell .rail-nav .tab-btn{width:auto;flex:0 0 auto;white-space:nowrap;padding:8px 11px;font-size:11px;min-height:37px}.owner-app-shell .main-stage{padding:16px 12px 22px}.workspace-panel{padding:0}.tab-pane{padding:13px}}
     @media(max-width:560px){.owner-app-shell .main-stage{padding:12px 9px 20px}.tab-pane{padding:11px}}
 
+
+    /* Compact field editor: keep edit popups comfortably sized on phones and desktop */
+    .modal-backdrop{padding:12px}
+    .dialog-card{width:min(100%,460px);max-width:460px;max-height:min(78dvh,680px);padding:15px;border-radius:18px}
+    .dialog-card h3{font-size:16px;line-height:1.4;margin-bottom:2px}
+    #editFields{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px!important}
+    #editFields>label{display:grid;gap:4px;font-size:11.5px;font-weight:800;min-width:0}
+    #editFields input,#editFields select,#editFields textarea{min-width:0;min-height:38px;padding:8px 10px;border-radius:11px;font-size:12px}
+    #editFields textarea{min-height:76px}
+    .dialog-card>.actions{margin-top:10px!important;gap:7px}
+    .dialog-card>.actions .btn{min-height:36px;padding:7px 13px}
+    @media(max-width:560px){
+      .modal-backdrop{padding:10px;align-items:center}
+      .dialog-card{width:min(100%,420px);max-width:420px;max-height:72dvh;padding:12px;border-radius:16px}
+      #editFields{grid-template-columns:minmax(0,1fr);gap:6px!important}
+      #editFields input,#editFields select,#editFields textarea{min-height:36px;padding:7px 9px;font-size:12px}
+      #editFields textarea{min-height:68px}
+    }
+
 </style>
 </head>
 <body>

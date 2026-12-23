@@ -553,9 +553,9 @@
         const {data:rests,error:rErr}=await supabase.from("restaurants").select("id,name,slug").order("name").limit(1000);
         if(rErr)throw rErr;
         const ids=(rests||[]).map(x=>x.id);
-        const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
-        const monthKey=monthStart.getFullYear()+"-"+String(monthStart.getMonth()+1).padStart(2,"0")+"-01";
-        const monthLabel=monthStart.toLocaleDateString("ar-IQ",{year:"numeric",month:"long"});
+        const nowUtc=new Date();
+        const monthKey=nowUtc.getUTCFullYear()+"-"+String(nowUtc.getUTCMonth()+1).padStart(2,"0")+"-01";
+        const monthLabel=new Date(Date.UTC(nowUtc.getUTCFullYear(),nowUtc.getUTCMonth(),1)).toLocaleDateString("ar-IQ",{year:"numeric",month:"long"});
         $("trafficMonthLabel").textContent=monthLabel;
         let menus=[],monthlyRows=[];
         const [menuResult,monthlyResult]=await Promise.all([
@@ -564,14 +564,20 @@
         ]);
         if(menuResult.error)throw menuResult.error;
         menus=menuResult.data||[];
-        if(monthlyResult.error)throw monthlyResult.error;
-        monthlyRows=(monthlyResult.data||[]).filter(x=>ids.includes(x.restaurant_id));
-        const monthlyVisits=monthlyRows.reduce((sum,x)=>sum+Number(x.visits_count||0),0);
-        const monthlyViews=monthlyRows.reduce((sum,x)=>sum+Number(x.menu_views_count||0),0);
-        $("trafficVisitsValue").textContent=monthlyVisits.toLocaleString("ar-IQ");
-        $("trafficViewsValue").textContent=monthlyViews.toLocaleString("ar-IQ");
-        $("trafficVisitsStatus").textContent="قراءة فعلية";
-        $("trafficViewsStatus").textContent="قراءة فعلية";
+        if(monthlyResult.error){
+          $("trafficVisitsValue").textContent="تعذر القراءة";
+          $("trafficViewsValue").textContent="تعذر القراءة";
+          $("trafficVisitsStatus").textContent="تحقق من الاتصال";
+          $("trafficViewsStatus").textContent="تحقق من الاتصال";
+        }else{
+          monthlyRows=(monthlyResult.data||[]).filter(x=>ids.includes(x.restaurant_id));
+          const monthlyVisits=monthlyRows.reduce((sum,x)=>sum+Number(x.visits_count||0),0);
+          const monthlyViews=monthlyRows.reduce((sum,x)=>sum+Number(x.menu_views_count||0),0);
+          $("trafficVisitsValue").textContent=monthlyVisits.toLocaleString("ar-IQ");
+          $("trafficViewsValue").textContent=monthlyViews.toLocaleString("ar-IQ");
+          $("trafficVisitsStatus").textContent="قراءة فعلية";
+          $("trafficViewsStatus").textContent="قراءة فعلية";
+        }
         const menuMap=Object.fromEntries(menus.map(x=>[x.restaurant_id,x.data]));
         const results=[];let totalBytes=0,totalFiles=0,totalMenu=0;
         for(const rest of (rests||[])){

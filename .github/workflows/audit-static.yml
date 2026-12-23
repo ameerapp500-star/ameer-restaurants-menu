@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - audit-fixes-2026-12-22
+      - feature/complete-restaurant-suite-2026-12-23
   pull_request:
     branches:
       - main

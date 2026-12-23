@@ -138,7 +138,18 @@
     @media(prefers-reduced-motion:no-preference){.rail-nav a,.btn,.kpi,.restaurant-card{transition:transform .18s ease,box-shadow .18s ease}.kpi:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,38,29,.07)}}
 
 
-    .storage-global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+    .traffic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.traffic-card{background:#fff;border:1px solid var(--border);border-radius:15px;padding:13px;display:grid;gap:8px;min-width:0}
+.traffic-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.traffic-card-head strong{font-size:12px}
+.traffic-pending{font-size:10px;font-weight:800;color:#805b25;background:#fff0d4;border:1px solid #ead5ae;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.traffic-value{font-size:22px;font-weight:900;color:var(--text);line-height:1.2}
+.traffic-value.pending{font-size:15px;color:var(--muted)}
+.traffic-card small{font-size:11px;color:var(--muted);line-height:1.8}
+.traffic-explain{padding:12px;border:1px solid #e6d4b4;background:#fff9ed;border-radius:14px;color:#695333;font-size:11px;line-height:1.9}
+.traffic-explain strong{display:block;color:#594323;font-size:12px;margin-bottom:4px}
+@media(max-width:760px){.traffic-grid{grid-template-columns:1fr}.traffic-card{padding:11px}}
+.storage-global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
     .storage-kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px;box-shadow:var(--shadow);display:grid;gap:5px;min-width:0}
     .storage-kpi .lbl{font-size:11px;color:var(--muted);font-weight:800}.storage-kpi .num{font-size:21px;font-weight:900;overflow-wrap:anywhere}.storage-kpi .sub{font-size:10px;color:var(--muted);font-weight:700}
     .storage-meter{height:9px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--border)}.storage-meter>i{display:block;height:100%;width:0;border-radius:99px;background:var(--ok)}.storage-meter>i.warn{background:var(--warn)}.storage-meter>i.danger{background:var(--danger)}
@@ -255,6 +266,17 @@
           <div class="status" id="storageStatus">اضغط تحديث القياسات لقراءة آخر الأرقام.</div>
           <div class="storage-global-grid" id="storageGlobal"></div>
           <div class="storage-note">ملاحظة: حجم الصور والملفات محسوب من بيانات الملفات المسجلة في Storage. حجم قاعدة البيانات الكلي رقم فعلي للمشروع، أما الحجم المنسوب لكل مطعم فهو تقديري من سجلاته ولا يمثل قسمة فعلية لمساحة PostgreSQL. الزيارات والطلبات مؤشرات نشاط وليست قياساً للباندويث.</div>
+          <div class="storage-capacity" aria-label="مؤشرات الزيارات ونقل البيانات">
+            <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
+            <div class="traffic-explain"><strong>شنو معنى «بانتظار الربط»؟</strong>لوحة الإدارة جاهزة لعرض المؤشرات، لكن مصدر قياس نقل البيانات من الاستضافة لم يُوصَل بعد. لذلك ماكو رقم حقيقي متاح حالياً، وما راح نعرض أرقاماً تقديرية أو أشرطة استهلاك وهمية.</div>
+            <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>كمية البيانات التي يرسلها الموقع للزوار، مثل صور المنيو والصفحات، وتقاس عادةً بـ MB أو GB خلال الشهر.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات دخول الزوار إلى الموقع خلال الشهر. الزيارة قد تحتوي عدة صفحات، وليست بالضرورة عدد الأشخاص.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات فتح صفحات المطاعم أو عرض قوائم الطعام، ويمكن لاحقاً معرفة المطاعم الأكثر مشاهدة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا يمكن حسابها الآن</div><small>حد نقل البيانات الشهري ناقص الاستهلاك الفعلي. لا نعرف المتبقي قبل معرفة الحد والاستهلاك من المصدر.</small></article>
+            </div>
+            <div class="storage-note">حتى تظهر الأرقام، نحتاج ربط إحصائيات نقل البيانات من مزود الاستضافة. الزيارات ومشاهدات المنيو تُعرض من سجلات التحليلات بعد ربطها بالمؤشرات المناسبة. عدم ظهور هذه الأرقام لا يعني وجود خلل بالموقع.</div>
+          </div>
           <div class="storage-list-head"><h3>تفاصيل كل مطعم</h3><span id="storageUpdatedAt" class="slug"></span></div>
           <div class="cards" id="storageRestaurants"><div class="card">جاري انتظار القياسات...</div></div>
         </section>

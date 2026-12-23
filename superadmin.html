@@ -595,7 +595,10 @@
       if(error){$("storageStatus").textContent="تعذر تحميل القياسات: "+error.message;$("storageRestaurants").innerHTML="<div class='card'>لم نتمكن من جلب التقرير. تحقق من صلاحية الإدارة والاتصال.</div>";return;}
       storageUsageSnapshot=Array.isArray(data)?data[0]:data;
       renderStorageUsage(storageUsageSnapshot);
-      $("storageStatus").textContent="تم تحديث قياسات المنصة بنجاح.";
+      const g=storageUsageSnapshot?.global||{},imagePct=Number(g.image_bytes||0)/(1024**3)*100,dbPct=Number(g.database_bytes||0)/(500*1024**2)*100,warnings=[];
+      if(imagePct>=90)warnings.push("مساحة الصور تجاوزت 90% من حد التنبيه الداخلي");else if(imagePct>=70)warnings.push("مساحة الصور تجاوزت 70% من حد التنبيه الداخلي");
+      if(dbPct>=90)warnings.push("قاعدة البيانات تجاوزت 90% من حد التنبيه الداخلي");else if(dbPct>=70)warnings.push("قاعدة البيانات تجاوزت 70% من حد التنبيه الداخلي");
+      $("storageStatus").textContent=warnings.length?"تنبيه مبكر: "+warnings.join(" · "):"تم تحديث القياسات — الاستهلاك ضمن حدود التنبيه الداخلية.";
     };
 
     async function loadKpis() {

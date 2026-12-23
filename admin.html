@@ -195,7 +195,7 @@
         <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
           <div class="subscription-heading">
             <div class="pay-title">باقات اشتراك مطاعم أمير</div>
-            <div class="pay-meta">اختر الباقة المناسبة لمطعمك. التجربة المجانية 7 أيام بحدود الباقة الأساسية.</div>
+            <div class="pay-meta">اختر الباقة المناسبة بعد انتهاء التجربة. خلال الأيام السبعة الأولى جميع ميزات المنصة مفتوحة بالكامل دون حدود الباقات.</div>
           </div>
           <div class="subscription-period">
             <label>اختر مدة الاشتراك</label>
@@ -1219,17 +1219,20 @@
         const first=document.querySelector(".tab-btn:not([style*='display: none'])"); if(first) switchTab(first.dataset.tab);
       }
     }
-    function planName(){return currentPlanUsage?.plan_type||"trial";}
+    function planName(){return currentSubscriptionPlan || currentPlanUsage?.plan_type || "trial";}
     function renderBusinessLists(){
-      const branchLimit=Number(currentPlanUsage?.branch_limit||1), staffLimit=Number(currentPlanUsage?.staff_limit||1), offerLimit=planName()==="premium"?"غير محدود":planName()==="pro"?"20":"0";
-      $("branchPlanHint").textContent=`الفروع: ${businessBranches.filter(x=>x.is_active).length}/${branchLimit} حسب الباقة. Premium يسمح بخمسة فروع.`;
-      $("staffPlanHint").textContent=`الموظفون: ${businessStaff.filter(x=>x.is_active).length}/${staffLimit}. Basic/التجربة 1، Pro 5، Premium 15.`;
-      $("offerPlanHint").textContent=planName()==="basic"||planName()==="trial"?"العروض غير متاحة في Basic والتجربة. تبدأ من Pro.":planName()==="pro"?"Pro يسمح بعروض على كل الأصناف فقط؛ العروض المخصصة Premium.":"Premium: عروض عامة أو مخصصة للأقسام والأصناف بلا حد نشط.";
+      const trial=planName()==="trial";
+      const branchLimit=trial||currentPlanUsage?.branch_limit==null?"غير محدود":Number(currentPlanUsage.branch_limit);
+      const staffLimit=trial||currentPlanUsage?.staff_limit==null?"غير محدود":Number(currentPlanUsage.staff_limit);
+      const offerLimit=trial||planName()==="premium"?"غير محدود":planName()==="pro"?"20":"0";
+      $("branchPlanHint").textContent=`الفروع: ${businessBranches.filter(x=>x.is_active).length}/${branchLimit}. التجربة غير محدودة، Basic فرع واحد، Pro فرع واحد، Premium خمسة فروع.`;
+      $("staffPlanHint").textContent=`الموظفون: ${businessStaff.filter(x=>x.is_active).length}/${staffLimit}. التجربة غير محدودة، Basic واحد، Pro خمسة، Premium خمسة عشر.`;
+      $("offerPlanHint").textContent=trial?"كل أنواع العروض مفتوحة خلال التجربة.":planName()==="basic"?"العروض متاحة ابتداءً من Pro.":planName()==="pro"?"Pro يسمح بعروض على كل الأصناف فقط؛ العروض المخصصة Premium.":"Premium: عروض عامة أو مخصصة للأقسام والأصناف بلا حد نشط.";
       renderOfferTargetOptions();
       $("branchesList").innerHTML=businessBranches.length?businessBranches.map(b=>`<div class="row"><div><strong>${escapeHtml(b.name)}</strong><div class="hint">${escapeHtml(b.slug)} · ${escapeHtml(b.phone||"بدون هاتف")} · ${b.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleBranch('${b.id}',${!b.is_active})">${b.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد فروع بعد.</p>";
       const branchOptions='<option value="">كل الفروع</option>'+businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
       $("staffRequestsList").innerHTML=businessStaffRequests.length?businessStaffRequests.map(r=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><strong>'+escapeHtml(r.email||"موظف جديد")+'</strong><div class="hint">طلب انضمام · '+new Date(r.created_at).toLocaleString("ar-IQ")+'</div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffReqRole_'+r.id+'"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffReqBranch_'+r.id+'">'+branchOptions+'</select></label></div><div class="actions"><button class="btn accent" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'approve\')">موافقة وتفعيل</button><button class="btn ghost" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'reject\')">رفض الطلب</button></div></div>').join(""):"<p class='hint'>لا توجد طلبات موظفين جديدة.</p>";
-      const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=planName()!=="premium";
+      const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
       $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${s.branch_id===b.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ الصلاحية والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>`<div class="row"><div><strong>${escapeHtml(o.title)}</strong><div class="hint">${o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value)} · ${o.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleOffer('${o.id}',${!o.is_active})">${o.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
     }
@@ -1248,7 +1251,7 @@
       businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];renderBusinessLists();
     };
     window.addRestaurantBranch=async()=>{
-      if(!currentRestaurantId||planName()!=="premium"){showToast("إضافة فروع إضافية متاحة في Premium فقط");return;}
+      if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}
       const name=$("branchName").value.trim(),slug=$("branchSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"-");
       if(name.length<2||slug.length<2){showToast("أدخل اسم الفرع ومعرّفاً إنجليزياً صحيحاً");return;}
       const {error}=await supabase.from("restaurant_branches").insert({restaurant_id:currentRestaurantId,name,slug,phone:$("branchPhone").value.trim()||null,address:$("branchAddress").value.trim()||null,whatsapp:$("branchWhatsapp").value.trim()||null});
@@ -1270,7 +1273,7 @@
     };
 
     window.addRestaurantOffer=async()=>{
-      if(["trial","basic"].includes(planName())){showToast("العروض متاحة ابتداءً من Pro");return;}
+      if(planName()==="basic"){showToast("العروض متاحة ابتداءً من Pro");return;}
       const title=$("offerTitle").value.trim(),value=Number($("offerValue").value),type=$("offerType").value;
       if(title.length<2||!Number.isFinite(value)||value<=0||(type==="percent"&&value>90)){showToast("تحقق من عنوان وقيمة الخصم (النسبة حتى 90%)");return;}
       const toIso=id=>$(id).value?new Date($(id).value).toISOString():null;
@@ -1300,7 +1303,7 @@
     };
     window.loadRestaurantReports=async()=>{
       if(!currentRestaurantId)return;
-      if(["trial","basic"].includes(planName())){$("reportSummary").textContent="تقارير المبيعات التفصيلية متاحة في Pro وPremium. الإحصاءات الأساسية متوفرة ضمن لوحة المنصة.";return;}
+      if(planName()==="basic"){$("reportSummary").textContent="تقارير المبيعات التفصيلية متاحة في Pro وPremium. الإحصاءات الأساسية متوفرة ضمن لوحة المنصة.";return;}
       const today=new Date(),from=new Date(today);from.setDate(from.getDate()-29);
       if(!$("reportFrom").value)$("reportFrom").value=from.toISOString().slice(0,10);
       if(!$("reportTo").value)$("reportTo").value=today.toISOString().slice(0,10);
@@ -1619,11 +1622,18 @@
     };
     $("renewPlan")?.addEventListener("change",updateRenewPrice); $("renewPeriod")?.addEventListener("change",updateRenewPrice); updateRenewPrice();
     window.renewSelectedPlan = plan => { const selector=$("renewPlan"); if(selector) selector.value=plan; updateRenewPrice(); window.renewViaWhatsapp(); };
-    window.renewViaWhatsapp = () => {
+    window.renewViaWhatsapp = async () => {
       const plan=$("renewPlan")?.value||"basic", period=$("renewPeriod")?.value||"monthly", amount=RENEW_PRICES[plan][period];
       const restaurantName=$("cfgName")?.value?.trim()||getSlug();
-      const message=["مرحباً، أود الاشتراك/تجديد اشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"أرسل لكم إشعار الدفع للتأكد وتفعيل الاشتراك. يرجى تأكيد الاستلام."].join("\n");
-      window.open("https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message),"_blank","noopener");
+      const waWindow=window.open("about:blank","_blank");
+      if(!waWindow){showToast("اسمح بفتح نافذة واتساب لإكمال طلب الاشتراك");return;}
+      if(!currentRestaurantId){waWindow.close();showToast("تعذر تحديد المطعم الحالي");return;}
+      const {data,error}=await supabase.rpc("request_restaurant_plan",{p_restaurant_id:currentRestaurantId,p_plan_type:plan,p_billing_period:period});
+      if(error){waWindow.close();showToast(error.message||"تعذر تسجيل طلب الاشتراك");return;}
+      const message=["مرحباً، أود الاشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+getSlug(),"الباقة المطلوبة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"تم تسجيل طلبي في المنصة، والاشتراك يبقى غير مفعل إلى أن تؤكد الإدارة استلام المبلغ."].join("\n");
+      await resolveRestaurantAndSubscription();
+      waWindow.location.href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message);
+      showToast("سُجل طلب الباقة — التفعيل بعد تأكيد وصول المبلغ فقط");
     };
     window.copyMenuLink = () => { navigator.clipboard?.writeText(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href); showToast("تم نسخ رابط الزبائن"); };
     window.showQrModal = () => { window.open(`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(new URL("./?r=" + encodeURIComponent(getSlug()), location.href).href)}`, "_blank"); };

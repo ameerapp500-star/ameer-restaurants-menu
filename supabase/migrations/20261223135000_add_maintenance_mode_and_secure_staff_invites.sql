@@ -258,6 +258,104 @@ grant execute on function public.create_restaurant_staff_invite(uuid, text, uuid
 revoke all on function public.accept_restaurant_staff_invite(text) from public, anon;
 grant execute on function public.accept_restaurant_staff_invite(text) to authenticated;
 
+
+-- Lightweight database-side throttling for anonymous customer submissions.
+-- It is per restaurant and client IP, uses only Postgres, and does not require a paid service.
+create table if not exists private.public_submission_rate_limits (
+  restaurant_id uuid not null references public.restaurants(id) on delete cascade,
+  action text not null check (action in ('order','review')),
+  ip_hash text not null,
+  window_start timestamptz not null,
+  hits integer not null default 0 check (hits >= 0),
+  primary key (restaurant_id, action, ip_hash, window_start)
+);
+alter table private.public_submission_rate_limits enable row level security;
+revoke all on private.public_submission_rate_limits from anon, authenticated;
+
+create or replace function private.enforce_public_submission_rate_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth, extensions
+as $
+declare
+  v_headers jsonb := '{}'::jsonb;
+  v_ip text;
+  v_hash text;
+  v_action text;
+  v_window timestamptz;
+  v_limit integer;
+  v_hits integer;
+begin
+  if coalesce(auth.role(), '') not in ('anon','authenticated') then
+    return new;
+  end if;
+
+  begin
+    v_headers := coalesce(nullif(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb);
+  exception when others then
+    v_headers := '{}'::jsonb;
+  end;
+
+  v_ip := coalesce(
+    nullif(v_headers->>'cf-connecting-ip',''),
+    nullif(split_part(coalesce(v_headers->>'x-forwarded-for',''), ',', 1),''),
+    nullif(v_headers->>'x-real-ip','')
+  );
+  -- If the gateway does not provide a trustworthy client IP, do not impose a
+  -- shared fallback bucket that could block every customer of this restaurant.
+  if v_ip is null or new.restaurant_id is null then
+    return new;
+  end if;
+
+  if tg_table_name = 'restaurant_orders' then
+    v_action := 'order';
+    v_window := date_trunc('minute', clock_timestamp());
+    v_limit := 8;
+  elsif tg_table_name = 'restaurant_reviews' then
+    v_action := 'review';
+    v_window := date_trunc('hour', clock_timestamp())
+      + floor(extract(minute from clock_timestamp()) / 10) * interval '10 minutes';
+    v_limit := 3;
+  else
+    return new;
+  end if;
+
+  v_hash := encode(extensions.digest(v_ip, 'sha256'), 'hex');
+  insert into private.public_submission_rate_limits(restaurant_id,action,ip_hash,window_start,hits)
+  values(new.restaurant_id,v_action,v_hash,v_window,1)
+  on conflict(restaurant_id,action,ip_hash,window_start)
+  do update set hits = private.public_submission_rate_limits.hits + 1
+  returning hits into v_hits;
+
+  if v_hits > v_limit then
+    raise exception using
+      errcode = 'P0001',
+      message = case when v_action='order'
+        then 'تم تجاوز عدد الطلبات المسموح خلال دقيقة. حاول بعد قليل.'
+        else 'تم تجاوز عدد التقييمات المسموح خلال فترة قصيرة. حاول لاحقاً.'
+      end;
+  end if;
+
+  -- Opportunistic cleanup keeps this small without requiring pg_cron or a paid worker.
+  if random() < 0.02 then
+    delete from private.public_submission_rate_limits
+    where window_start < now() - interval '2 days';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists restaurant_orders_public_rate_limit on public.restaurant_orders;
+create trigger restaurant_orders_public_rate_limit
+  before insert on public.restaurant_orders
+  for each row execute function private.enforce_public_submission_rate_limit();
+
+drop trigger if exists restaurant_reviews_public_rate_limit on public.restaurant_reviews;
+create trigger restaurant_reviews_public_rate_limit
+  before insert on public.restaurant_reviews
+  for each row execute function private.enforce_public_submission_rate_limit();
+
 comment on column public.restaurants.maintenance_mode is
   'When true, public storefront access and order creation are disabled while owner preview remains available.';
 comment on table public.restaurant_staff_invites is

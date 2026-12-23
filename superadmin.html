@@ -1125,6 +1125,36 @@
       await loadAll();
     };
 
+    window.activateRestaurantTrial = async (restaurantId) => {
+      const target = rows.find(r => r.id === restaurantId);
+      if (!target) { toast("تعذر تحديد المطعم"); return; }
+      if (target.isActive) {
+        toast(target.isTrial
+          ? "هذا المطعم لديه اشتراك تجريبي فعال بالفعل."
+          : "هذا المطعم لديه اشتراك مدفوع فعال؛ لا يمكن استبداله بتجربة مجانية.");
+        return;
+      }
+      const message = "هل تريد تفعيل اشتراك تجريبي لمدة 7 أيام للمطعم (" + target.name + ")؟" +
+        (target.plan_type !== "trial" ? " سيتم استبدال طلب الباقة غير المفعّل إن وجد." : "");
+      if (!await window.showPlanConfirm(message, "نعم، فعّل التجربة", "لا")) return;
+      const startedAt = new Date();
+      const endsAt = new Date(startedAt.getTime() + TRIAL_DAYS * 86400000);
+      const { error } = await supabase.from("subscriptions").upsert({
+        restaurant_id: restaurantId,
+        plan_type: "trial",
+        status: "active",
+        trial_started_at: startedAt.toISOString(),
+        trial_ends_at: endsAt.toISOString(),
+        expires_at: endsAt.toISOString(),
+        payment_status: "pending",
+        payment_method: "cash",
+        payment_note: "تفعيل اشتراك تجريبي يدوي من الإدارة العليا لمدة 7 أيام"
+      }, { onConflict: "restaurant_id" });
+      if (error) { toast("تعذر تفعيل التجربة: " + error.message); return; }
+      toast("تم تفعيل الاشتراك التجريبي لمدة 7 أيام للمطعم (" + target.name + ")");
+      await loadAll();
+    };
+
     window.suspendRestaurant = async (restaurantId) => {
       const target=rows.find(r=>r.id===restaurantId);
       if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد إيقاف اشتراك مطعم ("+(target?.name||"المطعم")+") مؤقتاً؟","نعم، أوقفه","لا"))return;
@@ -1316,6 +1346,9 @@
               </div>
               <section class="renew-section">
                 <div class="renew-section-title"><span>تجديد أو تغيير باقة الاشتراك</span><span class="slug">اختر الباقة والمدة</span></div>
+                <div class="actions" style="margin:0 0 10px">
+                  <button class="btn ok" type="button" onclick="activateRestaurantTrial('${r.id}')">تفعيل اشتراك تجريبي لمدة 7 أيام</button>
+                </div>
                 <div class="renew-plan-grid">${renewalCards}</div>
               </section>
               <div class="actions restaurant-actions">

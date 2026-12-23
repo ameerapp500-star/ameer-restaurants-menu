@@ -327,6 +327,7 @@
           <div class="actions">
             <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
+            <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">حفظ تعديلات المنيو</button>
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
@@ -1446,6 +1447,41 @@
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
+    window.saveStaffMenuChanges = async () => {
+      if (!["manager","menu_editor"].includes(currentAccessRole)) {
+        showToast("هذه الصلاحية لا تسمح بحفظ تعديلات المنيو");
+        return;
+      }
+      if (!isSubActive) {
+        showToast("لا يمكن حفظ التعديلات لأن الاشتراك أو التجربة غير نشط");
+        return;
+      }
+      const rest = await resolveRestaurantAndSubscription();
+      if (!rest || !["manager","menu_editor"].includes(currentAccessRole)) return;
+      if (rest.is_published && !confirm("هذا المطعم منشور حالياً؛ حفظ التعديلات سيُظهرها للزبائن فوراً، من دون تغيير حالة النشر. هل تريد المتابعة؟")) return;
+      const saveBtn = $("saveStaffMenuBtn");
+      if (saveBtn) saveBtn.disabled = true;
+      setStatus("جاري حفظ تعديلات المنيو...");
+      try {
+        updateSeasonalSettings();
+        const { error } = await supabase.from("restaurant_menus").upsert(
+          { restaurant_id: rest.id, data: state, updated_at: new Date().toISOString() },
+          { onConflict: "restaurant_id" }
+        );
+        if (error) {
+          setStatus("تعذر حفظ تعديلات المنيو: " + error.message);
+          showToast("لم يتم حفظ التعديلات");
+          return;
+        }
+        setStatus("تم حفظ تعديلات المنيو. لم تتغير حالة نشر المطعم.");
+        showToast("تم حفظ تعديلات المنيو بنجاح");
+        await refreshPlanUsage(rest.id);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        applyLockUi();
+      }
+    };
+
     window.savePreviewDraft = async () => {
       if (!["owner","super_admin"].includes(currentAccessRole)) { showToast("حفظ المعاينة متاح لصاحب المطعم فقط"); return; }
       if (!isSubActive) { showToast("لا يمكن حفظ المعاينة لأن الاشتراك أو التجربة غير نشط"); return; }
@@ -1545,6 +1581,8 @@
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
+      const staffCanEditMenu = role === "manager" || role === "menu_editor";
+      document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
       document.querySelectorAll(".tab-pane").forEach(p=>{

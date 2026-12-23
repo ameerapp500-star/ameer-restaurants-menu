@@ -862,6 +862,7 @@
           payment_status: sub.payment_status || "pending",
           payment_method: sub.payment_method || "cash",
           payment_note: sub.payment_note || "",
+          hasSubscription: !!subMap[r.id],
           pendingRequest: requestMap[r.id] || null,
           visits_count: Number(st.visits_count || 0),
           orders_count: Number(st.orders_count || 0),
@@ -1288,6 +1289,7 @@
       ];
       $("cardsGrid").innerHTML = rows.map(r => {
         const request = r.pendingRequest;
+        const currentPlanText = r.hasSubscription ? (PLAN_LABELS[r.plan_type] || r.plan_type) + (r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " — سنوي" : " — شهري")) : "لا يوجد اشتراك مفعل";
         const awaitingPayment = request?.request_type === "paid";
         const awaitingTrialApproval = request?.request_type === "trial";
         const badgeClass = awaitingPayment || awaitingTrialApproval || (r.isActive && r.daysLeft <= 7) ? "warn" : (!r.isActive ? "off" : "ok");
@@ -1315,7 +1317,7 @@
                 <h3>#${r.num} — ${escapeApplicationText(r.name)}</h3>
                 <div class="restaurant-summary-meta">
                   <span class="slug">${escapeApplicationText(r.slug)}</span>
-                  <span class="restaurant-plan-mini">${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</span>
+                  <span class="restaurant-plan-mini">${escapeApplicationText(r.hasSubscription ? currentPlanText : "غير مفعل")}</span>
                   <span class="badge ${badgeClass}">${badgeText}</span>
                 </div>
               </div>
@@ -1330,7 +1332,7 @@
                 </article>
                 <article class="restaurant-info-card">
                   <h4>باقة الاشتراك الحالية</h4>
-                  <div class="info-value">${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " — سنوي" : " — شهري")}</div>
+                  <div class="info-value">${escapeApplicationText(currentPlanText)}</div>
                   <div class="info-sub">حالة الاشتراك: ${escapeApplicationText(r.status)}</div>
                   <div class="info-sub">المدة المتبقية: ${r.daysLeft} ${dayWord}</div>
                   ${request ? `<div class="info-sub">الطلب الحالي: ${request.request_type === "trial" ? "تجربة مجانية 7 أيام" : (PLAN_LABELS[request.plan_type] || request.plan_type) + (request.billing_period === "yearly" ? " — سنوي" : " — شهري")}</div>` : ""}

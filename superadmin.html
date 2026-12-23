@@ -666,6 +666,25 @@
 
     const superReadKey="ameer_superadmin_notifications_read_v1";
     let superNotificationRows=[];
+    let superNotificationSnapshot=null;
+    let superNotificationAudio=null;
+    function playSuperNotificationSound(){
+      try{
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass)return;
+        if(!superNotificationAudio)superNotificationAudio=new AudioContextClass();
+        const ctx=superNotificationAudio;
+        if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+        if(ctx.state!=="running")return;
+        const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type="sine";osc.frequency.setValueAtTime(740,now);
+        gain.gain.setValueAtTime(0.0001,now);
+        gain.gain.exponentialRampToValueAtTime(0.065,now+0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001,now+0.15);
+        osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+0.17);
+      }catch{}
+    }
+    document.addEventListener("pointerdown",()=>{if(superNotificationAudio?.state==="suspended")superNotificationAudio.resume().catch(()=>{});},{passive:true});
     function getSuperReadIds(){try{return new Set(JSON.parse(localStorage.getItem(superReadKey)||"[]"));}catch{return new Set();}}
     async function refreshSuperNotifications(){
       const [appRes,subRes]=await Promise.all([
@@ -694,6 +713,9 @@
         }
       });
       superNotificationRows=items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,80);
+      const readIds=getSuperReadIds(),unreadIds=new Set(superNotificationRows.filter(item=>!readIds.has(item.id)).map(item=>item.id));
+      if(superNotificationSnapshot&&[...unreadIds].some(id=>!superNotificationSnapshot.has(id)))playSuperNotificationSound();
+      superNotificationSnapshot=unreadIds;
       renderSuperNotifications();
     }
     function renderSuperNotifications(){

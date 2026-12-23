@@ -188,6 +188,8 @@ jobs:
           for token in ["private.public_submission_rate_limits","private.enforce_public_submission_rate_limit","restaurant_orders_public_rate_limit","restaurant_reviews_public_rate_limit","v_limit := 8","v_limit := 3","extensions.digest","v_limit is not null and v_count >= v_limit","restaurant_branches(id) on delete cascade","revoke all on function private.enforce_public_submission_rate_limit()"]:
               assert token in maintenance_invites, f"Missing public submission rate limit: {token}"
           assert "get_public_restaurant_maintenance" in customer
+          assert "create or replace function public.review_restaurant_staff_signup_request" in maintenance_invites
+          assert "if v_limit is not null and v_count >= v_limit then" in maintenance_invites
           assert "نغمة 1" in owner_admin
           assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy
           owner_ui = Path("admin.html").read_text().lower()

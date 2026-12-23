@@ -106,7 +106,7 @@ create table if not exists public.restaurant_staff_invites (
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
   token_hash text not null unique,
   role text not null check (role in ('manager','order_manager','menu_editor')),
-  branch_id uuid references public.restaurant_branches(id) on delete set null,
+  branch_id uuid references public.restaurant_branches(id) on delete cascade,
   created_by uuid not null references auth.users(id) on delete cascade,
   expires_at timestamptz not null default (now() + interval '48 hours'),
   used_by uuid references auth.users(id) on delete set null,
@@ -157,8 +157,8 @@ begin
   select count(*) into v_count
   from public.restaurant_staff
   where restaurant_id = p_restaurant_id and is_active;
-  if v_count >= coalesce(v_limit, 1) then
-    raise exception 'وصلت حد الموظفين في باقتك: الحد %', coalesce(v_limit, 1);
+  if v_limit is not null and v_count >= v_limit then
+    raise exception 'وصلت حد الموظفين في باقتك: الحد %', v_limit;
   end if;
 
   v_token := encode(extensions.gen_random_bytes(32), 'hex');
@@ -237,7 +237,7 @@ begin
   select count(*) into v_count
   from public.restaurant_staff
   where restaurant_id=v_invite.restaurant_id and is_active and user_id<>v_user_id;
-  if v_count >= coalesce(v_limit, 1) then
+  if v_limit is not null and v_count >= v_limit then
     raise exception 'وصل المطعم إلى الحد المسموح للموظفين في باقته';
   end if;
 
@@ -315,7 +315,7 @@ begin
   elsif tg_table_name = 'restaurant_reviews' then
     v_action := 'review';
     v_window := date_trunc('hour', clock_timestamp())
-      + floor(extract(minute from clock_timestamp()) / 10) * interval '10 minutes';
+      + floor(extract(minute from clock_timestamp()) / 10)::integer * interval '10 minutes';
     v_limit := 3;
   else
     return new;
@@ -350,6 +350,8 @@ drop trigger if exists restaurant_orders_public_rate_limit on public.restaurant_
 create trigger restaurant_orders_public_rate_limit
   before insert on public.restaurant_orders
   for each row execute function private.enforce_public_submission_rate_limit();
+
+revoke all on function private.enforce_public_submission_rate_limit() from public, anon, authenticated;
 
 drop trigger if exists restaurant_reviews_public_rate_limit on public.restaurant_reviews;
 create trigger restaurant_reviews_public_rate_limit

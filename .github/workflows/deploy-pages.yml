@@ -3,7 +3,7 @@ name: Deploy isolated menu site to GitHub Pages
 on:
   push:
     branches:
-      - audit-fixes-2026-12-22
+      - monthly-analytics-safe-link
   workflow_dispatch:
 
 permissions:

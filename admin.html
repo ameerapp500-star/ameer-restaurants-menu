@@ -21,6 +21,19 @@
     .sub-banner { background: rgba(21,128,61,0.08); border: 1px solid rgba(21,128,61,0.25); color: var(--ok); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 13px; font-weight: 800; margin-top: 8px; }
     .sub-banner.soon { border-color: rgba(180,83,9,0.35); color: var(--warn); background: rgba(180,83,9,0.09); }
     .sub-banner.warn { border-color: rgba(185,28,28,0.35); color: var(--danger); background: rgba(185,28,28,0.08); }
+    .subscription-countdown { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; margin:0 0 12px; padding:10px 14px; border:1px solid rgba(21,128,61,.16); border-radius:16px; background:linear-gradient(110deg,rgba(21,128,61,.055),rgba(180,123,43,.07)); color:var(--ink); cursor:pointer; text-align:right; box-shadow:0 5px 18px rgba(18,16,14,.035); }
+    .subscription-countdown:hover { border-color:rgba(180,123,43,.38); }
+    .subscription-countdown .countdown-copy { display:grid; gap:1px; min-width:0; }
+    .subscription-countdown .countdown-kicker { color:var(--muted); font-size:10px; font-weight:800; }
+    .subscription-countdown .countdown-value { font-size:15px; font-weight:900; line-height:1.45; letter-spacing:.1px; }
+    .subscription-countdown .countdown-note { color:var(--muted); font-size:10px; font-weight:700; }
+    .subscription-countdown .countdown-icon { flex:0 0 36px; width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:rgba(21,128,61,.09); color:var(--ok); font-size:18px; }
+    .subscription-countdown.soon { border-color:rgba(180,83,9,.24); background:linear-gradient(110deg,rgba(180,83,9,.07),rgba(180,123,43,.06)); }
+    .subscription-countdown.soon .countdown-icon { background:rgba(180,83,9,.10); color:var(--warn); }
+    .subscription-countdown.urgent,.subscription-countdown.expired { border-color:rgba(185,28,28,.22); background:rgba(185,28,28,.045); }
+    .subscription-countdown.urgent .countdown-icon,.subscription-countdown.expired .countdown-icon { background:rgba(185,28,28,.09); color:var(--danger); }
+    @media(max-width:520px){.subscription-countdown{padding:9px 11px;margin-bottom:10px}.subscription-countdown .countdown-value{font-size:13px}.subscription-countdown .countdown-icon{width:32px;height:32px;flex-basis:32px}}
+
     .pay-box { background: var(--bg); border: var(--card-border); border-radius: calc(var(--radius) * 0.75); padding: 12px; margin-top: 10px; display: grid; gap: 8px; }
     .pay-title { font-size: 13px; font-weight: 900; color: var(--ink); }
     .pay-meta { font-size: 12.5px; color: var(--muted); font-weight: 700; }
@@ -190,6 +203,11 @@
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
+        <button class="subscription-countdown" id="subscriptionCountdown" type="button" data-owner-only="true" hidden onclick="openSubscriptionDetails()" aria-live="polite">
+          <span class="countdown-icon" id="countdownIcon" aria-hidden="true">◷</span>
+          <span class="countdown-copy"><span class="countdown-kicker" id="countdownKicker">حالة اشتراكك</span><strong class="countdown-value" id="countdownValue">جاري التحقق...</strong><span class="countdown-note" id="countdownNote">اضغط لعرض تفاصيل الباقة</span></span>
+          <span aria-hidden="true" style="color:var(--muted);font-size:18px;font-weight:900">‹</span>
+        </button>
         <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
         <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
         <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
@@ -593,6 +611,8 @@
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", confirmed: "تم تأكيد الطلب ✅", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", completed: "تم إكمال الطلب بنجاح 🎉", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = true, toastTimer = null, currentPlanUsage = null, currentSubscriptionPlan = null;
+    let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
+
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], lastReportRows = [];
     let activePanelThemeId = "linen-luxury";
@@ -829,6 +849,45 @@
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); showToast("تم تفعيل صوت الإشعارات (طن طن) واختباره"); };
 
+    function openSubscriptionDetails() {
+      const target = document.querySelector(".subscription-showcase");
+      if (target) { target.scrollIntoView({ behavior: "smooth", block: "start" }); target.style.outline = "2px solid var(--accent)"; setTimeout(() => { target.style.outline = ""; }, 1400); }
+    }
+    function renderSubscriptionCountdown() {
+      const bar = $("subscriptionCountdown"); if (!bar) return;
+      if (subscriptionPaymentPending) {
+        bar.hidden = false; bar.className = "subscription-countdown soon"; $("countdownIcon").textContent = "◷";
+        $("countdownKicker").textContent = "طلب الاشتراك"; $("countdownValue").textContent = "بانتظار تأكيد وصول المبلغ";
+        $("countdownNote").textContent = "تتفعل الباقة تلقائياً بعد تأكيد الإدارة العليا — اضغط للتفاصيل"; return;
+      }
+      if (!subscriptionEndsAt || !Number.isFinite(subscriptionEndsAt)) {
+        bar.hidden = false; bar.className = "subscription-countdown expired"; $("countdownIcon").textContent = "!";
+        $("countdownKicker").textContent = "حالة الاشتراك"; $("countdownValue").textContent = "لا يوجد اشتراك فعّال";
+        $("countdownNote").textContent = "اضغط لاختيار الباقة المناسبة"; return;
+      }
+      const remaining = subscriptionEndsAt - Date.now();
+      if (remaining <= 0) {
+        bar.hidden = false; bar.className = "subscription-countdown expired"; $("countdownIcon").textContent = "!";
+        $("countdownKicker").textContent = subscriptionIsTrial ? "انتهت الفترة التجريبية" : "انتهى الاشتراك";
+        $("countdownValue").textContent = "انتهت الفترة — اختَر باقتك للاستمرار";
+        $("countdownNote").textContent = "بيانات مطعمك محفوظة؛ اضغط لعرض الباقات"; return;
+      }
+      const totalMinutes = Math.floor(remaining / 60000), days = Math.floor(totalMinutes / 1440), hours = Math.floor((totalMinutes % 1440) / 60), minutes = totalMinutes % 60;
+      const value = days > 0 ? `باقي ${days} ${days === 1 ? "يوم" : "أيام"} و${hours} ساعة` : hours > 0 ? `باقي ${hours} ساعة و${minutes} دقيقة` : `باقي ${Math.max(1, minutes)} دقيقة`;
+      const urgent = remaining <= 3 * 3600000, soon = remaining <= 24 * 3600000;
+      bar.hidden = false; bar.className = "subscription-countdown" + (urgent ? " urgent" : soon ? " soon" : "");
+      $("countdownIcon").textContent = urgent ? "!" : soon ? "◷" : "✓";
+      $("countdownKicker").textContent = subscriptionIsTrial ? (soon ? "تنبيه: التجربة توشك على الانتهاء" : "الفترة التجريبية") : (soon ? "تنبيه: موعد تجديد الاشتراك قريب" : "اشتراكك فعّال");
+      $("countdownValue").textContent = value;
+      $("countdownNote").textContent = soon ? "لا تفقد الوصول — اضغط لمراجعة الباقات والتجديد" : "العداد يتحدث تلقائياً • اضغط لعرض تفاصيل الاشتراك";
+    }
+    function setSubscriptionCountdown(targetDate, isTrial, pending = false) {
+      subscriptionEndsAt = targetDate ? new Date(targetDate).getTime() : null;
+      subscriptionIsTrial = !!isTrial; subscriptionPaymentPending = !!pending;
+      renderSubscriptionCountdown();
+      if (subscriptionTimerId) clearInterval(subscriptionTimerId);
+      subscriptionTimerId = setInterval(renderSubscriptionCountdown, 60000);
+    }
     function applyLockUi() { if ($("publishBtn")) $("publishBtn").disabled = !isSubActive; document.querySelectorAll("[data-lock='1']").forEach(el => { el.disabled = !isSubActive; }); }
     function renderPlanUsage() {
       const box = $("planUsage"); if (!box) return;
@@ -971,11 +1030,13 @@
 
     async function resolveRestaurantAndSubscription(knownRest = null) {
       restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
-      if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
+      if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; setSubscriptionCountdown(null, false); renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
       const { data: sub, error: sErr } = await supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id });
+      if (sErr || !sub) setSubscriptionCountdown(null, false);
+
       if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); } else if (!sub) { currentSubscriptionPlan = null; isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, "warn"); }
-      else { currentSubscriptionPlan = sub.plan_type || null; const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at, daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0, statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid"); isSubActive = statusOk && daysLeft > 0; const payText = isTrial ? "تجربة مجانية" : (sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"), dayWord = daysLeft === 1 ? "يوم" : "أيام"; if (!isSubActive) setSub(`المطعم: ${rest.name} — ${!isTrial && sub.status === "active" && sub.payment_status !== "paid" ? "الاشتراك بانتظار تأكيد الدفع." : "انتهت الفترة أو الاشتراك موقوف."} النشر متوقف حتى التجديد أو تأكيد الدفع (${payText}).`, "warn"); else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | ${payText}).`, "soon"); else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok"); }
+      else { currentSubscriptionPlan = sub.plan_type || null; const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at, daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0, statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid"); setSubscriptionCountdown(targetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid"); isSubActive = statusOk && daysLeft > 0; const payText = isTrial ? "تجربة مجانية" : (sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"), dayWord = daysLeft === 1 ? "يوم" : "أيام"; if (!isSubActive) setSub(`المطعم: ${rest.name} — ${!isTrial && sub.status === "active" && sub.payment_status !== "paid" ? "الاشتراك بانتظار تأكيد الدفع." : "انتهت الفترة أو الاشتراك موقوف."} النشر متوقف حتى التجديد أو تأكيد الدفع (${payText}).`, "warn"); else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | ${payText}).`, "soon"); else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok"); }
       await refreshPlanUsage(rest.id);
       applyLockUi(); return rest;
     }

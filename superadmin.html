@@ -567,6 +567,7 @@
         { label:"الصور المخزنة", value:Number(g.image_count||0).toLocaleString("en"), sub:formatStorageBytes(g.image_bytes) },
         { label:"كل ملفات المنيو", value:formatStorageBytes(g.media_bytes), sub:Number(g.media_objects||0).toLocaleString("en")+" ملف" },
         { label:"حجم قاعدة البيانات", value:formatStorageBytes(g.database_bytes), sub:"الحجم الفعلي الكامل للمشروع" },
+        { label:"استهلاك الباندويث", value:"غير متصل", sub:"يتطلب ربط مصدر إحصائيات الاستضافة — لا يُستنتج من عدد الزيارات" },
         { label:"ملفات تحتاج مراجعة", value:formatStorageBytes(g.unassigned_media_bytes), sub:"ملفات لا ترتبط بمعرّف مطعم معروف" }
       ].map(x=>'<article class="storage-kpi"><span class="lbl">'+x.label+'</span><strong class="num">'+x.value+'</strong><span class="sub">'+x.sub+'</span></article>').join("");
       const imageMeter = '<div class="storage-kpi"><span class="lbl">مؤشر مساحة الصور</span><strong class="num">'+imagePercent.toFixed(1)+'%</strong><div class="storage-meter"><i class="'+storageMeterClass(imagePercent)+'" style="width:'+imagePercent+'%"></i></div><span class="sub">'+formatStorageBytes(g.image_bytes)+' من 1 GB — حد تنبيه داخلي مبدئي</span></div>';

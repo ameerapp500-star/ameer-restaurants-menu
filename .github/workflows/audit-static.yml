@@ -219,7 +219,7 @@ jobs:
           # The uploaded owner alert sound must be shipped with the static Pages artifact.
           sound_asset = Path("assets/sounds/COMCell_Message 1 (ID 1111)_BigSoundBank.com.wav")
           assert sound_asset.is_file() and sound_asset.stat().st_size > 1000, "Owner notification sound asset is missing or empty"
-          assert "assets/sounds/COMCell_Message%201%20(ID%201111)_BigSoundBank.com.wav" in owner_ui
+          assert "assets/sounds/comcell_message%201%20(id%201111)_bigsoundbank.com.wav" in owner_ui
           assert "if [ -d assets ]; then cp -R assets site/; fi" in deploy
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

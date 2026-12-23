@@ -176,7 +176,7 @@
     .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .pin-eye { position: absolute; left: 10px; background: var(--bg); border: var(--card-border); color: var(--ink); border-radius: 11px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
 
-    .meal-admin-card{border:1px solid var(--border);border-radius:14px;background:var(--card);margin:9px 0;overflow:hidden}
+    .meal-admin-card{border:1px solid var(--border);border-radius:17px;background:var(--card);margin:10px 0;overflow:hidden;box-shadow:0 5px 18px rgba(30,38,29,.045);transition:border-color .18s,box-shadow .18s}.meal-admin-card:focus-within{border-color:rgba(197,154,91,.45)}.meal-admin-card.is-dragging{opacity:.55}.meal-admin-summary-thumb{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:12px;background:var(--soft-bg);border:1px solid var(--border)}.meal-admin-status{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(71,121,90,.1);color:var(--ok);white-space:nowrap}.meal-admin-status.soon{background:rgba(173,122,52,.12);color:var(--warn)}.meal-admin-status.off{background:rgba(184,68,68,.1);color:var(--danger)}.meal-admin-reorder{display:flex;gap:4px;align-items:center}.meal-admin-reorder .btn{min-width:34px;padding:6px 8px}.meal-admin-summary{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
     .meal-admin-details>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:13px;min-height:58px}
     .meal-admin-details>summary::-webkit-details-marker{display:none}
     .meal-admin-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
@@ -284,6 +284,18 @@
     .owner-maintenance-card.is-on{border-color:rgba(184,68,68,.35);background:linear-gradient(115deg,#fff,#fff3f1)}.owner-maintenance-card.is-on .maintenance-copy span{color:#b84444}
     .staff-invite-card{display:grid;gap:9px;padding:14px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 5px 16px rgba(30,38,29,.035)}
     @media(max-width:720px){.owner-app-shell .side-rail{margin:8px 8px 0;padding:13px!important}.owner-app-shell .rail-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}.owner-app-shell .rail-nav .tab-btn{min-height:64px!important;padding:9px!important;font-size:10.5px!important}.owner-app-shell .rail-nav .tab-btn:after{font-size:8px}.owner-maintenance-card{margin:9px 0;padding:13px}.owner-maintenance-card>.btn{width:100%}}
+    /* Calm, consistent owner workspace styling across every section */
+    .owner-app-shell .tab-pane{border-radius:22px;box-shadow:0 10px 28px rgba(30,38,29,.045)}
+    .owner-app-shell .tab-pane .sec-head{gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(32,41,31,.07)}
+    .owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3{color:#263427;font-weight:900;letter-spacing:-.2px}
+    .owner-app-shell .tab-pane .form-grid{gap:12px}
+    .owner-app-shell .tab-pane input:not([type=checkbox]):not([type=radio]),.owner-app-shell .tab-pane select,.owner-app-shell .tab-pane textarea{border-radius:12px;border-color:rgba(32,41,31,.12);background:#fff;min-height:42px}
+    .owner-app-shell .tab-pane input:focus,.owner-app-shell .tab-pane select:focus,.owner-app-shell .tab-pane textarea:focus{outline:none;border-color:rgba(197,154,91,.72);box-shadow:0 0 0 3px rgba(197,154,91,.12)}
+    .owner-app-shell .tab-pane .application,.owner-app-shell .tab-pane .editor-box,.owner-app-shell .tab-pane .subscription-card{border-radius:16px;box-shadow:0 4px 16px rgba(30,38,29,.035)}
+    .owner-app-shell .tab-pane .actions{gap:7px}
+    .owner-app-shell .tab-pane .hint{line-height:1.75}
+    .owner-app-shell .tab-pane .btn{min-height:36px}
+    @media(max-width:560px){.owner-app-shell .tab-pane{border-radius:17px}.owner-app-shell .tab-pane .sec-head{align-items:flex-start}.owner-app-shell .tab-pane .form-grid{gap:9px}}
 
 </style>
 </head>
@@ -295,7 +307,7 @@
     </div>
 
     <div class="panel" id="authBox" style="display:none">
-      <h2 style="margin-bottom:10px">دخول صاحب المطعم</h2>
+      <h2 id="authHeading" style="margin-bottom:10px">دخول صاحب المطعم أو الموظف</h2>
       <form class="form-grid" onsubmit="event.preventDefault(); login();">
         <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="off" />
         <input id="password" type="password" placeholder="كلمة المرور" autocomplete="new-password" />
@@ -311,7 +323,7 @@
       <div class="owner-app-shell">
         <aside class="side-rail">
           <div class="brand-lockup"><div class="brand-mark">A</div><div><strong>AMEER</strong><span>RESTAURANTS</span></div></div>
-          <div class="rail-caption">مساحة صاحب المطعم</div>
+          <div class="rail-caption" id="workspaceRoleCaption">مساحة صاحب المطعم</div>
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
             
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -341,7 +353,7 @@
         <main class="main-stage">
       <div class="panel">
         <div class="sec-head" style="margin-bottom:8px">
-          <h2>لوحة تحكم صاحب المطعم</h2>
+          <h2 id="workspaceRoleTitle">لوحة تحكم صاحب المطعم</h2>
           <div class="actions">
             <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
@@ -365,7 +377,7 @@
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
-              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1 — رسالة الهاتف</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1 — رسالة الهاتف</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableSoundAndPush()">تفعيل إشعارات النظام</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -625,13 +637,14 @@
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
             <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
-            <input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (إجباري — د.ع)">
+            <select id="itemPricingMode" onchange="onPricingModeChange()"><option value="base">سعر أساسي واحد</option><option value="sizes">أسعار حسب الأحجام</option><option value="both">سعر أساسي + أحجام</option></select>
+            <div id="itemBasePriceWrap"><input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (د.ع)"></div>
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
             <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
             <input id="itemDesc" placeholder="وصف مختصر">
           </div>
 
-          <details class="size-builder" id="draftSizeDetails">
+          <details class="size-builder" id="draftSizeDetails" hidden>
             <summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>إذا لم تضف أحجاماً، سيظهر للزبون السعر الأساسي فقط.</small></div><span class="meal-admin-chevron">⌄</span></summary>
             <div class="size-builder-content">
             <div class="actions" style="margin:8px 0">
@@ -826,6 +839,7 @@
     localStorage.setItem("ameer_last_admin_slug", urlSlug);
 
     const getSlug = () => (($("rSlug")?.value) || "ameer-demo").trim().toLowerCase();
+    const roleTabStorageKey = () => `ameer_last_role_tab_${getSlug()}_${currentUserId || "session"}`;
     const soundStorageKey = () => `ameer_sound_enabled_${getSlug()}`;
     const authSessionKey = (slug = getSlug()) => `ameer_admin_auth_ok_${slug}`;
     const panelThemeKey = (slug = getSlug()) => `ameer_admin_theme_${slug}`;
@@ -980,10 +994,11 @@
           showAuthGate("تعذر تأكيد صلاحية الحساب حالياً. جلستك محفوظة؛ أعد المحاولة.");
           return;
         }
+        // Restore the verified identity before applying its saved workspace section.
+        currentUserId = sessionUser.id;
         // Apply the verified staff role before showing the dashboard. This prevents
         // the previous owner's UI from remaining visible if cloud loading is slow.
         applyRoleUi();
-        currentUserId = sessionUser.id;
         authPassedForSlug = rest.slug;
         saveAuthSession(rest.slug, sessionUser.id);
         showAdminGate();
@@ -1071,7 +1086,7 @@
 
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
-    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission(); showToast("تم تفعيل صوت الإشعارات الهادئ واختباره"); };
+    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات النظام"); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل إشعارات النظام والصوت. اترك لوحة الإدارة مفتوحة في تبويب بالخلفية لاستلام التنبيهات." : "لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة."); };
 
     function openSubscriptionDetails() {
       const target = document.querySelector(".subscription-showcase");
@@ -1253,6 +1268,13 @@
     window.onItemCatChange = () => {
       stickyCategoryId = $("itemCat")?.value || "";
     };
+    window.onPricingModeChange = () => {
+      const mode=$("itemPricingMode")?.value||"base",baseWrap=$("itemBasePriceWrap"),sizes=$("draftSizeDetails"),price=$("itemPrice");
+      if(baseWrap)baseWrap.hidden=mode==="sizes";
+      if(sizes)sizes.hidden=mode==="base";
+      if(price)price.required=mode!=="sizes";
+      if(mode==="base"&&draftSizes.length){draftSizes=[];activeSizeKeys.clear();renderDraftSizes();}
+    };
 
     async function resolveRestaurantAndSubscription(knownRest = null) {
       restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
@@ -1291,7 +1313,7 @@
     };
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
-    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}` }); }
+    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") { const notice = new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}`, tag: "ameer-order-" + order.id, renotify: true }); notice.onclick = () => { window.focus(); window.switchTab?.("t-orders"); notice.close(); }; } }
     const ownerReadKey=()=>`ameer_owner_notifications_read_${getSlug()}`;
     function getOwnerReadIds(){try{return new Set(JSON.parse(localStorage.getItem(ownerReadKey())||"[]"));}catch{return new Set();}}
     function buildOwnerNotifications(){
@@ -1313,7 +1335,7 @@
     window.openOwnerNotification=(tab,id)=>{const read=getOwnerReadIds();read.add(id);localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));$("ownerNotificationPanel").hidden=true;$("notificationBell")?.setAttribute("aria-expanded","false");switchTab(tab);};
     window.markAllOwnerNotificationsRead=()=>{const read=getOwnerReadIds();buildOwnerNotifications().forEach(x=>read.add(x.id));localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));renderOwnerNotifications();};
     document.addEventListener("click",event=>{const wrap=document.querySelector(".owner-notification-wrap"),panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
-    function subscribeOrdersRealtime(restaurantId) { if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => { const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id); await loadOrders({ alertNew: false }); if (isNew) notifyNewOrder(payload.new); }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED")); ordersPollTimer = setInterval(() => { if (document.visibilityState === "visible" && currentRestaurantId) loadOrders({ alertNew: true }).catch(() => {}); }, 12000); }
+    function subscribeOrdersRealtime(restaurantId) { if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => { const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id); await loadOrders({ alertNew: false }); if (isNew) notifyNewOrder(payload.new); }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED")); ordersPollTimer = setInterval(() => { if (currentRestaurantId) loadOrders({ alertNew: true }).catch(() => {}); }, 12000); }
 
     window.loadOrders = async (opts = {}) => { const alertNew = Boolean(opts?.alertNew); if (!currentRestaurantId) return; const { data, error } = await supabase.from("restaurant_orders").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(80); if (error) { $("ordersList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل الطلبات: ${escapeHtml(error.message)}</div>`; return; } const nextOrders = Array.isArray(data) ? data : [], hadBaseline = knownOrderIds.size > 0, newlyArrived = hadBaseline ? nextOrders.filter(o => !knownOrderIds.has(o.id) && o.status === "pending") : []; orders = nextOrders; knownOrderIds = new Set(orders.map(o => o.id)); updateOrdersBadge(); renderOrders(); renderKitchenOrders(); renderOwnerNotifications(); if (alertNew && newlyArrived.length) newlyArrived.forEach(o => notifyNewOrder(o)); };
     function updateOrdersBadge() { const pendingCount = orders.filter(o => o.status === "pending").length; const badge = $("ordersBadge"); if (!badge) return; badge.textContent = String(pendingCount); badge.style.display = pendingCount > 0 ? "inline-block" : "none"; }
@@ -1604,6 +1626,7 @@
         pane.inert = !active;
         pane.setAttribute("aria-hidden", String(!active));
       });
+      try { localStorage.setItem(roleTabStorageKey(), tabId); } catch {}
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -1627,6 +1650,11 @@
     })();
     function applyRoleUi() {
       const role=currentAccessRole||"owner", plan=planName();
+      const roleIsOwner=role==="owner", roleIsSuper=role==="super_admin";
+      const roleCaption=$("workspaceRoleCaption"),roleTitle=$("workspaceRoleTitle");
+      if(roleCaption)roleCaption.textContent=roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف";
+      if(roleTitle)roleTitle.textContent=roleIsSuper?"إدارة منصة أمير":roleIsOwner?"لوحة تحكم صاحب المطعم":"لوحة عمل الموظف";
+      document.title=(roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف")+" | AMEER RESTAURANTS";
       let allowed=role==="owner"||role==="super_admin" ? null
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
         : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
@@ -1644,8 +1672,12 @@
         const permitted = !allowed || allowed.includes(p.id);
         if (!permitted) { p.classList.remove("active"); p.hidden = true; p.setAttribute("aria-hidden","true"); }
       });
+      let rememberedTab="";
+      try { rememberedTab=localStorage.getItem(roleTabStorageKey())||""; } catch {}
       const activeId=document.querySelector(".tab-btn.active")?.dataset.tab;
-      if(!activeId || (allowed && !allowed.includes(activeId))) {
+      const rememberedAllowed=rememberedTab && (!allowed || allowed.includes(rememberedTab)) && document.querySelector('.tab-btn[data-tab="'+rememberedTab+'"]')?.style.display!=="none";
+      if(rememberedAllowed) switchTab(rememberedTab);
+      else if(!activeId || (allowed && !allowed.includes(activeId))) {
         const first=[...document.querySelectorAll(".tab-btn")].find(b=>b.style.display!=="none");
         if(first) switchTab(first.dataset.tab);
       } else switchTab(activeId);
@@ -2018,9 +2050,9 @@
       await refreshPlanUsage(currentRestaurantId);
       return data.publicUrl;
     }
-    function setImageTargetValue(target, val) { if (target === "hero") $("cfgHero").value = val; if (target === "logo") $("cfgLogo").value = val; if (target === "cat") $("catImg").value = val; if (target === "item") $("itemImg").value = val; }
+    function setImageTargetValue(target, val) { if (target === "hero") $("cfgHero").value = val; if (target === "logo") $("cfgLogo").value = val; if (target === "cat") $("catImg").value = val; if (target === "item") $("itemImg").value = val; if (target === "editImage" && $("ef_image")) $("ef_image").value = val; }
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
-    window.handleGalleryFile = (e) => { const file = e.target.files?.[0]; if (!file || !pickerTarget) return; if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 15MB)"); return; } const target = pickerTarget, reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = target === "logo" ? 320 : 720, scale = Math.min(1, maxW / (img.width || maxW)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round((img.width || maxW) * scale)); canvas.height = Math.max(1, Math.round((img.height || maxW) * scale)); const ctx = canvas.getContext("2d"); if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; } ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70), origKb = Math.max(1, Math.round((file.size || 0) / 1024)), blob = dataUrlToBlob(compressed, mime), compKb = Math.max(1, Math.round(blob.size / 1024)); try { showToast("جاري رفع الصورة إلى التخزين..."); const publicUrl = await uploadImageToStorage(blob, ext, target); setImageTargetValue(target, publicUrl); showToast(`تم رفع الصورة (${format}) إلى Storage: ${origKb}KB ← ${compKb}KB`); } catch (err) { showToast(`تعذر رفع الصورة: ${err?.message || "خطأ غير معروف"} — لم تُحفظ الصورة`); } finally { pickerTarget = null; } }; img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); }; img.src = reader.result; }; reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); }; reader.readAsDataURL(file); };
+    window.handleGalleryFile = (e) => { const file = e.target.files?.[0]; if (!file || !pickerTarget) return; if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 15MB)"); return; } const target = pickerTarget, reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = target === "logo" ? 320 : 720, scale = Math.min(1, maxW / (img.width || maxW)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round((img.width || maxW) * scale)); canvas.height = Math.max(1, Math.round((img.height || maxW) * scale)); const ctx = canvas.getContext("2d"); if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; } ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70), origKb = Math.max(1, Math.round((file.size || 0) / 1024)), blob = dataUrlToBlob(compressed, mime), compKb = Math.max(1, Math.round(blob.size / 1024)); try { showToast("جاري رفع الصورة إلى التخزين..."); const storageTarget = target === "editImage" ? "item" : target; const publicUrl = await uploadImageToStorage(blob, ext, storageTarget); setImageTargetValue(target, publicUrl); showToast(`تم رفع الصورة (${format}) إلى Storage: ${origKb}KB ← ${compKb}KB`); } catch (err) { showToast(`تعذر رفع الصورة: ${err?.message || "خطأ غير معروف"} — لم تُحفظ الصورة`); } finally { pickerTarget = null; } }; img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); }; img.src = reader.result; }; reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); }; reader.readAsDataURL(file); };
 
     window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; const initialAvailability = $("catSoon").value === "true" ? "coming_soon" : "available"; const newCat = { id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), availability: initialAvailability, comingSoon: initialAvailability === "coming_soon", hotBadge: false }; state.categories.push(newCat); stickyCategoryId = newCat.id; $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
@@ -2038,20 +2070,24 @@
         return;
       }
       stickyCategoryId = chosenCatId;
-      const variants = normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
+      const pricingMode=$("itemPricingMode")?.value||"base";
+      const variants = pricingMode==="base" ? [] : normalizeVariants(draftSizes.filter(r => String(r.label || "").trim()));
       const rawPrice = Number($("itemPrice").value);
-      if (!Number.isFinite(rawPrice) || rawPrice <= 0) { showToast("يرجى إدخال السعر الأساسي للوجبة أولاً"); $("itemPrice").focus(); return; }
+      if (pricingMode!=="sizes" && (!Number.isFinite(rawPrice) || rawPrice <= 0)) { showToast("يرجى إدخال السعر الأساسي للوجبة أولاً"); $("itemPrice").focus(); return; }
+      if (pricingMode!=="base" && !variants.length) { showToast("أضف حجماً واحداً على الأقل وحدد سعره"); $("draftSizeDetails").open=true; return; }
       if (variants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم مضاف"); return; }
-      const finalPrice = Math.round(rawPrice);
-      state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true });
-      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = "";
+      const finalPrice = pricingMode==="sizes" ? 0 : Math.round(rawPrice);
+      state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true, availability: "available" });
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; if($("itemPricingMode"))$("itemPricingMode").value="base"; onPricingModeChange();
       draftSizes = [];
       activeSizeKeys.clear();
       renderDraftSizes(); renderAdmin();
-      showToast(finalPrice > 0 ? "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن" : "أُضيفت الوجبة بدون سعر — يُفضل تحديد سعر قبل النشر");
+      showToast(pricingMode==="sizes" ? "تمت إضافة الوجبة بأسعار الأحجام — اضغط حفظ ونشر للزبائن" : "تمت إضافة الوجبة — اضغط حفظ ونشر للزبائن");
     };
 
-    window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.available = !it.available; renderAdmin(); } };
+    function itemAvailability(item) { const value = item?.availability || (item?.available === false ? "unavailable" : "available"); return ["available","coming_soon","unavailable"].includes(value) ? value : "available"; }
+    window.toggleAvail = (id) => { const it = state.items.find(x => x.id === id); if (it) { const current=itemAvailability(it); it.availability=current==="available"?"coming_soon":current==="coming_soon"?"unavailable":"available"; it.available=it.availability==="available"; renderAdmin(); showToast("حالة الوجبة: "+(it.availability==="coming_soon"?"يتوفر قريباً":it.available?"متوفر":"غير متوفر")); } };
+    window.moveItem = (id, direction) => { const index=state.items.findIndex(x=>String(x.id)===String(id)); const next=index+Number(direction||0); if(index<0||next<0||next>=state.items.length)return; const [item]=state.items.splice(index,1); state.items.splice(next,0,item); renderAdmin(); showToast("تم تغيير ترتيب الوجبة — احفظ التعديلات لتثبيت الترتيب"); };
     window.toggleHotPin = (id) => { const it = state.items.find(x => x.id === id); if (it) { it.hotPin = !it.hotPin; renderAdmin(); showToast(it.hotPin ? "تم تثبيت HOT 🔥" : "تم إلغاء تثبيت HOT"); } };
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
     function categoryAvailability(c) { const value = c?.availability || (c?.comingSoon ? "coming_soon" : "available"); return ["available", "coming_soon", "sold_out", "unavailable"].includes(value) ? value : "available"; }
@@ -2061,17 +2097,25 @@
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price },
+        { id: "pricingMode", label: "طريقة التسعير", type: "select", value: normalizeVariants(it.variants).length ? (Number(it.price||0)>0?"both":"sizes") : "base", options: [{value:"base",label:"سعر أساسي واحد"},{value:"sizes",label:"أسعار حسب الأحجام"},{value:"both",label:"سعر أساسي + أحجام"}] },
+        { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price || "" },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
-        { id: "image", label: "رابط أو صورة الوجبة", value: it.image || "" },
+        { id: "image", label: "صورة الوجبة", type: "image", value: it.image || "" },
+        { id: "availability", label: "حالة الوجبة", type: "select", value: itemAvailability(it), options: [{ value: "available", label: "متوفر" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "unavailable", label: "غير متوفر" }] },
         { id: "sizes", label: "الأحجام الإضافية (اختياري)", type: "sizes", value: normalizeVariants(it.variants) }
       ], vals => {
-        const basePrice = Number(vals.price);
-        const nextVariants = normalizeVariants(vals.sizes);
-        if (!Number.isFinite(basePrice) || basePrice <= 0) { showToast("السعر الأساسي مطلوب ويجب أن يكون أكبر من صفر"); $("ef_price")?.focus(); return; }
-        if (nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
+        const pricingMode=vals.pricingMode||"base";
+        let basePrice = Number(vals.price);
+        let nextVariants = normalizeVariants(vals.sizes);
+        if(pricingMode==="base")nextVariants=[];
+        if(pricingMode==="sizes")basePrice=0;
+        if(pricingMode!=="sizes"&&(!Number.isFinite(basePrice)||basePrice<=0)){showToast("السعر الأساسي مطلوب لهذه الطريقة");$("ef_price")?.focus();return;}
+        if(pricingMode!=="base"&&!nextVariants.length){showToast("أضف حجماً واحداً على الأقل وحدد سعره");$("ef_pricingMode")?.focus();return;}
+        if(nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
         it.name = vals.name.trim() || it.name;
         it.variants = nextVariants;
+        it.availability = ["available","coming_soon","unavailable"].includes(vals.availability) ? vals.availability : "available";
+        it.available = it.availability === "available";
         it.price = Math.round(basePrice);
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
@@ -2088,6 +2132,12 @@
     window.addEditSizeRow = () => { if ($("editSizeDetails")) $("editSizeDetails").open = true; editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
     window.updateEditSize = (i, key, value) => { if (editDraftSizes[i]) editDraftSizes[i][key] = value; };
     window.removeEditSize = (i) => { editDraftSizes.splice(i, 1); renderEditSizeRows(); };
+    window.syncEditPricingMode = () => {
+      const mode=$("ef_pricingMode")?.value||"base";
+      const priceField=document.querySelector('[data-edit-field="price"]'),sizesField=document.querySelector('[data-edit-field="sizes"]');
+      if(priceField)priceField.hidden=mode==="sizes";
+      if(sizesField)sizesField.hidden=mode==="base";
+    };
     function openEditModal(title, fields, onSave) {
       $("editTitle").textContent = title;
       editDraftSizes = [];
@@ -2095,18 +2145,21 @@
         let control;
         if (f.type === "sizes") {
           editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
-          control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>السعر الأساسي يبقى ثابتاً، والأحجام أسعار مستقلة.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
+          control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>حدد سعراً لكل حجم؛ ويمكنك اختيار سعر أساسي أيضاً من طريقة التسعير.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
         } else if (f.type === "select") {
-          control = `<select id="ef_${f.id}" style="margin-top:4px">${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
+          control = `<select id="ef_${f.id}" style="margin-top:4px" ${f.id==="pricingMode"?"onchange=\"syncEditPricingMode()\"":""}>${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {
           control = `<textarea id="ef_${f.id}" rows="4" style="margin-top:4px;resize:vertical">${escapeHtml(String(f.value ?? ""))}</textarea>`;
+        } else if (f.type === "image") {
+          control = `<div class="picker-row" style="margin-top:4px"><input id="ef_${f.id}" type="url" value="${escapeHtml(String(f.value ?? ""))}" placeholder="رابط الصورة أو اختر من الجهاز"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('editImage')">اختيار صورة</button></div>`;
         } else {
           control = `<input id="ef_${f.id}" type="${f.type || "text"}" value="${escapeHtml(String(f.value ?? ""))}" style="margin-top:4px">`;
         }
         const fieldLabel = f.type === "sizes" ? `<div class="edit-field-label">${escapeHtml(f.label)}</div>` : `<label class="edit-field-label" for="ef_${f.id}">${escapeHtml(f.label)}</label>`;
-        return `<div class="edit-field-card">${fieldLabel}${control}</div>`;
+        return `<div class="edit-field-card" data-edit-field="${escapeHtml(f.id)}">${fieldLabel}${control}</div>`;
       }).join("");
       if (fields.some(f => f.type === "sizes")) renderEditSizeRows();
+      if(fields.some(f=>f.id==="pricingMode"))syncEditPricingMode();
       $("editSaveBtn").onclick = async () => {
         const vals = {};
         fields.forEach(f => { vals[f.id] = f.type === "sizes" ? editDraftSizes.filter(r => String(r.label || "").trim()).map(r => ({ label: String(r.label).trim(), price: Math.max(0, Number(r.price || 0)) })) : $("ef_" + f.id).value; });
@@ -2127,22 +2180,26 @@
       itemCatSel.disabled = availableItemCategories.length === 0;
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { const cur = state.restaurant.autoHotCategoryId || ""; hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = cur; }
       $("adminCats").innerHTML = state.categories.map((c, idx) => `<div class="row"><span><strong>${escapeHtml(c.name)}</strong> (${categoryAvailabilityLabel(categoryAvailability(c))}) ${c.hotBadge ? "🔥" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, -1)">↑</button><button class="btn ghost" data-lock="1" onclick="moveCategory(${idx}, 1)">↓</button><button class="btn ghost" data-lock="1" onclick="toggleCatHot('${c.id}')">${c.hotBadge ? "إلغاء 🔥" : "نار 🔥"}</button><button class="btn ghost" data-lock="1" onclick="editCategory('${c.id}')">تعديل/حالة</button><button class="btn danger" data-lock="1" onclick="deleteCategory('${c.id}')">حذف</button></div></div>`).join("");
-      $("adminItems").innerHTML = state.items.map(i => {
+      $("adminItems").innerHTML = state.items.map((i, idx) => {
         const vars = normalizeVariants(i.variants), basePrice = Number(i.price || 0);
-        const priceLabel = basePrice > 0 ? fmt(basePrice) : "غير محدد";
-        const sizeSummary = vars.length ? `${vars.length} أحجام إضافية` : "سعر أساسي فقط";
+        const priceLabel = basePrice > 0 ? fmt(basePrice) : vars.length ? "حسب الأحجام" : "غير محدد";
+        const sizeSummary = vars.length ? `${vars.length} أحجام` : "سعر أساسي";
         const description = String(i.desc || "").trim();
-        const imageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--border)">` : "";
-        const sizesBlock = vars.length ? `<div class="meal-size-list">${vars.map(v => `<div class="meal-size-line"><span>${escapeHtml(v.label)}</span><strong>${fmt(v.price)}</strong></div>`).join("")}</div>` : `<div class="hint">هذه الوجبة تعتمد على السعر الأساسي فقط، ولا تحتوي أحجاماً إضافية.</div>`;
-        return `<article class="meal-admin-card">
+        const status = itemAvailability(i);
+        const statusLabel = status === "coming_soon" ? "يتوفر قريباً" : status === "unavailable" ? "غير متوفر" : "متوفر";
+        const statusClass = status === "coming_soon" ? "soon" : status === "unavailable" ? "off" : "";
+        const imageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:13px;border:1px solid var(--border)">` : `<div class="meal-admin-summary-thumb" aria-hidden="true">🍽️</div>`;
+        const summaryImageBlock = i.image ? `<img src="${escapeHtml(i.image)}" alt="" loading="lazy" style="width:48px;height:48px;object-fit:cover;border-radius:12px;border:1px solid var(--border)">` : `<div class="meal-admin-summary-thumb" aria-hidden="true">🍽️</div>`;
+        const sizesBlock = vars.length ? `<div class="meal-size-list">${vars.map(v => `<div class="meal-size-line"><span>${escapeHtml(v.label)}</span><strong>${fmt(v.price)}</strong></div>`).join("")}</div>` : `<div class="hint">تعتمد هذه الوجبة على السعر الأساسي فقط.</div>`;
+        return `<article class="meal-admin-card" data-meal-id="${escapeHtml(i.id)}">
           <details class="meal-admin-details">
-            <summary><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
+            <summary><span class="meal-admin-summary-thumb-wrap">${summaryImageBlock}</span><span class="meal-admin-title"><strong>${escapeHtml(i.name)}</strong><small>${escapeHtml(catNames[i.categoryId] || "قسم")} · ${sizeSummary}</small></span><span class="meal-admin-summary-price">${priceLabel}</span><span class="meal-admin-chevron">⌄</span></summary>
             <div class="meal-admin-content">
-              <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">السعر الأساسي</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
-              ${vars.length ? `<div class="meal-sizes-heading">الأحجام الإضافية وأسعارها</div>${sizesBlock}` : ""}
+              <div class="meal-admin-info">${imageBlock}<div><div><span class="hint">${basePrice > 0 ? "السعر الأساسي" : "التسعير"}</span><strong class="meal-base-price">${priceLabel}</strong></div><p>${description ? escapeHtml(description) : "لا يوجد وصف مضاف."}</p></div></div>
+              ${vars.length ? `<div class="meal-sizes-heading">الأحجام وأسعارها</div>${sizesBlock}` : ""}
             </div>
           </details>
-          <div class="meal-admin-actions"><span class="hint">${i.available ? "متوفر" : "نفد"} ${i.hotPin ? " · 🔥 HOT" : ""}</span><div class="actions"><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>
+          <div class="meal-admin-actions"><span class="meal-admin-status ${statusClass}">${statusLabel}${i.hotPin ? " · 🔥 HOT" : ""}</span><div class="actions"><div class="meal-admin-reorder"><button class="btn ghost" data-lock="1" aria-label="رفع الوجبة" title="رفع" onclick="moveItem(${i.id},-1)" ${idx===0?"disabled":""}>↑</button><button class="btn ghost" data-lock="1" aria-label="تنزيل الوجبة" title="تنزيل" onclick="moveItem(${i.id},1)" ${idx===state.items.length-1?"disabled":""}>↓</button></div><button class="btn ghost" data-lock="1" onclick="editItem(${i.id})">تعديل</button><button class="btn ghost" data-lock="1" onclick="toggleHotPin(${i.id})">${i.hotPin ? "إلغاء HOT" : "تثبيت HOT"}</button><button class="btn" data-lock="1" onclick="toggleAvail(${i.id})">الحالة</button><button class="btn danger" data-lock="1" onclick="deleteItem(${i.id})">حذف</button></div></div>
         </article>`;
       }).join("");
       applyLockUi(); renderPlanUsage();

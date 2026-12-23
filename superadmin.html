@@ -252,7 +252,7 @@
               </button>
               <section class="super-notification-panel" id="superNotificationPanel" hidden aria-label="إشعارات الإدارة العليا">
                 <div class="super-notification-head"><strong>إشعارات الإدارة العليا</strong><button type="button" onclick="markAllSuperNotificationsRead()">تحديد الكل كمقروء</button></div>
-                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">نغمة 1</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button></div>
+                <div class="super-sound-settings"><label>نغمة التنبيه<select id="superNotificationTone" onchange="saveSuperNotificationTone()"><option value="iphone">نغمة 1</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="uploaded">نغمة الرسالة المرفوعة</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewSuperNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableSuperSystemNotifications()">تفعيل إشعارات النظام</button></div>
                 <div id="superNotificationList"><div class="super-notification-empty">جاري تحميل الإشعارات...</div></div>
               </section>
             </div>
@@ -887,8 +887,14 @@
     let superNotificationAudio=null;
     const superToneKey="ameer_superadmin_notification_tone_v1";
     function superToneValue(){return localStorage.getItem(superToneKey)||"iphone";}
+    const superUploadedToneUrl = new URL("assets/sounds/COMCell_Message%201%20(ID%201111)_BigSoundBank.com.wav", document.baseURI).href;
+    let superUploadedToneAudio = null;
+    function playSuperUploadedTone(volume=.58){
+      try{if(!superUploadedToneAudio){superUploadedToneAudio=new Audio(superUploadedToneUrl);superUploadedToneAudio.preload="auto";}superUploadedToneAudio.pause();superUploadedToneAudio.currentTime=0;superUploadedToneAudio.volume=volume;const playback=superUploadedToneAudio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});return true;}catch{return false;}
+    }
     function scheduleSuperTone(tone=superToneValue(),volume=.065){
       try{
+        if(tone==="uploaded"){playSuperUploadedTone(.58);return;}
         const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
         if(!superNotificationAudio)superNotificationAudio=new AudioContextClass();
         const ctx=superNotificationAudio;if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(ctx.state!=="running"||tone==="none")return;
@@ -897,7 +903,8 @@
         patterns.forEach(([hz,delay,duration])=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+delay;osc.type="sine";osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);});
       }catch{}
     }
-    function playSuperNotificationSound(){if(superToneValue()!=="none")scheduleSuperTone(superToneValue(),.065);}
+    function playSuperNotificationSound(){const tone=superToneValue();if(tone==="uploaded")playSuperUploadedTone(.58);else if(tone!=="none")scheduleSuperTone(tone,.065);}
+    window.enableSuperSystemNotifications=async()=>{if(!("Notification" in window)){toast("هذا المتصفح لا يدعم إشعارات النظام");return;}let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();toast(permission==="granted"?"تم تفعيل إشعارات الإدارة العليا. اترك اللوحة مفتوحة في تبويب بالخلفية لاستلام التنبيهات.":"لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة.");};
     window.saveSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||"iphone";localStorage.setItem(superToneKey,tone);if(tone==="none")showToast("تم إيقاف صوت إشعارات الإدارة العليا");else showToast("تم حفظ نغمة إشعارات الإدارة العليا");};
     window.previewSuperNotificationTone=()=>{const tone=$("superNotificationTone")?.value||superToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}scheduleSuperTone(tone,.09);showToast("هذه معاينة نغمة الإشعارات");};
     document.addEventListener("pointerdown",()=>{if(superNotificationAudio?.state==="suspended")superNotificationAudio.resume().catch(()=>{});},{passive:true});
@@ -931,7 +938,7 @@
       });
       superNotificationRows=items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,80);
       const readIds=getSuperReadIds(),unreadIds=new Set(superNotificationRows.filter(item=>!readIds.has(item.id)).map(item=>item.id));
-      if(superNotificationSnapshot&&[...unreadIds].some(id=>!superNotificationSnapshot.has(id)))playSuperNotificationSound();
+      if(superNotificationSnapshot&&[...unreadIds].some(id=>!superNotificationSnapshot.has(id))){playSuperNotificationSound();if("Notification" in window&&Notification.permission==="granted"){const fresh=superNotificationRows.find(item=>unreadIds.has(item.id)&&!superNotificationSnapshot.has(item.id));if(fresh){const notice=new Notification("إشعار جديد — الإدارة العليا",{body:fresh.title+" · "+fresh.detail,tag:"ameer-super-"+fresh.id,renotify:true});notice.onclick=()=>{window.focus();const target=document.querySelector('.rail-nav a[href="#'+fresh.section+'"]');target?.click();notice.close();};}}}
       superNotificationSnapshot=unreadIds;
       renderSuperNotifications();
     }
@@ -945,7 +952,7 @@
     window.openSuperNotification=(section,id)=>{const read=getSuperReadIds();read.add(id);localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));$("superNotificationPanel").hidden=true;$("superNotificationBell")?.setAttribute("aria-expanded","false");const link=document.querySelector('.rail-nav a[href="#'+section+'"]');if(link)link.click();};
     window.markAllSuperNotificationsRead=()=>{const read=getSuperReadIds();superNotificationRows.forEach(x=>read.add(x.id));localStorage.setItem(superReadKey,JSON.stringify([...read].slice(-500)));renderSuperNotifications();};
     document.addEventListener("click",event=>{const wrap=document.querySelector(".super-notification-wrap"),panel=$("superNotificationPanel"),bell=$("superNotificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
-    setInterval(()=>{if(panelOpenedOnce)refreshSuperNotifications();},60000);
+    setInterval(()=>{refreshSuperNotifications();},30000);
 
     window.loadApplications = async () => {
       const box = $("applicationsGrid"), status = $("applicationsStatus");

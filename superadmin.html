@@ -359,19 +359,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="deleteModal" onclick="if(event.target===this)closeDeleteModal()">
-    <div class="dialog-card">
-      <h3 style="color:var(--danger)">تأكيد حذف المطعم نهائياً</h3>
-      <div class="slug" id="deleteModalDesc"></div>
-      <input id="deleteConfirmInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <div class="status" id="deleteModalError"></div>
-      <div class="actions" style="justify-content:flex-end">
-        <button class="btn ghost" onclick="closeDeleteModal()">إلغاء</button>
-        <button class="btn danger" id="deleteConfirmBtn">حذف نهائي</button>
-      </div>
-    </div>
-  </div>
-
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -1183,28 +1170,21 @@
       await loadAll();
     };
 
-    window.closeDeleteModal = () => {
-      pendingDeleteId = null; $("deleteModal").classList.remove("open");
-      $("deleteModalError").textContent = ""; $("deleteConfirmInput").value = "";
-    };
-
-    window.deleteRestaurant = (restaurantId) => {
+    window.deleteRestaurant = async (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId);
       if (!target) return;
-      pendingDeleteId = restaurantId;
-      $("deleteModalDesc").textContent = `سيتم حذف (${target.name}) وكل طلباته ومنيوه. اكتب "${target.slug}" للتأكيد:`;
-      $("deleteConfirmInput").value = ""; $("deleteModalError").textContent = "";
-      $("deleteModal").classList.add("open");
-      setTimeout(() => $("deleteConfirmInput")?.focus(), 80);
-    };
-
-    $("deleteConfirmBtn").onclick = async () => {
-      const target = rows.find(r => r.id === pendingDeleteId);
-      if (!target) return;
-      if ($("deleteConfirmInput").value.trim() !== target.slug) {
-        $("deleteModalError").textContent = "المعرف غير مطابق — لم يتم الحذف.";
-        return;
-      }
+      const firstConfirm = await window.showPlanConfirm(
+        `هل تريد حذف المطعم "${target.name}"؟`,
+        "نعم، متابعة",
+        "لا، إلغاء"
+      );
+      if (!firstConfirm) return;
+      const finalConfirm = await window.showPlanConfirm(
+        `تأكيد أخير: سيتم حذف المطعم "${target.name}" نهائياً مع المنيو والطلبات والتقييمات والاشتراك والصور المرتبطة به. لا يمكن التراجع عن الحذف. هل أنت متأكد؟`,
+        "نعم، احذف نهائياً",
+        "لا، إلغاء"
+      );
+      if (!finalConfirm) return;
       while (true) {
         const { data: storedFiles, error: listStorageError } = await supabase.storage.from("menu-media").list(`restaurants/${target.slug}`, { limit: 1000, offset: 0 });
         if (listStorageError) { $("deleteModalError").textContent = "تعذر فحص صور المطعم: " + listStorageError.message; return; }

@@ -182,11 +182,11 @@ jobs:
           maintenance_invites = Path("supabase/migrations/20261223135000_add_maintenance_mode_and_secure_staff_invites.sql").read_text().lower()
           for token in ["maintenance_mode boolean not null default false","get_public_restaurant_maintenance","set_restaurant_maintenance_mode","create_restaurant_staff_invite","accept_restaurant_staff_invite","extensions.gen_random_bytes","extensions.digest","expires_at <= now()","using (false)","with check (false)"]:
               assert token in maintenance_invites, f"Missing maintenance/invitation security invariant: {token}"
-          assert 'id="maintenancecard"' in owner_admin and "toggle_restaurant_maintenance" in owner_admin
+          assert 'id="maintenancecard"' in owner_admin and "togglerestaurantmaintenance" in owner_admin
           assert "create_restaurant_staff_invite" in owner_admin and "accept_restaurant_staff_invite" in employee_page
           assert "responsive card tiles" in owner_admin
           assert "get_public_restaurant_maintenance" in customer
-          assert "نغمة 1" in owner_admin and "نغمة 1" in superadmin_ui
+          assert "نغمة 1" in owner_admin
           assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy
           owner_ui = Path("admin.html").read_text().lower()
           assert 'id="ownernotificationtone"' in owner_ui
@@ -198,6 +198,7 @@ jobs:
           assert 'window.publishtocloud = async () =>' in owner_ui
           assert 'if (!["owner","super_admin"].includes(currentaccessrole))' in owner_ui
           superadmin_ui = Path("superadmin.html").read_text().lower()
+          assert "نغمة 1" in superadmin_ui
           assert 'id="supernotificationtone"' in superadmin_ui
           assert "window.savesupernotificationtone" in superadmin_ui and "window.previewsupernotificationtone" in superadmin_ui
           assert 'value="message"' in superadmin_ui and 'tone==="message"' in superadmin_ui

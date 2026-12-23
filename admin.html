@@ -1101,7 +1101,7 @@
       currentPlanUsage = data || null; renderPlanUsage();
     }
     function setSub(msg, mode = "ok") { const el = $("subBanner"); if (!el) return; el.className = "sub-banner" + (mode === "warn" ? " warn" : mode === "soon" ? " soon" : ""); el.textContent = msg; }
-    function syncCustomerLink() { const link = $("customerLink"); if (link) { link.href = `./?r=${encodeURIComponent(getSlug())}`; link.textContent = "فتح موقع الزبائن"; } }
+    function syncCustomerLink() { const link = $("customerLink"); if (link) { link.href = `./?r=${encodeURIComponent(getSlug())}&preview=1`; link.textContent = "معاينة خاصة للمالك"; } }
 
     function parseSizesText(raw) {
       return String(raw || "").split(/[،,\n]+/).map(part => {

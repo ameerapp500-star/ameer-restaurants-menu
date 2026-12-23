@@ -277,7 +277,7 @@
               <article class="traffic-card"><div class="traffic-card-head"><strong>3. مشاهدات منيو المطاعم</strong><span class="traffic-live" id="trafficViewsStatus">مرتبط بقاعدة البيانات</span></div><div class="traffic-value" id="trafficViewsValue">—</div><small>مشاهدات المنيو المسجلة شهرياً؛ حالياً تُحتسب مع الزيارة الفريدة اليومية لكل متصفح ومطعم.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>4. الحصة المتبقية</strong><span class="traffic-pending">بانتظار حد الاستضافة</span></div><div class="traffic-value pending" id="trafficRemainingValue">تُحسب بعد ربط المصدر</div><small>الحصة الشهرية المتبقية = حد نقل البيانات الرسمي ناقص الاستهلاك الفعلي.</small></article>
             </div>
-            <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. الزيارات ومشاهدات المنيو مرتبطة فعلياً. نقل البيانات والحصة المتبقية لا يمكن حسابهما دون إحصائيات مزود الاستضافة وحد خطته.</div>
+            <div class="storage-footnote">الزيارات ومشاهدات المنيو مرتبطة فعلياً. نقل البيانات والحصة المتبقية لا يمكن حسابهما دون إحصائيات مزود الاستضافة وحد خطته.</div>
             <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الفعلي واستهلاك النطاق الشهري لا يمكن قراءتهما بأمان من واجهة المتصفح الحالية؛ لذلك نفصل بين القياس الفعلي والتقديري.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
@@ -554,12 +554,13 @@
         if(rErr)throw rErr;
         const ids=(rests||[]).map(x=>x.id);
         const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+        const monthKey=monthStart.getFullYear()+"-"+String(monthStart.getMonth()+1).padStart(2,"0")+"-01";
         const monthLabel=monthStart.toLocaleDateString("ar-IQ",{year:"numeric",month:"long"});
         $("trafficMonthLabel").textContent=monthLabel;
         let menus=[],monthlyRows=[];
         const [menuResult,monthlyResult]=await Promise.all([
           ids.length?supabase.from("restaurant_menus").select("restaurant_id,data").in("restaurant_id",ids):Promise.resolve({data:[],error:null}),
-          supabase.rpc("get_super_admin_monthly_analytics",{p_month:monthStart.toISOString().slice(0,10)})
+          supabase.rpc("get_super_admin_monthly_analytics",{p_month:monthKey})
         ]);
         if(menuResult.error)throw menuResult.error;
         menus=menuResult.data||[];

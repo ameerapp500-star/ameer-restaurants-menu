@@ -69,7 +69,7 @@
     .created-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .created-row input { flex: 1; min-width: 220px; background: #fff; font-weight: 700; }
     .meta { font-size: 12.5px; color: var(--muted); display: grid; gap: 3px; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
+    .stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; background: var(--bg); padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; }
     .stats-row strong { display: block; font-size: 14px; color: var(--ink); }
     .status { font-size: 13px; font-weight: 800; color: var(--accent); margin-top: 8px; min-height: 20px; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 90; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
@@ -675,9 +675,9 @@
       totalCount = Number(count || 0);
       const ids = (rests || []).map(r => r.id);
 
-      let subs = [], stats = [], menus = [];
+      let subs = [], stats = [], menus = [], monthlyStats = [];
       if (ids.length) {
-        const [subRes, statRes, menuRes] = await Promise.all([
+        const [subRes, statRes, menuRes, monthlyRes] = await Promise.all([
           supabase.from("subscriptions")
             .select("restaurant_id, plan_type, billing_period, status, expires_at, trial_started_at, trial_ends_at, payment_status, payment_method, payment_note")
             .in("restaurant_id", ids),
@@ -686,7 +686,8 @@
             .in("restaurant_id", ids),
           supabase.from("restaurant_menus")
             .select("restaurant_id, data")
-            .in("restaurant_id", ids)
+            .in("restaurant_id", ids),
+          supabase.rpc("get_super_admin_monthly_analytics")
         ]);
         if (subRes.error || statRes.error || menuRes.error) {
           $("status").textContent = "تنبيه: خطأ جزئي في قراءة الجداول المرتبطة.";
@@ -694,10 +695,13 @@
         subs = subRes.data || [];
         stats = statRes.data || [];
         menus = menuRes.data || [];
+        monthlyStats = monthlyRes.error ? [] : (monthlyRes.data || []).filter(x => ids.includes(x.restaurant_id));
+        if (monthlyRes.error) $("status").textContent = "تنبيه: تعذر تحميل الإحصائيات الشهرية: " + monthlyRes.error.message;
       }
 
       const subMap = Object.fromEntries(subs.map(s => [s.restaurant_id, s]));
       const statMap = Object.fromEntries(stats.map(s => [s.restaurant_id, s]));
+      const monthlyMap = Object.fromEntries(monthlyStats.map(s => [s.restaurant_id, s]));
       const menuMap = Object.fromEntries(menus.map(m => [m.restaurant_id, m.data]));
 
       rows = (rests || []).map((r, idx) => {
@@ -706,6 +710,7 @@
           payment_status: "pending", payment_method: "cash", payment_note: ""
         };
         const st = statMap[r.id] || { visits_count: 0, orders_count: 0 };
+        const monthSt = monthlyMap[r.id] || { visits_count: 0, menu_views_count: 0 };
         const menuData = menuMap[r.id] || null;
         const phone = menuData?.restaurant?.phone || "—";
 
@@ -730,6 +735,8 @@
           payment_method: sub.payment_method || "cash",
           payment_note: sub.payment_note || "",
           visits_count: Number(st.visits_count || 0),
+          monthly_visits_count: Number(monthSt.visits_count || 0),
+          menu_views_count: Number(monthSt.menu_views_count || 0),
           orders_count: Number(st.orders_count || 0),
           sizeKb: approxMenuKb(menuData)
         };
@@ -1102,7 +1109,7 @@
               <div>الباقة: <strong>${escapeApplicationText(PLAN_LABELS[r.plan_type] || r.plan_type)}${r.plan_type === "trial" ? "" : (r.billing_period === "yearly" ? " سنوي" : " شهري")}</strong> | الحالة: <strong>${escapeApplicationText(r.status)}</strong> | المتبقي: <strong>${r.daysLeft} ${dayWord}</strong> | الدفع: <strong>${paymentLabel}</strong></div>
               <div>الطريقة: ${r.payment_method === "master" ? `ماستر (${MASTER_ACCOUNT})` : "نقدي"} ${r.payment_note ? `— ${escapeApplicationText(r.payment_note)}` : ""}</div>
             </div>
-            <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
+            <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات تراكمية</div><div><strong>${r.monthly_visits_count}</strong>زيارات هذا الشهر</div><div><strong>${r.menu_views_count}</strong>مشاهدات المنيو هذا الشهر</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
             <div class="form-grid" style="margin-top:0">
               <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
               <select id="ps_${r.id}"><option value="pending" ${r.payment_status !== "paid" ? "selected" : ""}>بانتظار التأكيد</option><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>تم استلام المبلغ</option></select>

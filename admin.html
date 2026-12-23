@@ -396,8 +396,9 @@
                   <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
                     <div class="subscription-heading">
                       <div class="pay-title">باقات اشتراك مطاعم أمير</div>
-                      <div class="pay-meta">اختر الباقة المناسبة بعد انتهاء التجربة. خلال الأيام السبعة الأولى جميع ميزات المنصة مفتوحة بالكامل دون حدود الباقات.</div>
+                      <div class="pay-meta">اختر الباقة المناسبة الآن، أو اطلب تجربة مجانية لمدة 7 أيام. لا تُفتح أدوات المطعم إلا بعد موافقة الإدارة على التجربة أو تأكيد الدفع للباقة.</div>
                     </div>
+                    <div class="actions" style="margin:10px 0 14px"><button class="btn ghost" type="button" onclick="requestFreeTrial()">طلب تجربة مجانية لمدة 7 أيام</button></div>
                     <div class="subscription-period">
                       <label>اختر مدة الاشتراك</label>
                       <div class="subscription-period-options" role="group" aria-label="مدة الاشتراك">
@@ -1290,11 +1291,30 @@
       if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; setSubscriptionCountdown(null, false); renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
       await loadMaintenanceMode(rest.id);
-      const { data: sub, error: sErr } = await supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id });
+      const [{ data: sub, error: sErr }, { data: pendingRequest, error: requestErr }] = await Promise.all([
+        supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id }),
+        supabase.from("restaurant_subscription_requests").select("id,request_type,plan_type,billing_period,status,payment_status,requested_at").eq("restaurant_id", rest.id).eq("status", "pending").maybeSingle()
+      ]);
       if (sErr || !sub) setSubscriptionCountdown(null, false);
-
-      if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); } else if (!sub) { currentSubscriptionPlan = null; isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مسجل.`, "warn"); }
-      else { currentSubscriptionPlan = sub.plan_type || null; const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at, daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0, statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid"); setSubscriptionCountdown(targetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid"); isSubActive = statusOk && daysLeft > 0; const payText = isTrial ? "تجربة مجانية" : (sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع"), dayWord = daysLeft === 1 ? "يوم" : "أيام"; if (!isSubActive) setSub(`المطعم: ${rest.name} — ${!isTrial && sub.status === "active" && sub.payment_status !== "paid" ? "الاشتراك بانتظار تأكيد الدفع." : "انتهت الفترة أو الاشتراك موقوف."} النشر متوقف حتى التجديد أو تأكيد الدفع (${payText}).`, "warn"); else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | ${payText}).`, "soon"); else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type}${!isTrial ? (sub.billing_period === "yearly" ? " سنوي" : " شهري") : ""} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok"); }
+      if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); }
+      else if (!sub) { currentSubscriptionPlan = null; isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مفعل.`, "warn"); }
+      else {
+        currentSubscriptionPlan = sub.plan_type || null;
+        const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        const daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0;
+        const statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid");
+        setSubscriptionCountdown(targetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid");
+        isSubActive = statusOk && daysLeft > 0;
+        const payText = isTrial ? "تجربة مجانية" : (sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
+        const dayWord = daysLeft === 1 ? "يوم" : "أيام";
+        if (!isSubActive) setSub(`المطعم: ${rest.name} — الاشتراك غير فعال أو بانتظار تأكيد الدفع (${payText}).`, "warn");
+        else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}).`, "soon");
+        else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok");
+      }
+      if (!requestErr && pendingRequest) {
+        const requestLabel = pendingRequest.request_type === "trial" ? "طلب تجربة مجانية لمدة 7 أيام" : "طلب باقة " + (PLAN_LABELS[pendingRequest.plan_type] || pendingRequest.plan_type) + (pendingRequest.billing_period === "yearly" ? " سنوية" : " شهرية");
+        setSub(`${rest.name} — ${requestLabel} قيد مراجعة الإدارة. ${isSubActive ? "يبقى اشتراكك الحالي فعالاً حتى اعتماد الطلب." : "ستظهر أدوات المطعم بعد موافقة الإدارة وتفعيل الاشتراك."}`, isSubActive ? "soon" : "warn");
+      }
       await refreshPlanUsage(rest.id);
       applyLockUi(); return rest;
     }
@@ -2278,6 +2298,15 @@
       const selected=RENEW_LABELS[plan] || plan, period=$("renewPeriod")?.value||"monthly";
       const confirmed=await window.showPlanConfirm("هل تريد الاشتراك فعلاً بباقة "+selected+" ("+(period==="yearly"?"سنوية":"شهرية")+")؟","نعم، اشترك","لا");
       if(confirmed) window.renewViaWhatsapp();
+    };
+    window.requestFreeTrial = async () => {
+      if (!currentRestaurantId) { showToast("تعذر تحديد المطعم الحالي"); return; }
+      const confirmed = await window.showPlanConfirm("هل تريد طلب تجربة مجانية لمدة 7 أيام؟ ستراجع الإدارة الطلب، ولن تُفتح أدوات المطعم قبل الموافقة.", "نعم، اطلب التجربة", "لا");
+      if (!confirmed) return;
+      const { error } = await supabase.rpc("request_restaurant_trial", { p_restaurant_id: currentRestaurantId });
+      if (error) { showToast(error.message || "تعذر إرسال طلب التجربة"); return; }
+      await resolveRestaurantAndSubscription();
+      showToast("تم إرسال طلب التجربة المجانية إلى الإدارة للمراجعة.");
     };
     window.requestCancelPlan = async () => {
       const confirmed=await window.showPlanConfirm("هل أنت متأكد أنك تريد طلب إلغاء باقتك الحالية؟ سيبقى الاشتراك كما هو إلى أن تراجع الإدارة طلب الإلغاء.","نعم، أرسل طلب الإلغاء","لا");

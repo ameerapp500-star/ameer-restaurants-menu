@@ -513,6 +513,7 @@
       <div id="orderBranchWrap" class="rating-field" style="display:none"><label for="orderBranch">اختر الفرع</label><select id="orderBranch" onchange="selectedBranchId=this.value"></select></div><div id="cartItemsList"></div>
       <div class="hint" id="deliveryFeeHint" style="display:none"></div>
       <div class="coupon-row" style="display:flex;gap:7px;margin-top:9px"><input id="couponCodeInput" maxlength="24" placeholder="رمز الكوبون (اختياري)" oninput="appliedCoupon=null;document.getElementById('couponStatus').style.display='none';updateCart()" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn ghost" type="button" onclick="applyOrderCoupon()">تطبيق</button></div><div class="hint" id="couponStatus" style="display:none;margin-top:4px"></div>
+      <div class="hint" id="loyaltyHint" style="display:none;margin-top:4px"></div>
       <div class="upsell-box" id="upsellBox" style="display:none"><span style="font-size:12.5px;font-weight:700">أكمل وجبتك: أضف مشروب أو بطاطا</span><button class="btn accent" onclick="addUpsell()">+ إضافة</button></div>
       <div class="actions" style="margin-top:12px">
         <button class="btn accent" id="sendOrderBtn" style="flex:1" onclick="sendWhatsApp(false)">إرسال الطلب عبر واتساب</button>
@@ -640,7 +641,7 @@
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
     const TABLE_NUMBER = String(new URLSearchParams(location.search).get("table") || "").trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null;
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null, activeLoyaltyConfig = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
@@ -1055,6 +1056,7 @@
       }
       const couponStatus=$("couponStatus");
       if(couponStatus&&appliedCoupon&&subtotal<Number(appliedCoupon.minimum_order_total||0)){couponStatus.style.display="block";couponStatus.style.color="var(--danger)";couponStatus.textContent="الكوبون يحتاج حداً أدنى قدره "+fmt(appliedCoupon.minimum_order_total);}
+      const loyaltyHint=$("loyaltyHint");if(loyaltyHint){if(count>0&&activeLoyaltyConfig?.is_enabled){const points=Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1);loyaltyHint.style.display="block";loyaltyHint.textContent=points>0?"ستكسب تقريباً "+points.toLocaleString("en")+" نقطة بعد اكتمال الطلب.":"تُضاف نقاط الولاء بعد اكتمال الطلب حسب قيمة الفاتورة.";}else loyaltyHint.style.display="none";}
       $("upsellBox").style.display = count > 0 ? "flex" : "none";
     }
 
@@ -1128,7 +1130,7 @@
       let waNavigated = false;
 
       try {
-        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), couponDiscount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-couponDiscount)+fee, couponCode = appliedCoupon?.code || null, zoneId = orderMode==="توصيل" ? selectedDeliveryZoneId : null;
+        const isReplacing = Boolean(replacePrevious && activeEditOrderCode), orderCode = isReplacing ? activeEditOrderCode : nextOrderNumber(), fee = getDeliveryFeeAmount(), couponDiscount = getCurrentCouponDiscount(subtotal), total = Math.max(0,subtotal-couponDiscount)+fee, couponCode = appliedCoupon?.code || null, zoneId = orderMode==="توصيل" ? selectedDeliveryZoneId : null; const loyaltyPoints=activeLoyaltyConfig?.is_enabled?Math.floor(Math.max(0,total)/1000)*Number(activeLoyaltyConfig.points_per_1000||1):0;
         const dbResult = await saveOrderToSupabase(orderCode, orderItems, total, { name: custName, phone: custPhone, address: custAddress, note }, isReplacing, couponCode, zoneId, couponDiscount, fee);
         if (!dbResult.ok) { showToast("تعذر تسجيل الطلب في النظام: " + dbResult.error); return; }
         try { localStorage.setItem(DRAFT_ORDER_PREFIX + orderCode, JSON.stringify({ order_code: orderCode, items: orderItems, total, customer_name: custName, customer_phone: custPhone, customer_address: custAddress, notes: note, status: "pending" })); localStorage.removeItem(CLEARED_DRAFT_PREFIX + orderCode); } catch {}
@@ -1136,7 +1138,7 @@
         const header = isReplacing ? `طلب محدث (بديل عن رقم ${orderCode}) — ${state.restaurant.name}` : `طلب رقم ${orderCode} — ${state.restaurant.name}`;
         const branchLine=selectedBranch? `الفرع: ${selectedBranch.name}` : "";
         const selectedZone=orderMode==="توصيل"?getSelectedDeliveryZone():null;
-        const msg = [header, branchLine, `النوع: ${orderMode}`, TABLE_NUMBER ? `رقم الطاولة: ${TABLE_NUMBER}` : "", selectedZone ? `منطقة التوصيل: ${selectedZone.name}` : "", custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", couponDiscount > 0 ? `كوبون ${couponCode}: خصم ${couponDiscount.toLocaleString("en-US")} ${state.restaurant.currency}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
+        const msg = [header, branchLine, `النوع: ${orderMode}`, TABLE_NUMBER ? `رقم الطاولة: ${TABLE_NUMBER}` : "", selectedZone ? `منطقة التوصيل: ${selectedZone.name}` : "", custName ? `الاسم: ${custName}` : "", custPhone ? `الهاتف: ${custPhone}` : "", custAddress ? `العنوان: ${custAddress}` : "", ...lines, fee > 0 ? `أجرة التوصيل: ${fee.toLocaleString("en-US")} ${state.restaurant.currency}` : "", couponDiscount > 0 ? `كوبون ${couponCode}: خصم ${couponDiscount.toLocaleString("en-US")} ${state.restaurant.currency}` : "", loyaltyPoints > 0 ? `نقاط الولاء المتوقعة بعد إكمال الطلب: ${loyaltyPoints}` : "", `الإجمالي: ${total.toLocaleString("en-US")} ${state.restaurant.currency}`, note ? `ملاحظات: ${note}` : ""].filter(Boolean).join("\n");
         waWindow.location.href = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
         waNavigated = true;
         activeEditOrderCode = orderCode; try { localStorage.setItem(ACTIVE_ORDER_KEY, orderCode); } catch {} syncEditModeButtons(); wipeCartCompletely(); clearCustomerFields(); closeCartModal(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); showToast("تم إرسال الطلب وتسجيله بنجاح");
@@ -1200,6 +1202,8 @@
           state.restaurant.orderingEnabled = false;
           activeOffers = [];
           activeBranches = [];
+          activeDeliveryZones = [];
+          activeLoyaltyConfig = null;
           const notice = $("noticeBox");
           if (notice) { notice.textContent = ""; notice.classList.remove("show"); }
           const previewTag = document.createElement("div");
@@ -1231,18 +1235,20 @@
       }
       currentRestaurantId = rest.id;
 
-      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes] = await Promise.allSettled([
+      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes, loyaltyRes] = await Promise.allSettled([
         supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
         supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
         supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id }),
-        supabase.rpc("get_public_delivery_zones", { p_restaurant_id: rest.id })
+        supabase.rpc("get_public_delivery_zones", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_loyalty_settings", { p_restaurant_id: rest.id })
       ]);
 
       activeOffers = offersRes.status === "fulfilled" && !offersRes.value.error && Array.isArray(offersRes.value.data) ? offersRes.value.data : [];
       activeBranches = branchesRes.status === "fulfilled" && !branchesRes.value.error && Array.isArray(branchesRes.value.data) ? branchesRes.value.data : [];
       activeDeliveryZones = zonesRes.status === "fulfilled" && !zonesRes.value.error && Array.isArray(zonesRes.value.data) ? zonesRes.value.data : [];
+      activeLoyaltyConfig = loyaltyRes.status === "fulfilled" && !loyaltyRes.value.error && Array.isArray(loyaltyRes.value.data) ? (loyaltyRes.value.data[0]||null) : null;
       renderOffersBanner();renderBranchPicker();renderDeliveryZonePicker();
       let nextMenuActive = statusRes.status === "fulfilled" && !statusRes.value.error && statusRes.value.data === true;
       let noticeText = statusRes.status !== "fulfilled" || statusRes.value?.error

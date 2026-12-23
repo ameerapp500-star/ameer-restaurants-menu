@@ -271,20 +271,40 @@
     // route every menu click directly to its matching section.
     const adminNav = document.querySelector(".rail-nav");
     if (adminNav) {
-      adminNav.addEventListener("click", (event) => {
-        const link = event.target.closest("a[href^='#']");
+      const activateSection = (link) => {
         if (!link || !adminNav.contains(link)) return;
-        const targetId = decodeURIComponent(link.getAttribute("href").slice(1));
+        const targetId = decodeURIComponent((link.getAttribute("href") || "").slice(1));
         const target = document.getElementById(targetId);
         if (!target) return;
-        event.preventDefault();
-        adminNav.querySelectorAll("a").forEach(item => {
-          item.classList.toggle("active", item === link);
-          if (item === link) item.setAttribute("aria-current", "location");
+        adminNav.querySelectorAll("a[href^='#']").forEach(item => {
+          const active = item === link;
+          item.classList.toggle("active", active);
+          if (active) item.setAttribute("aria-current", "location");
           else item.removeAttribute("aria-current");
         });
         history.replaceState(null, "", "#" + encodeURIComponent(targetId));
-        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 14);
+        window.scrollTo({
+          top,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+      };
+      adminNav.addEventListener("click", (event) => {
+        const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const link = origin?.closest("a[href^='#']");
+        if (!link || !adminNav.contains(link)) return;
+        event.preventDefault();
+        activateSection(link);
+      });
+      // Also support keyboard activation and browsers that dispatch only the
+      // anchor's native navigation event inside embedded mobile webviews.
+      adminNav.querySelectorAll("a[href^='#']").forEach(link => {
+        link.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activateSection(link);
+          }
+        });
       });
     }
     let rows = [];
@@ -412,7 +432,9 @@
         if (fromManualLogin) clearAuthInputs();
         hideBoot();
         $("authPanel").style.display = "none";
-        $("superApp").style.display = "block";
+        // Restore the CSS layout (grid on desktop, stacked on mobile).
+        // Do not force display:block: it collapses the app shell and breaks the navigation layout.
+        $("superApp").style.removeProperty("display");
         if (!panelOpenedOnce) {
           panelOpenedOnce = true;
           syncPreviewLinks();

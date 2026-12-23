@@ -83,7 +83,25 @@
     .tab-btn.active { background:var(--accent-soft); color:var(--ink); border-color:rgba(180,123,43,.2); box-shadow:inset -3px 0 var(--accent); } .tab-pane { grid-column:2; min-width:0; }
     .badge { background: var(--danger); color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 11px; font-weight: 900; }
     .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
+    .tab-pane.active {
+      display:block;
+      min-width:0;
+      padding:clamp(12px,1.8vw,20px);
+      border:1px solid var(--border);
+      border-radius:20px;
+      background:var(--surface);
+      box-shadow:0 10px 28px rgba(18,16,14,.055);
+      animation:ownerCardEnter .18s ease-out;
+    }
+    @keyframes ownerCardEnter { from { opacity:.72; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+    .tab-pane.active > .sec-head:first-child { margin-bottom:12px; }
+    .tab-pane.active > .form-grid:first-child { margin-top:0; }
+    .tab-pane.active .hint { line-height:1.65; }
+    .tab-pane.active .stats-row { border-radius:15px; }
+    @media(max-width:760px) {
+      .workspace-panel { padding:10px; gap:10px; }
+      .tab-pane.active { padding:12px; border-radius:17px; }
+    }
     .form-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 8px; }
     input, select, textarea { width: 100%; padding: 11px 13px; border-radius: calc(var(--radius) * 0.6); border: var(--card-border); background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }

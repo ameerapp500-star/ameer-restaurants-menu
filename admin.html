@@ -361,7 +361,7 @@
             <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
             <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
             <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">معاينة خاصة للمالك</a>
-            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت الإشعارات</button>
+            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت التنبيهات</button>
             <button class="btn ghost" type="button" onclick="logout()">خروج</button>
           </div>
         </div>
@@ -1036,7 +1036,7 @@
       for (let i = 0; i < numSamples; i++) { const t = i / sampleRate, envelope = Math.exp(-t * 24), sample = Math.sin(2 * Math.PI * 740 * t) * envelope * 0.18; view.setInt16(44 + i * 2, sample * 32767, true); }
       let bin = ""; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return "data:audio/wav;base64," + btoa(bin);
     }
-    function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓ (اختبار)" : "تفعيل صوت الإشعارات"; }
+    function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓ (اختبار)" : "تفعيل صوت التنبيهات"; }
     function ensureAudioContext() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); if (!fallbackAudioEl) { fallbackAudioEl = new Audio(buildChimeWavDataUri()); fallbackAudioEl.preload = "auto"; } return audioCtx; }
     const ownerToneKey=()=>`ameer_notification_tone_${getSlug()}`;
     function ownerToneValue(){return localStorage.getItem(ownerToneKey())||"iphone";}
@@ -1088,7 +1088,7 @@
 
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
-    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("هذا المتصفح لا يدعم إشعارات النظام"); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل إشعارات النظام والصوت. اترك لوحة الإدارة مفتوحة في تبويب بالخلفية لاستلام التنبيهات." : "لم يسمح المتصفح بالإشعارات. فعّلها من إعدادات الموقع ثم أعد المحاولة."); };
+    window.enableSoundAndPush = async () => { soundEnabled = true; localStorage.setItem(soundStorageKey(), "1"); ensureAudioContext(); syncSoundUi(); playAlertSound(); if (!("Notification" in window)) { showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة."); return; } let permission = Notification.permission; if (permission === "default") permission = await Notification.requestPermission(); showToast(permission === "granted" ? "تم تفعيل الصوت وإشعارات المتصفح أثناء عمل لوحة الإدارة." : "تم تفعيل صوت التنبيهات داخل اللوحة، لكن لم تسمح بإشعارات النظام."); };
 
     window.openSubscriptionDetails = () => {
       const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');

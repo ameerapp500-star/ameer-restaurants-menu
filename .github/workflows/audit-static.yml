@@ -173,7 +173,7 @@ jobs:
           assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
-          assert len(db_migrations) == 59, f"Expected 59 migration files (58 applied plus one pending development migration), found {len(db_migrations)}"
+          assert len(db_migrations) == 60, f"Expected 60 migration files (all applied to the dedicated project database), found {len(db_migrations)}"
           assert len({p.name for p in db_migrations}) == len(db_migrations)
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"

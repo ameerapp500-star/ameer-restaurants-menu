@@ -267,6 +267,24 @@
       #editFields textarea{min-height:68px}
     }
 
+
+    /* Owner navigation: responsive card tiles for every dashboard section. */
+    .owner-app-shell{grid-template-columns:minmax(0,1fr)!important;min-height:0}
+    .owner-app-shell .side-rail{position:relative!important;top:auto!important;height:auto!important;padding:18px clamp(12px,2vw,24px)!important;gap:12px!important;border-radius:22px;margin:10px 12px 0;box-shadow:0 12px 30px rgba(28,40,29,.12)}
+    .owner-app-shell .rail-caption{padding:0 8px}
+    .owner-app-shell .rail-nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px!important;max-height:none;overflow:visible}
+    .owner-app-shell .rail-nav .tab-btn{min-height:66px!important;padding:11px 12px!important;justify-content:space-between!important;align-items:center!important;white-space:normal!important;text-align:right;border:1px solid rgba(255,255,255,.13)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035))!important;color:#f0eee5!important;box-shadow:0 5px 13px rgba(0,0,0,.08)}
+    .owner-app-shell .rail-nav .tab-btn:after{content:"فتح القسم  ←";display:block;font-size:9px;font-weight:800;color:#d7b982;opacity:.9;white-space:nowrap}
+    .owner-app-shell .rail-nav .tab-btn:hover,.owner-app-shell .rail-nav .tab-btn.active{background:linear-gradient(145deg,rgba(213,177,119,.23),rgba(255,255,255,.07))!important;border-color:rgba(213,177,119,.5)!important;box-shadow:0 7px 18px rgba(0,0,0,.13),inset 0 -3px #d0a66b!important}
+    .owner-app-shell .rail-nav .tab-btn .badge{margin-inline-start:4px}
+    .owner-app-shell .rail-footer{display:none}
+    .owner-app-shell .main-stage{width:100%;max-width:1540px;padding-top:14px}
+    .owner-maintenance-card{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0;padding:16px 18px;border:1px solid rgba(173,122,52,.25);border-radius:19px;background:linear-gradient(115deg,#fff,#f8f4ea);box-shadow:0 8px 22px rgba(30,38,29,.045)}
+    .maintenance-copy{display:grid;gap:4px;min-width:0}.maintenance-copy strong{font-size:14px;color:#273327}.maintenance-copy span{font-size:12px;font-weight:900;color:#47795a}.maintenance-copy small{font-size:11px;color:#778075;line-height:1.7}
+    .owner-maintenance-card.is-on{border-color:rgba(184,68,68,.35);background:linear-gradient(115deg,#fff,#fff3f1)}.owner-maintenance-card.is-on .maintenance-copy span{color:#b84444}
+    .staff-invite-card{display:grid;gap:9px;padding:14px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 5px 16px rgba(30,38,29,.035)}
+    @media(max-width:720px){.owner-app-shell .side-rail{margin:8px 8px 0;padding:13px!important}.owner-app-shell .rail-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}.owner-app-shell .rail-nav .tab-btn{min-height:64px!important;padding:9px!important;font-size:10.5px!important}.owner-app-shell .rail-nav .tab-btn:after{font-size:8px}.owner-maintenance-card{margin:9px 0;padding:13px}.owner-maintenance-card>.btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -347,7 +365,7 @@
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
-              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">آيفون – نغمتان ناعمتان</option><option value="message">رسائل آيفون</option><option value="bell">جرس كلاسيكي</option><option value="soft">تنبيه هادئ</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -355,6 +373,7 @@
         <div class="status" id="status"></div>
       </div>
 
+      <section class="owner-maintenance-card" id="maintenanceCard" data-owner-only="true" hidden aria-live="polite"><div class="maintenance-copy"><strong>وضع صيانة موقع الزبائن</strong><span id="maintenanceStatus">جاري التحقق من حالة الصيانة...</span><small>الصيانة توقف ظهور المنيو والطلبات العامة فقط، وتبقي معاينة المالك الخاصة متاحة للتعديل والاختبار.</small></div><button class="btn accent" id="maintenanceToggleBtn" type="button" onclick="toggleRestaurantMaintenance()" disabled>جاري التحقق...</button></section>
       <div class="panel workspace-panel">
         
 
@@ -460,8 +479,8 @@
           <div class="actions"><button class="btn accent" onclick="addRestaurantBranch()">إضافة فرع</button></div><div id="branchesList" style="margin-top:12px"></div>
         </div>
         <div class="tab-pane" id="t-staff" hidden>
-          <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أرسل رابط التسجيل الخاص بمطعمك للموظف، ثم أضف بريده وحدد صلاحياته للموافقة عليه.</div></div><div class="actions"><button class="btn ghost" onclick="copyStaffSignupLink()">نسخ رابط تسجيل الموظف</button><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div></div>
-          <div class="hint">أرسل رابط التسجيل للموظف. بمجرد إنشاء حسابه سيظهر طلبه هنا تلقائياً. اختر الصلاحية والفرع ثم وافق أو ارفض؛ لن يصل الموظف إلى بيانات المطعم قبل الموافقة.</div><h4 style="margin:14px 0 6px">طلبات انضمام بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
+          <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أنشئ دعوة آمنة وحدد صلاحية الموظف والفرع قبل إرسال الرابط.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="staff-invite-card"><strong>إنشاء رابط دعوة موظف</strong><div class="hint">الموظف يفتح الرابط، يكتب إيميله وكلمة مروره، ويؤكد بريده. بعدها يتفعل حسابه تلقائياً بالصلاحية والفرع المحددين، دون إضافة يدوية في Supabase.</div><div class="form-grid"><label>صلاحية الموظف<select id="staffInviteRole"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffInviteBranch"><option value="">كل الفروع</option></select></label></div><div class="actions"><button class="btn accent" id="createStaffInviteBtn" type="button" onclick="createStaffInvite()">إنشاء رابط الدعوة ونسخه</button></div><input id="staffInviteUrl" type="url" readonly hidden aria-label="رابط دعوة الموظف"><div class="hint" id="staffInviteStatus" aria-live="polite"></div></div><h4 style="margin:14px 0 6px">طلبات التسجيل القديمة بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
         </div>
         <div class="tab-pane" id="t-loyalty" hidden>
           <div class="sec-head"><div><h3>نظام نقاط الولاء</h3><div class="hint">الزبون يجمع نقاطاً بعد اكتمال الطلب، وإذا أُلغي طلب مكتمل تُعكس نقاطه تلقائياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -1227,6 +1246,7 @@
       restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
       if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; setSubscriptionCountdown(null, false); renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
+      await loadMaintenanceMode(rest.id);
       const { data: sub, error: sErr } = await supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id });
       if (sErr || !sub) setSubscriptionCountdown(null, false);
 
@@ -1235,6 +1255,28 @@
       await refreshPlanUsage(rest.id);
       applyLockUi(); return rest;
     }
+
+    let currentMaintenanceMode = false;
+    async function loadMaintenanceMode(restaurantId=currentRestaurantId){
+      const card=$("maintenanceCard"),label=$("maintenanceStatus"),button=$("maintenanceToggleBtn");
+      if(!restaurantId||!button)return;
+      const {data,error}=await supabase.rpc("get_restaurant_maintenance_mode",{p_restaurant_id:restaurantId});
+      if(error){currentMaintenanceMode=false;if(label)label.textContent="ميزة الصيانة جاهزة بالواجهة وتنتظر تفعيل تحديث قاعدة البيانات.";if(button){button.disabled=true;button.textContent="بانتظار تحديث قاعدة البيانات";}return;}
+      currentMaintenanceMode=data===true;
+      if(card)card.classList.toggle("is-on",currentMaintenanceMode);
+      if(label)label.textContent=currentMaintenanceMode?"الموقع تحت الصيانة — المنيو والطلبات مخفيان عن الزبائن.":"الموقع يعمل بصورة طبيعية والطلبات العامة متاحة حسب الاشتراك.";
+      if(button){button.disabled=false;button.textContent=currentMaintenanceMode?"إيقاف الصيانة وإعادة الموقع":"تفعيل وضع الصيانة";}
+    }
+    window.toggleRestaurantMaintenance=async()=>{
+      if(!currentRestaurantId||!("owner"===currentAccessRole||"super_admin"===currentAccessRole))return;
+      const next=!currentMaintenanceMode;
+      if(!confirm(next?"تأكيد وضع موقع الزبائن تحت الصيانة؟ ستتوقف الطلبات العامة، وتبقى معاينة المالك متاحة.":"تأكيد إيقاف الصيانة وإعادة موقع الزبائن للعمل؟"))return;
+      const button=$("maintenanceToggleBtn");if(button)button.disabled=true;
+      const {data,error}=await supabase.rpc("set_restaurant_maintenance_mode",{p_restaurant_id:currentRestaurantId,p_enabled:next});
+      if(error){showToast("تعذر تغيير وضع الصيانة: "+error.message);if(button)button.disabled=false;return;}
+      currentMaintenanceMode=data===true;await loadMaintenanceMode(currentRestaurantId);
+      showToast(currentMaintenanceMode?"تم تفعيل وضع الصيانة":"تم إيقاف الصيانة وإعادة الموقع للعمل");
+    };
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
     function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}` }); }
@@ -1608,6 +1650,7 @@
       renderOfferTargetOptions();
       $("branchesList").innerHTML=businessBranches.length?businessBranches.map(b=>`<div class="row"><div><strong>${escapeHtml(b.name)}</strong><div class="hint">${escapeHtml(b.slug)} · ${escapeHtml(b.phone||"بدون هاتف")} · ${b.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleBranch('${b.id}',${!b.is_active})">${b.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد فروع بعد.</p>";
       const branchOptions='<option value="">كل الفروع</option>'+businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
+      if($("staffInviteBranch"))$("staffInviteBranch").innerHTML=branchOptions;
       $("staffRequestsList").innerHTML=businessStaffRequests.length?businessStaffRequests.map(r=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><strong>'+escapeHtml(r.email||"موظف جديد")+'</strong><div class="hint">طلب انضمام · '+new Date(r.created_at).toLocaleString("ar-IQ")+'</div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffReqRole_'+r.id+'"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffReqBranch_'+r.id+'">'+branchOptions+'</select></label></div><div class="actions"><button class="btn accent" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'approve\')">موافقة وتفعيل</button><button class="btn ghost" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'reject\')">رفض الطلب</button></div></div>').join(""):"<p class='hint'>لا توجد طلبات موظفين جديدة.</p>";
       renderOwnerNotifications();
       const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
@@ -1654,7 +1697,21 @@
       ["branchName","branchSlug","branchPhone","branchAddress","branchWhatsapp"].forEach(id=>$(id).value="");await loadBusinessTools();await refreshPlanUsage();showToast("تمت إضافة الفرع");
     };
     window.toggleBranch=async(id,active)=>{const {error}=await supabase.from("restaurant_branches").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();};
-    window.copyStaffSignupLink=async()=>{const slug=$("rSlug")?.value?.trim();if(!slug){showToast("حدد معرف المطعم أولاً");return;}const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("r",slug);try{await navigator.clipboard.writeText(url.href);showToast("تم نسخ رابط تسجيل الموظف الخاص بهذا المطعم");}catch{showToast("تعذر النسخ التلقائي؛ افتح صفحة تسجيل الموظف وانسخ الرابط من شريط العنوان");}};
+    window.createStaffInvite=async()=>{
+      if(!currentRestaurantId||currentAccessRole!=="owner"){showToast("إنشاء دعوات الموظفين متاح لصاحب المطعم فقط");return;}
+      const button=$("createStaffInviteBtn"),status=$("staffInviteStatus");if(button)button.disabled=true;if(status)status.textContent="جاري إنشاء دعوة آمنة...";
+      try{
+        const role=$("staffInviteRole")?.value||"order_manager",branch=$("staffInviteBranch")?.value||null;
+        const {data,error}=await supabase.rpc("create_restaurant_staff_invite",{p_restaurant_id:currentRestaurantId,p_role:role,p_branch_id:branch});
+        if(error)throw error;
+        const token=typeof data==="string"?data:data?.token;if(!token)throw new Error("لم يرجع الخادم رمز الدعوة.");
+        const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("invite",token);
+        const field=$("staffInviteUrl");if(field){field.value=url.href;field.hidden=false;}
+        try{await navigator.clipboard.writeText(url.href);if(status)status.textContent="تم إنشاء رابط دعوة لمرة واحدة ونسخه. صلاحيته 48 ساعة.";}
+        catch{if(status)status.textContent="تم إنشاء الدعوة. انسخ الرابط الظاهر وأرسله للموظف. صلاحيته 48 ساعة.";}
+      }catch(error){if(status)status.textContent="تعذر إنشاء الدعوة: "+(error?.message||"خطأ غير معروف");}
+      finally{if(button)button.disabled=false;}
+    };
     window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
     window.updateStaffAssignment=async(id)=>{

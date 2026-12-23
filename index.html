@@ -592,7 +592,7 @@
       return { id: group.id, label: group.label, url: group.url, keywords: Array.from(set) };
     }
     const AUTO_CATEGORY_IMAGES = KEYWORD_CATALOG.map(expandKeywordEntries);
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-owner-auth-v1" } });
 
     const SITE_THEMES = {
       "linen-luxury": { bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", accent: "#b47b2b", radius: "22px", font: '"Cairo", system-ui, -apple-system, sans-serif' },

@@ -266,7 +266,7 @@
           <div class="section-heading"><div><span class="section-kicker">مراقبة موارد المنصة</span><h2 id="storageMemoryTitle">ذاكرة تخزين المطاعم</h2><p>تفاصيل الصور وبيانات المنيو لكل مطعم.</p></div><button class="btn ghost" type="button" onclick="loadStorageMemory()">↻ تحديث التخزين</button></div>
           <div class="storage-hero">
             <div><div class="storage-hero-title">مؤشرات استهلاك المنصة</div><div class="storage-hero-note">قراءة مباشرة من ملفات التخزين وسجلات المنيو المتاحة.</div></div>
-            <div class="storage-totals"><div class="storage-total"><span>المستخدم من الصور</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الصور والملفات</span><strong id="storageTotalFiles">—</strong></div></div>
+            <div class="storage-totals"><div class="storage-total"><span>المستخدم من الصور</span><strong id="storageTotalImages">—</strong></div><div class="storage-total"><span>عدد الصور والملفات</span><strong id="storageTotalFiles">—</strong></div><div class="storage-total"><span>الحجم الفعلي لقاعدة البيانات</span><strong id="storageDatabaseBytes">—</strong></div></div>
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>مساحة الصور المخصصة للمراقبة</strong><span id="storageImagePercent">—</span></div><div class="storage-meter"><i id="storageImageBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageImageUsed">—</b></span><span>المتبقي: <b id="storageImageRemaining">—</b></span><span>السقف: <b id="storageImageLimit">2 GB</b></span></div><small>سقف تنبيه داخلي للمشروع (2 GB)، وليس ادعاءً بأنه حد باقة Supabase.</small></div>
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>بيانات المنيو المحسوبة</strong><span id="storageMenuPercent">—</span></div><div class="storage-meter green"><i id="storageMenuBar"></i></div><div class="storage-capacity-numbers"><span>المستخدم: <b id="storageMenuTotal">—</b></span><span>المتبقي من مؤشر 500 MB: <b id="storageMenuRemaining">—</b></span><span>السقف: <b>500 MB</b></span></div><small>هذا قياس JSON لبيانات المنيو فقط، وليس الحجم الكامل لقاعدة PostgreSQL.</small></div>
             <div class="storage-capacity"><div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span id="trafficMonthLabel">هذا الشهر</span></div><div class="storage-hero-note">هنا نراقب استخدام الموقع من الزوار خلال الشهر الحالي، بشكل منفصل عن مساحة الصور وقاعدة البيانات.</div></div>
@@ -278,7 +278,7 @@
               <article class="traffic-card"><div class="traffic-card-head"><strong>4. الحصة المتبقية</strong><span class="traffic-pending">بانتظار حد الاستضافة</span></div><div class="traffic-value pending" id="trafficRemainingValue">تُحسب بعد ربط المصدر</div><small>الحصة الشهرية المتبقية = حد نقل البيانات الرسمي ناقص الاستهلاك الفعلي.</small></article>
             </div>
             <div class="storage-footnote">الزيارات ومشاهدات المنيو مرتبطة فعلياً. نقل البيانات والحصة المتبقية لا يمكن حسابهما دون إحصائيات مزود الاستضافة وحد خطته.</div>
-            <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الفعلي واستهلاك النطاق الشهري لا يمكن قراءتهما بأمان من واجهة المتصفح الحالية؛ لذلك نفصل بين القياس الفعلي والتقديري.</div>
+            <div class="storage-footnote">آخر فحص: <b id="storageLastUpdated">—</b>. حجم قاعدة البيانات الكلي قراءة فعلية من PostgreSQL؛ أما توزيع الحجم على كل مطعم فهو تقدير لسجلاته وجداوله، وليس قياساً منفصلاً من مزود الاستضافة. نقل البيانات والحصة الشهرية بانتظار مصدر الاستضافة.</div>
           </div>
           <div class="status" id="storageMemoryStatus">اضغط تحديث التخزين لبدء الفحص.</div>
           <div class="storage-list" id="storageMemoryList"><div class="storage-empty">لم يتم تحميل بيانات التخزين بعد.</div></div>
@@ -544,7 +544,7 @@
       return (value / 1073741824).toFixed(2) + " GB";
     }
     window.loadStorageMemory = async () => {
-      const status=$("storageMemoryStatus"), list=$("storageMemoryList");
+      const status=$("storageMemoryStatus"), list=$("storageMemoryList"), dbMetric=$("storageDatabaseBytes");
       if(!status||!list)return;
       const IMAGE_CAP=2*1024*1024*1024, MENU_REFERENCE=500*1024*1024;
       status.textContent="جاري فحص ملفات المطاعم وحساب الأحجام...";
@@ -558,11 +558,17 @@
         const monthLabel=new Date(Date.UTC(nowUtc.getUTCFullYear(),nowUtc.getUTCMonth(),1)).toLocaleDateString("ar-IQ",{year:"numeric",month:"long"});
         $("trafficMonthLabel").textContent=monthLabel;
         let menus=[],monthlyRows=[];
-        const [menuResult,monthlyResult]=await Promise.all([
+        const [menuResult,monthlyResult,storageResult]=await Promise.all([
           ids.length?supabase.from("restaurant_menus").select("restaurant_id,data").in("restaurant_id",ids):Promise.resolve({data:[],error:null}),
-          supabase.rpc("get_super_admin_monthly_analytics",{p_month:monthKey})
+          supabase.rpc("get_super_admin_monthly_analytics",{p_month:monthKey}),
+          supabase.rpc("get_super_admin_storage_usage")
         ]);
         if(menuResult.error)throw menuResult.error;
+        if(storageResult.error)throw storageResult.error;
+        const storageUsage=storageResult.data||{};
+        if(!storageUsage.global)throw new Error("استجابة قياس قاعدة البيانات غير مكتملة");
+        if(dbMetric)dbMetric.textContent=formatStorageBytes(storageUsage.global.database_bytes);
+        const dbUsageById=Object.fromEntries((storageUsage.restaurants||[]).map(x=>[x.restaurant_id,x]));
         menus=menuResult.data||[];
         if(monthlyResult.error){
           $("trafficVisitsValue").textContent="تعذر القراءة";
@@ -596,7 +602,7 @@
           }catch(e){errorText=e?.message||"تعذر قراءة الملفات";}
           const menuBytes=menuMap[rest.id]?new Blob([JSON.stringify(menuMap[rest.id])]).size:0;
           totalBytes+=bytes;totalFiles+=files;totalMenu+=menuBytes;
-          results.push({...rest,bytes,files,menuBytes,errorText});
+          results.push({...rest,bytes,files,menuBytes,dbBytes:Number(dbUsageById[rest.id]?.estimated_db_bytes||0),errorText});
         }
         const imagePct=Math.min(100,totalBytes/IMAGE_CAP*100),menuPct=Math.min(100,totalMenu/MENU_REFERENCE*100);
         $("storageTotalImages").textContent=formatStorageBytes(totalBytes);
@@ -617,13 +623,13 @@
           return `<article class="storage-row"><div class="storage-row-top"><strong>${escapeApplicationText(r.name||r.slug)}</strong>${state}</div>
             <div class="storage-row-meta"><span>الرابط: ${escapeApplicationText(r.slug)}</span><span>الملفات: ${r.files}</span><span>المستخدم: ${formatStorageBytes(r.bytes)}</span><span>من سقف الصور: ${share.toFixed(3)}%</span></div>
             <div class="storage-meter"><i style="width:${share}%"></i></div>
-            <div class="storage-row-meta"><span>بيانات المنيو المقدّرة: ${formatStorageBytes(r.menuBytes)}</span>${r.errorText?'<span>السبب: '+escapeApplicationText(r.errorText)+'</span>':''}</div></article>`;
+            <div class="storage-row-meta"><span>بيانات المطعم المقدّرة: ${formatStorageBytes(r.dbBytes)}</span><span>بيانات المنيو: ${formatStorageBytes(r.menuBytes)}</span>${r.errorText?'<span>السبب: '+escapeApplicationText(r.errorText)+'</span>':''}</div></article>`;
         }).join(""):'<div class="storage-empty">لا توجد مطاعم مسجلة لعرضها.</div>';
         status.textContent=`اكتمل الفحص: ${results.length} مطعماً · ${totalFiles} ملفاً · ${formatStorageBytes(totalBytes)} مستخدمة من 2 GB.`;
       }catch(e){
         status.textContent="تعذر تحميل مؤشرات التخزين: "+(e?.message||"خطأ غير معروف");
         list.innerHTML='<div class="storage-empty">لم نعرض أرقاماً تخمينية؛ تحقق من صلاحيات قراءة بيانات المطاعم والتخزين.</div>';
-        ["storageTotalImages","storageTotalFiles","storageImagePercent","storageImageUsed","storageImageRemaining","storageMenuPercent","storageMenuTotal","storageMenuRemaining","storageLastUpdated"].forEach(id=>{if($(id))$(id).textContent="—";});
+        ["storageTotalImages","storageTotalFiles","storageDatabaseBytes","storageImagePercent","storageImageUsed","storageImageRemaining","storageMenuPercent","storageMenuTotal","storageMenuRemaining","storageLastUpdated"].forEach(id=>{if($(id))$(id).textContent="—";});
         $("storageImageBar").style.width="0%";$("storageMenuBar").style.width="0%";
       }
     };

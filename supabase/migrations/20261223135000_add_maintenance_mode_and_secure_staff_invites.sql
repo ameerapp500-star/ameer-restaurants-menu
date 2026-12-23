@@ -259,6 +259,78 @@ revoke all on function public.accept_restaurant_staff_invite(text) from public, 
 grant execute on function public.accept_restaurant_staff_invite(text) to authenticated;
 
 
+-- Keep the legacy owner-approval path consistent with unlimited trial staff limits.
+create or replace function public.review_restaurant_staff_signup_request(
+  p_request_id uuid,
+  p_decision text,
+  p_role text default null,
+  p_branch_id uuid default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private, auth
+as $
+declare
+  v_req public.restaurant_staff_signup_requests%rowtype;
+  v_owner uuid;
+  v_count integer;
+  v_limit integer;
+  v_email_confirmed_at timestamptz;
+begin
+  select * into v_req
+  from public.restaurant_staff_signup_requests
+  where id = p_request_id
+  for update;
+  if not found then raise exception 'طلب الموظف غير موجود'; end if;
+
+  select owner_id into v_owner from public.restaurants where id = v_req.restaurant_id;
+  if v_owner is distinct from auth.uid() and not public.is_super_admin() then
+    raise exception 'غير مخول لمراجعة طلب الموظف';
+  end if;
+  if v_req.status <> 'pending' then raise exception 'تمت مراجعة هذا الطلب مسبقاً'; end if;
+
+  if p_decision = 'reject' then
+    update public.restaurant_staff_signup_requests
+      set status='rejected', reviewed_by=auth.uid(), reviewed_at=now(), updated_at=now()
+      where id=p_request_id;
+    return;
+  end if;
+  if p_decision <> 'approve' then raise exception 'قرار المراجعة غير صالح'; end if;
+  if p_role not in ('manager','order_manager','menu_editor') then raise exception 'صلاحية الموظف غير صحيحة'; end if;
+  if v_req.user_id = v_owner then raise exception 'لا يمكن إضافة المالك كموظف'; end if;
+
+  select email_confirmed_at into v_email_confirmed_at
+  from auth.users where id=v_req.user_id;
+  if v_email_confirmed_at is null then
+    raise exception 'يجب على الموظف تأكيد البريد الإلكتروني قبل الموافقة على طلب الانضمام';
+  end if;
+  if p_branch_id is not null and not exists (
+    select 1 from public.restaurant_branches
+    where id=p_branch_id and restaurant_id=v_req.restaurant_id and is_active
+  ) then raise exception 'الفرع المحدد غير صالح'; end if;
+
+  select max_staff into v_limit
+  from private.restaurant_plan_resource_limits(v_req.restaurant_id);
+  select count(*) into v_count
+  from public.restaurant_staff
+  where restaurant_id=v_req.restaurant_id and is_active and user_id<>v_req.user_id;
+  if v_limit is not null and v_count >= v_limit then
+    raise exception 'وصلت حد الموظفين في باقتك: الحد %',v_limit;
+  end if;
+
+  insert into public.restaurant_staff(restaurant_id,user_id,branch_id,role,is_active)
+  values(v_req.restaurant_id,v_req.user_id,p_branch_id,p_role,true)
+  on conflict(restaurant_id,user_id) do update
+    set branch_id=excluded.branch_id,role=excluded.role,is_active=true,updated_at=now();
+
+  update public.restaurant_staff_signup_requests
+    set status='approved',role=p_role,branch_id=p_branch_id,
+        reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
+    where id=p_request_id;
+end;
+$;
+
 -- Lightweight database-side throttling for anonymous customer submissions.
 -- It is per restaurant and client IP, uses only Postgres, and does not require a paid service.
 create table if not exists private.public_submission_rate_limits (

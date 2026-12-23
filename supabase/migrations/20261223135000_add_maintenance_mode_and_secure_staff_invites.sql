@@ -270,7 +270,7 @@ returns void
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private, auth
-as $
+as $$
 declare
   v_req public.restaurant_staff_signup_requests%rowtype;
   v_owner uuid;
@@ -329,7 +329,7 @@ begin
         reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
     where id=p_request_id;
 end;
-$;
+$$;
 
 -- Lightweight database-side throttling for anonymous customer submissions.
 -- It is per restaurant and client IP, uses only Postgres, and does not require a paid service.
@@ -349,7 +349,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public, private, auth, extensions
-as $
+as $$
 declare
   v_headers jsonb := '{}'::jsonb;
   v_ip text;
@@ -416,7 +416,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists restaurant_orders_public_rate_limit on public.restaurant_orders;
 create trigger restaurant_orders_public_rate_limit

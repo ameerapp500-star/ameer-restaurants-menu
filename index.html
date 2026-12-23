@@ -494,6 +494,7 @@
       <div class="delivery-box" id="deliveryBox">
         <div class="delivery-title">بيانات التوصيل</div>
         <div class="delivery-grid">
+          <div class="full" id="deliveryZoneWrap" style="display:none"><label for="custDeliveryZone" style="display:block;font-size:12px;font-weight:800;margin-bottom:5px">منطقة التوصيل</label><select id="custDeliveryZone" onchange="selectedDeliveryZoneId=this.value;updateCart()"><option value="">اختر المنطقة</option></select></div>
           <input id="custName" type="text" placeholder="الاسم" />
           <div class="full">
             <div class="phone-tabs">
@@ -634,7 +635,7 @@
 
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null;
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, selectedDeliveryZoneId = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
@@ -859,6 +860,15 @@
       if(!activeBranches.some(b=>b.id===selectedBranchId))selectedBranchId=activeBranches[0]?.id||null;
       select.value=selectedBranchId||"";
     }
+    function renderDeliveryZones() {
+      const wrap=$("deliveryZoneWrap"),select=$("custDeliveryZone");if(!wrap||!select)return;
+      const zones=Array.isArray(state.restaurant.deliveryZones)?state.restaurant.deliveryZones.filter(z=>z&&String(z.name||"").trim()):[];
+      wrap.style.display=zones.length?"block":"none";
+      select.innerHTML='<option value="">اختر منطقة التوصيل</option>'+zones.map(z=>`<option value="${escapeHtml(z.id||z.name)}">${escapeHtml(z.name)} — ${fmt(z.fee||0)}</option>`).join("");
+      if(!zones.some(z=>String(z.id||z.name)===String(selectedDeliveryZoneId)))selectedDeliveryZoneId=null;
+      select.value=selectedDeliveryZoneId||"";
+    }
+    function getSelectedDeliveryZone(){const zones=Array.isArray(state.restaurant.deliveryZones)?state.restaurant.deliveryZones:[];return zones.find(z=>String(z.id||z.name)===String(selectedDeliveryZoneId))||null;}
     function renderOffersBanner() {
       const box=$("activeOffersBanner"); if(!box)return;
       const rows=activeOffers.filter(o=>o.applies_to==="all");
@@ -1023,7 +1033,7 @@
     window.clearCart = () => { Object.keys(cart).forEach(k => delete cart[k]); saveCartToStorage(); updateCart(); openCartModal(); };
     window.setOrderMode = (m) => { orderMode = m; document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === m)); const dBox = $("deliveryBox"); if (dBox) dBox.style.display = m === "توصيل" ? "block" : "none"; updateCart(); };
     window.addUpsell = () => { const extra = state.items.find(i => i.available && /مشروب|عصير|بيبسي|بطاطا|كولا|ماء|شاي/i.test(i.name)) || state.items.find(i => i.available); if (extra) { addToCart(String(extra.id)); openCartModal(); } };
-    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; return Math.max(0, Number(state.restaurant.deliveryFee || 0)); }
+    function getDeliveryFeeAmount() { if (orderMode !== "توصيل") return 0; const zone=getSelectedDeliveryZone(), subtotal=collectOrderItems().subtotal, threshold=Math.max(0,Number(zone?.freeDeliveryAt||state.restaurant.freeDeliveryThreshold||0)); if(threshold>0&&subtotal>=threshold)return 0; return Math.max(0,Number(zone?.fee??state.restaurant.deliveryFee??0)); }
 
     function updateCart() {
       let total = 0, count = 0, hasZeroPrice = false;
@@ -1093,8 +1103,9 @@
     window.sendWhatsApp = async (replacePrevious = false) => {
       if (!menuActive || state.restaurant.orderingEnabled === false || isSendingOrder) return;
       const { orderItems, subtotal, count, hasZeroPrice, blockedCount } = collectOrderItems(); if (blockedCount > 0) { showToast("توجد أصناف في السلة لم تعد متاحة. احذفها ثم أعد المحاولة."); return; } if (!count) return;
-      const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), custAddress = ($("custAddress")?.value || "").trim(), note = ($("orderNote")?.value || "").trim();
-      if (orderMode === "توصيل" && (!custName || !custPhone || !custAddress)) { showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل"); return; }
+      const custName = ($("custName")?.value || "").trim(), custPhone = ($("custPhone")?.value || "").trim(), rawAddress = ($("custAddress")?.value || "").trim(), selectedZone = getSelectedDeliveryZone(), custAddress = [selectedZone?.name, rawAddress].filter(Boolean).join(" — "), note = ($("orderNote")?.value || "").trim();
+      if (orderMode === "توصيل" && Array.isArray(state.restaurant.deliveryZones) && state.restaurant.deliveryZones.length && !selectedZone) { showToast("يرجى اختيار منطقة التوصيل"); return; }
+      if (orderMode === "توصيل" && (!custName || !custPhone || !rawAddress)) { showToast("يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل"); return; }
 
       if (hasZeroPrice) {
         const okZero = await openConfirmModal("تنبيه سعر صفري", "يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟");
@@ -1140,6 +1151,7 @@
         categories: Array.isArray(payload.categories) ? payload.categories : [],
         items: Array.isArray(payload.items) ? payload.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : []
       };
+      renderDeliveryZones();
     }
 
     function serializeCacheSnapshot(data, active = true) {

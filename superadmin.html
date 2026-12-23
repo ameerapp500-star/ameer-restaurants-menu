@@ -830,9 +830,10 @@
 
     window.savePaymentNote = async (restaurantId) => {
       const method = $(`pm_${restaurantId}`).value, status = $(`ps_${restaurantId}`).value, note = $(`pn_${restaurantId}`).value.trim();
-      const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note }).eq("restaurant_id", restaurantId);
+      if(status==="paid" && !confirm("هل تأكدت فعلاً من وصول المبلغ؟ بعد التأكيد ستُفعّل الباقة تلقائياً.")) return;
+      const { error } = await supabase.from("subscriptions").update({ payment_method: method, payment_status: status, payment_note: note, ...(status==="paid"?{status:"active"}:{}) }).eq("restaurant_id", restaurantId);
       if (error) { toast("خطأ الحفظ: " + error.message); return; }
-      toast("تم حفظ حالة الدفع");
+      toast(status==="paid"?"تم تأكيد وصول المبلغ وتفعيل الباقة تلقائياً":"تم حفظ حالة الدفع — الباقة ما زالت غير مفعّلة");
       await loadAll();
     };
 
@@ -884,7 +885,7 @@
             <div class="stats-row"><div><strong>${r.visits_count}</strong>زيارات</div><div><strong>${r.orders_count}</strong>طلبات</div><div><strong>${r.sizeKb} KB</strong>حجم المنيو</div></div>
             <div class="form-grid" style="margin-top:0">
               <select id="pm_${r.id}"><option value="cash" ${r.payment_method === "cash" ? "selected" : ""}>نقدي</option><option value="master" ${r.payment_method === "master" ? "selected" : ""}>ماستر</option></select>
-              <select id="ps_${r.id}"><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>مدفوع</option><option value="pending" ${r.payment_status === "pending" ? "selected" : ""}>غير مدفوع</option></select>
+              <select id="ps_${r.id}"><option value="pending" ${r.payment_status !== "paid" ? "selected" : ""}>بانتظار التأكيد</option><option value="paid" ${r.payment_status === "paid" ? "selected" : ""}>تم استلام المبلغ</option></select>
               <input id="pn_${r.id}" value="${escapeApplicationText(r.payment_note || "")}" placeholder="ملاحظة / حوالة" />
             </div>
             <div class="actions">
@@ -894,7 +895,7 @@
               <button class="btn ghost" onclick="renewPlan('${r.id}', 'pro', 'yearly')">احترافية سنوي 350 ألف</button>
               <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'monthly')">مميزة شهري 50 ألف</button>
               <button class="btn ghost" onclick="renewPlan('${r.id}', 'premium', 'yearly')">مميزة سنوي 500 ألف</button>
-              <button class="btn ghost" onclick="savePaymentNote('${r.id}')">حفظ الدفع</button>
+              <button class="btn accent" onclick="savePaymentNote('${r.id}')">حفظ / تأكيد وصول المبلغ</button>
               ${toggleBtn}
               <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
             </div>

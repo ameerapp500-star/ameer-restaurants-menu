@@ -72,7 +72,7 @@ begin
    if p_permissions is null or jsonb_typeof(p_permissions)<>'array' or jsonb_array_length(p_permissions)=0 then raise exception 'حدد قسماً واحداً على الأقل'; end if;
    v_allowed:=array['t-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons','t-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'];
    if exists(select 1 from jsonb_array_elements_text(p_permissions) as p(tab) where not (p.tab=any(v_allowed))) then raise exception 'توجد صلاحية قسم غير معتمدة'; end if;
-   if (p_permissions ? 't-kitchen' or p_permissions ? 't-reports') and not (p_permissions ? 't-orders') then raise exception 'صلاحية المطبخ والتقارير تتطلب صلاحية الطلبات'; end if;
+   if p_permissions ? 't-kitchen' and not (p_permissions ? 't-orders') then raise exception 'صلاحية المطبخ تتطلب صلاحية الطلبات'; end if;
  else p_permissions:=private.staff_default_permissions(p_role);
  end if;
  update public.restaurant_staff set role=p_role,branch_id=p_branch_id,permissions=p_permissions,updated_at=now()
@@ -95,7 +95,7 @@ with check(exists(select 1 from public.restaurants r where r.id=restaurant_id an
 drop policy if exists restaurant_orders_owner_delete on public.restaurant_orders;
 create policy restaurant_orders_owner_delete on public.restaurant_orders for delete to authenticated
 using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
- or private.staff_can_access_order(restaurant_id,branch_id,array['manager']));
+ or private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager']));
 
 -- Menu reads/updates require an allowed menu section; image uploads require media permission.
 drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;
@@ -216,7 +216,7 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
 
 -- Branch names may be read by a report-only manager for the report breakdown, without branch-management rights.
 create policy restaurant_branches_report_select on public.restaurant_branches for select to authenticated
-using(private.staff_has_any_tab_permission(restaurant_id,array['t-reports']));
+using(private.staff_can_read_report_orders(restaurant_id,id));
 
 -- Allow a manager to read menu data for offer targeting without granting menu write access.
 drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;

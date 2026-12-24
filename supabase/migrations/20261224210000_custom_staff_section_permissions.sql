@@ -109,7 +109,8 @@ as $$
     or private.staff_has_section_permission(p_restaurant_id, 't-cats')
     or private.staff_has_section_permission(p_restaurant_id, 't-media')
     or private.staff_has_section_permission(p_restaurant_id, 't-colors')
-    ;
+    or private.staff_has_section_permission(p_restaurant_id, 't-site-theme')
+    or private.staff_has_section_permission(p_restaurant_id, 't-tpl');
 $$;
 
 create or replace function private.staff_can_access_order(
@@ -338,7 +339,7 @@ declare
   v_allowed text[] := coalesce(p_allowed_sections, array[]::text[]);
   v_valid text[] := array[
   't-orders','t-kitchen','t-issues','t-reviews','t-reports',
-  't-info','t-media','t-site-theme','t-colors','t-tpl','t-cats','t-items',
+  't-media','t-site-theme','t-colors','t-tpl','t-cats','t-items',
   't-delivery','t-offers','t-coupons','t-loyalty','t-panel-theme','t-seasonal'
 ]::text[];
 begin

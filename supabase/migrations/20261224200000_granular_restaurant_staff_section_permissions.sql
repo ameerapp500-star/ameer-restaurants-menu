@@ -44,24 +44,29 @@ revoke all on function private.staff_default_permissions(text) from public,anon,
 
 create or replace function private.staff_has_any_tab_permission(p_restaurant_id uuid,p_tabs text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(
+as $ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ left join public.subscriptions sub on sub.restaurant_id=s.restaurant_id
+ cross join lateral unnest(coalesce(sp.allowed_sections,private.staff_default_sections(s.role))) granted(tab)
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
- and coalesce(sp.allowed_sections,private.staff_default_sections(s.role)) && coalesce(p_tabs,array[]::text[])
- and (s.branch_id is null or coalesce(p_tabs,array[]::text[]) <@ array['t-orders','t-kitchen','t-reports']::text[])
-); $$;
+ and granted.tab=any(coalesce(p_tabs,array[]::text[]))
+ and (s.branch_id is null or granted.tab=any(array['t-orders','t-kitchen','t-reports']::text[]))
+ and (coalesce(sub.plan_type,'trial')<>'basic' or granted.tab<>all(array['t-kitchen','t-reports','t-offers','t-coupons']::text[]))
+); $;
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
 grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 
 create or replace function private.staff_has_global_tab_permission(p_restaurant_id uuid,p_tab text)
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(
+as $ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ left join public.subscriptions sub on sub.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.branch_id is null
  and p_tab=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
-); $$;
+ and (coalesce(sub.plan_type,'trial')<>'basic' or p_tab<>all(array['t-kitchen','t-reports','t-offers','t-coupons']::text[]))
+); $;
 revoke all on function private.staff_has_global_tab_permission(uuid,text) from public,anon,authenticated;
 grant execute on function private.staff_has_global_tab_permission(uuid,text) to authenticated;
 
@@ -354,13 +359,15 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
 -- Reports can read only the assigned branch orders; order editing still requires t-orders.
 create or replace function private.staff_can_read_report_orders(p_restaurant_id uuid,p_branch_id uuid)
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(
+as $ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ left join public.subscriptions sub on sub.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
  and 't-reports'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
+ and coalesce(sub.plan_type,'trial')<>'basic'
  and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
-); $$;
+); $;
 revoke all on function private.staff_can_read_report_orders(uuid,uuid) from public,anon,authenticated;
 grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated;
 drop policy if exists restaurant_orders_owner_select on public.restaurant_orders;

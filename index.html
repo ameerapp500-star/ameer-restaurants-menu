@@ -534,7 +534,7 @@
     let PRIVATE_PREVIEW = false;
     const RESTAURANT_SLUG = (params.get("r") || params.get("id") || "ameer-demo").trim().toLowerCase();
     const ACTIVE_ORDER_KEY = "ameer_active_order_" + RESTAURANT_SLUG;
-    let activeEditOrderCode = (params.get("edit_order") || localStorage.getItem(ACTIVE_ORDER_KEY) || "").trim();
+    let activeEditOrderCode = (params.get("edit_order") || "").trim();
     const CART_KEY = "ameer_cart_" + RESTAURANT_SLUG;
     const MENU_CACHE_KEY = "ameer_menu_cache_" + RESTAURANT_SLUG;
     const FAV_KEY = "ameer_fav_" + RESTAURANT_SLUG;

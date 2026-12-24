@@ -1882,6 +1882,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const card=staffCards[index]; if(!card)return;
         const panel=document.createElement("div"); panel.id="staffPermissions_"+s.id; panel.className="staff-permissions-grid"; panel.style.display=s.role==="manager"?"grid":"none";
         const heading=document.createElement("div"); heading.className="staff-permissions-title"; heading.textContent="حدد الأقسام التي يستطيع الموظف فتحها"; panel.appendChild(heading);
+        const scopeHint=document.createElement("div");scopeHint.className="hint";scopeHint.textContent="عند تعيين فرع محدد، يقتصر الوصول على طلبات ومطبخ وتقارير ذلك الفرع. الأقسام العامة وإدارة المنيو تتطلب اختيار كل الفروع.";panel.appendChild(scopeHint);
         const defaults=s.role==="manager"?STAFF_PERMISSION_TABS.map(x=>x.id):s.role==="order_manager"?["t-orders"]:STAFF_MENU_TABS;
         const selected=Array.isArray(s.permissions)?s.permissions:defaults;
         STAFF_PERMISSION_TABS.forEach(tab=>{const label=document.createElement("label");label.className="staff-permission-option";const input=document.createElement("input");input.type="checkbox";input.dataset.staffPermission=tab.id;input.checked=selected.includes(tab.id);const span=document.createElement("span");span.textContent=tab.label;label.append(input,span);panel.appendChild(label);});
@@ -1936,6 +1937,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const button=$("createStaffInviteBtn"),status=$("staffInviteStatus");if(button)button.disabled=true;if(status)status.textContent="جاري إنشاء دعوة آمنة...";
       try{
         const role=$("staffInviteRole")?.value||"order_manager",branch=$("staffInviteBranch")?.value||null;
+        if(role==="menu_editor"&&branch){if(status)status.textContent="إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع.";return;}
         const {data,error}=await supabase.rpc("create_restaurant_staff_invite",{p_restaurant_id:currentRestaurantId,p_role:role,p_branch_id:branch});
         if(error)throw error;
         const token=typeof data==="string"?data:data?.token;if(!token)throw new Error("لم يرجع الخادم رمز الدعوة.");
@@ -1946,13 +1948,14 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       }catch(error){if(status)status.textContent="تعذر إنشاء الدعوة: "+(error?.message||"خطأ غير معروف");}
       finally{if(button)button.disabled=false;}
     };
-    window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
+    window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;if(decision==="approve"&&role==="menu_editor"&&branch){showToast("إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع.");return;}const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
     window.updateStaffAssignment=async(id)=>{
       if(!currentRestaurantId||currentAccessRole!=="owner"){showToast("تعديل صلاحيات الموظفين متاح لصاحب المطعم فقط");return;}
       const role=$("staffRole_"+id)?.value,branchId=$("staffBranch_"+id)?.value||null;
       if(!["manager","order_manager","menu_editor"].includes(role)){showToast("صلاحية الموظف غير صحيحة");return;}
       if(branchId&&!businessBranches.some(b=>b.id===branchId&&b.is_active)){showToast("الفرع المحدد غير فعال أو لا يتبع هذا المطعم");return;}
+      if(role==="menu_editor"&&branchId){showToast("إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع لهذا الدور");return;}
       const permissions=role==="manager"?Array.from(document.querySelectorAll("#staffPermissions_"+id+" input[data-staff-permission]:checked")).map(el=>el.dataset.staffPermission):role==="order_manager"?["t-orders"]:STAFF_MENU_TABS;
       if(role==="manager"&&!permissions.length){showToast("حدد قسماً واحداً على الأقل للمدير الشامل");return;}
       const {error}=await supabase.rpc("update_restaurant_staff_access",{p_staff_id:id,p_role:role,p_branch_id:branchId,p_permissions:permissions});

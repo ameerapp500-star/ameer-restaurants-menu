@@ -24,6 +24,7 @@ as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_i
  and s.user_id=(select auth.uid()) and s.is_active
  and coalesce(s.permissions,private.staff_default_permissions(s.role)) ?| p_tabs); $$;
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
+grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 
 create or replace function private.staff_can_access_order(p_restaurant_id uuid,p_branch_id uuid,p_roles text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
@@ -242,6 +243,7 @@ as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_i
  and coalesce(s.permissions,private.staff_default_permissions(s.role)) ? 't-reports'
  and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)); $$;
 revoke all on function private.staff_can_read_report_orders(uuid,uuid) from public,anon,authenticated;
+grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated;
 drop policy if exists restaurant_orders_owner_select on public.restaurant_orders;
 create policy restaurant_orders_owner_select on public.restaurant_orders for select to authenticated
 using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()

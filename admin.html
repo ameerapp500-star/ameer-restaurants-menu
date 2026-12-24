@@ -603,6 +603,7 @@ body.owner-menu-open{overflow:hidden}
 
           <div class="rail-nav-group-label">إعدادات المطعم والمنيو</div>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
+          <button class="tab-btn" data-tab="t-banners" data-owner-only="true" hidden onclick="switchTab('t-banners')">بنرات شاشة الإغلاق</button>
           <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
           <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
           <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
@@ -844,19 +845,13 @@ body.owner-menu-open{overflow:hidden}
           <div class="form-grid">
             <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgPhone" placeholder="رقم الاتصال">
             <input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
-            <input id="cfgHours" placeholder="ساعات العمل (09:00 - 23:59)"><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
+            <input id="cfgHours" type="hidden"><div class="hours-editor form-grid"><label>ساعة الفتح<input id="cfgOpenHour" type="text" inputmode="numeric" maxlength="2" placeholder="٩"></label><label>الفترة<select id="cfgOpenPeriod"><option value="ص">صباحاً (ص)</option><option value="م">مساءً (م)</option></select></label><label>ساعة الإغلاق<input id="cfgCloseHour" type="text" inputmode="numeric" maxlength="2" placeholder="١١"></label><label>الفترة<select id="cfgClosePeriod"><option value="ص">صباحاً (ص)</option><option value="م" selected>مساءً (م)</option></select></label></div><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
             <select id="cfgOrdering"><option value="true">تفعيل السلة والطلب</option><option value="false">منيو عرض فقط</option></select>
             <select id="cfgAutoHot"><option value="true">HOT التلقائي: تشغيل (الأكثر طلباً)</option><option value="false">HOT التلقائي: إيقاف</option></select>
             <select id="cfgAutoHotCat"><option value="">نطاق HOT: كل الأقسام</option></select>
             <input id="cfgIg" placeholder="رابط إنستغرام"><input id="cfgTt" placeholder="رابط تيك توك"><input id="cfgFb" placeholder="رابط فيسبوك">
           </div>
-          <section class="card closed-banner-manager" style="margin-top:14px">
-            <div class="section-head"><div><h3>واجهة المطعم بعد انتهاء الدوام</h3><p class="hint">ميزة حصرية لباقة Premium: اعرض بنرات وصوراً وفيديوهات تلقائياً عندما يكون المطعم مغلقاً.</p></div><span class="badge">PREMIUM</span></div>
-            <div id="closedBannerPlanNotice" class="hint" aria-live="polite"></div>
-            <div id="closedBannerList" class="closed-banner-list"></div>
-            <div class="actions" style="margin-top:10px"><button class="btn accent" type="button" id="addClosedBannerBtn" onclick="document.getElementById('closedBannerFile').click()">＋ إضافة صورة أو فيديو</button><small class="hint">JPG / PNG / WebP / MP4 / WebM · الحد الأقصى 15 MB لكل ملف</small></div>
-            <input type="file" id="closedBannerFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden onchange="handleClosedBannerFile(event)">
-          </section>
+          
           <div class="actions" style="margin-top:12px">
             <button class="btn accent" data-lock="1" onclick="saveConfig()">حفظ ونشر الهوية</button>
             <button class="btn ghost" onclick="copyMenuLink()">نسخ رابط المنيو</button>
@@ -864,6 +859,15 @@ body.owner-menu-open{overflow:hidden}
             <button class="btn ghost" onclick="downloadMenuBackup()">تنزيل نسخة احتياطية للمنيو</button>
           </div>
         </div>
+        <div class="tab-pane" id="t-banners" data-owner-only="true" hidden>
+          <div class="sec-head"><div><h3>بنرات شاشة إغلاق المطعم</h3><div class="hint">أضف صوراً أو فيديوهات تظهر للزبائن أثناء إغلاق المطعم. متاحة خلال التجربة المجانية وباقة Premium.</div></div></div>
+          <section class="card closed-banner-manager">
+            <div id="closedBannerPlanNotice" class="hint" aria-live="polite"></div><div id="closedBannerList" class="closed-banner-list"></div>
+            <div class="actions" style="margin-top:10px"><button class="btn accent" type="button" id="addClosedBannerBtn" onclick="document.getElementById('closedBannerFile').click()">＋ إضافة صورة أو فيديو</button><small class="hint">JPG / PNG / WebP / MP4 / WebM · الحد الأقصى 15 MB لكل ملف</small></div>
+            <input type="file" id="closedBannerFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden onchange="handleClosedBannerFile(event)">
+          </section><div class="actions" style="margin-top:12px"><button class="btn accent" data-lock="1" onclick="saveConfig()">حفظ بنرات شاشة الإغلاق</button></div>
+        </div>
+
 
         <div class="tab-pane" id="t-media" hidden>
           <div class="form-grid">
@@ -2042,7 +2046,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         : role==="manager" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : [])
         : role==="order_manager" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : [])
         : role==="menu_editor" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : []) : [];
-      if(plan==="basic"&&role!=="super_admin") allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers");
+      if(plan==="basic"&&role!=="super_admin") allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-banners","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers");
       if(plan==="basic"&&role!=="super_admin" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(plan==="basic"&&role!=="super_admin" && allowed!==null) allowed=allowed.filter(x=>x!=="t-coupons");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
@@ -2465,9 +2469,14 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     };
 
 
+    function normalizeClockDigits(value){return String(value??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();}
+    function parseClock24(value){const m=/^(\d{1,2}):(\d{2})$/.exec(String(value||"").trim());if(!m)return null;const h=Number(m[1]),minute=Number(m[2]);return h<=23&&minute<=59?{h,minute}:null;}
+    function setClockEditor(prefix,value,fallbackHour,fallbackPeriod){const parsed=parseClock24(value)||{h:fallbackPeriod==="م"?(fallbackHour%12)+12:fallbackHour%12,minute:0};const period=parsed.h>=12?"م":"ص",hour12=parsed.h%12||12,input=$(prefix+"Hour"),select=$(prefix+"Period");if(input){input.value=String(hour12).toLocaleString("ar-IQ");input.dataset.minute=String(parsed.minute).padStart(2,"0");}if(select)select.value=period;}
+    function setHoursEditorFromValue(value){const parts=String(value||"").split("-");setClockEditor("cfgOpen",parts[0],9,"ص");setClockEditor("cfgClose",parts[1],11,"م");}
+    function buildHoursEditorValue(){const read=prefix=>{const raw=normalizeClockDigits($(prefix+"Hour")?.value),hour=Number(raw),period=$(prefix+"Period")?.value;if(!/^\d{1,2}$/.test(raw)||hour<1||hour>12||!["ص","م"].includes(period))return null;const h24=(hour%12)+(period==="م"?12:0),minute=Math.max(0,Math.min(59,Number($(prefix+"Hour")?.dataset.minute)||0));return String(h24).padStart(2,"0")+":"+String(minute).padStart(2,"0");};const start=read("cfgOpen"),end=read("cfgClose");return start&&end?start+" - "+end:null;}
     function fillConfigForm() {
       const r = state.restaurant;
-      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
+      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; setHoursEditorFromValue(r.hours || "09:00 - 23:00"); $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = r.autoHotCategoryId || ""; }
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || ""; $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
       if ($("cfgSeasonalYear")) $("cfgSeasonalYear").value = String(r.seasonalYear || "2027");
@@ -2480,14 +2489,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       renderClosedScreenBannerManager();
     }
 
-    function isPremiumClosedBannerFeatureAvailable() {
-      return currentAccessRole === "super_admin" || (currentAccessRole === "owner" && isSubActive && currentSubscriptionPlan === "premium");
-    }
+    function isClosedBannerFeatureAvailable(){return currentAccessRole==="super_admin"||(currentAccessRole==="owner"&&isSubActive&&["premium","trial"].includes(currentSubscriptionPlan));}
     function renderClosedScreenBannerManager() {
       const list = $("closedBannerList"), notice = $("closedBannerPlanNotice"), add = $("addClosedBannerBtn");
       if (!list || !notice || !add) return;
-      const allowed = isPremiumClosedBannerFeatureAvailable();
-      notice.textContent = allowed ? "يمكنك ترتيب البنرات وتحديد مدة عرض كل واحد. ستظهر عند إغلاق المطعم وتختفي تلقائياً عند فتحه." : "هذه الميزة متاحة لباقة Premium فقط. لا تتاح أثناء التجربة المجانية أو الباقات الأخرى.";
+      const allowed = isClosedBannerFeatureAvailable();
+      notice.textContent = allowed ? "يمكنك ترتيب البنرات وتحديد مدة عرض كل واحد. ستظهر عند إغلاق المطعم وتختفي تلقائياً عند فتحه." : "هذه الميزة متاحة أثناء التجربة المجانية وباقة Premium الفعالة فقط.";
       add.disabled = !allowed || !isSubActive;
       const banners = Array.isArray(state.restaurant.closedScreenBanners) ? state.restaurant.closedScreenBanners : [];
       list.innerHTML = banners.length ? banners.map((b, index) => {
@@ -2496,7 +2503,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       }).join("") : '<div class="hint">لا توجد بنرات مضافة حالياً.</div>';
     }
     window.updateClosedBannerField = (index, field, value) => {
-      if (!isPremiumClosedBannerFeatureAvailable()) return;
+      if (!isClosedBannerFeatureAvailable()) return;
       const rows = Array.isArray(state.restaurant.closedScreenBanners) ? [...state.restaurant.closedScreenBanners] : [];
       if (!rows[index]) return;
       if (field === "caption") rows[index].caption = String(value||"").slice(0,100);
@@ -2505,7 +2512,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       state.restaurant.closedScreenBanners = rows;
     };
     window.moveClosedBanner = (index, direction) => {
-      if (!isPremiumClosedBannerFeatureAvailable()) return;
+      if (!isClosedBannerFeatureAvailable()) return;
       const rows = Array.isArray(state.restaurant.closedScreenBanners) ? [...state.restaurant.closedScreenBanners] : [];
       const next = index + direction;
       if (next < 0 || next >= rows.length) return;
@@ -2513,14 +2520,14 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       state.restaurant.closedScreenBanners = rows; renderClosedScreenBannerManager();
     };
     window.removeClosedBanner = index => {
-      if (!isPremiumClosedBannerFeatureAvailable()) return;
+      if (!isClosedBannerFeatureAvailable()) return;
       const rows = Array.isArray(state.restaurant.closedScreenBanners) ? [...state.restaurant.closedScreenBanners] : [];
       rows.splice(index,1); state.restaurant.closedScreenBanners = rows; renderClosedScreenBannerManager();
     };
     window.handleClosedBannerFile = async event => {
       const file = event.target.files?.[0]; event.target.value = "";
       if (!file) return;
-      if (!isPremiumClosedBannerFeatureAvailable()) { showToast("ميزة البنرات متاحة لباقة Premium فقط"); return; }
+      if (!isClosedBannerFeatureAvailable()) { showToast("ميزة البنرات متاحة لباقة Premium فقط"); return; }
       const isVideo = /^video\/(mp4|webm)$/.test(file.type), isImage = /^image\/(jpeg|png|webp)$/.test(file.type);
       if (!isVideo && !isImage) { showToast("اختر صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM"); return; }
       if (file.size > 15*1024*1024) { showToast("حجم الملف يتجاوز 15 MB"); return; }
@@ -2540,11 +2547,13 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         renderClosedScreenBannerManager();
         showToast("تم رفع البنر. اضغط حفظ تعديلات المنيو لتخزينه.");
       } catch(error) { showToast("تعذر رفع البنر: "+(error?.message||String(error))); }
-      finally { if (button) button.disabled = !isPremiumClosedBannerFeatureAvailable() || !isSubActive; }
+      finally { if (button) button.disabled = !isClosedBannerFeatureAvailable() || !isSubActive; }
     };
     window.saveConfig = async () => {
-      state.restaurant = {
-        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: $("cfgHours").value.trim(), deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
+       const normalizedHours=buildHoursEditorValue();
+       if(!normalizedHours){showToast("أدخل ساعة صحيحة من ١ إلى ١٢ واختر ص أو م لوقت الفتح والإغلاق.");return;}
+       state.restaurant = {
+        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: normalizedHours, deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
         seasonalMusicName: SEASONAL_THEMES.find(t => t.id === (state.restaurant.seasonalTheme || "none"))?.musicLabel || "",
         seasonalYear: String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027",
         seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",

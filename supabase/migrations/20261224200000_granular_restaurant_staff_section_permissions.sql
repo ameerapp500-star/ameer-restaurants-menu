@@ -1,37 +1,58 @@
 -- Granular restaurant staff section permissions. Staged for review only;
 -- do not apply to the live Supabase project until explicitly approved.
 
-alter table public.restaurant_staff add column if not exists permissions jsonb;
-do $$ begin
-  if not exists(select 1 from pg_constraint where conname='restaurant_staff_permissions_array_check') then
-    alter table public.restaurant_staff add constraint restaurant_staff_permissions_array_check
-      check (permissions is null or jsonb_typeof(permissions)='array');
-  end if;
-end $$;
+-- Reuse the established permission table so existing staff grants are preserved.
+create table if not exists public.restaurant_staff_permissions (
+  restaurant_id uuid not null references public.restaurants(id) on delete cascade,
+  staff_id uuid primary key references public.restaurant_staff(id) on delete cascade,
+  allowed_sections text[] not null default '{}'::text[],
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+alter table public.restaurant_staff_permissions
+  drop constraint if exists restaurant_staff_permissions_allowed_sections_check;
+alter table public.restaurant_staff_permissions
+  add constraint restaurant_staff_permissions_allowed_sections_check
+  check (allowed_sections <@ array[
+    't-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches',
+    't-delivery','t-coupons','t-loyalty','t-offers','t-panel-theme',
+    't-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'
+  ]::text[]);
+alter table public.restaurant_staff_permissions enable row level security;
+drop policy if exists restaurant_staff_permissions_owner_all on public.restaurant_staff_permissions;
+create policy restaurant_staff_permissions_owner_all on public.restaurant_staff_permissions for all to authenticated
+using(private.is_restaurant_owner_or_admin(restaurant_id))
+with check(private.is_restaurant_owner_or_admin(restaurant_id));
+drop policy if exists restaurant_staff_permissions_staff_read_own on public.restaurant_staff_permissions;
+create policy restaurant_staff_permissions_staff_read_own on public.restaurant_staff_permissions for select to authenticated
+using(exists(select 1 from public.restaurant_staff s where s.id=staff_id and s.restaurant_id=restaurant_id
+ and s.user_id=(select auth.uid()) and s.is_active));
 
 create or replace function private.staff_default_permissions(p_role text)
 returns jsonb language sql immutable set search_path=pg_catalog
-as $$ select case p_role
-  when 'manager' then '["t-orders","t-kitchen","t-issues","t-reviews","t-reports","t-branches","t-delivery","t-coupons","t-loyalty","t-offers","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items"]'::jsonb
-  when 'order_manager' then '["t-orders"]'::jsonb
-  when 'menu_editor' then '["t-info","t-media","t-colors","t-tpl","t-cats","t-items"]'::jsonb
-  else '[]'::jsonb end; $$;
+as $ select to_jsonb(private.staff_default_sections(p_role)); $;
 revoke all on function private.staff_default_permissions(text) from public,anon,authenticated;
 
 create or replace function private.staff_has_any_tab_permission(p_restaurant_id uuid,p_tabs text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_id=p_restaurant_id
- and s.user_id=(select auth.uid()) and s.is_active
- and coalesce(s.permissions,private.staff_default_permissions(s.role)) ?| p_tabs); $$;
+as $ select exists(
+ select 1 from public.restaurant_staff s
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
+ and coalesce(sp.allowed_sections,private.staff_default_sections(s.role)) && coalesce(p_tabs,array[]::text[])
+); $;
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
 grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 
 create or replace function private.staff_can_access_order(p_restaurant_id uuid,p_branch_id uuid,p_roles text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_id=p_restaurant_id
- and s.user_id=(select auth.uid()) and s.is_active and s.role=any(p_roles)
- and coalesce(s.permissions,private.staff_default_permissions(s.role)) ? 't-orders'
- and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)); $$;
+as $ select exists(
+ select 1 from public.restaurant_staff s
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.role=any(p_roles)
+ and 't-orders'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
+ and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
+); $;
 revoke all on function private.staff_can_access_order(uuid,uuid,text[]) from public,anon,authenticated;
 
 -- Extend the owner-only staff list RPC with each member's saved permissions.
@@ -41,8 +62,10 @@ returns table(id uuid,email text,role text,branch_id uuid,is_active boolean,perm
 language plpgsql stable security definer set search_path=pg_catalog,public,auth,private
 as $$ begin
  if not private.is_restaurant_owner_or_admin(p_restaurant_id) then raise exception 'غير مخول لعرض الموظفين'; end if;
- return query select s.id,u.email,s.role,s.branch_id,s.is_active,s.permissions
+ return query select s.id,u.email::text,s.role,s.branch_id,s.is_active,
+ to_jsonb(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
  from public.restaurant_staff s join auth.users u on u.id=s.user_id
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id order by s.created_at;
 end; $$;
 revoke all on function public.get_restaurant_staff(uuid) from public,anon;
@@ -50,19 +73,21 @@ grant execute on function public.get_restaurant_staff(uuid) to authenticated;
 
 create or replace function public.get_restaurant_staff_permissions(p_restaurant_id uuid)
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,private
-as $$ declare v_permissions jsonb; begin
- select coalesce(s.permissions,private.staff_default_permissions(s.role)) into v_permissions
- from public.restaurant_staff s where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active;
+as $ declare v_permissions jsonb; begin
+ select to_jsonb(coalesce(sp.allowed_sections,private.staff_default_sections(s.role))) into v_permissions
+ from public.restaurant_staff s
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active;
+ if not found then raise exception 'لا توجد عضوية موظف فعالة لهذا المطعم'; end if;
  return coalesce(v_permissions,'[]'::jsonb);
-end; $$;
+end; $;
 revoke all on function public.get_restaurant_staff_permissions(uuid) from public,anon;
 grant execute on function public.get_restaurant_staff_permissions(uuid) to authenticated;
 
 create or replace function public.update_restaurant_staff_access(
  p_staff_id uuid,p_role text,p_branch_id uuid default null,p_permissions jsonb default null
 ) returns void language plpgsql security definer set search_path=pg_catalog,public,private,auth
-as $$ declare v_staff public.restaurant_staff%rowtype; v_owner uuid; v_allowed text[];
-begin
+as $ declare v_staff public.restaurant_staff%rowtype; v_owner uuid; v_allowed text[];
  select * into v_staff from public.restaurant_staff where id=p_staff_id for update;
  if not found then raise exception 'الموظف غير موجود'; end if;
  select owner_id into v_owner from public.restaurants where id=v_staff.restaurant_id;
@@ -72,12 +97,22 @@ begin
  if p_role='manager' then
    if p_permissions is null or jsonb_typeof(p_permissions)<>'array' or jsonb_array_length(p_permissions)=0 then raise exception 'حدد قسماً واحداً على الأقل'; end if;
    v_allowed:=array['t-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons','t-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'];
-   if exists(select 1 from jsonb_array_elements_text(p_permissions) as p(tab) where not (p.tab=any(v_allowed))) then raise exception 'توجد صلاحية قسم غير معتمدة'; end if;
-   if p_permissions ? 't-kitchen' and not (p_permissions ? 't-orders') then raise exception 'صلاحية المطبخ تتطلب صلاحية الطلبات'; end if;
- else p_permissions:=private.staff_default_permissions(p_role);
+   select coalesce(array_agg(distinct p.tab order by p.tab),array[]::text[]) into v_allowed
+   from jsonb_array_elements_text(p_permissions) as p(tab);
+   if exists(select 1 from unnest(v_allowed) tab where not (tab=any(array[
+     't-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons',
+     't-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'
+   ]::text[]))) then raise exception 'توجد صلاحية قسم غير معتمدة'; end if;
+   if 't-kitchen'=any(v_allowed) and not 't-orders'=any(v_allowed) then raise exception 'صلاحية المطبخ تتطلب صلاحية الطلبات'; end if;
+ else
+   select private.staff_default_sections(p_role) into v_allowed;
  end if;
- update public.restaurant_staff set role=p_role,branch_id=p_branch_id,permissions=p_permissions,updated_at=now()
+ update public.restaurant_staff set role=p_role,branch_id=p_branch_id,updated_at=now()
  where id=p_staff_id and restaurant_id=v_staff.restaurant_id;
+ insert into public.restaurant_staff_permissions(restaurant_id,staff_id,allowed_sections,updated_by,updated_at)
+ values(v_staff.restaurant_id,p_staff_id,v_allowed,(select auth.uid()),now())
+ on conflict(staff_id) do update set restaurant_id=excluded.restaurant_id,allowed_sections=excluded.allowed_sections,
+ updated_by=excluded.updated_by,updated_at=now();
 end; $$;
 revoke all on function public.update_restaurant_staff_access(uuid,text,uuid,jsonb) from public,anon;
 grant execute on function public.update_restaurant_staff_access(uuid,text,uuid,jsonb) to authenticated;
@@ -245,9 +280,13 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
 -- Reports can read only the assigned branch orders; order editing still requires t-orders.
 create or replace function private.staff_can_read_report_orders(p_restaurant_id uuid,p_branch_id uuid)
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
- and coalesce(s.permissions,private.staff_default_permissions(s.role)) ? 't-reports'
- and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)); $$;
+as $ select exists(
+ select 1 from public.restaurant_staff s
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
+ and 't-reports'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
+ and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
+); $;
 revoke all on function private.staff_can_read_report_orders(uuid,uuid) from public,anon,authenticated;
 grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated;
 drop policy if exists restaurant_orders_owner_select on public.restaurant_orders;

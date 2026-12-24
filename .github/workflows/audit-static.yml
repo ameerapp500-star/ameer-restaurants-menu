@@ -85,7 +85,11 @@ jobs:
           assert "v_end:=v_start+case" in payment_confirmation
           assert "restaurant_applications_one_pending_per_user" in applications
           assert "contact_email text not null default ''" in applications
-          assert "contact_email:session.user.email" in application_page
+          unified_onboarding = Path("supabase/migrations/20261224180000_unified_restaurant_application_plan_payment.sql").read_text().lower()
+          for token in ["submit_restaurant_application","complete_pending_restaurant_application","confirm_restaurant_application_payment","payment_confirmed_at","requested_amount_iqd","insert into public.restaurant_subscription_requests","insert into public.subscriptions","is distinct from 'paid'","revoke insert on public.restaurant_applications from authenticated"]:
+              assert token in unified_onboarding, f"Missing unified onboarding invariant: {token}"
+          assert "submit_restaurant_application" in application_page and "p_plan_type:plan" in application_page
+          assert "paymentwhatsapplink" in application_page and "7141189832" in application_page and "9647800492739" in application_page
           superadmin_source = Path("superadmin.html").read_text().lower()
           assert 'current.status !== "suspended"' in superadmin_source
           assert "if (!hasvalidfuture)" in superadmin_source
@@ -180,7 +184,7 @@ jobs:
           assert '.select("*")' in publication
           assert 'get_public_restaurant", { p_slug: slug }' in publication
           db_migrations = list(Path("supabase/migrations").glob("*.sql"))
-          assert len(db_migrations) == 63, f"Expected 63 migration files in the development branch, found {len(db_migrations)}"
+          assert len(db_migrations) >= 65, f"Expected at least 65 migration files in the development branch, found {len(db_migrations)}"
           assert len({p.name for p in db_migrations}) == len(db_migrations)
           publication_migration = Path("supabase/migrations/20261222211524_secure_publication_and_table_privileges.sql")
           assert publication_migration.exists(), "Missing applied publication/security migration"

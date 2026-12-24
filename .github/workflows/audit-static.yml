@@ -166,7 +166,18 @@ jobs:
           assert "branch_id: selectedbranchid" in customer and "getdiscountedprice" in customer
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
-          assert 'if (tabid === "t-staff" && currentaccessrole !== "owner") return' in owner_admin
+          assert 'if (["t-staff","t-staff-permissions"].includes(tabid) && currentaccessrole !== "owner") return' in owner_admin
+          assert 't-staff-permissions' in owner_admin and 'get_my_restaurant_staff_permissions' in owner_admin and 'set_restaurant_staff_permissions' in owner_admin
+          staff_permissions = Path("supabase/migrations/20261224173145_custom_staff_section_permissions.sql").read_text().lower()
+          staff_menu_group = Path("supabase/migrations/20261224173410_secure_staff_menu_permission_group.sql").read_text().lower()
+          staff_reports = Path("supabase/migrations/20261224173811_secure_reports_only_staff_access.sql").read_text().lower()
+          staff_kitchen = Path("supabase/migrations/20261224173921_staff_kitchen_and_seasonal_guards.sql").read_text().lower()
+          for token in ["create table if not exists public.restaurant_staff_permissions","private.staff_has_section_permission","private.staff_can_manage_order","get_restaurant_staff_permission_matrix","get_my_restaurant_staff_permissions","set_restaurant_staff_permissions","staff_has_menu_permission","menu_media_owner_upload"]:
+              assert token in staff_permissions, f"Missing staff permission invariant: {token}"
+          assert "and private.staff_has_section_permission(p_restaurant_id, 't-colors')" in staff_menu_group
+          assert "get_staff_restaurant_report_orders" in staff_reports and "private.staff_has_section_permission(p_restaurant_id,'t-reports')" in staff_reports
+          assert "t-kitchen" in staff_kitchen and "صلاحية شاشة المطبخ" in staff_kitchen and "t-seasonal" not in staff_kitchen
+          assert "menucount!==0&&menucount!==menukeys.length" in owner_admin and "togglestaffmenupermissiongroup" in owner_admin
           assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
           assert 'data-owner-only="true"' in owner_admin
           owner_admin_compact = "".join(owner_admin.split())

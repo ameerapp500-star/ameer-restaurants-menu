@@ -87,6 +87,12 @@ textarea{min-height:100px;resize:vertical}
 body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.ameer-info-drawer{transition:none}}
 
 .drawer-home-link{display:flex;align-items:center;gap:9px;padding:12px 13px;border:1px solid #d9dfd1;border-radius:13px;background:#edf0e8;color:#35432d;text-decoration:none;font-size:12px;font-weight:900}
+.public-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.public-plan-grid article{display:grid;gap:5px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--soft)}
+.public-plan-grid article b{color:var(--olive);font-size:13px}
+.public-plan-grid article strong{font-size:15px;font-weight:900}
+.public-plan-grid article small{color:var(--muted);font-size:11px}
+@media(max-width:560px){.public-plan-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -131,7 +137,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
       <div class="developer-copy" aria-hidden="true"><strong>أمير فائق</strong><span>مطور منصة أمير للمطاعم</span><span class="dot">✦</span><span>أطوّر حلولاً رقمية تساعد المطاعم على تنظيم حضورها وإدارة أعمالها بسهولة</span><span class="dot">✦</span><span>منيو إلكتروني · إدارة الطلبات · لوحة تحكم خاصة · تجربة أسهل للزبائن</span></div>
     </div>
   </section>
-  <section class="highlights" aria-label="أبرز مميزات منصة أمير">
+  <section class="highlights" id="features" aria-label="أبرز مميزات منصة أمير">
     <div class="highlight"><span class="highlight-icon">▤</span><div><b>منيو إلكتروني برابط خاص</b><small>اعرض وجباتك وأقسامك وصورها بشكل منظم</small></div></div>
     <div class="highlight"><span class="highlight-icon">🛍</span><div><b>استقبال طلبات الزبائن</b><small>طلبات واضحة تتابعها من لوحة مطعمك</small></div></div>
     <div class="highlight"><span class="highlight-icon">▦</span><div><b>لوحة تحكم لصاحب المطعم</b><small>إدارة معلومات المطعم والمنيو والطلبات</small></div></div>
@@ -139,7 +145,17 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
     <div class="highlight"><span class="highlight-icon">🎨</span><div><b>تنظيم وهوية المطعم</b><small>صور وأقسام ومظهر يعكس هوية مطعمك</small></div></div>
     <div class="highlight"><span class="highlight-icon">🔐</span><div><b>انضمام بمراجعة الإدارة</b><small>تفعيل حساب المطعم بعد مراجعة الطلب</small></div></div>
   </section>
-  <section class="panel" aria-labelledby="platformIntroTitle">
+  <section class="panel public-plans" id="plans" aria-labelledby="publicPlansTitle">
+    <div class="panel-heading"><div><h2 id="publicPlansTitle">الباقات والاشتراكات</h2><p>ابدأ بتجربة مجانية أو اختر الخطة المناسبة لمطعمك.</p></div><span class="section-tag">خطط واضحة</span></div>
+    <div class="public-plan-grid">
+      <article><b>التجربة المجانية</b><strong>7 أيام</strong><small>للتعرف على المنصة وتجربة أدواتها.</small></article>
+      <article><b>الباقة الأساسية</b><strong>20,000 د.ع / شهرياً</strong><small>200,000 د.ع سنوياً — سعر 10 أشهر.</small></article>
+      <article><b>الباقة الاحترافية</b><strong>35,000 د.ع / شهرياً</strong><small>350,000 د.ع سنوياً — سعر 10 أشهر.</small></article>
+      <article><b>الباقة المميزة</b><strong>50,000 د.ع / شهرياً</strong><small>500,000 د.ع سنوياً — سعر 10 أشهر.</small></article>
+    </div>
+    <p class="muted" style="margin:12px 0 0">اختيار الباقة وإرسال الطلب يتمان بعد إنشاء الحساب واستكمال معلومات المطعم.</p>
+  </section>
+  <section class="panel" id="about" aria-labelledby="platformIntroTitle">
     <div class="panel-heading"><div><h2 id="platformIntroTitle">منصة واحدة تجمع أدوات مطعمك</h2><p>حضور رقمي أوضح، ومنيو مرتب، ومتابعة أسهل للطلبات.</p></div><span class="section-tag">AMEER RESTAURANTS</span></div>
     <p class="muted" style="font-size:13px;line-height:2">منصة أمير للمطاعم تساعدك على إنشاء صفحة خاصة بمطعمك تحتوي على المنيو والأقسام والصور، وتمنحك لوحة لإدارة بيانات المطعم والطلبات وفريق العمل. يقدر الزبون يتصفح المنيو من رابط المطعم ويرسل طلبه، بينما تتابع أنت العمل من مساحة إدارة مخصصة. ابدأ بتجربة 7 أيام أو اختر الباقة المناسبة، وبعد مراجعة الإدارة وموافقتها تقدر تجهّز مطعمك وتنطلق.</p>
   </section>

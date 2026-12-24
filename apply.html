@@ -63,7 +63,7 @@ textarea{min-height:100px;resize:vertical}
 .rejection-alert strong{display:block;font-size:13px;color:#963f30;margin-bottom:6px}
 .rejection-alert p{margin:0;font-size:12px;line-height:1.8}
 .rejection-alert small{display:block;margin-top:7px;color:#825b52;font-size:11px;line-height:1.7}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.developer-track{animation:none!important}}
 </style>
 </head>
 <body>
@@ -207,7 +207,7 @@ async function loadMyApplications(){
   const links=x.status==="approved"?'<div class="row"><a class="btn primary" href="./?r='+slug+'" target="_blank" rel="noopener">فتح موقع الزبائن</a><a class="btn" href="./admin.html?r='+slug+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>':"";
   const wa=x.status==="pending"&&x.plan_type&&x.plan_type!=="trial"?'<div class="row"><a class="btn" style="background:#26734b" href="'+paymentWhatsappLink(x)+'" target="_blank" rel="noopener">تأكيد التحويل عبر واتساب وإرفاق الإيصال</a></div>':"";
   const legacy=x.status==="pending"&&!x.plan_type?'<div class="muted">هذا طلب سابق يحتاج استكمال اختيار الباقة. اختار الباقة أعلاه ثم اضغط إرسال طلب الانضمام.</div>':"";
-  const rejected=x.status==="rejected?'<div class="rejection-alert" role="alert"><strong>نعتذر، طلب انضمام مطعمك غير مؤهل حالياً</strong><p>بعد مراجعة بيانات المطعم، لم تتم الموافقة على طلب الانضمام. سبب الرفض: '+escapeHtml(x.review_note||"لم تُذكر ملاحظة إضافية من الإدارة.")+'</p><small>إذا عالجت الملاحظات، يمكنك التواصل مع إدارة المنصة للاستفسار عن إمكانية إعادة التقديم.</small></div>':"";
+  const rejected=x.status==="rejected"?'<div class="rejection-alert" role="alert"><strong>نعتذر، طلب انضمام مطعمك غير مؤهل حالياً</strong><p>بعد مراجعة بيانات المطعم، لم تتم الموافقة على طلب الانضمام. سبب الرفض: '+escapeHtml(x.review_note||"لم تُذكر ملاحظة إضافية من الإدارة.")+'</p><small>إذا عالجت الملاحظات، يمكنك التواصل مع إدارة المنصة للاستفسار عن إمكانية إعادة التقديم.</small></div>':"";
   if(x.status==="rejected"&&"Notification" in window&&Notification.permission==="granted"){
     try{const noticeKey="ameer-application-rejected-"+x.id;if(!sessionStorage.getItem(noticeKey)){new Notification("نعتذر، طلب انضمام مطعمك غير مؤهل حالياً",{body:"سبب الرفض: "+(x.review_note||"راجع صفحة طلب الانضمام لمعرفة التفاصيل."),icon:"./assets/ameer-push-icon.svg"});sessionStorage.setItem(noticeKey,"1");}}catch(_){}
   }

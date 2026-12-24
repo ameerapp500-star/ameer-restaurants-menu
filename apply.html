@@ -64,6 +64,10 @@ textarea{min-height:100px;resize:vertical}
 .rejection-alert p{margin:0;font-size:12px;line-height:1.8}
 .rejection-alert small{display:block;margin-top:7px;color:#825b52;font-size:11px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.developer-track{animation:none!important}}
+.registration-guide{margin:0 0 18px;padding:22px;border:1px solid #e5e6dc;border-radius:21px;background:linear-gradient(145deg,#fff,#f8f9f4);box-shadow:0 12px 30px rgba(34,39,29,.045)}
+.guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}.guide-head h2{margin:0 0 4px;color:var(--olive-dark);font-size:19px;font-weight:900}.guide-head p{margin:0;color:var(--muted);font-size:12px}.guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guide-step{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #eceee6;border-radius:15px;background:#fff}.guide-number{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#eaf0e5;color:var(--olive);font-size:12px;font-weight:900}.guide-step b{display:block;color:#303b2a;font-size:12px}.guide-step p{margin:3px 0 0;color:#747b6e;font-size:10px;line-height:1.8}.guide-warning{margin-top:13px;padding:14px 15px;border:1px solid #eadcc1;border-radius:14px;background:#fbf7ef;color:#70562f;font-size:11px;line-height:1.9}.guide-warning strong{color:#4b3b22}.guide-login{display:inline-flex;margin-top:7px;color:#43533a;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.registration-guide{padding:17px 14px;border-radius:18px}.guide-list{grid-template-columns:1fr}.guide-head h2{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -94,12 +98,24 @@ textarea{min-height:100px;resize:vertical}
     <div class="highlight"><span class="highlight-icon">▦</span><div><b>لوحة إدارة خاصة</b><small>إدارة بيانات مطعمك من مكان واحد</small></div></div>
     <div class="highlight"><span class="highlight-icon">✓</span><div><b>طلبات تحت المراجعة</b><small>تفعيل بعد موافقة صاحب المنصة</small></div></div>
   </section>
-  <div class="steps" aria-label="خطوات الانضمام">
-    <span><i>1</i> إنشاء حسابك</span><em>←</em>
-    <span><i>2</i> بيانات المطعم</span><em>←</em>
-    <span><i>3</i> اختيار الاشتراك</span><em>←</em>
-    <span><i>4</i> مراجعة وموافقة الإدارة</span>
+  <div class="steps" aria-label="مراحل الانضمام">
+    <span><i>1</i> الحساب</span><em>←</em><span><i>2</i> بيانات المطعم</span><em>←</em>
+    <span><i>3</i> الباقة والدفع إن وجد</span><em>←</em><span><i>4</i> مراجعة الإدارة</span><em>←</em>
+    <span><i>5</i> تفعيل لوحة المطعم</span>
   </div>
+  <section class="registration-guide" aria-labelledby="guideTitle">
+    <div class="guide-head"><div><h2 id="guideTitle">دليل التسجيل والانضمام — خطوة بخطوة</h2><p>اقرأ الخطوات قبل البدء حتى تكمل طلبك مرة واحدة وبشكل صحيح.</p></div><span class="section-tag">دليل مهم</span></div>
+    <div class="guide-list">
+      <article class="guide-step"><span class="guide-number">1</span><div><b>أنشئ حساباً واحداً باسمك</b><p>اكتب بريدك الإلكتروني الذي تستخدمه دائماً، وأنشئ كلمة مرور قوية. هذا الحساب سيكون حساب صاحب المطعم.</p></div></article>
+      <article class="guide-step"><span class="guide-number">2</span><div><b>أكمل معلومات المطعم</b><p>أدخل اسم المطعم، والرابط المقترح، ورقم الهاتف أو واتساب، والمحافظة، ونوع النشاط. تأكد من صحة البيانات قبل الإرسال.</p></div></article>
+      <article class="guide-step"><span class="guide-number">3</span><div><b>اختر التجربة أو الباقة</b><p>اختَر التجربة المجانية لمدة 7 أيام أو إحدى الباقات، وحدد شهرياً أو سنوياً إذا اخترت باقة مدفوعة.</p></div></article>
+      <article class="guide-step"><span class="guide-number">4</span><div><b>أكمل الدفع إذا اخترت باقة مدفوعة</b><p>حوّل المبلغ إلى حساب الماستر الموضح في الصفحة، ثم أرسل تأكيد التحويل عبر واتساب وأرفق صورة الإيصال. التجربة المجانية لا تحتاج دفعاً.</p></div></article>
+      <article class="guide-step"><span class="guide-number">5</span><div><b>انتظر مراجعة الإدارة العليا</b><p>يصل طلبك إلى إدارة منصة أمير لمراجعة معلومات المطعم والدفع عند وجوده. إنشاء الحساب أو إرسال الطلب لا يعني الموافقة التلقائية.</p></div></article>
+      <article class="guide-step"><span class="guide-number">6</span><div><b>بعد الموافقة ابدأ إعداد مطعمك</b><p>استخدم نفس البريد وكلمة المرور لتسجيل الدخول، وستظهر لك لوحة المطعم حسب حالة الاشتراك والصلاحيات المعتمدة.</p></div></article>
+    </div>
+    <div class="guide-warning" role="note"><strong>تنبيه مهم حتى ما يتكرر التسجيل:</strong> لا تنشئ حساباً جديداً في كل مرة، ولا تسجل بالبريد نفسه مرة ثانية. إذا سبق وأنشأت حساباً، اضغط «عندي حساب — تسجيل الدخول» واستخدم نفس البريد وكلمة المرور. وإذا عندك طلب قيد المراجعة، لا ترسل طلباً جديداً؛ سجّل الدخول وراجع حالة طلبك في نفس الصفحة. إذا نسيت كلمة المرور، استخدم استعادة كلمة المرور عند توفرها أو تواصل مع إدارة المنصة، ولا تنشئ حساباً بديلاً.</div>
+    <div class="guide-warning"><strong>حساب الموظف مختلف:</strong> الموظف لا يقدّم طلب انضمام مطعم ولا ينشئ حساب مالك. صاحب المطعم يرسل له دعوة من لوحة الإدارة، وبعدها يسجل الموظف من رابط الدعوة وتُحدد صلاحياته من صاحب المطعم.</div>
+  </section>
   <section class="panel" id="accountPanel">
     <div class="panel-heading">
       <div><h3 id="accountHeading">ابدأ بإنشاء حساب صاحب المطعم</h3><p>أدخل بريدك الإلكتروني وأنشئ كلمة مرور آمنة للمتابعة.</p></div>
@@ -216,7 +232,7 @@ async function loadMyApplications(){
  }).join("");
 }
 function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-window.signup=async()=>{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!email||password.length<8){status("accountStatus","أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.","error");return;}if(staffMode){if(!staffInviteToken){status("accountStatus","رابط دعوة الموظف غير صالح. اطلب من صاحب المطعم إنشاء دعوة جديدة.","error");return;}$("signupBtn").disabled=true;try{const {error:createError}=await supabase.functions.invoke("staff-signup",{body:{email,password,token:staffInviteToken}});if(createError)throw createError;const {data:loginData,error:loginError}=await supabase.auth.signInWithPassword({email,password});if(loginError)throw loginError;await showSession(loginData.session);}catch(error){status("accountStatus",(error?.message||"تعذر إنشاء حساب الموظف.")+" إذا كان لديك حساب سابق، استخدم «تسجيل الدخول» بنفس البريد وكلمة المرور.","error");}finally{$("signupBtn").disabled=false;}return;}localStorage.setItem("ameer_menu_application_draft",JSON.stringify(draft()));$("signupBtn").disabled=true;const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:BASE}});$("signupBtn").disabled=false;if(error){status("accountStatus",error.message,"error");return;}if(data.session){await showSession(data.session);status("applicationStatus","تم إنشاء الحساب. أكمل بيانات المطعم ثم أرسل الطلب.","ok");}else{status("accountStatus","تم إنشاء الحساب، لكن لم تبدأ جلسة الدخول. تأكد من تعطيل خيار Confirm email في إعدادات المشروع، ثم سجّل الدخول هنا لإكمال طلب المطعم.");}};
+window.signup=async()=>{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(!email||password.length<8){status("accountStatus","أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.","error");return;}if(staffMode){if(!staffInviteToken){status("accountStatus","رابط دعوة الموظف غير صالح. اطلب من صاحب المطعم إنشاء دعوة جديدة.","error");return;}$("signupBtn").disabled=true;try{const {error:createError}=await supabase.functions.invoke("staff-signup",{body:{email,password,token:staffInviteToken}});if(createError)throw createError;const {data:loginData,error:loginError}=await supabase.auth.signInWithPassword({email,password});if(loginError)throw loginError;await showSession(loginData.session);}catch(error){status("accountStatus",(error?.message||"تعذر إنشاء حساب الموظف.")+" إذا كان لديك حساب سابق، استخدم «تسجيل الدخول» بنفس البريد وكلمة المرور.","error");}finally{$("signupBtn").disabled=false;}return;}localStorage.setItem("ameer_menu_application_draft",JSON.stringify(draft()));$("signupBtn").disabled=true;const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:BASE}});$("signupBtn").disabled=false;if(error){const msg=String(error.message||"");status("accountStatus",/already registered|user already exists|already been registered/i.test(msg)?"هذا البريد مسجّل عندنا من قبل. لا تنشئ حساباً ثانياً؛ اضغط «عندي حساب — تسجيل الدخول» واستخدم نفس البريد وكلمة المرور.":error.message,"error");return;}if(data.session){await showSession(data.session);status("applicationStatus","تم إنشاء الحساب. أكمل بيانات المطعم ثم أرسل الطلب.","ok");}else{status("accountStatus","تم إنشاء الحساب، لكن لم تبدأ جلسة الدخول. تأكد من تعطيل خيار Confirm email في إعدادات المشروع، ثم سجّل الدخول هنا لإكمال طلب المطعم.");}};
 window.signin=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){status("accountStatus","أدخل البريد وكلمة المرور.","error");return;}$("signinBtn").disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email,password});$("signinBtn").disabled=false;if(error){status("accountStatus",error.message,"error");return;}if(staffMode){await showSession(data.session);}else{await showSession(data.session);status("applicationStatus","تم تسجيل الدخول. راجع بيانات الطلب ثم أرسله.","ok");}};
 window.submitApplication=async()=>{
  if(!session?.user){status("applicationStatus","سجّل الدخول أولاً.","error");return;}

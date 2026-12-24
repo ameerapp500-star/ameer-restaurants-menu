@@ -1150,7 +1150,7 @@
     }
 
     window.setPhoneTab = (tab) => { phoneTab = tab; document.querySelectorAll(".phone-tab").forEach(b => b.classList.toggle("active", b.dataset.ptab === tab)); const inp = $("custPhone"); if (inp) inp.placeholder = tab === "local" ? "07800492739" : "مثال: +9647800492739 أو +97150..."; };
-    function formatClock12(value){const match=/^(\d{1,2}):(\d{2})$/.exec(String(value||"").trim());if(!match)return String(value||"");const h=Number(match[1]),minute=Number(match[2]),period=h>=12?"م":"ص",hour=h%12||12;return String(hour).toLocaleString("ar-IQ")+(minute?":"+String(minute).padStart(2,"0").toLocaleString("ar-IQ"):"")+" "+period;}
+    function formatClock12(value){const match=/^(\d{1,2}):(\d{2})$/.exec(String(value||"").trim());if(!match)return String(value||"");const h=Number(match[1]),minute=Number(match[2]),period=h>=12?"م":"ص",hour=h%12||12;return hour.toLocaleString("ar-IQ")+(minute?":"+String(minute).padStart(2,"0").toLocaleString("ar-IQ"):"")+" "+period;}
     function getRestaurantHoursState() {
        const raw = String(state.restaurant.hours || "").trim(), parts = raw.split("-");
        if (parts.length !== 2) return { configured: false, isOpen: true, raw: "" };

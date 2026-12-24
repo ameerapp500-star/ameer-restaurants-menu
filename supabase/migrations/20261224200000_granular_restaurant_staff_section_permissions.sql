@@ -30,19 +30,19 @@ using(exists(select 1 from public.restaurant_staff s where s.id=staff_id and s.r
 
 create or replace function private.staff_default_sections(p_role text)
 returns text[] language sql immutable set search_path=pg_catalog
-as $ select case p_role
+as $$ select case p_role
  when 'manager' then array[
   't-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons',
   't-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'
  ]::text[]
  when 'order_manager' then array['t-orders']::text[]
  when 'menu_editor' then array['t-info','t-media','t-colors','t-tpl','t-cats','t-items']::text[]
- else array[]::text[] end; $;
+ else array[]::text[] end; $$;
 revoke all on function private.staff_default_sections(text) from public,anon,authenticated;
 
 create or replace function private.staff_default_permissions(p_role text)
 returns jsonb language sql immutable set search_path=pg_catalog
-as $ select to_jsonb(private.staff_default_sections(p_role)); $;
+as $$ select to_jsonb(private.staff_default_sections(p_role)); $$;
 revoke all on function private.staff_default_permissions(text) from public,anon,authenticated;
 
 create or replace function private.staff_has_any_tab_permission(p_restaurant_id uuid,p_tabs text[])
@@ -104,7 +104,7 @@ grant execute on function public.get_restaurant_staff_permissions(uuid) to authe
 create or replace function public.update_restaurant_staff_access(
  p_staff_id uuid,p_role text,p_branch_id uuid default null,p_permissions jsonb default null
 ) returns void language plpgsql security definer set search_path=pg_catalog,public,private,auth
-as $ declare v_staff public.restaurant_staff%rowtype; v_owner uuid; v_allowed text[];
+as $$ declare v_staff public.restaurant_staff%rowtype; v_owner uuid; v_allowed text[];
 begin
  select * into v_staff from public.restaurant_staff where id=p_staff_id for update;
  if not found then raise exception 'الموظف غير موجود'; end if;

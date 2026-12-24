@@ -310,6 +310,13 @@
     .auth-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#e8c992;font-size:10px;font-weight:900;letter-spacing:.4px}.auth-eyebrow span{width:19px;height:2px;background:#c89b52}
     .auth-hero h1{max-width:560px;margin:0 0 8px;font-size:clamp(24px,4.4vw,34px);font-weight:900;line-height:1.4;letter-spacing:-.5px}
     .auth-hero>p{max-width:600px;color:rgba(255,255,255,.78);font-size:12px;line-height:1.9}
+    .auth-role-tabs{display:flex;gap:8px;overflow-x:auto;padding:15px 0 4px;scrollbar-width:none;position:relative;z-index:1}
+    .auth-role-tabs::-webkit-scrollbar{display:none}
+    .auth-role-tab{flex:1 0 auto;white-space:nowrap;padding:9px 17px;border-radius:999px;border:1px solid #e3e6dc;background:#fff;color:#3d4933;font:800 12px Cairo,sans-serif;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+    .auth-role-tab:hover{transform:translateY(-1px);border-color:#c39a59}
+    .auth-role-tab.active{background:#46543b;color:#fff;border-color:#46543b;box-shadow:0 6px 15px rgba(48,59,42,.16)}
+    .auth-role-description{position:relative;z-index:1;margin:4px 0 0;color:rgba(255,255,255,.78);font-size:11px;line-height:1.8}
+    @media(max-width:560px){.auth-role-tabs{gap:7px;padding-top:13px}.auth-role-tab{padding:9px 12px;font-size:11px}}
     .auth-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:21px;position:relative;z-index:1}
     .auth-role-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.075);backdrop-filter:blur(8px)}
     .auth-role-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(221,190,137,.16);color:#f1d6a6;font-size:21px}
@@ -430,16 +437,11 @@ body.owner-menu-open{overflow:hidden}
         <div class="auth-eyebrow"><span></span> مساحة العمل الخاصة بك</div>
         <h1>إدارتك لمطعمك، بكل أناقة وبساطة.</h1>
         <p>سجّل دخولك للوصول إلى مساحة العمل المخصصة لحسابك، مع أدوات تساعدك على تنظيم المنيو والطلبات والفريق.</p>
-        <div class="auth-role-grid">
-          <article class="auth-role-card">
-            <span class="auth-role-icon">⌂</span>
-            <div><strong>صاحب المطعم</strong><small>إدارة المطعم والمنيو والطلبات والاشتراك والفريق.</small></div>
-          </article>
-          <article class="auth-role-card">
-            <span class="auth-role-icon">♙</span>
-            <div><strong>الموظف</strong><small>الوصول إلى المهام والأقسام التي سمح بها صاحب المطعم.</small></div>
-          </article>
+        <div class="auth-role-tabs" role="tablist" aria-label="نوع الحساب">
+          <button class="auth-role-tab active" id="authOwnerTab" type="button" role="tab" aria-selected="true" aria-controls="authRoleDescription" onclick="setAuthRoleTab('owner')">⌂ صاحب المطعم</button>
+          <button class="auth-role-tab" id="authStaffTab" type="button" role="tab" aria-selected="false" aria-controls="authRoleDescription" onclick="setAuthRoleTab('staff')">♙ الموظف</button>
         </div>
+        <p class="auth-role-description" id="authRoleDescription" role="tabpanel">دخول صاحب المطعم لإدارة المنيو والطلبات والاشتراك وفريق العمل.</p>
       </div>
       <section class="auth-promo" aria-label="مميزات منصة أمير للمطاعم">
         <div class="auth-promo-heading"><strong>مطعمك يستحق حضوراً رقمياً يليق به</strong><span>كل ما تحتاجه لتنظيم منيو مطعمك وطلبات زبائنك بمكان واحد.</span></div>
@@ -2528,6 +2530,22 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-close-drawer]")
 function toggleOwnerMenu(open){const backdrop=document.getElementById("ownerMenuBackdrop"),drawer=document.getElementById("ownerInfoDrawer"),toggle=document.querySelector(".owner-menu-toggle");if(!backdrop||!drawer)return;backdrop.classList.toggle("open",!!open);backdrop.setAttribute("aria-hidden",String(!open));drawer.setAttribute("aria-hidden",String(!open));document.body.classList.toggle("owner-menu-open",!!open);if(toggle)toggle.setAttribute("aria-expanded",String(!!open));}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleOwnerMenu(false)});
 document.addEventListener("click",e=>{if(e.target.closest(".owner-rail-nav .tab-btn"))toggleOwnerMenu(false)});
+</script>
+<script>
+function setAuthRoleTab(role){
+  const owner=role==="owner";
+  const ownerTab=document.getElementById("authOwnerTab");
+  const staffTab=document.getElementById("authStaffTab");
+  const description=document.getElementById("authRoleDescription");
+  if(!ownerTab||!staffTab||!description)return;
+  ownerTab.classList.toggle("active",owner);
+  staffTab.classList.toggle("active",!owner);
+  ownerTab.setAttribute("aria-selected",String(owner));
+  staffTab.setAttribute("aria-selected",String(!owner));
+  description.textContent=owner
+    ?"دخول صاحب المطعم لإدارة المنيو والطلبات والاشتراك وفريق العمل."
+    :"دخول الموظف إلى المهام والأقسام التي سمح بها صاحب المطعم، باستخدام حساب الدعوة.";
+}
 </script>
 </body>
 </html>

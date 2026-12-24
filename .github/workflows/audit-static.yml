@@ -295,7 +295,7 @@ jobs:
           assert len(staff_permissions.split("$")) % 2 == 1, "Staff permission migration has unbalanced SQL dollar quotes"
           assert "add column if not exists permissions jsonb" not in staff_permissions, "Keep the established permission table as the source of truth"
           assert "left join public.restaurant_staff_permissions sp" in staff_permissions, "Staff grants must preserve existing permission records"
-          assert "s.branch_id is null or coalesce(p_tabs,array[]::text[]) <@ array['t-orders','t-kitchen','t-reports']::text[]" in staff_permissions, "Branch-assigned staff must not access restaurant-wide settings"
+          assert "s.branch_id is null or granted.tab=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Branch-assigned staff must not access restaurant-wide settings"
           assert "where x=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Staff permission RPC must filter branch-wide grants"
           assert "s.branch_id is null" in staff_permissions and "'t-reports'=any(coalesce(sp.allowed_sections" in staff_permissions, "Branch reports must not expose restaurant-wide aggregate statistics"
           assert "v_sub_status is distinct from 'active'" in staff_permissions and "v_plan='pro' and new.applies_to<>'all'" in staff_permissions, "Resource triggers must preserve subscription and plan guards"

@@ -621,10 +621,10 @@ body.owner-menu-open{overflow:hidden}
             <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">💾 حفظ المعاينة</button>
             <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">🚀 حفظ ونشر للزبائن</button>
             <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">💾 حفظ تعديلات المنيو</button>
-            <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">☁️ تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">🌐 فتح موقع الزبائن</a>
-            <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">👁️ معاينة خاصة للمالك</a>
-            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">🔔 تفعيل صوت التنبيهات والإشعارات</button>
+            <button data-owner-only="true" hidden class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">☁️ تحديث من السحابة</button>
+            <a data-owner-only="true" hidden class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">🌐 فتح موقع الزبائن</a>
+            <a data-owner-only="true" hidden class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">👁️ معاينة خاصة للمالك</a>
+            <button data-owner-only="true" hidden class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">🔔 تفعيل صوت التنبيهات والإشعارات</button>
             <button class="btn ghost owner-logout-btn" type="button" onclick="logout()">↪ تسجيل الخروج</button>
           </div>
         </div>

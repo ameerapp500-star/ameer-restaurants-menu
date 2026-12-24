@@ -9,8 +9,8 @@ language plpgsql stable security definer
 set search_path = pg_catalog, public, private
 as $$
 begin
-  if not exists (select 1 from public.restaurants where id=p_restaurant_id and owner_id=auth.uid()) then
-    raise exception 'عرض طلبات الموظفين متاح لصاحب المطعم فقط';
+  if not private.is_restaurant_owner_or_admin(p_restaurant_id) then
+    raise exception 'غير مخول لعرض طلبات الموظفين';
   end if;
   return query
     select q.id,q.email,q.created_at,q.role,q.branch_id,b.name

@@ -1856,7 +1856,10 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if(first) switchTab(first.dataset.tab);
       } else switchTab(activeId);
     }
-    function staffHasTab(tab){return ["owner","super_admin"].includes(currentAccessRole)||(Array.isArray(currentStaffPermissions)&&currentStaffPermissions.includes(tab));}
+    function staffHasTab(tab){
+      if(currentAccessRole!=="super_admin"&&planName()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;
+      return currentAccessRole==="super_admin"||currentAccessRole==="owner"||(Array.isArray(currentStaffPermissions)&&currentStaffPermissions.includes(tab));
+    }
     function planName(){return currentSubscriptionPlan || currentPlanUsage?.plan_type || "trial";}
     function renderBusinessLists(){
       const trial=planName()==="trial";

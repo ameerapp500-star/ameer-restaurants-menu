@@ -2009,7 +2009,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors"]
         : role==="order_manager" ? ["t-orders"]
         : ["t-items","t-cats","t-media","t-colors"];
-      if (!ownerView && Array.isArray(currentStaffAllowedSections)) allowed = currentStaffAllowedSections.slice();
+      if (!["owner","super_admin"].includes(role) && Array.isArray(currentStaffAllowedSections)) allowed = currentStaffAllowedSections.slice();
       if(plan==="basic") allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");

@@ -284,9 +284,10 @@ language plpgsql
 security definer
 set search_path = pg_catalog, public, private
 as $$
-declare v_restaurant_id uuid;
-declare v_allowed text[] := coalesce(p_allowed_sections, array[]::text[]);
-declare v_valid text[] := array[
+declare
+  v_restaurant_id uuid;
+  v_allowed text[] := coalesce(p_allowed_sections, array[]::text[]);
+  v_valid text[] := array[
   't-orders','t-kitchen','t-issues','t-reviews','t-reports',
   't-info','t-media','t-site-theme','t-colors','t-tpl','t-cats','t-items',
   't-delivery','t-offers','t-coupons','t-loyalty','t-panel-theme','t-seasonal'
@@ -307,7 +308,7 @@ begin
   insert into public.restaurant_staff_permissions(
     restaurant_id,staff_id,allowed_sections,updated_by,updated_at
   ) values (
-    v_restaurant_id,p_staff_id,(select array_agg(distinct x order by x) from unnest(v_allowed) x),
+    v_restaurant_id,p_staff_id,coalesce((select array_agg(distinct x order by x) from unnest(v_allowed) x), array[]::text[]),
     (select auth.uid()),now()
   )
   on conflict(staff_id) do update

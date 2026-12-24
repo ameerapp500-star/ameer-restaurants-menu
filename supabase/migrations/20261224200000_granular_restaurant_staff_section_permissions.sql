@@ -20,9 +20,17 @@ alter table public.restaurant_staff_permissions
   ]::text[]);
 alter table public.restaurant_staff_permissions enable row level security;
 drop policy if exists restaurant_staff_permissions_owner_all on public.restaurant_staff_permissions;
-create policy restaurant_staff_permissions_owner_all on public.restaurant_staff_permissions for all to authenticated
+drop policy if exists restaurant_staff_permissions_owner_select on public.restaurant_staff_permissions;
+create policy restaurant_staff_permissions_owner_select on public.restaurant_staff_permissions for select to authenticated
+using(private.is_restaurant_owner_or_admin(restaurant_id));
+drop policy if exists restaurant_staff_permissions_owner_insert on public.restaurant_staff_permissions;
+create policy restaurant_staff_permissions_owner_insert on public.restaurant_staff_permissions for insert to authenticated
+with check(private.is_restaurant_owner_or_admin(restaurant_id));
+drop policy if exists restaurant_staff_permissions_owner_update on public.restaurant_staff_permissions;
+create policy restaurant_staff_permissions_owner_update on public.restaurant_staff_permissions for update to authenticated
 using(private.is_restaurant_owner_or_admin(restaurant_id))
 with check(private.is_restaurant_owner_or_admin(restaurant_id));
+drop policy if exists restaurant_staff_permissions_owner_delete on public.restaurant_staff_permissions;
 drop policy if exists restaurant_staff_permissions_staff_read_own on public.restaurant_staff_permissions;
 
 create or replace function private.staff_default_sections(p_role text)

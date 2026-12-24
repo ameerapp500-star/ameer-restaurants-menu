@@ -215,7 +215,7 @@ jobs:
           assert "get_public_restaurant_maintenance" in customer
           assert "create or replace function public.review_restaurant_staff_signup_request" in maintenance_invites
           staff_approval = Path("supabase/migrations/20261224190000_lock_staff_invite_approval_to_owner.sql").read_text().lower()
-          assert "owner_id=auth.uid()" in staff_approval
+          assert "v_owner is distinct from auth.uid()" in staff_approval
           assert "v_req.role" in staff_approval and "v_req.branch_id" in staff_approval
           assert "decision" in staff_approval and "p_decision='reject'" in staff_approval
           assert "grant execute on function public.review_restaurant_staff_signup_request" in staff_approval

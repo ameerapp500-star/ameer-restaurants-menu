@@ -973,43 +973,78 @@
       if (!box) return;
       status.textContent = "جاري تحميل طلبات الانضمام...";
       const { data, error } = await supabase.from("restaurant_applications")
-        .select("id,user_id,contact_email,business_name,requested_slug,phone,city,business_type,details,created_at")
+        .select("id,user_id,contact_email,business_name,requested_slug,phone,city,business_type,details,created_at,plan_type,billing_period,payment_status,requested_amount_iqd,payment_confirmed_at")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
       if (error) { status.textContent = "تعذر تحميل الطلبات: " + error.message; box.innerHTML = ""; return; }
-      status.textContent = "طلبات بانتظار موافقتك بصفتك صاحب المنصة: " + (data || []).length;
-      if(typeof renderSuperNotifications==="function")renderSuperNotifications();
-      box.innerHTML = (data || []).map(app => `
-        <div class="card">
-          <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">بانتظار موافقة صاحب المنصة</span></div>
-          <div class="meta">
-            <div>البريد: <strong>${escapeApplicationText(app.contact_email)}</strong></div><div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
-            <div>الهاتف: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>
-            <div>النشاط: <strong>${escapeApplicationText(app.business_type)}</strong></div>
-            <div>التفاصيل: ${escapeApplicationText(app.details || "لا توجد تفاصيل إضافية")}</div>
-            <div>تاريخ التقديم: ${new Date(app.created_at).toLocaleString("ar-IQ")}</div>
-          </div>
-          <div class="actions">
-            <button class="btn ok" onclick="approveApplication('${app.id}')">موافقة وإنشاء المطعم</button>
-            <button class="btn danger" onclick="rejectApplication('${app.id}')">رفض الطلب</button>
-          </div>
-        </div>`).join("") || '<div class="slug">لا توجد طلبات جديدة بانتظار المراجعة.</div>';
+      status.textContent = "طلبات بانتظار مراجعتك: " + (data || []).length;
+      if (typeof renderSuperNotifications === "function") renderSuperNotifications();
+      const planNames = {trial:"التجربة المجانية",basic:"الأساسية",pro:"الاحترافية",premium:"المميزة"};
+      box.innerHTML = (data || []).map(app => {
+        const isPaid = ["basic","pro","premium"].includes(app.plan_type);
+        const planName = planNames[app.plan_type] || "طلب قديم — لم يتم اختيار باقة";
+        const period = app.plan_type === "trial" ? "7 أيام" : (app.billing_period === "yearly" ? "سنوي" : "شهري");
+        const amount = app.requested_amount_iqd ? Number(app.requested_amount_iqd).toLocaleString("en-US") + " د.ع" : "—";
+        const paymentLabel = !isPaid ? (app.plan_type === "trial" ? "لا يتطلب دفعاً" : "بانتظار استكمال اختيار الباقة") :
+          (app.payment_status === "paid" ? "تم تأكيد استلام التحويل" : "بانتظار تأكيد التحويل عبر واتساب");
+        const paymentAction = isPaid && app.payment_status !== "paid"
+          ? '<button class="btn accent" onclick="confirmApplicationPayment(\'' + app.id + '\')">تأكيد استلام التحويل عبر واتساب</button>' : "";
+        const canApprove = app.plan_type === "trial" || (isPaid && app.payment_status === "paid");
+        const approveAction = canApprove
+          ? '<button class="btn ok" onclick="approveApplication(\'' + app.id + '\')">موافقة وتفعيل الاشتراك</button>'
+          : '<button class="btn ghost" type="button" disabled>بانتظار اختيار الباقة أو تأكيد الدفع</button>';
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط المقترح: ${escapeApplicationText(app.requested_slug)}</div></div>
+              <span class="badge warn">بانتظار مراجعة الإدارة</span>
+            </div>
+            <div class="meta">
+              <div>البريد: <strong>${escapeApplicationText(app.contact_email)}</strong></div>
+              <div>الهاتف / واتساب صاحب المطعم: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>
+              <div>النشاط: <strong>${escapeApplicationText(app.business_type)}</strong></div>
+              <div>التفاصيل: ${escapeApplicationText(app.details || "لا توجد تفاصيل إضافية")}</div>
+              <div>الاشتراك المختار: <strong>${escapeApplicationText(planName)}</strong> · المدة: <strong>${escapeApplicationText(period)}</strong></div>
+              <div>المبلغ المطلوب: <strong>${escapeApplicationText(amount)}</strong></div>
+              <div>حالة الدفع: <strong>${escapeApplicationText(paymentLabel)}</strong></div>
+              ${isPaid ? '<div>حساب التحويل: <strong>الماستر 7141189832</strong> · واتساب التأكيد: <strong>07800492739</strong></div>' : ""}
+              ${app.payment_confirmed_at ? '<div>تاريخ تأكيد الدفع: ' + escapeApplicationText(new Date(app.payment_confirmed_at).toLocaleString("ar-IQ")) + '</div>' : ""}
+              <div>تاريخ التقديم: ${new Date(app.created_at).toLocaleString("ar-IQ")}</div>
+            </div>
+            <div class="actions">
+              ${paymentAction}
+              ${approveAction}
+              <button class="btn danger" onclick="rejectApplication('${app.id}')">رفض الطلب</button>
+            </div>
+          </div>`;
+      }).join("") || '<div class="slug">لا توجد طلبات جديدة بانتظار المراجعة.</div>';
+    };
+
+    window.confirmApplicationPayment = async (applicationId) => {
+      if (!confirm("هل تحققت من رسالة واتساب وإيصال التحويل وتأكدت فعلاً من وصول المبلغ إلى حساب الماستر؟")) return;
+      const { error } = await supabase.rpc("confirm_restaurant_application_payment", { p_application_id: applicationId });
+      if (error) { toast("تعذر تأكيد الدفع: " + error.message); return; }
+      toast("تم تسجيل تأكيد استلام المبلغ. أصبح الطلب جاهزاً للموافقة وتفعيل الباقة.");
+      await loadAll();
     };
 
     window.approveApplication = async (applicationId) => {
-      if (!confirm("تأكيد الموافقة على نشاط المطعم؟ سيتم إنشاء المطعم والمنيو فقط، ولن يبدأ أي اشتراك حتى يطلب المالك تجربة أو باقة وتوافق الإدارة.")) return;
+      if (!confirm("تأكيد الموافقة؟ سيتم إنشاء المطعم وتفعيل الاشتراك الذي اختاره صاحبه. التجربة تبدأ 7 أيام من الآن، والباقة المدفوعة لا تُفعّل إلا بعد تأكيد التحويل.")) return;
       const { data, error } = await supabase.rpc("approve_restaurant_application", { p_application_id: applicationId });
       if (error) { toast("تعذرت الموافقة: " + error.message); return; }
       const created = Array.isArray(data) ? data[0] : data;
-      toast("تمت الموافقة وإنشاء المطعم: " + (created?.slug || ""));
+      toast("تمت الموافقة وتفعيل الاشتراك: " + (created?.slug || ""));
       await loadAll();
     };
 
     window.rejectApplication = async (applicationId) => {
-      const note = prompt("سبب الرفض أو ملاحظة لصاحب الطلب (اختياري):") || "";
+      const entered = prompt("اكتب سبب رفض الطلب حتى يظهر لصاحب المطعم:");
+      if (entered === null) return;
+      const note = entered.trim();
+      if (!note) { toast("اكتب سبب الرفض قبل المتابعة."); return; }
       const { data, error } = await supabase.rpc("reject_restaurant_application", { p_application_id: applicationId, p_review_note: note });
       if (error) { toast("تعذر رفض الطلب: " + error.message); return; }
       if (data !== true) { toast("الطلب لم يعد قيد المراجعة."); return; }
-      toast("تم رفض الطلب وتسجيل الملاحظة.");
+      toast("تم رفض الطلب وتسجيل سبب الرفض ليظهر لصاحبه.");
       await loadAll();
     };
 

@@ -351,6 +351,26 @@
 body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.ameer-info-drawer{transition:none}}
 
 .drawer-home-link{display:flex;align-items:center;gap:9px;padding:12px 13px;border:1px solid #d9dfd1;border-radius:13px;background:#edf0e8;color:#35432d;text-decoration:none;font-size:12px;font-weight:900}
+
+/* Owner workspace navigation uses the same ivory sliding drawer as the platform home */
+.owner-app-shell{display:block!important;min-height:100vh}
+.owner-app-shell .owner-info-drawer{z-index:1202;display:flex;flex-direction:column;gap:14px;padding:18px 16px 22px;background:#f8f7f1;color:#283024;border-left:1px solid #dedbce;box-shadow:-18px 0 55px rgba(20,25,17,.2);transform:translateX(110%);visibility:hidden;transition:transform .28s ease,visibility .28s ease}
+.owner-app-shell .owner-info-drawer.open{transform:translateX(0);visibility:visible}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{flex:0 0 auto}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong{color:#3d4933;letter-spacing:.4px}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head small{display:block;color:#777d70;font-size:10px}
+.owner-app-shell .owner-info-drawer .rail-nav{display:grid;gap:8px;padding:14px 0;overflow:auto;min-height:0;align-content:start}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:43px;padding:11px 13px;border:1px solid #e7e6dc;border-radius:12px;background:#fff;color:#35432d;text-align:right;font-size:12px;font-weight:900;white-space:normal;box-shadow:none}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#edf0e8;color:#35432d;border-color:#d9dfd1;box-shadow:inset -3px 0 #c39a59}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{margin-inline-start:auto;background:#c39a59;color:#25291f}
+.owner-app-shell .owner-info-drawer .rail-footer{margin-top:auto;border-top:1px solid #e6e3d8;padding:15px 10px 4px;color:#697163}
+.owner-app-shell .owner-info-drawer .live-dot{background:#8bc39a}
+.owner-app-shell .main-stage{width:min(100%,1500px);margin:0 auto;padding:76px clamp(14px,2vw,30px) 24px;min-width:0}
+.owner-menu-backdrop{position:fixed;inset:0;z-index:1201;background:rgba(17,22,16,.48);backdrop-filter:blur(3px)}
+.owner-menu-toggle{position:fixed;z-index:1200;top:16px;right:16px}
+body.owner-menu-open{overflow:hidden}
+@media(max-width:720px){.owner-app-shell .main-stage{padding:72px 12px 22px}.owner-app-shell .owner-info-drawer{position:fixed;top:0;right:0;width:min(365px,88vw);height:100dvh;overflow:auto}.owner-app-shell .owner-info-drawer .rail-caption,.owner-app-shell .owner-info-drawer .rail-footer{display:flex}}
+@media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none}}
 </style>
 </head>
 <body>
@@ -435,9 +455,10 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 
     <div id="adminApp" style="display:none">
       <div class="owner-app-shell">
-        <aside class="side-rail">
-          <div class="brand-lockup"><div class="brand-mark">A</div><div><strong>AMEER</strong><span>RESTAURANTS</span></div></div>
-          <div class="rail-caption" id="workspaceRoleCaption">مساحة صاحب المطعم</div>
+        <button class="owner-menu-toggle ameer-menu-toggle" type="button" aria-label="فتح قائمة إدارة المطعم" aria-controls="ownerInfoDrawer" aria-expanded="false" onclick="toggleOwnerMenu(true)">☰ <span>القائمة</span></button>
+        <div class="owner-menu-backdrop ameer-menu-backdrop" id="ownerMenuBackdrop" onclick="toggleOwnerMenu(false)" hidden></div>
+        <aside class="side-rail ameer-info-drawer owner-info-drawer" id="ownerInfoDrawer" aria-label="قائمة إدارة المطعم" aria-hidden="true">
+          <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small id="workspaceRoleCaption">مساحة صاحب المطعم</small></div><button type="button" aria-label="إغلاق القائمة" onclick="toggleOwnerMenu(false)">×</button></div>
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
             
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -2480,5 +2501,9 @@ function toggleAmeerInfoMenu(open){const drawer=document.getElementById("ameerIn
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleAmeerInfoMenu(false)});
 document.addEventListener("click",e=>{if(e.target.closest("[data-close-drawer]"))toggleAmeerInfoMenu(false)});
 </script>
+
+function toggleOwnerMenu(open){const drawer=document.getElementById("ownerInfoDrawer"),backdrop=document.getElementById("ownerMenuBackdrop"),toggle=document.querySelector(".owner-menu-toggle");if(!drawer||!backdrop)return;drawer.classList.toggle("open",!!open);drawer.setAttribute("aria-hidden",String(!open));backdrop.hidden=!open;document.body.classList.toggle("owner-menu-open",!!open);if(toggle)toggle.setAttribute("aria-expanded",String(!!open));}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleOwnerMenu(false)});
+document.addEventListener("click",e=>{if(e.target.closest(".owner-rail-nav .tab-btn"))toggleOwnerMenu(false)});
 </body>
 </html>

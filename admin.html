@@ -854,7 +854,7 @@ body.owner-menu-open{overflow:hidden}
             <div class="section-head"><div><h3>واجهة المطعم بعد انتهاء الدوام</h3><p class="hint">ميزة حصرية لباقة Premium: اعرض بنرات وصوراً وفيديوهات تلقائياً عندما يكون المطعم مغلقاً.</p></div><span class="badge">PREMIUM</span></div>
             <div id="closedBannerPlanNotice" class="hint" aria-live="polite"></div>
             <div id="closedBannerList" class="closed-banner-list"></div>
-            <div class="actions" style="margin-top:10px"><button class="btn accent" type="button" id="addClosedBannerBtn" data-lock="1" onclick="document.getElementById('closedBannerFile').click()">＋ إضافة صورة أو فيديو</button><small class="hint">JPG / PNG / WebP / MP4 / WebM · الحد الأقصى 15 MB لكل ملف</small></div>
+            <div class="actions" style="margin-top:10px"><button class="btn accent" type="button" id="addClosedBannerBtn" onclick="document.getElementById('closedBannerFile').click()">＋ إضافة صورة أو فيديو</button><small class="hint">JPG / PNG / WebP / MP4 / WebM · الحد الأقصى 15 MB لكل ملف</small></div>
             <input type="file" id="closedBannerFile" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden onchange="handleClosedBannerFile(event)">
           </section>
           <div class="actions" style="margin-top:12px">
@@ -2524,6 +2524,8 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const isVideo = /^video\/(mp4|webm)$/.test(file.type), isImage = /^image\/(jpeg|png|webp)$/.test(file.type);
       if (!isVideo && !isImage) { showToast("اختر صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM"); return; }
       if (file.size > 15*1024*1024) { showToast("حجم الملف يتجاوز 15 MB"); return; }
+      const currentBanners = Array.isArray(state.restaurant.closedScreenBanners) ? state.restaurant.closedScreenBanners : [];
+      if (currentBanners.length >= 50) { showToast("وصلت الحد الأقصى وهو 50 بنراً"); return; }
       const button = $("addClosedBannerBtn"); if (button) button.disabled = true;
       try {
         const slug = getSlug() || "restaurant", ext = file.name.split(".").pop().toLowerCase();

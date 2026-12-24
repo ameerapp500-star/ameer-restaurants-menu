@@ -75,6 +75,7 @@ as $$ select exists(
  and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
 ); $$;
 revoke all on function private.staff_can_access_order(uuid,uuid,text[]) from public,anon,authenticated;
+grant execute on function private.staff_can_access_order(uuid,uuid,text[]) to authenticated;
 
 -- Extend the owner-only staff list RPC with each member's saved permissions.
 drop function if exists public.get_restaurant_staff(uuid);
@@ -301,6 +302,8 @@ begin
  new.updated_at=now();
  return new;
 end; $$;
+
+revoke all on function private.enforce_restaurant_resource_limits() from public,anon,authenticated;
 
 -- Subscription and billing records remain strictly owner/admin-only for every staff role.
 drop policy if exists subscriptions_owner_select on public.subscriptions;

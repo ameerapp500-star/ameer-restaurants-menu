@@ -249,6 +249,8 @@ jobs:
           assert "s.user_id=(select auth.uid()) and s.is_active" in staff_permissions
           assert "v_owner is distinct from (select auth.uid())" in staff_permissions
           assert "jsonb_array_elements_text(p_permissions)" in staff_permissions
+          assert "coalesce(cardinality(v_allowed),0)=0" in staff_permissions, "Reject empty or invalid manager permission lists"
+          assert "p_role='menu_editor' and p_branch_id is not null" in staff_permissions, "Shared menu editors must be assigned to all branches"
           assert "currentstaffpermissions" in owner_ui and "staff-permissions-grid" in owner_ui
           assert "update_restaurant_staff_access" in owner_ui and "get_restaurant_staff_permissions" in owner_ui
           assert 'role==="order_manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Order manager UI must fail closed when permissions cannot load"

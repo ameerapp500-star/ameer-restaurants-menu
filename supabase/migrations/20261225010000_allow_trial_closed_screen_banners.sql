@@ -32,7 +32,7 @@ begin
   from public.subscriptions s
   where s.restaurant_id = new.restaurant_id;
 
-  if (v_plan not in ('premium', 'trial'))
+  if (v_plan is distinct from 'premium' and v_plan is distinct from 'trial')
      or v_status is distinct from 'active'
      or (v_plan = 'premium' and v_payment_status is distinct from 'paid')
      or coalesce(v_expires, '-infinity'::timestamptz) <= now() then
@@ -103,7 +103,7 @@ begin
     raise exception 'غير مخول لرفع بنرات هذا المطعم';
   end if;
 
-  if (v_plan not in ('premium', 'trial'))
+  if (v_plan is distinct from 'premium' and v_plan is distinct from 'trial')
      or v_status is distinct from 'active'
      or (v_plan = 'premium' and v_payment_status is distinct from 'paid')
      or coalesce(v_expires, '-infinity'::timestamptz) <= now() then

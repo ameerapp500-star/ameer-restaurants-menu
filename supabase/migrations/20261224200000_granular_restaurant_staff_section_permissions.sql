@@ -56,12 +56,12 @@ grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to a
 
 create or replace function private.staff_has_global_tab_permission(p_restaurant_id uuid,p_tab text)
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $ select exists(
+as $$ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.branch_id is null
  and p_tab=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
-); $;
+); $$;
 revoke all on function private.staff_has_global_tab_permission(uuid,text) from public,anon,authenticated;
 grant execute on function private.staff_has_global_tab_permission(uuid,text) to authenticated;
 

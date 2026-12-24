@@ -197,6 +197,12 @@ begin
   new.updated_at=now(); return new;
 end; $$;
 
+-- Subscription and billing records remain strictly owner/admin-only for every staff role.
+drop policy if exists subscriptions_owner_select on public.subscriptions;
+create policy subscriptions_owner_select on public.subscriptions for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid()))
+ or public.is_super_admin());
+
 -- Replace owner-only policies with per-section grants for operational resources.
 drop policy if exists restaurant_branches_owner_manage on public.restaurant_branches;
 create policy restaurant_branches_owner_manage on public.restaurant_branches for all to authenticated

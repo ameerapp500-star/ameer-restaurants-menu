@@ -1140,7 +1140,7 @@
     function getRestaurantHoursState() {
       const raw = String(state.restaurant.hours || "").trim(), parts = raw.split("-");
       if (parts.length !== 2) return { configured: false, isOpen: true, raw: "" };
-      const parse = value => { const match = /^(\\d{1,2}):(\\d{2})$/.exec(value.trim()); if (!match) return null; const h = Number(match[1]), m = Number(match[2]); return h <= 23 && m <= 59 ? h * 60 + m : null; };
+      const parse = value => { const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim()); if (!match) return null; const h = Number(match[1]), m = Number(match[2]); return h <= 23 && m <= 59 ? h * 60 + m : null; };
       const start = parse(parts[0]), end = parse(parts[1]);
       if (start === null || end === null) return { configured: false, isOpen: true, raw };
       const now = new Date(), current = now.getHours() * 60 + now.getMinutes();
@@ -1150,10 +1150,10 @@
     function isRestaurantOrderWindowOpen() { return menuActive && state.restaurant.orderingEnabled !== false && getRestaurantHoursState().isOpen; }
     function updateHoursStatus() {
       const status = $("openStatus"), main = document.querySelector("main.wrap"), hours = getRestaurantHoursState();
-      if (!menuActive) { status.textContent = "متوقف حالياً"; main?.classList.remove("restaurant-closed"); return false; }
+      if (!menuActive) { status.textContent = "متوقف حالياً"; main?.classList.remove("restaurant-closed"); document.body.classList.remove("restaurant-closed"); return false; }
       const closedByHours = hours.configured && !hours.isOpen;
       status.textContent = closedByHours ? `مغلق حالياً (${hours.raw})` : hours.configured ? `مفتوح الآن (${hours.raw})` : "مفتوح الآن";
-      main?.classList.toggle("restaurant-closed", closedByHours);
+      main?.classList.toggle("restaurant-closed", closedByHours); document.body.classList.toggle("restaurant-closed", closedByHours);
       const notice = $("menuClosedNotice");
       if (notice) {
         notice.hidden = !closedByHours;

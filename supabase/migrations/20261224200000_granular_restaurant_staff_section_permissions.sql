@@ -53,7 +53,7 @@ as $$ select exists(
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
  and coalesce(sp.allowed_sections,private.staff_default_sections(s.role)) && coalesce(p_tabs,array[]::text[])
  and (s.branch_id is null or coalesce(p_tabs,array[]::text[]) <@ array['t-orders','t-kitchen','t-reports']::text[])
-); $;
+); $$;
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
 grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 

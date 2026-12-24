@@ -93,8 +93,8 @@ jobs:
           assert "أمير فائق" in application_page and "مطور منصة أمير للمطاعم" in application_page
           assert "developer-marquee" in application_page and "ameer-marquee" in application_page
           assert "نعتذر، طلب انضمام مطعمك غير مؤهل حالياً" in application_page
-          assert "notification.permission===\\"granted\\"" in application_page
-          assert "role=\\"alert\\"" in application_page
+          assert 'notification.permission==="granted"' in application_page
+          assert 'role="alert"' in application_page
           superadmin_source = Path("superadmin.html").read_text().lower()
           assert 'current.status !== "suspended"' in superadmin_source
           assert "if (!hasvalidfuture)" in superadmin_source

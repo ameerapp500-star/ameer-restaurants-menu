@@ -254,5 +254,15 @@ jobs:
           assert "role===" + chr(34) + "order_manager" + chr(34) + " ? [" + chr(34) + "t-orders" + chr(34) + "]" in owner_ui
           assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
           assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
+          for token in ["restaurant_branches_owner_manage","restaurant_offers_owner_manage","restaurant_delivery_zones_owner_manage","restaurant_coupons_owner_manage","restaurant_loyalty_settings_owner_manage","restaurant_loyalty_accounts_owner_read","restaurant_loyalty_ledger_owner_read","restaurant_reviews_owner_manage","site_issues_owner_manage","restaurant_stats_owner_select","staff_can_read_report_orders","enforce_staff_menu_section_permissions","restaurant_menus_staff_section_permissions"]:
+              assert token in staff_permissions, f"Missing section-level database enforcement: {token}"
+          assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-branches" + chr(39) + "])" in staff_permissions
+          assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-offers" + chr(39) + "])" in staff_permissions
+          assert "new.data->" + chr(39) + "items" + chr(39) + " is distinct from old.data->" + chr(39) + "items" + chr(39) in staff_permissions
+          assert "new.data->" + chr(39) + "categories" + chr(39) + " is distinct from old.data->" + chr(39) + "categories" + chr(39) in staff_permissions
+          assert "new.data->" + chr(39) + "restaurant" + chr(39) + " is distinct from old.data->" + chr(39) + "restaurant" + chr(39) in staff_permissions
+          assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()" in owner_ui
+          assert "canissues=staffhastab(" + chr(39) + "t-issues" + chr(39) + ")" in owner_ui and "canreviews=staffhastab(" + chr(39) + "t-reviews" + chr(39) + ")" in owner_ui
+          assert "if(plan===" + chr(39) + "basic" + chr(39) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(39) + "t-coupons" + chr(39) + ")" in owner_ui
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

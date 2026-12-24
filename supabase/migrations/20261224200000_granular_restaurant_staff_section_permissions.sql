@@ -141,11 +141,13 @@ begin
  if v_owner is distinct from (select auth.uid()) and not public.is_super_admin() then raise exception 'غير مخول لتعديل صلاحيات الموظف'; end if;
  if p_role is null or p_role not in ('manager','order_manager','menu_editor') then raise exception 'صلاحية الموظف غير صحيحة'; end if;
  if p_branch_id is not null and not exists(select 1 from public.restaurant_branches where id=p_branch_id and restaurant_id=v_staff.restaurant_id and is_active) then raise exception 'الفرع المحدد غير صالح'; end if;
+  if p_role='menu_editor' and p_branch_id is not null then raise exception 'إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع لهذا الدور'; end if;
  if p_role='manager' then
    if p_permissions is null or jsonb_typeof(p_permissions)<>'array' or jsonb_array_length(p_permissions)=0 then raise exception 'حدد قسماً واحداً على الأقل'; end if;
    v_allowed:=array['t-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons','t-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'];
    select coalesce(array_agg(distinct p.tab order by p.tab),array[]::text[]) into v_allowed
    from jsonb_array_elements_text(p_permissions) as p(tab);
+   if coalesce(cardinality(v_allowed),0)=0 then raise exception 'حدد قسماً صحيحاً واحداً على الأقل'; end if;
    if exists(select 1 from unnest(v_allowed) tab where not (tab=any(array[
      't-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons',
      't-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'

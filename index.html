@@ -444,6 +444,7 @@
       <button class="drawer-link" type="button" onclick="closeDrawer(); openRatingModal();"><span id="drawerRateLabel">تقييم المطعم</span><span>⭐</span></button>
       <button class="drawer-link" type="button" onclick="closeDrawer(); openIssueModal();"><span id="drawerIssueLabel">واجهتك مشكلة؟</span><span>🛠️</span></button>
       <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();"><span id="drawerShareLabel">مشاركة المنيو</span><span>🔗</span></button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); downloadMenu();"><span id="drawerDownloadLabel">تحميل المنيو PDF</span><span>📥</span></button>
     </aside>
   </div>
 
@@ -727,8 +728,8 @@
     window.setUiLang = (lang) => {
       uiLang = lang === "en" ? "en" : "ar"; document.documentElement.lang = uiLang; document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
       $("langEnBtn")?.classList.toggle("active", uiLang === "en"); $("langArBtn")?.classList.toggle("active", uiLang === "ar");
-      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
-      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", download: "Download Menu PDF", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", download: "تحميل المنيو PDF", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
+      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("drawerDownloadLabel")) $("drawerDownloadLabel").textContent = t.download; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
       renderRatingSummary();
     };
 
@@ -838,6 +839,37 @@
     function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
+    window.downloadMenu = () => {
+      if (!menuActive || !state.items.length) { showToast("المنيو غير جاهز للتحميل حالياً"); return; }
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) { showToast("اسمح بفتح النوافذ المنبثقة لتحميل المنيو"); return; }
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
+      const categories = buildEffectiveCategories();
+      const groups = categories.length ? categories.map(cat => ({ name: cat.name, items: state.items.filter(item => cat._isVirtual ? (cat._items || []).some(x => String(x.id) === String(item.id)) : String(item.categoryId) === String(cat.id)) })).filter(group => group.items.length) : [{ name: "المنيو", items: state.items }];
+      const itemHtml = (item) => {
+        const info = getItemPriceAndLabel(item, 0);
+        const price = info.hasVariants
+          ? info.variants.map(v => esc(v.label) + " — " + fmt(getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price) : Number(item.price || 0), item))).join(" | ")
+          : (info.price > 0 ? fmt(info.price) : "حسب الطلب");
+        const unavailable = !isItemOrderable(item);
+        return '<article class="dish"><div><strong>' + esc(item.name) + '</strong>' +
+          (item.desc ? '<p>' + esc(item.desc) + '</p>' : '') +
+          (unavailable ? '<small>غير متوفر حالياً</small>' : '') +
+          '</div><b>' + price + '</b></article>';
+      };
+      const restaurantName = esc(state.restaurant.name || "منيو المطعم");
+      const phone = state.restaurant.phone ? '<div>' + esc(state.restaurant.phone) + '</div>' : '';
+      const address = state.restaurant.address ? '<div>' + esc(state.restaurant.address) + '</div>' : '';
+      const content = groups.map(group => '<section><h2>' + esc(group.name) + '</h2>' + group.items.map(itemHtml).join('') + '</section>').join('');
+      const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + restaurantName + ' - المنيو</title><style>' +
+        '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#25231e;margin:0;background:#fff}header{text-align:center;border-bottom:2px solid #b68a45;padding:0 0 14px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px;color:#51452f}header div{font-size:12px;color:#70695f;line-height:1.8}section{margin:0 0 18px;break-inside:avoid}h2{font-size:17px;color:#6b593b;border-bottom:1px solid #e6dccb;padding:0 0 7px;margin:0 0 8px}.dish{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 2px;border-bottom:1px dashed #e8e2d8;break-inside:avoid}.dish strong{font-size:14px}.dish p{font-size:11px;color:#777;margin:4px 0 0;line-height:1.6}.dish b{font-size:12px;white-space:nowrap;color:#6b593b}.dish small{display:block;color:#a34b3c;font-size:10px;margin-top:4px}footer{text-align:center;color:#999;font-size:10px;margin-top:24px}@media screen{body{max-width:800px;margin:24px auto;padding:24px;box-shadow:0 0 18px #ddd}}' +
+        '</style></head><body><header><h1>' + restaurantName + '</h1><div>قائمة الطعام</div>' + phone + address + '</header>' + content + '<footer>تم إنشاء المنيو إلكترونياً</footer><script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},350)});window.addEventListener("afterprint",function(){window.close()});<\/script></body></html>';
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      showToast("اختر حفظ كـ PDF من خيارات الطباعة");
+    };
+
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
     function levenshtein(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); return dp[m][n]; }
     function normalizeVariants(v) { if (!Array.isArray(v)) return []; return v.map(x => ({ label: String(x?.label || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label); }

@@ -68,10 +68,43 @@ textarea{min-height:100px;resize:vertical}
 .guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}.guide-head h2{margin:0 0 4px;color:var(--olive-dark);font-size:19px;font-weight:900}.guide-head p{margin:0;color:var(--muted);font-size:12px}.guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guide-step{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #eceee6;border-radius:15px;background:#fff}.guide-number{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#eaf0e5;color:var(--olive);font-size:12px;font-weight:900}.guide-step b{display:block;color:#303b2a;font-size:12px}.guide-step p{margin:3px 0 0;color:#747b6e;font-size:10px;line-height:1.8}.guide-warning{margin-top:13px;padding:14px 15px;border:1px solid #eadcc1;border-radius:14px;background:#fbf7ef;color:#70562f;font-size:11px;line-height:1.9}.guide-warning strong{color:#4b3b22}.guide-login{display:inline-flex;margin-top:7px;color:#43533a;font-weight:900;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){.registration-guide{padding:17px 14px;border-radius:18px}.guide-list{grid-template-columns:1fr}.guide-head h2{font-size:17px}}
 
+/* AMEER shared collapsible information drawer */
+.ameer-menu-toggle{position:fixed;z-index:1200;top:16px;right:16px;display:flex;align-items:center;gap:8px;border:1px solid rgba(195,154,89,.42);border-radius:14px;padding:10px 14px;background:#303b2a;color:#fff;font:800 12px Cairo,sans-serif;box-shadow:0 8px 24px rgba(25,32,22,.2);cursor:pointer}
+.ameer-menu-backdrop{position:fixed;inset:0;z-index:1201;background:rgba(17,22,16,.48);backdrop-filter:blur(3px)}
+.ameer-info-drawer{position:fixed;z-index:1202;top:0;right:0;width:min(365px,88vw);height:100dvh;overflow:auto;padding:18px 16px 22px;background:#f8f7f1;border-left:1px solid #dedbce;box-shadow:-18px 0 55px rgba(20,25,17,.2);transform:translateX(110%);visibility:hidden;transition:transform .28s ease,visibility .28s ease;color:#283024}
+.ameer-info-drawer.open{transform:translateX(0);visibility:visible}
+.ameer-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 16px;border-bottom:1px solid #e6e3d8}
+.ameer-drawer-head strong{display:block;font-size:14px;font-weight:900;letter-spacing:.4px;color:#3d4933}.ameer-drawer-head small{display:block;color:#777d70;font-size:10px}
+.ameer-drawer-head button{width:36px;height:36px;border:0;border-radius:11px;background:#e9ece4;color:#303b2a;font-size:25px;cursor:pointer}
+.ameer-drawer-nav{display:grid;gap:9px;padding:14px 0}.ameer-drawer-nav details{border:1px solid #e7e6dc;border-radius:14px;background:#fff;overflow:hidden}
+.ameer-drawer-nav summary{list-style:none;padding:12px 13px;font-size:12px;font-weight:900;color:#35432d;cursor:pointer}.ameer-drawer-nav summary::-webkit-details-marker{display:none}
+.ameer-drawer-nav summary:after{content:"＋";float:left;color:#b48a4d}.ameer-drawer-nav details[open] summary:after{content:"−"}
+.ameer-drawer-nav details p,.ameer-drawer-nav details li,.ameer-drawer-nav details small{font-size:10.5px;line-height:1.9;color:#697163}
+.ameer-drawer-nav details p{padding:0 13px 8px}.ameer-drawer-nav details ol,.ameer-drawer-nav details ul{padding:0 30px 10px 12px}
+.ameer-drawer-nav details a{display:inline-flex;margin:0 13px 12px;padding:7px 10px;border-radius:9px;background:#edf0e8;color:#3d4933;text-decoration:none;font-size:10px;font-weight:900}
+.ameer-drawer-actions{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e6e3d8}
+.ameer-drawer-actions a{display:block;padding:11px 12px;border-radius:12px;background:#3d4933;color:#fff;text-align:center;text-decoration:none;font-size:11px;font-weight:900}.ameer-drawer-actions a+a{background:#c39a59;color:#25291f}
+body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.ameer-info-drawer{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <button class="ameer-menu-toggle" type="button" aria-label="فتح قائمة المنصة" aria-controls="ameerInfoDrawer" aria-expanded="false" onclick="toggleAmeerInfoMenu(true)">☰ <span>القائمة</span></button>
+<div class="ameer-menu-backdrop" id="ameerMenuBackdrop" onclick="toggleAmeerInfoMenu(false)" hidden></div>
+<aside class="ameer-info-drawer" id="ameerInfoDrawer" aria-label="معلومات منصة أمير" aria-hidden="true">
+ <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small>دليلك المختصر للمنصة</small></div><button type="button" aria-label="إغلاق القائمة" onclick="toggleAmeerInfoMenu(false)">×</button></div>
+ <nav class="ameer-drawer-nav">
+  <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./apply.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
+  <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./apply.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
+  <details><summary>🧭 كيف تعمل المنصة؟</summary><ol><li>إنشاء حساب وتقديم طلب المطعم.</li><li>مراجعة الإدارة للبيانات والدفع إن وجد.</li><li>بعد الموافقة، الدخول وإعداد المنيو.</li><li>إدارة الطلبات والفريق من لوحة المطعم.</li></ol></details>
+  <details><summary>✨ مميزات المنصة</summary><ul><li>منيو إلكتروني برابط خاص للمطعم.</li><li>تنظيم الأصناف والتصنيفات والصور.</li><li>استقبال ومتابعة طلبات الزبائن.</li><li>لوحة إدارة وصلاحيات للموظفين.</li></ul></details>
+  <details><summary>🛡️ الموافقة والصلاحيات</summary><p>إنشاء الحساب أو إرسال الطلب لا يعني الموافقة التلقائية. لا تُفتح إدارة المطعم قبل اعتماد الإدارة العليا. الموظف يدخل من دعوة يرسلها صاحب المطعم، وتُحدد صلاحياته من لوحة المطعم.</p></details>
+  <details><summary>🧾 الدفع وتأكيد الاشتراك</summary><p>للباقات المدفوعة، حوّل المبلغ الموضح في صفحة الطلب وأرسل تأكيد التحويل مع صورة الإيصال عبر واتساب. فتح واتساب وحده لا يفعّل الاشتراك؛ الإدارة تؤكد وصول المبلغ أولاً. التجربة المجانية لا تحتاج دفعاً.</p></details>
+  <details><summary>❔ الأسئلة الشائعة</summary><p><b>البريد مستخدم؟</b> لا تنشئ حساباً ثانياً؛ استخدم تسجيل الدخول بنفس البريد.</p><p><b>طلبي قيد المراجعة؟</b> سجّل الدخول وراجع حالته، ولا ترسل طلباً مكرراً.</p><p><b>نسيت كلمة المرور؟</b> استخدم استعادة كلمة المرور إذا كانت متاحة، أو تواصل مع الإدارة.</p><p><b>أريد إضافة موظف؟</b> صاحب المطعم يرسل دعوة للموظف من لوحة الإدارة.</p></details>
+  <details><summary>🎧 الدعم والتواصل</summary><p>للاستفسارات المتعلقة بالطلب أو الدفع، راجع صفحة الانضمام واستخدم وسيلة التواصل المعروضة فيها، مع ذكر اسم المطعم والبريد المستخدم.</p><a href="./apply.html" data-close-drawer>صفحة الانضمام</a></details>
+ </nav>
+ <div class="ameer-drawer-actions"><a href="./apply.html#accountPanel" data-close-drawer>إنشاء حساب / طلب انضمام</a><a href="./admin.html" data-close-drawer>تسجيل دخول صاحب المطعم أو الموظف</a></div>
+</aside>
   <header class="brandbar">
     <div class="brandmark">أ</div>
     <div class="brandname">AMEER RESTAURANTS<span class="brandtag">منصتك الرقمية لإدارة مطعمك</span></div>
@@ -103,7 +136,7 @@ textarea{min-height:100px;resize:vertical}
     <span><i>3</i> الباقة والدفع إن وجد</span><em>←</em><span><i>4</i> مراجعة الإدارة</span><em>←</em>
     <span><i>5</i> تفعيل لوحة المطعم</span>
   </div>
-  <section class="registration-guide" aria-labelledby="guideTitle">
+  <section class="registration-guide" id="registrationGuide" aria-labelledby="guideTitle">
     <div class="guide-head"><div><h2 id="guideTitle">دليل التسجيل والانضمام — خطوة بخطوة</h2><p>اقرأ الخطوات قبل البدء حتى تكمل طلبك مرة واحدة وبشكل صحيح.</p></div><span class="section-tag">دليل مهم</span></div>
     <div class="guide-list">
       <article class="guide-step"><span class="guide-number">1</span><div><b>أنشئ حساباً واحداً باسمك</b><p>اكتب بريدك الإلكتروني الذي تستخدمه دائماً، وأنشئ كلمة مرور قوية. هذا الحساب سيكون حساب صاحب المطعم.</p></div></article>
@@ -273,5 +306,10 @@ window.submitApplication=async()=>{
 window.logout=async()=>{await supabase.auth.signOut();session=null;$("applicationPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");status("accountStatus","تم تسجيل الخروج.");};
 const {data:{session:existing}}=await supabase.auth.getSession();if(existing&&!staffMode)await showSession(existing);
 supabase.auth.onAuthStateChange((event,s)=>{if(event==="SIGNED_IN"&&s)showSession(s);if(event==="SIGNED_OUT"){session=null;$("applicationPanel").classList.add("hidden");$("accountPanel").classList.remove("hidden");}});
+</script>
+<script>
+function toggleAmeerInfoMenu(open){const drawer=document.getElementById("ameerInfoDrawer"),backdrop=document.getElementById("ameerMenuBackdrop"),toggle=document.querySelector(".ameer-menu-toggle");if(!drawer||!backdrop)return;drawer.classList.toggle("open",!!open);drawer.setAttribute("aria-hidden",String(!open));backdrop.hidden=!open;document.body.classList.toggle("ameer-menu-open",!!open);if(toggle)toggle.setAttribute("aria-expanded",String(!!open));}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleAmeerInfoMenu(false)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-close-drawer]"))toggleAmeerInfoMenu(false)});
 </script>
 </body></html>

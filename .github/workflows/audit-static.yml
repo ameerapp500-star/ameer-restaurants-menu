@@ -261,6 +261,9 @@ jobs:
           assert "new.data->" + chr(39) + "items" + chr(39) + " is distinct from old.data->" + chr(39) + "items" + chr(39) in staff_permissions
           assert "new.data->" + chr(39) + "categories" + chr(39) + " is distinct from old.data->" + chr(39) + "categories" + chr(39) in staff_permissions
           assert "new.data->" + chr(39) + "restaurant" + chr(39) + " is distinct from old.data->" + chr(39) + "restaurant" + chr(39) in staff_permissions
+          assert "if p_permissions ? 't-kitchen' and not (p_permissions ? 't-orders')" in staff_permissions, "Report-only staff must be assignable without order-edit access"
+          assert "private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager'])" in staff_permissions, "Order managers must have the same order deletion grant"
+          assert "using(private.staff_can_read_report_orders(restaurant_id,id))" in staff_permissions, "Report branch visibility must respect assigned branch"
           assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
           assert "if(plan===" + chr(34) + "basic" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui

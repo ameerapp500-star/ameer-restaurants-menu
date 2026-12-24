@@ -314,6 +314,13 @@
     .auth-role-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.075);backdrop-filter:blur(8px)}
     .auth-role-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(221,190,137,.16);color:#f1d6a6;font-size:21px}
     .auth-role-card strong{display:block;font-size:12px;font-weight:900;color:#fff}.auth-role-card small{display:block;margin-top:2px;color:rgba(255,255,255,.7);font-size:10px;line-height:1.65}
+    .auth-promo{max-width:760px;margin:14px auto 16px;padding:18px;border:1px solid rgba(197,154,91,.25);border-radius:19px;background:linear-gradient(145deg,#fff,#f7f8f3);box-shadow:0 10px 28px rgba(33,42,30,.045)}
+    .auth-promo-heading{display:grid;gap:3px;margin-bottom:12px}.auth-promo-heading strong{font-size:16px;font-weight:900;color:#35432d}.auth-promo-heading span{font-size:11px;color:#788071}
+    .auth-promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .auth-promo-grid article{padding:11px 12px;border:1px solid #e9ebe3;border-radius:13px;background:#fff}
+    .auth-promo-grid b{display:block;font-size:11px;color:#3d4933}.auth-promo-grid small{display:block;margin-top:2px;font-size:10px;line-height:1.7;color:#778071}
+    .auth-promo-note{margin-top:11px;font-size:10.5px;line-height:1.9;color:#6d7568}
+    @media(max-width:560px){.auth-promo{padding:14px}.auth-promo-grid{grid-template-columns:1fr}.auth-promo-heading strong{font-size:14px}}
     .auth-card{max-width:560px;margin:-1px auto 0;padding:clamp(20px,4vw,29px);border:1px solid rgba(54,66,47,.1);border-radius:0 0 23px 23px;background:#fff;box-shadow:0 18px 44px rgba(33,42,30,.075)}
     .auth-card-heading{margin-bottom:17px}.auth-step{display:inline-flex;padding:5px 10px;border-radius:99px;background:#f1f2eb;color:#4b5b3d;font-size:9px;font-weight:900}.auth-card-heading h2{margin:10px 0 3px;color:#273326;font-size:22px;font-weight:900}.auth-card-heading p{color:#798072;font-size:11px}
     .auth-form{display:grid;grid-template-columns:1fr;gap:7px}.auth-form label{margin-top:4px;color:#414a3a;font-size:11px;font-weight:900}.auth-form input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #e5e7df;border-radius:13px;background:#fbfcf9;color:#273326;font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}.auth-form input:focus{border-color:#8a987b;box-shadow:0 0 0 3px rgba(75,91,61,.1);background:#fff}
@@ -360,7 +367,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
   <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./apply.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
   <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./apply.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
   <details><summary>🧭 كيف تعمل المنصة؟</summary><ol><li>إنشاء حساب وتقديم طلب المطعم.</li><li>مراجعة الإدارة للبيانات والدفع إن وجد.</li><li>بعد الموافقة، الدخول وإعداد المنيو.</li><li>إدارة الطلبات والفريق من لوحة المطعم.</li></ol></details>
-  <details><summary>✨ مميزات المنصة</summary><ul><li>منيو إلكتروني برابط خاص للمطعم.</li><li>تنظيم الأصناف والتصنيفات والصور.</li><li>استقبال ومتابعة طلبات الزبائن.</li><li>لوحة إدارة وصلاحيات للموظفين.</li></ul></details>
+  <details><summary>✨ مميزات المنصة</summary><ul><li>صفحة منيو إلكترونية مستقلة ورابط خاص لكل مطعم.</li><li>إضافة الوجبات والأقسام والصور وتنظيمها.</li><li>استقبال طلبات الزبائن ومتابعة حالاتها.</li><li>لوحة خاصة لإدارة بيانات المطعم والمنيو.</li><li>دعوة الموظفين وتحديد صلاحيات الوصول.</li><li>خيارات لتخصيص مظهر المنيو بما يناسب هوية المطعم.</li></ul></details>
+  <details><summary>🏛️ عن منصة أمير</summary><p>منصة رقمية متعددة المطاعم، تجمع أدوات عرض المنيو وإدارة الطلبات والعمل اليومي في مكان واحد. لكل مطعم صفحته وبياناته ومساحة إدارته الخاصة، ويُراجع طلب الانضمام قبل تفعيل إدارة المطعم.</p></details>
+  <details><summary>👨‍💻 عن المطور</summary><p><b>أمير فائق</b><br>مطور ومؤسس منصة أمير للمطاعم.</p><p>صاحب فكرة المنصة والمشرف على تطويرها، بهدف تقديم حلول رقمية حديثة تساعد أصحاب المطاعم على تنظيم حضورهم وإدارة أعمالهم والوصول إلى زبائنهم بسهولة واحترافية.</p></details>
   <details><summary>🛡️ الموافقة والصلاحيات</summary><p>إنشاء الحساب أو إرسال الطلب لا يعني الموافقة التلقائية. لا تُفتح إدارة المطعم قبل اعتماد الإدارة العليا. الموظف يدخل من دعوة يرسلها صاحب المطعم، وتُحدد صلاحياته من لوحة المطعم.</p></details>
   <details><summary>🧾 الدفع وتأكيد الاشتراك</summary><p>للباقات المدفوعة، حوّل المبلغ الموضح في صفحة الطلب وأرسل تأكيد التحويل مع صورة الإيصال عبر واتساب. فتح واتساب وحده لا يفعّل الاشتراك؛ الإدارة تؤكد وصول المبلغ أولاً. التجربة المجانية لا تحتاج دفعاً.</p></details>
   <details><summary>❔ الأسئلة الشائعة</summary><p><b>البريد مستخدم؟</b> لا تنشئ حساباً ثانياً؛ استخدم تسجيل الدخول بنفس البريد.</p><p><b>طلبي قيد المراجعة؟</b> سجّل الدخول وراجع حالته، ولا ترسل طلباً مكرراً.</p><p><b>نسيت كلمة المرور؟</b> استخدم استعادة كلمة المرور إذا كانت متاحة، أو تواصل مع الإدارة.</p><p><b>أريد إضافة موظف؟</b> صاحب المطعم يرسل دعوة للموظف من لوحة الإدارة.</p></details>
@@ -387,6 +396,16 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
           </article>
         </div>
       </div>
+      <section class="auth-promo" aria-label="مميزات منصة أمير للمطاعم">
+        <div class="auth-promo-heading"><strong>مطعمك يستحق حضوراً رقمياً يليق به</strong><span>كل ما تحتاجه لتنظيم منيو مطعمك وطلبات زبائنك بمكان واحد.</span></div>
+        <div class="auth-promo-grid">
+          <article><b>منيو إلكتروني خاص</b><small>أقسام ووجبات وصور برابط لمطعمك.</small></article>
+          <article><b>متابعة الطلبات</b><small>استقبل الطلبات وتابع مراحل تجهيزها.</small></article>
+          <article><b>إدارة المطعم</b><small>حدّث بياناتك ومنيوك من لوحة واحدة.</small></article>
+          <article><b>فريق وصلاحيات</b><small>أضف الموظفين وحدد ما يمكنهم الوصول إليه.</small></article>
+        </div>
+        <p class="auth-promo-note">منصة أمير تجمع أدوات المطعم الرقمية في مساحة واحدة. إذا لم تنضم بعد، يمكنك التعرف على الباقات وإرسال طلبك من صفحة الانضمام.</p>
+      </section>
       <div class="panel auth-card">
         <div class="auth-card-heading">
           <span class="auth-step">دخول آمن</span>
@@ -408,7 +427,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         <a class="auth-join-link" href="./apply.html">قدّم طلب انضمام مطعم جديد <span aria-hidden="true">←</span></a>
         <p class="auth-staff-note">إذا كنت موظفاً، اطلب رابط الدعوة من صاحب المطعم. لا يمكن إنشاء حساب موظف دون دعوة، وتُحدد صلاحياتك تلقائياً حسب الحساب.</p>
       </div>
-      <footer class="auth-footer">AMEER RESTAURANTS <span>·</span> تجربة إدارة أكثر ترتيباً ووضوحاً</footer>
+      <footer class="auth-footer">© AMEER RESTAURANTS <span>·</span> تطوير أمير فائق</footer>
     </section>
 
     <div id="adminApp" style="display:none">

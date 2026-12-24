@@ -355,6 +355,7 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
  or private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager']) or private.staff_can_read_report_orders(restaurant_id,branch_id));
 
 -- Branch names may be read by a report-only manager for the report breakdown, without branch-management rights.
+drop policy if exists restaurant_branches_report_select on public.restaurant_branches;
 create policy restaurant_branches_report_select on public.restaurant_branches for select to authenticated
 using(private.staff_can_read_report_orders(restaurant_id,id));
 

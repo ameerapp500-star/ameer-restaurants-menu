@@ -1861,7 +1861,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if (staffHasTab("t-issues")||staffHasTab("t-reviews")) roleLoads.push(loadIssuesAndReviews());
         // A slow optional dashboard section must never block the core owner workspace.
         const roleResults = await Promise.allSettled(roleLoads);
-        const failedSections = roleResults.filter(result => result.status === "rejected");
+        const failedSections = roleResults.filter(result => result.status === "rejected" || (result.status === "fulfilled" && result.value?.partial));
         if (staffHasTab("t-orders")) subscribeOrdersRealtime(rest.id);
         const canLoadMenu=["owner","super_admin"].includes(currentAccessRole)||staffHasTab("t-offers")||STAFF_MENU_TABS.some(tab=>staffHasTab(tab));
         let menuLoadFailed = false;
@@ -2161,16 +2161,20 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     window.loadBusinessTools=async()=>{
       if(!currentRestaurantId||!["owner","super_admin","manager"].includes(currentAccessRole))return;
       const ownerView=["owner","super_admin"].includes(currentAccessRole),has=tab=>ownerView||staffHasTab(tab),empty={data:[],error:null};
+      const safe=async request=>{
+        try{return await request;}
+        catch(error){return {data:null,error:{message:error?.message||"تعذر الاتصال بالسحابة"}};}
+      };
       const [b,s,q,o,c,z,ls,la,pm]=await Promise.all([
-        has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
-        ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
-        ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
-        ownerView?supabase.rpc("get_restaurant_staff_permission_matrix",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
-        has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
-        has("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
-        has("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
-        has("t-loyalty")?supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle():Promise.resolve({data:null,error:null}),
-        has("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve(empty)
+        safe(has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty)),
+        safe(ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
+        safe(ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
+        safe(ownerView?supabase.rpc("get_restaurant_staff_permission_matrix",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
+        safe(has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty)),
+        safe(has("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty)),
+        safe(has("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty)),
+        safe(has("t-loyalty")?supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle():Promise.resolve({data:null,error:null})),
+        safe(has("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve(empty))
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
       if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);
@@ -2181,7 +2185,17 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(ls.error)showToast("تعذر تحميل إعدادات الولاء: "+ls.error.message);
       if(la.error)showToast("تعذر تحميل أرصدة الولاء: "+la.error.message);
       if(pm.error)showToast("تعذر تحميل صلاحيات الموظفين: "+pm.error.message);
-      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessStaffPermissions=pm.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];renderBusinessLists();
+      businessBranches=b.error?businessBranches:(b.data||[]);
+      businessStaff=s.error?businessStaff:(s.data||[]);
+      businessStaffRequests=q.error?businessStaffRequests:(q.data||[]);
+      businessStaffPermissions=pm.error?businessStaffPermissions:(pm.data||[]);
+      businessOffers=o.error?businessOffers:(o.data||[]);
+      businessCoupons=c.error?businessCoupons:(c.data||[]);
+      businessDeliveryZones=z.error?businessDeliveryZones:(z.data||[]);
+      businessLoyaltySettings=ls.error?businessLoyaltySettings:(ls.data||null);
+      businessLoyaltyAccounts=la.error?businessLoyaltyAccounts:(la.data||[]);
+      renderBusinessLists();
+      return {partial:[b,s,q,o,c,z,ls,la,pm].some(result=>!!result.error)};
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}

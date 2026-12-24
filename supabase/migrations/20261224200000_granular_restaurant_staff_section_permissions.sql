@@ -372,7 +372,53 @@ begin
  if exists(select 1 from public.restaurants r where r.id=new.restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() then return new; end if;
  if new.data->'items' is distinct from old.data->'items' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-items']) then raise exception 'غير مخول لتعديل الأصناف'; end if;
  if new.data->'categories' is distinct from old.data->'categories' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-cats']) then raise exception 'غير مخول لتعديل الأقسام'; end if;
- if new.data->'restaurant' is distinct from old.data->'restaurant' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-info','t-media','t-colors','t-tpl','t-site-theme','t-panel-theme']) then raise exception 'غير مخول لتعديل إعدادات المطعم'; end if;
+
+ -- Restaurant profile fields are separated by their actual dashboard section.
+ if (new.data->'restaurant'->'name' is distinct from old.data->'restaurant'->'name'
+  or new.data->'restaurant'->'subtitle' is distinct from old.data->'restaurant'->'subtitle'
+  or new.data->'restaurant'->'phone' is distinct from old.data->'restaurant'->'phone'
+  or new.data->'restaurant'->'whatsapp' is distinct from old.data->'restaurant'->'whatsapp'
+  or new.data->'restaurant'->'mapUrl' is distinct from old.data->'restaurant'->'mapUrl'
+  or new.data->'restaurant'->'currency' is distinct from old.data->'restaurant'->'currency'
+  or new.data->'restaurant'->'hours' is distinct from old.data->'restaurant'->'hours'
+  or new.data->'restaurant'->'deliveryFee' is distinct from old.data->'restaurant'->'deliveryFee'
+  or new.data->'restaurant'->'waFooter' is distinct from old.data->'restaurant'->'waFooter'
+  or new.data->'restaurant'->'orderingEnabled' is distinct from old.data->'restaurant'->'orderingEnabled'
+  or new.data->'restaurant'->'instagram' is distinct from old.data->'restaurant'->'instagram'
+  or new.data->'restaurant'->'tiktok' is distinct from old.data->'restaurant'->'tiktok'
+  or new.data->'restaurant'->'facebook' is distinct from old.data->'restaurant'->'facebook')
+  and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-info']) then
+   raise exception 'غير مخول لتعديل بيانات المطعم والتواصل';
+ end if;
+ if (new.data->'restaurant'->'heroImage' is distinct from old.data->'restaurant'->'heroImage'
+  or new.data->'restaurant'->'logoImage' is distinct from old.data->'restaurant'->'logoImage')
+  and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-media']) then
+   raise exception 'غير مخول لتعديل صور المطعم';
+ end if;
+ if (new.data->'restaurant'->'paletteId' is distinct from old.data->'restaurant'->'paletteId'
+  or new.data->'restaurant'->'accent' is distinct from old.data->'restaurant'->'accent'
+  or new.data->'restaurant'->'customerThemeConfig' is distinct from old.data->'restaurant'->'customerThemeConfig')
+  and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-colors']) then
+   raise exception 'غير مخول لتعديل ألوان المطعم';
+ end if;
+ if (new.data->'restaurant'->'siteTheme' is distinct from old.data->'restaurant'->'siteTheme'
+  or new.data->'restaurant'->'seasonalTheme' is distinct from old.data->'restaurant'->'seasonalTheme'
+  or new.data->'restaurant'->'seasonal_theme' is distinct from old.data->'restaurant'->'seasonal_theme'
+  or new.data->'restaurant'->'seasonalMusicName' is distinct from old.data->'restaurant'->'seasonalMusicName'
+  or new.data->'restaurant'->'seasonalYear' is distinct from old.data->'restaurant'->'seasonalYear'
+  or new.data->'restaurant'->'seasonalSoundEnabled' is distinct from old.data->'restaurant'->'seasonalSoundEnabled'
+  or new.data->'restaurant'->'seasonalSoundVolume' is distinct from old.data->'restaurant'->'seasonalSoundVolume'
+  or new.data->'restaurant'->'seasonalFxIntensity' is distinct from old.data->'restaurant'->'seasonalFxIntensity'
+  or new.data->'restaurant'->'seasonalMusicTracks' is distinct from old.data->'restaurant'->'seasonalMusicTracks'
+  or new.data->'restaurant'->'autoHotEnabled' is distinct from old.data->'restaurant'->'autoHotEnabled'
+  or new.data->'restaurant'->'autoHotCategoryId' is distinct from old.data->'restaurant'->'autoHotCategoryId')
+  and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-site-theme']) then
+   raise exception 'غير مخول لتعديل ثيم الموقع والمؤثرات';
+ end if;
+ if new.data->'restaurant'->'catTemplate' is distinct from old.data->'restaurant'->'catTemplate'
+  and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-tpl']) then
+   raise exception 'غير مخول لتعديل قوالب الأقسام';
+ end if;
  return new;
 end; $$;
 revoke all on function private.enforce_staff_menu_section_permissions() from public,anon,authenticated;

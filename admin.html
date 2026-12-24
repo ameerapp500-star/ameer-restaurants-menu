@@ -310,6 +310,11 @@
     .auth-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#e8c992;font-size:10px;font-weight:900;letter-spacing:.4px}.auth-eyebrow span{width:19px;height:2px;background:#c89b52}
     .auth-hero h1{max-width:560px;margin:0 0 8px;font-size:clamp(24px,4.4vw,34px);font-weight:900;line-height:1.4;letter-spacing:-.5px}
     .auth-hero>p{max-width:600px;color:rgba(255,255,255,.78);font-size:12px;line-height:1.9}
+    .auth-public-nav{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 16px;padding:8px 0 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #e8e7df;position:relative;z-index:2}
+    .auth-public-nav::-webkit-scrollbar{display:none}
+    .auth-public-nav a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 15px;border:1px solid #e3e6dc;border-radius:999px;background:#fff;color:#3d4933;text-decoration:none;white-space:nowrap;font:800 12px Cairo,sans-serif;transition:background .18s,color .18s,border-color .18s,transform .18s}
+    .auth-public-nav a:hover{transform:translateY(-1px);border-color:#c39a59;background:#f7f8f3}
+    @media(max-width:560px){.auth-public-nav{gap:6px;margin-bottom:12px;padding-top:4px}.auth-public-nav a{min-height:38px;padding:7px 11px;font-size:11px}}
     .auth-role-tabs{display:flex;gap:8px;overflow-x:auto;padding:15px 0 4px;scrollbar-width:none;position:relative;z-index:1}
     .auth-role-tabs::-webkit-scrollbar{display:none}
     .auth-role-tab{flex:1 0 auto;white-space:nowrap;padding:9px 17px;border-radius:999px;border:1px solid #e3e6dc;background:#fff;color:#3d4933;font:800 12px Cairo,sans-serif;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
@@ -410,6 +415,13 @@ body.owner-menu-open{overflow:hidden}
     </div>
 
     <section class="auth-shell" id="authBox" style="display:none" aria-labelledby="authHeading">
+      <nav class="auth-public-nav" aria-label="التنقل الرئيسي للمنصة">
+        <a href="./apply.html">🏠 الرئيسية</a>
+        <a href="./register.html#registrationGuide">📘 دليل المستخدم</a>
+        <a href="./register.html#plans">💳 الباقات والاشتراكات</a>
+        <a href="./register.html#features">✨ مميزات المنصة</a>
+        <a href="./register.html#about">🏛️ عن منصة أمير</a>
+      </nav>
       <button class="ameer-menu-toggle" type="button" aria-label="فتح قائمة المنصة" aria-controls="ameerInfoDrawer" aria-expanded="false" onclick="toggleAmeerInfoMenu(true)">☰ <span>القائمة</span></button>
 <div class="ameer-menu-backdrop" id="ameerMenuBackdrop" onclick="toggleAmeerInfoMenu(false)" hidden></div>
 <aside class="ameer-info-drawer" id="ameerInfoDrawer" aria-label="معلومات منصة أمير" aria-hidden="true">

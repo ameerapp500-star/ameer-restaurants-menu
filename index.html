@@ -1500,6 +1500,8 @@
       const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;
       if (menuData) applyMenuPayload(menuData);
+      const { data: closedBanners, error: closedBannersError } = await supabase.rpc("get_public_closed_screen_banners", { p_restaurant_id: rest.id });
+      state.restaurant.closedScreenBanners = !closedBannersError && Array.isArray(closedBanners) ? closedBanners : [];
       renderOffersBanner();
 
       menuActive = nextMenuActive;

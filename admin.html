@@ -1115,7 +1115,7 @@ body.owner-menu-open{overflow:hidden}
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessStaffPermissions = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
     const STAFF_PERMISSION_TABS = [{id:"t-orders",label:"الطلبات"},{id:"t-kitchen",label:"شاشة المطبخ"},{id:"t-issues",label:"مشاكل الزبائن"},{id:"t-reviews",label:"التقييمات"},{id:"t-reports",label:"التقارير"},{id:"t-branches",label:"الفروع"},{id:"t-delivery",label:"مناطق التوصيل"},{id:"t-coupons",label:"الكوبونات"},{id:"t-loyalty",label:"نقاط الولاء"},{id:"t-offers",label:"العروض والخصومات"},{id:"t-panel-theme",label:"ثيم اللوحة"},{id:"t-site-theme",label:"ثيم الموقع"},{id:"t-info",label:"الهوية والتواصل"},{id:"t-media",label:"الصور والشعار"},{id:"t-colors",label:"ألوان المطعم"},{id:"t-tpl",label:"قوالب الأقسام"},{id:"t-cats",label:"الأقسام وترتيبها"},{id:"t-items",label:"الوجبات والأسعار"}];
     const STAFF_MENU_TABS = ["t-info","t-media","t-colors","t-tpl","t-cats","t-items"];
     let activePanelThemeId = "linen-luxury";
@@ -2213,7 +2213,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         renderStaffDirectory();
         showToast("تم تحميل الموظفين، لكن تعذر رسم بعض الأقسام الأخرى مؤقتاً.");
       }
-      return {partial:[branchesResult,staffResult2,requestsResult,permissionsResult,offersResult,couponsResult,deliveryResult,loyaltySettingsResult,loyaltyAccountsResult].some(result=>!!result.error)};
+      return {partial:[b,s,q,pm,o,c,z,ls,la].some(result=>!!result.error)};
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}

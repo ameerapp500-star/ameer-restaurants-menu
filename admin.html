@@ -2000,8 +2000,8 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const subscriptionRestricted = roleIsOwner && !isSubActive;
       if (subscriptionRestricted) allowed = ["t-subscriptions"];
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
-      ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = subscriptionRestricted; });
-      const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = subscriptionRestricted;
+      ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = !ownerView || subscriptionRestricted; });
+      const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = !ownerView || subscriptionRestricted;
       const staffCanEditMenu = role === "manager" || role === "menu_editor";
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");

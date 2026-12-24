@@ -450,7 +450,31 @@ body.owner-menu-open{overflow:hidden}
 @media(min-width:721px) and (max-width:980px){.owner-app-shell{grid-template-columns:235px minmax(0,1fr)!important}.owner-app-shell .owner-menu-backdrop,.owner-app-shell .owner-info-drawer{width:235px!important}.owner-app-shell .main-stage{padding:18px 14px 24px!important}}
 @media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none!important}}
 
-  </style>
+  
+/* Theme propagation: keep every owner workspace surface driven by the selected panel theme. */
+.owner-app-shell{background:var(--bg)!important;color:var(--ink)!important}
+.owner-app-shell .side-rail,.owner-app-shell .owner-info-drawer{background:var(--owner-rail-bg)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .brand-lockup strong,.owner-app-shell .brand-lockup span,.owner-app-shell .rail-caption,.owner-app-shell .rail-footer{color:var(--owner-rail-muted)!important}
+.owner-app-shell .brand-mark{border-color:var(--owner-rail-border)!important;color:var(--owner-rail-accent)!important}
+.owner-app-shell .rail-nav .tab-btn,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{background:transparent!important;color:var(--owner-rail-muted)!important;border-color:transparent!important}
+.owner-app-shell .rail-nav .tab-btn:hover,.owner-app-shell .rail-nav .tab-btn.active,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:var(--owner-rail-active)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important;box-shadow:inset -4px 0 var(--owner-rail-accent)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab{background:var(--owner-rail-accent)!important;color:#fff!important;border-color:var(--owner-rail-accent)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab:hover{filter:brightness(1.08)}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{background:var(--owner-rail-accent)!important;color:#fff!important}
+.owner-app-shell .owner-info-drawer .rail-footer{border-color:var(--owner-rail-border)!important}
+.owner-app-shell .main-stage{background:transparent!important;color:var(--ink)!important}
+.owner-app-shell .tab-pane,.owner-app-shell .tab-pane.active{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .tab-pane h1,.owner-app-shell .tab-pane h2,.owner-app-shell .tab-pane h3,.owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3,.owner-app-shell .tab-pane strong{color:var(--ink)}
+.owner-app-shell .tab-pane .hint,.owner-app-shell .tab-pane small{color:var(--muted)}
+.owner-app-shell .owner-toolbar{background:var(--owner-toolbar-bg)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .owner-toolbar>.btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .owner-toolbar>.btn.accent{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.owner-app-shell .owner-toolbar>.owner-logout-btn{background:rgba(185,28,28,.09)!important;color:var(--danger)!important;border-color:rgba(185,28,28,.24)!important}
+.owner-app-shell>.owner-menu-toggle{background:var(--dark)!important;color:#fff!important;border-color:var(--accent)!important}
+.owner-app-shell .panel,.owner-app-shell .dialog-card,.owner-app-shell .notification-panel{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .order-card,.owner-app-shell .pay-box,.owner-app-shell .editor-box,.owner-app-shell .size-builder{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--border)!important}
+
+</style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -1077,7 +1101,7 @@ body.owner-menu-open{overflow:hidden}
     const showToast = msg => { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
 
     function hexToRgba(hex, alpha = 0.16) { const clean = String(hex || "#b47b2b").replace("#", ""); if (clean.length !== 6) return `rgba(180,123,43,${alpha})`; const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16); return `rgba(${r},${g},${b},${alpha})`; }
-    function applyPanelTheme(themeId = null) { const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury"; const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0]; activePanelThemeId = th.id; const root = document.documentElement.style; root.setProperty("--font", th.font); root.setProperty("--radius", th.radius); root.setProperty("--bg", th.bg); root.setProperty("--surface", th.surface); root.setProperty("--ink", th.ink); root.setProperty("--muted", th.muted); root.setProperty("--dark", th.dark); root.setProperty("--border", th.border); root.setProperty("--card-border", th.cardBorder); root.setProperty("--card-bg-grad", th.cardGrad); root.setProperty("--accent", th.accent); root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18)); document.body.dataset.panelTheme = th.id; }
+    function applyPanelTheme(themeId = null) { const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury"; const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0]; activePanelThemeId = th.id; const root = document.documentElement.style; root.setProperty("--font", th.font); root.setProperty("--radius", th.radius); root.setProperty("--bg", th.bg); root.setProperty("--surface", th.surface); root.setProperty("--ink", th.ink); root.setProperty("--muted", th.muted); root.setProperty("--dark", th.dark); root.setProperty("--border", th.border); root.setProperty("--card-border", th.cardBorder); root.setProperty("--card-bg-grad", th.cardGrad); root.setProperty("--accent", th.accent); root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18)); root.setProperty("--owner-rail-bg", `linear-gradient(165deg, ${th.dark}, ${th.ink} 78%, ${th.dark})`); root.setProperty("--owner-rail-text", "#ffffff"); root.setProperty("--owner-rail-muted", "rgba(255,255,255,.76)"); root.setProperty("--owner-rail-active", hexToRgba(th.accent, 0.24)); root.setProperty("--owner-rail-border", hexToRgba(th.accent, 0.48)); root.setProperty("--owner-rail-accent", th.accent); root.setProperty("--owner-toolbar-bg", `linear-gradient(135deg, ${hexToRgba(th.accent, 0.10)}, ${hexToRgba(th.accent, 0.04)})`); document.body.dataset.panelTheme = th.id; }
     function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
     function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }

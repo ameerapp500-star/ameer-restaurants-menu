@@ -284,6 +284,11 @@
     .maintenance-copy{display:grid;gap:4px;min-width:0}.maintenance-copy strong{font-size:14px;color:#273327}.maintenance-copy span{font-size:12px;font-weight:900;color:#47795a}.maintenance-copy small{font-size:11px;color:#778075;line-height:1.7}
     .owner-maintenance-card.is-on{border-color:rgba(184,68,68,.35);background:linear-gradient(115deg,#fff,#fff3f1)}.owner-maintenance-card.is-on .maintenance-copy span{color:#b84444}
     .staff-invite-card{display:grid;gap:9px;padding:14px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 5px 16px rgba(30,38,29,.035)}
+    .staff-permissions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;padding:12px;margin-top:10px;border:1px solid var(--border);border-radius:13px;background:var(--bg)}
+    .staff-permissions-title{grid-column:1/-1;font-size:12px;font-weight:900;color:var(--ink);margin-bottom:2px}
+    .staff-permission-option{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:11px;font-weight:700;cursor:pointer}
+    .staff-permission-option input{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+    .staff-permission-option span{line-height:1.5}
     @media(max-width:720px){.owner-app-shell .side-rail{margin:8px 8px 0;padding:13px!important}.owner-app-shell .rail-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important}.owner-app-shell .rail-nav .tab-btn{min-height:64px!important;padding:9px!important;font-size:10.5px!important}.owner-app-shell .rail-nav .tab-btn:after{font-size:8px}.owner-maintenance-card{margin:9px 0;padding:13px}.owner-maintenance-card>.btn{width:100%}}
     /* Calm, consistent owner workspace styling across every section */
     .owner-app-shell .tab-pane{border-radius:22px;box-shadow:0 10px 28px rgba(30,38,29,.045)}
@@ -939,7 +944,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
-    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
+    let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
+    const STAFF_PERMISSION_TABS = [{id:"t-orders",label:"الطلبات"},{id:"t-kitchen",label:"شاشة المطبخ"},{id:"t-issues",label:"مشاكل الزبائن"},{id:"t-reviews",label:"التقييمات"},{id:"t-reports",label:"التقارير"},{id:"t-branches",label:"الفروع"},{id:"t-delivery",label:"مناطق التوصيل"},{id:"t-coupons",label:"الكوبونات"},{id:"t-loyalty",label:"نقاط الولاء"},{id:"t-offers",label:"العروض والخصومات"},{id:"t-panel-theme",label:"ثيم اللوحة"},{id:"t-site-theme",label:"ثيم الموقع"},{id:"t-info",label:"الهوية والتواصل"},{id:"t-media",label:"الصور والشعار"},{id:"t-colors",label:"ألوان المطعم"},{id:"t-tpl",label:"قوالب الأقسام"},{id:"t-cats",label:"الأقسام وترتيبها"},{id:"t-items",label:"الوجبات والأسعار"}];
+    const STAFF_MENU_TABS = ["t-info","t-media","t-colors","t-tpl","t-cats","t-items"];
     let activePanelThemeId = "linen-luxury";
     let previewTimer = null, previewNoteIdx = 0;
     let draftSizes = [];
@@ -1030,14 +1037,23 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
       currentAccessRole = accessRole;
       currentRestaurant = data;
       currentRestaurantId = data.id;
+      await refreshCurrentStaffPermissions(data.id);
       if ($("rSlug")) $("rSlug").value = data.slug;
       return data;
+    }
+    async function refreshCurrentStaffPermissions(restaurantId) {
+      currentStaffPermissions = null;
+      if (!restaurantId || !currentAccessRole || ["owner","super_admin"].includes(currentAccessRole)) return;
+      const { data, error } = await supabase.rpc("get_restaurant_staff_permissions", { p_restaurant_id: restaurantId });
+      if (error) { currentStaffPermissions = []; lastAccessResolutionError = error; return; }
+      currentStaffPermissions = Array.isArray(data) ? data : [];
     }
     async function canAccessCurrentRestaurant(rest, userId) {
       if (!rest || !userId) return false;
       const { data, error } = await supabase.rpc("get_restaurant_access", { p_restaurant_id: rest.id });
       lastAccessResolutionError = error || null;
       currentAccessRole = error ? null : data;
+      if (!error && data) await refreshCurrentStaffPermissions(rest.id);
       return !error && Boolean(data);
     }
     function attachAuthListener() {
@@ -1811,8 +1827,8 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(roleTitle)roleTitle.textContent=roleIsSuper?"إدارة منصة أمير":roleIsOwner?"لوحة تحكم صاحب المطعم":"لوحة عمل الموظف";
       document.title=(roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف")+" | AMEER RESTAURANTS";
       let allowed=role==="owner"||role==="super_admin" ? null
-        : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
-        : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
+        : role==="manager" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : STAFF_PERMISSION_TABS.map(x=>x.id))
+        : role==="order_manager" ? ["t-orders"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
@@ -1821,9 +1837,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const subscriptionRestricted = roleIsOwner && !isSubActive;
       if (subscriptionRestricted) allowed = ["t-subscriptions"];
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
-      ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = subscriptionRestricted; });
-      const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = subscriptionRestricted;
-      const staffCanEditMenu = role === "manager" || role === "menu_editor";
+      ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = !ownerView || subscriptionRestricted; });
+      const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = !ownerView || subscriptionRestricted;
+      const staffCanEditMenu = (role === "menu_editor" || role === "manager") && (!Array.isArray(currentStaffPermissions) || STAFF_MENU_TABS.some(tab=>currentStaffPermissions.includes(tab)));
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
@@ -1858,6 +1874,17 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       renderOwnerNotifications();
       const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
       $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${s.branch_id===b.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ الصلاحية والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
+      const staffCards=$("staffList")?.querySelectorAll(".application")||[];
+      businessStaff.forEach((s,index)=>{
+        const card=staffCards[index]; if(!card)return;
+        const panel=document.createElement("div"); panel.id="staffPermissions_"+s.id; panel.className="staff-permissions-grid"; panel.style.display=s.role==="manager"?"grid":"none";
+        const heading=document.createElement("div"); heading.className="staff-permissions-title"; heading.textContent="حدد الأقسام التي يستطيع الموظف فتحها"; panel.appendChild(heading);
+        const defaults=s.role==="manager"?STAFF_PERMISSION_TABS.map(x=>x.id):s.role==="order_manager"?["t-orders"]:STAFF_MENU_TABS;
+        const selected=Array.isArray(s.permissions)?s.permissions:defaults;
+        STAFF_PERMISSION_TABS.forEach(tab=>{const label=document.createElement("label");label.className="staff-permission-option";const input=document.createElement("input");input.type="checkbox";input.dataset.staffPermission=tab.id;input.checked=selected.includes(tab.id);const span=document.createElement("span");span.textContent=tab.label;label.append(input,span);panel.appendChild(label);});
+        card.appendChild(panel);
+      });
+      document.querySelectorAll("[id^=staffRole_]").forEach(select=>select.addEventListener("change",()=>{const id=select.id.slice("staffRole_".length);const panel=$("staffPermissions_"+id);if(panel)panel.style.display=select.value==="manager"?"grid":"none";}));
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(o.title)+'</strong><div class="hint">'+(o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value))+' · '+(o.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleOffer(\''+o.id+'\','+(!o.is_active)+')">'+(o.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantOffer(\''+o.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantOffer(\''+o.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
       $("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل. ستُستخدم الأجرة الافتراضية من إعدادات المطعم.</p>";
       $("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong style="letter-spacing:1px">'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+' · '+(c.is_active?"فعال":"متوقف")+'</div><div class="hint">الحد الأدنى: '+fmt(c.minimum_order_total||0)+(c.max_discount? ' · أقصى خصم: '+fmt(c.max_discount):"")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
@@ -1918,13 +1945,15 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
     window.updateStaffAssignment=async(id)=>{
-      if(!currentRestaurantId||!["owner","super_admin"].includes(currentAccessRole)){showToast("تعديل صلاحيات الموظفين متاح لصاحب المطعم فقط");return;}
+      if(!currentRestaurantId||currentAccessRole!=="owner"){showToast("تعديل صلاحيات الموظفين متاح لصاحب المطعم فقط");return;}
       const role=$("staffRole_"+id)?.value,branchId=$("staffBranch_"+id)?.value||null;
       if(!["manager","order_manager","menu_editor"].includes(role)){showToast("صلاحية الموظف غير صحيحة");return;}
       if(branchId&&!businessBranches.some(b=>b.id===branchId&&b.is_active)){showToast("الفرع المحدد غير فعال أو لا يتبع هذا المطعم");return;}
-      const {error}=await supabase.from("restaurant_staff").update({role,branch_id:branchId}).eq("id",id).eq("restaurant_id",currentRestaurantId);
+      const permissions=role==="manager"?Array.from(document.querySelectorAll("#staffPermissions_"+id+" input[data-staff-permission]:checked")).map(el=>el.dataset.staffPermission):role==="order_manager"?["t-orders"]:STAFF_MENU_TABS;
+      if(role==="manager"&&!permissions.length){showToast("حدد قسماً واحداً على الأقل للمدير الشامل");return;}
+      const {error}=await supabase.rpc("update_restaurant_staff_access",{p_staff_id:id,p_role:role,p_branch_id:branchId,p_permissions:permissions});
       if(error){showToast("تعذر حفظ صلاحيات الموظف: "+error.message);return;}
-      await loadBusinessTools();showToast("تم تحديث صلاحية الموظف ونطاق فروعه");
+      await loadBusinessTools();showToast("تم تحديث صلاحيات الموظف ونطاق فروعه");
     };
 
     window.addRestaurantOffer=async()=>{

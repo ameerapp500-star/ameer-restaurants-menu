@@ -970,7 +970,10 @@
       printWindow.document.close();
       const safeName = String(state.restaurant.name || "menu").replace(/[\\\\/:*?"<>|]+/g, "-").trim() || "menu";
       printWindow.document.title = safeName + " - المنيو";
+      let didPrint = false;
       const triggerPrint = () => {
+        if (didPrint) return;
+        didPrint = true;
         try { printWindow.focus(); printWindow.print(); }
         catch { showToast("اختر حفظ كـ PDF من خيارات الطباعة"); }
       };

@@ -349,6 +349,8 @@
 .ameer-drawer-actions{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e6e3d8}
 .ameer-drawer-actions a{display:block;padding:11px 12px;border-radius:12px;background:#3d4933;color:#fff;text-align:center;text-decoration:none;font-size:11px;font-weight:900}.ameer-drawer-actions a+a{background:#c39a59;color:#25291f}
 body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.ameer-info-drawer{transition:none}}
+
+.drawer-home-link{display:flex;align-items:center;gap:9px;padding:12px 13px;border:1px solid #d9dfd1;border-radius:13px;background:#edf0e8;color:#35432d;text-decoration:none;font-size:12px;font-weight:900}
 </style>
 </head>
 <body>
@@ -364,8 +366,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 <aside class="ameer-info-drawer" id="ameerInfoDrawer" aria-label="معلومات منصة أمير" aria-hidden="true">
  <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small>دليلك المختصر للمنصة</small></div><button type="button" aria-label="إغلاق القائمة" onclick="toggleAmeerInfoMenu(false)">×</button></div>
  <nav class="ameer-drawer-nav">
-  <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./apply.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
-  <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./apply.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
+  <a class="drawer-home-link" href="./apply.html" data-close-drawer>🏠 الرئيسية</a>
+  <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./register.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
+  <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./register.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
   <details><summary>🧭 كيف تعمل المنصة؟</summary><ol><li>إنشاء حساب وتقديم طلب المطعم.</li><li>مراجعة الإدارة للبيانات والدفع إن وجد.</li><li>بعد الموافقة، الدخول وإعداد المنيو.</li><li>إدارة الطلبات والفريق من لوحة المطعم.</li></ol></details>
   <details><summary>✨ مميزات المنصة</summary><ul><li>صفحة منيو إلكترونية مستقلة ورابط خاص لكل مطعم.</li><li>إضافة الوجبات والأقسام والصور وتنظيمها.</li><li>استقبال طلبات الزبائن ومتابعة حالاتها.</li><li>لوحة خاصة لإدارة بيانات المطعم والمنيو.</li><li>دعوة الموظفين وتحديد صلاحيات الوصول.</li><li>خيارات لتخصيص مظهر المنيو بما يناسب هوية المطعم.</li></ul></details>
   <details><summary>🏛️ عن منصة أمير</summary><p>منصة رقمية متعددة المطاعم، تجمع أدوات عرض المنيو وإدارة الطلبات والعمل اليومي في مكان واحد. لكل مطعم صفحته وبياناته ومساحة إدارته الخاصة، ويُراجع طلب الانضمام قبل تفعيل إدارة المطعم.</p></details>
@@ -373,9 +376,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
   <details><summary>🛡️ الموافقة والصلاحيات</summary><p>إنشاء الحساب أو إرسال الطلب لا يعني الموافقة التلقائية. لا تُفتح إدارة المطعم قبل اعتماد الإدارة العليا. الموظف يدخل من دعوة يرسلها صاحب المطعم، وتُحدد صلاحياته من لوحة المطعم.</p></details>
   <details><summary>🧾 الدفع وتأكيد الاشتراك</summary><p>للباقات المدفوعة، حوّل المبلغ الموضح في صفحة الطلب وأرسل تأكيد التحويل مع صورة الإيصال عبر واتساب. فتح واتساب وحده لا يفعّل الاشتراك؛ الإدارة تؤكد وصول المبلغ أولاً. التجربة المجانية لا تحتاج دفعاً.</p></details>
   <details><summary>❔ الأسئلة الشائعة</summary><p><b>البريد مستخدم؟</b> لا تنشئ حساباً ثانياً؛ استخدم تسجيل الدخول بنفس البريد.</p><p><b>طلبي قيد المراجعة؟</b> سجّل الدخول وراجع حالته، ولا ترسل طلباً مكرراً.</p><p><b>نسيت كلمة المرور؟</b> استخدم استعادة كلمة المرور إذا كانت متاحة، أو تواصل مع الإدارة.</p><p><b>أريد إضافة موظف؟</b> صاحب المطعم يرسل دعوة للموظف من لوحة الإدارة.</p></details>
-  <details><summary>🎧 الدعم والتواصل</summary><p>للاستفسارات المتعلقة بالطلب أو الدفع، راجع صفحة الانضمام واستخدم وسيلة التواصل المعروضة فيها، مع ذكر اسم المطعم والبريد المستخدم.</p><a href="./apply.html" data-close-drawer>صفحة الانضمام</a></details>
+  <details><summary>🎧 الدعم والتواصل</summary><p>للاستفسارات المتعلقة بالطلب أو الدفع، راجع صفحة الانضمام واستخدم وسيلة التواصل المعروضة فيها، مع ذكر اسم المطعم والبريد المستخدم.</p><a href="./register.html" data-close-drawer>صفحة الانضمام</a></details>
  </nav>
- <div class="ameer-drawer-actions"><a href="./apply.html#accountPanel" data-close-drawer>إنشاء حساب / طلب انضمام</a><a href="./admin.html" data-close-drawer>تسجيل دخول صاحب المطعم أو الموظف</a></div>
+ <div class="ameer-drawer-actions"><a href="./register.html#accountPanel" data-close-drawer>إنشاء حساب / طلب انضمام</a><a href="./admin.html" data-close-drawer>تسجيل دخول صاحب المطعم أو الموظف</a></div>
 </aside>
       <header class="auth-brand">
         <div class="auth-brand-mark">أ</div>
@@ -424,7 +427,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         <div class="status" id="authStatus" role="status" aria-live="polite"></div>
         <button class="btn ghost auth-retry" type="button" onclick="window.retrySessionCheck?.()">إعادة التحقق من الجلسة</button>
         <div class="auth-divider"><span>جديد على منصة أمير؟</span></div>
-        <a class="auth-join-link" href="./apply.html">قدّم طلب انضمام مطعم جديد <span aria-hidden="true">←</span></a>
+        <a class="auth-join-link" href="./register.html">قدّم طلب انضمام مطعم جديد <span aria-hidden="true">←</span></a>
         <p class="auth-staff-note">إذا كنت موظفاً، اطلب رابط الدعوة من صاحب المطعم. لا يمكن إنشاء حساب موظف دون دعوة، وتُحدد صلاحياتك تلقائياً حسب الحساب.</p>
       </div>
       <footer class="auth-footer">© AMEER RESTAURANTS <span>·</span> تطوير أمير فائق</footer>
@@ -1908,7 +1911,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const {data,error}=await supabase.rpc("create_restaurant_staff_invite",{p_restaurant_id:currentRestaurantId,p_role:role,p_branch_id:branch});
         if(error)throw error;
         const token=typeof data==="string"?data:data?.token;if(!token)throw new Error("لم يرجع الخادم رمز الدعوة.");
-        const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("invite",token);
+        const url=new URL("./register.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("invite",token);
         const field=$("staffInviteUrl");if(field){field.value=url.href;field.hidden=false;}
         try{await navigator.clipboard.writeText(url.href);if(status)status.textContent="تم إنشاء رابط دعوة لمرة واحدة ونسخه. صلاحيته 48 ساعة.";}
         catch{if(status)status.textContent="تم إنشاء الدعوة. انسخ الرابط الظاهر وأرسله للموظف. صلاحيته 48 ساعة.";}

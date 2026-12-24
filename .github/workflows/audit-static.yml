@@ -14,6 +14,10 @@ on:
       - "index.html"
       - "admin.html"
       - "superadmin.html"
+      - "apply.html"
+      - "register.html"
+      - ".github/workflows/audit-static.yml"
+      - ".github/workflows/deploy-pages.yml"
       - "supabase/migrations/**"
 
 permissions:
@@ -33,7 +37,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re
-          files = ["index.html", "admin.html", "superadmin.html", "apply.html"]
+          files = ["index.html", "admin.html", "superadmin.html", "apply.html", "register.html"]
           out = pathlib.Path("/tmp/ameer-inline-js")
           out.mkdir(parents=True, exist_ok=True)
           for name in files:
@@ -68,7 +72,9 @@ jobs:
           assert "create or replace function public.get_public_order_status(" in migration
           assert "create or replace function public.get_super_admin_kpis()" in migration
           assert "sb_secret_" not in migration and "service_role" not in migration
-          application_page = Path("apply.html").read_text().lower()
+          application_page = Path("register.html").read_text().lower()
+          homepage = Path("apply.html").read_text().lower()
+          assert "auth.signup" not in homepage and "restaurant_applications" not in homepage, "Homepage must not contain registration workflow"
           assert "auth.signup" in application_page and "restaurant_applications" in application_page
           assert "emailredirectto" in application_page
           applications = Path("supabase/migrations/20261222153740_owner_applications_and_paid_plan_access.sql").read_text().lower()
@@ -169,11 +175,11 @@ jobs:
           assert "subscription-showcase" in owner_admin and 'data-owner-only="true"' in owner_admin
           assert 'id="subbanner" data-owner-only="true"' in owner_admin
           assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
-          employee_page = Path("apply.html").read_text().lower()
-          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin
+          employee_page = Path("register.html").read_text().lower()
+          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin and 'new url("./register.html"' in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
-          assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
+          assert "cp index.html admin.html superadmin.html apply.html register.html site/" in deploy
           assert "path: site" in deploy
           server_hardening = Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
           assert "v_category_availability" in server_hardening
@@ -232,7 +238,7 @@ jobs:
           assert "get_super_admin_monthly_analytics" in superadmin_ui
           assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
           # Public client bundles must contain only the publishable key and the isolated project URL.
-          for client_name in ["index.html", "admin.html", "superadmin.html", "apply.html"]:
+          for client_name in ["index.html", "admin.html", "superadmin.html", "register.html"]:  # apply.html is a public landing page with no Supabase client
               client_source = Path(client_name).read_text(encoding="utf-8").lower()
               for forbidden in ["sb_secret_", "service_role", "service_role_key"]:
                   assert forbidden not in client_source, f"Privileged credential marker found in {client_name}: {forbidden}"

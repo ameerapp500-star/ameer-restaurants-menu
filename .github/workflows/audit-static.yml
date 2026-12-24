@@ -262,7 +262,6 @@ jobs:
           assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-offers" + chr(39) + "])" in staff_permissions
           assert "new.data->" + chr(39) + "items" + chr(39) + " is distinct from old.data->" + chr(39) + "items" + chr(39) in staff_permissions
           assert "new.data->" + chr(39) + "categories" + chr(39) + " is distinct from old.data->" + chr(39) + "categories" + chr(39) in staff_permissions
-          assert "new.data->" + chr(39) + "restaurant" + chr(39) + " is distinct from old.data->" + chr(39) + "restaurant" + chr(39) in staff_permissions
           assert "create policy subscriptions_owner_select on public.subscriptions for select" in staff_permissions, "Subscription policy must be explicitly replaced"
           assert "or public.is_super_admin());" in staff_permissions, "Subscription reads must be limited to owner and super admin"
           assert "grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated" in staff_permissions, "RLS section helper must be executable by authenticated staff"

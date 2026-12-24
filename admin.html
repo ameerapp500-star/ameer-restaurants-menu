@@ -2527,7 +2527,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     window.handleClosedBannerFile = async event => {
       const file = event.target.files?.[0]; event.target.value = "";
       if (!file) return;
-      if (!isClosedBannerFeatureAvailable()) { showToast("ميزة البنرات متاحة لباقة Premium فقط"); return; }
+      if (!isClosedBannerFeatureAvailable()) { showToast("ميزة البنرات متاحة أثناء التجربة المجانية أو باقة Premium الفعالة"); return; }
       const isVideo = /^video\/(mp4|webm)$/.test(file.type), isImage = /^image\/(jpeg|png|webp)$/.test(file.type);
       if (!isVideo && !isImage) { showToast("اختر صورة JPG أو PNG أو WebP أو فيديو MP4 أو WebM"); return; }
       if (file.size > 15*1024*1024) { showToast("حجم الملف يتجاوز 15 MB"); return; }

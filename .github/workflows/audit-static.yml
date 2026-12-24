@@ -261,8 +261,8 @@ jobs:
           assert "new.data->" + chr(39) + "items" + chr(39) + " is distinct from old.data->" + chr(39) + "items" + chr(39) in staff_permissions
           assert "new.data->" + chr(39) + "categories" + chr(39) + " is distinct from old.data->" + chr(39) + "categories" + chr(39) in staff_permissions
           assert "new.data->" + chr(39) + "restaurant" + chr(39) + " is distinct from old.data->" + chr(39) + "restaurant" + chr(39) in staff_permissions
-          assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()" in owner_ui
-          assert "canissues=staffhastab(" + chr(39) + "t-issues" + chr(39) + ")" in owner_ui and "canreviews=staffhastab(" + chr(39) + "t-reviews" + chr(39) + ")" in owner_ui
-          assert "if(plan===" + chr(39) + "basic" + chr(39) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(39) + "t-coupons" + chr(39) + ")" in owner_ui
+          assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
+          assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
+          assert "if(plan===" + chr(34) + "basic" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

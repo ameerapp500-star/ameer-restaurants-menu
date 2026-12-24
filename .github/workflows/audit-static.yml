@@ -255,7 +255,7 @@ jobs:
           assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
           assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
           assert 'role==="manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Manager UI must fail closed when permissions cannot load"
-          assert 'if(plan==="basic") allowed=' in owner_ui and 'if(["trial","basic"].includes(plan))' not in owner_ui, "Seven-day trial must retain full dashboard entitlements"
+          assert 'if(plan==="basic"&&role!=="super_admin") allowed=' in owner_ui and 'if(["trial","basic"].includes(plan))' not in owner_ui, "Seven-day trial must retain full dashboard entitlements"
           for token in ["restaurant_branches_owner_manage","restaurant_offers_owner_manage","restaurant_delivery_zones_owner_manage","restaurant_coupons_owner_manage","restaurant_loyalty_settings_owner_manage","restaurant_loyalty_accounts_owner_read","restaurant_loyalty_ledger_owner_read","restaurant_reviews_owner_manage","site_issues_owner_manage","restaurant_stats_owner_select","staff_can_read_report_orders","enforce_staff_menu_section_permissions","restaurant_menus_staff_section_permissions"]:
               assert token in staff_permissions, f"Missing section-level database enforcement: {token}"
           assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-branches" + chr(39) + "])" in staff_permissions
@@ -298,7 +298,8 @@ jobs:
           assert "s.branch_id is null" in staff_permissions and "'t-reports'=any(coalesce(sp.allowed_sections" in staff_permissions, "Branch reports must not expose restaurant-wide aggregate statistics"
           assert "v_sub_status is distinct from 'active'" in staff_permissions and "v_plan='pro' and new.applies_to<>'all'" in staff_permissions, "Resource triggers must preserve subscription and plan guards"
           assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
+          assert 'if(currentaccessrole!=="super_admin"&&planname()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;' in owner_ui, "Basic plan section limits must be applied before loading staff data"
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
-          assert "if(plan===" + chr(34) + "basic" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
+          assert "if(plan===" + chr(34) + "basic" + chr(34) + "&&role!==" + chr(34) + "super_admin" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

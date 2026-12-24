@@ -936,25 +936,48 @@
       }
       const printWindow = window.open("", "_blank");
       if (!printWindow) { showToast("اسمح بفتح النوافذ المنبثقة لتحميل PDF"); return; }
-      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
-      const categories = buildEffectiveCategories();
-      const groups = categories.length ? categories.map(cat => ({ name: cat.name, items: state.items.filter(item => cat._isVirtual ? (cat._items || []).some(x => String(x.id) === String(item.id)) : String(item.categoryId) === String(cat.id)) })).filter(group => group.items.length) : [{ name: "المنيو", items: state.items }];
-      const assignedIds = new Set(groups.flatMap(group => group.items.map(item => String(item.id))));
-      const unassignedItems = state.items.filter(item => !assignedIds.has(String(item.id)));
-      if (unassignedItems.length && categories.length) groups.push({ name: "أصناف أخرى", items: unassignedItems });
-      const itemHtml = (item) => {
-        const info = getItemPriceAndLabel(item, 0);
-        const price = info.hasVariants ? info.variants.map(v => esc(v.label) + " — " + fmt(getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price) : Number(item.price || 0), item))).join(" | ") : (info.price > 0 ? fmt(info.price) : "حسب الطلب");
-        const unavailable = !isItemOrderable(item);
-        return '<article class="dish"><div><strong>' + esc(item.name) + '</strong>' + (item.desc ? '<p>' + esc(item.desc) + '</p>' : '') + (unavailable ? '<small>غير متوفر حالياً</small>' : '') + '</div><b>' + price + '</b></article>';
+      showToast("جاري تجهيز نسخة PDF بتصميم الموقع...");
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("script, noscript").forEach(node => node.remove());
+      clone.querySelectorAll("input, textarea, select").forEach((node, index) => {
+        const source = document.querySelectorAll("input, textarea, select")[index];
+        if (!source) return;
+        if (node.tagName === "INPUT") {
+          if (node.type === "checkbox" || node.type === "radio") node.toggleAttribute("checked", source.checked);
+          else node.setAttribute("value", source.value || "");
+        } else if (node.tagName === "TEXTAREA") node.textContent = source.value || "";
+        else node.querySelectorAll("option").forEach((option, optionIndex) => option.toggleAttribute("selected", Boolean(source.options[optionIndex]?.selected)));
+      });
+      const base = document.createElement("base");
+      base.href = location.href;
+      clone.querySelector("head")?.prepend(base);
+      const printStyle = document.createElement("style");
+      printStyle.textContent = `
+        @page { size: A4; margin: 10mm; }
+        html, body { height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { background: var(--page-bg, #f5f2eb) !important; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .drawer-backdrop, .modal-backdrop, #toast { display: none !important; }
+        @media print {
+          a { color: inherit !important; text-decoration: none !important; }
+          img { max-width: 100% !important; }
+          section, article, .dish, .menu-card, .menu-item { break-inside: avoid; page-break-inside: avoid; }
+        }
+      `;
+      clone.querySelector("head")?.appendChild(printStyle);
+      printWindow.document.open();
+      printWindow.document.write("<!doctype html>\\n" + clone.outerHTML);
+      printWindow.document.close();
+      const safeName = String(state.restaurant.name || "menu").replace(/[\\\\/:*?"<>|]+/g, "-").trim() || "menu";
+      printWindow.document.title = safeName + " - المنيو";
+      const triggerPrint = () => {
+        try { printWindow.focus(); printWindow.print(); }
+        catch { showToast("اختر حفظ كـ PDF من خيارات الطباعة"); }
       };
-      const restaurantName = esc(state.restaurant.name || "منيو المطعم");
-      const phone = state.restaurant.phone ? '<div>' + esc(state.restaurant.phone) + '</div>' : '';
-      const address = state.restaurant.address ? '<div>' + esc(state.restaurant.address) + '</div>' : '';
-      const content = groups.map(group => '<section><h2>' + esc(group.name) + '</h2>' + group.items.map(itemHtml).join('') + '</section>').join('');
-      const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + restaurantName + ' - المنيو</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#25231e;margin:0;background:#fff}header{text-align:center;border-bottom:2px solid #b68a45;padding:0 0 14px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px;color:#51452f}section{margin:0 0 18px;break-inside:avoid}.dish{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px dashed #e8e2d8}</style></head><body><header><h1>' + restaurantName + '</h1><div>قائمة الطعام</div>' + phone + address + '</header>' + content + '</body></html>';
-      printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
-      showToast("اختر حفظ كـ PDF من خيارات الطباعة");
+      printWindow.addEventListener("load", triggerPrint, { once: true });
+      setTimeout(triggerPrint, 1200);
+      showToast("تم تجهيز المنيو بنفس تصميم الموقع؛ اختر حفظ كـ PDF");
+
     };
 
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }

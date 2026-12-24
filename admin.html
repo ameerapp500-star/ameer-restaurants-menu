@@ -75,6 +75,20 @@
     .subscription-price small { display:block; font-size:11px; color:var(--muted); font-weight:700; }
     .subscription-card ul { list-style:none; display:grid; gap:5px; font-size:12px; font-weight:700; color:var(--muted); }
     .subscription-card li:before { content:"✓"; color:var(--ok); font-weight:900; margin-left:7px; }
+    .renewal-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+    .renewal-step{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--border);border-radius:14px;background:var(--bg);min-width:0}
+    .renewal-step>span{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900}
+    .renewal-step strong{display:block;font-size:11.5px;color:var(--ink);line-height:1.5}
+    .renewal-step small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.55;font-weight:700}
+    .subscription-showcase .subscription-heading{padding:12px 14px;border-radius:15px;background:var(--bg);border:1px solid var(--border)}
+    .subscription-showcase .subscription-period{padding:12px;border:1px solid var(--border);border-radius:15px;margin:12px 0;background:var(--bg)}
+    .subscription-showcase .subscription-grid{align-items:stretch}
+    .subscription-showcase .subscription-card{display:flex;flex-direction:column;gap:10px}
+    .subscription-showcase .subscription-card ul{flex:1}
+    .subscription-showcase .subscription-payment.shared-payment{padding:13px 15px;border:1px dashed var(--accent);border-radius:14px;background:var(--accent-soft)}
+    .subscription-showcase .subscription-note{margin-top:9px;line-height:1.8}
+    @media(max-width:900px){.renewal-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.renewal-flow{grid-template-columns:1fr}.renewal-step{padding:9px}.subscription-showcase .subscription-payment.shared-payment{grid-template-columns:1fr auto;gap:6px 10px}}
     .subscription-payment { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:var(--bg); font-size:11px; align-items:center; margin-top:auto; } .shared-payment { grid-template-columns:1fr auto 1fr auto; margin-top:10px; }
     .subscription-payment strong { direction:ltr; font-size:12px; }
     .subscription-action { width:100%; min-height:42px; }
@@ -624,13 +638,19 @@ body.owner-menu-open{overflow:hidden}
         
 
         <div class="tab-pane" id="t-subscriptions" hidden>
-          <div class="sec-head"><div><h3>تجديد الاشتراك</h3><div class="hint">راجع باقتك الحالية، واختر التجديد الشهري أو السنوي وأكمل طلب الدفع.</div></div></div>
+          <div class="sec-head"><div><h3>الباقات والاشتراكات</h3><div class="hint">جدّد باقتك الحالية أو اختر باقة أخرى، مع بقاء التفعيل بعد مراجعة الإدارة وتأكيد التحويل.</div></div></div>
+          <div class="renewal-flow" aria-label="خطوات تجديد الاشتراك">
+            <div class="renewal-step"><span>١</span><div><strong>اختر الباقة والمدة</strong><small>شهري أو سنوي حسب احتياج مطعمك.</small></div></div>
+            <div class="renewal-step"><span>٢</span><div><strong>حوّل المبلغ</strong><small>إلى حساب التحويل المعروض أدناه.</small></div></div>
+            <div class="renewal-step"><span>٣</span><div><strong>أرسل الطلب عبر واتساب</strong><small>تصلنا بيانات المطعم والباقة تلقائياً.</small></div></div>
+            <div class="renewal-step"><span>٤</span><div><strong>تأكيد الإدارة</strong><small>يتم تفعيل أو تمديد الاشتراك بعد تأكيد وصول المبلغ.</small></div></div>
+          </div>
                   <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
                   <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
                   <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
                     <div class="subscription-heading">
                       <div class="pay-title">باقات اشتراك مطاعم أمير</div>
-                      <div class="pay-meta">اختر الباقة المناسبة الآن، أو اطلب تجربة مجانية لمدة 7 أيام. لا تُفتح أدوات المطعم إلا بعد موافقة الإدارة على التجربة أو تأكيد الدفع للباقة.</div>
+                      <div class="pay-meta">يمكنك تجديد باقتك الحالية أو الترقية إلى باقة أخرى. الطلب يُسجّل داخل المنصة ثم يفتح واتساب برسالة جاهزة؛ لا يتغير اشتراكك إلا بعد مراجعة الإدارة وتأكيد وصول التحويل.</div>
                     </div>
                     <div class="actions" style="margin:10px 0 14px"><button class="btn ghost" type="button" onclick="requestFreeTrial()">طلب تجربة مجانية لمدة 7 أيام</button></div>
                     <div class="subscription-period">
@@ -651,25 +671,25 @@ body.owner-menu-open{overflow:hidden}
                         <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
                         <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد وفرع واحد</li><li>إدارة الطلبات والمنيو والأحجام والأسعار</li><li>مناطق التوصيل ونقاط الولاء</li><li>ثيمان للموقع و4 ألوان و3 تصاميم للأقسام</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اختيار الأساسية وإرسال طلب التجديد</button>
                       </article>
                       <article class="subscription-card">
                         <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
                         <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
                         <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين وفرع واحد</li><li>كل ميزات الأساسية</li><li>الكوبونات والعروض العامة حتى 20 عرضاً نشطاً</li><li>التقارير المتقدمة</li><li>4 ثيمات و7 ألوان و7 تصاميم للأقسام</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اختيار الاحترافية وإرسال طلب التجديد</button>
                       </article>
                       <article class="subscription-card featured">
                         <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
                         <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
                         <ul><li>أصناف غير محدودة و1500 صورة</li><li>15 موظفاً و5 فروع</li><li>كل ميزات الاحترافية</li><li>عروض مخصصة للأقسام والأصناف بلا حد نشط</li><li>5 ثيمات و10 ألوان و10 تصاميم للأقسام</li><li>جميع التصاميم الموسمية</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اختيار المميزة وإرسال طلب التجديد</button>
                       </article>
                     </div>
                     <div class="subscription-payment shared-payment"><span>حساب التحويل</span><strong dir="ltr">7141189832</strong><span>واتساب تأكيد الدفع</span><strong dir="ltr">07800492739</strong></div>
-                    <div class="subscription-note">حوّل المبلغ ثم اضغط اشتراك لإرسال بيانات الباقة. التفعيل يتم بعد تأكيد وصول المبلغ من الإدارة.</div>
+                    <div class="subscription-note">آلية الدفع اليدوي: حوّل المبلغ إلى حساب التحويل، ثم اضغط زر الباقة المطلوبة. يُسجّل الطلب أولاً وتُفتح رسالة واتساب جاهزة؛ لا يتم التفعيل أو التمديد تلقائياً قبل تأكيد الإدارة.</div>
                     <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
                     <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
                       <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>

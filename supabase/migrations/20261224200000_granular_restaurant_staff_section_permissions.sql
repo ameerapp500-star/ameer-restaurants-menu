@@ -186,6 +186,11 @@ begin
 end; $$;
 revoke all on function private.enforce_menu_media_plan_limits() from public,anon,authenticated;
 
+-- Creating or deleting the restaurant's shared menu record remains owner/admin-only.
+drop policy if exists restaurant_menus_owner_insert on public.restaurant_menus;
+create policy restaurant_menus_owner_insert on public.restaurant_menus for insert to authenticated
+with check(private.is_restaurant_owner_or_admin(restaurant_id));
+
 -- Menu reads/updates require an allowed menu section; image uploads require media permission.
 drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;
 create policy restaurant_menus_owner_select on public.restaurant_menus for select to authenticated

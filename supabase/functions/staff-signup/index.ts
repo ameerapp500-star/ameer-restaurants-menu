@@ -16,9 +16,11 @@ Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
-    const { email: rawEmail, password, token } = await req.json();
+    const { email: rawEmail, password, token, full_name: rawFullName } = await req.json();
     const email = String(rawEmail || "").trim().toLowerCase();
+    const fullName = String(rawFullName || "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "أدخل بريداً إلكترونياً صحيحاً." }, 400);
+    if (fullName.length < 2 || fullName.length > 80) return reply({ error: "أدخل الاسم الكامل للموظف (من حرفين إلى 80 حرفاً)." }, 400);
     if (typeof password !== "string" || password.length < 8 || password.length > 72) return reply({ error: "كلمة المرور يجب أن تكون بين 8 و72 حرفاً." }, 400);
     if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return reply({ error: "رابط الدعوة غير صالح." }, 400);
     const url = Deno.env.get("SUPABASE_URL"), serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -31,7 +33,9 @@ Deno.serve(async req => {
     if (invite.revoked_at) return reply({ error: "تم إلغاء هذه الدعوة." }, 410);
     if (invite.used_at) return reply({ error: "تم استخدام هذه الدعوة مسبقاً." }, 409);
     if (new Date(invite.expires_at).getTime() <= Date.now()) return reply({ error: "انتهت صلاحية الدعوة؛ اطلب رابطاً جديداً." }, 410);
-    const { error: createError } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const { error: createError } = await admin.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: { full_name: fullName }
+    });
     if (createError) {
       const message = /already|registered|exists/i.test(createError.message)
         ? "هذا البريد مسجل مسبقاً. استخدم تسجيل الدخول بدلاً من إنشاء حساب جديد."

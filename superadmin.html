@@ -367,7 +367,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf";
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
-    const BASE_URL = "https://ameerapp500-star.github.io/ameer-restaurants-menu/";
+    const BASE_URL = new URL("./", window.location.href).href;
     const TRIAL_DAYS = 7;
     const PAGE_SIZE = 12;
     const PLAN_LABELS = { trial: "تجريبي", basic: "الأساسية", pro: "الاحترافية", premium: "المميزة" };

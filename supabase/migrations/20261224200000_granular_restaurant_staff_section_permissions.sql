@@ -57,6 +57,17 @@ as $$ select exists(
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
 grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 
+create or replace function private.staff_has_global_tab_permission(p_restaurant_id uuid,p_tab text)
+returns boolean language sql stable security definer set search_path=pg_catalog,public,private
+as $ select exists(
+ select 1 from public.restaurant_staff s
+ left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+ where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.branch_id is null
+ and p_tab=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
+); $;
+revoke all on function private.staff_has_global_tab_permission(uuid,text) from public,anon,authenticated;
+grant execute on function private.staff_has_global_tab_permission(uuid,text) to authenticated;
+
 create or replace function private.staff_can_access_order(p_restaurant_id uuid,p_branch_id uuid,p_roles text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
 as $$ select exists(
@@ -338,9 +349,7 @@ with check(exists(select 1 from public.restaurants r where r.id=restaurant_id an
 drop policy if exists restaurant_stats_owner_select on public.restaurant_stats;
 create policy restaurant_stats_owner_select on public.restaurant_stats for select to authenticated
 using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
- or exists(select 1 from public.restaurant_staff s left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
-   where s.restaurant_id=restaurant_stats.restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.branch_id is null
-   and 't-reports'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))));
+ or private.staff_has_global_tab_permission(restaurant_id,'t-reports'));
 
 -- Reports can read only the assigned branch orders; order editing still requires t-orders.
 create or replace function private.staff_can_read_report_orders(p_restaurant_id uuid,p_branch_id uuid)

@@ -1850,15 +1850,20 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
           setStatus(currentAccessRole === "owner" ? "اشتراك المطعم غير مفعّل بعد. تظهر لك صفحة الاشتراكات فقط إلى أن تؤكد الإدارة التفعيل." : "اشتراك المطعم غير مفعّل؛ الوصول إلى أدوات المطعم متوقف حالياً.");
           return;
         }
-        const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary()); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
+        const roleLoads = [];
+        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary());
+        if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-reports")) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
-        if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
-        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
-        await Promise.all(roleLoads); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) subscribeOrdersRealtime(rest.id);
-        const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
-        if (error) setStatus("خطأ التحميل: " + error.message);
-        else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
-        else setStatus("لا يوجد منيو منشور بعد");
+        if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-orders")) roleLoads.push(loadOrders({ alertNew: false }));
+        if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-issues") || staffHasSection("t-reviews")) roleLoads.push(loadIssuesAndReviews());
+        await Promise.all(roleLoads);
+        if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-orders")) subscribeOrdersRealtime(rest.id);
+        if (["owner","super_admin"].includes(currentAccessRole) || staffHasMenuSection()) {
+          const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
+          if (error) setStatus("خطأ التحميل: " + error.message);
+          else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
+          else setStatus("لا يوجد منيو منشور بعد");
+        }
         applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes(); renderOfferTargetOptions(); applyRoleUi();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
@@ -2004,11 +2009,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors"]
         : role==="order_manager" ? ["t-orders"]
         : ["t-items","t-cats","t-media","t-colors"];
-      if (!ownerView && Array.isArray(currentStaffAllowedSections)) allowed = currentStaffAllowedSections.slice();
       if(plan==="basic") allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
+      if (!ownerView && Array.isArray(currentStaffAllowedSections)) allowed = currentStaffAllowedSections.slice();
+      const staffPermissionsTab=$('.tab-btn[data-tab="t-staff-permissions"]'); if(staffPermissionsTab) staffPermissionsTab.hidden=role!=="owner";
       // Staff workspaces expose only role-authorized tabs, never owner navigation/tools.
       ["reloadBtn","customerLink","ownerPreviewLink","soundBtn"].forEach(id=>{const el=$(id);if(el)el.hidden=!ownerView;});
       document.querySelectorAll(".owner-home-tab").forEach(el=>{el.hidden=!ownerView;});

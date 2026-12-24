@@ -52,6 +52,17 @@ textarea{min-height:100px;resize:vertical}
 .payment-box a{display:inline-flex;margin-top:9px;color:#fff;background:#26734b;padding:9px 13px;border-radius:10px;text-decoration:none;font-weight:900}
 @media(max-width:700px){.plan-options{grid-template-columns:1fr}}
 @media(max-width:700px){body{padding:16px 12px 32px}.hero{grid-template-columns:1fr;padding:25px 21px;border-radius:22px;gap:16px}.hero-side{max-width:none}.highlights{grid-template-columns:1fr;gap:8px}.highlight{padding:11px 13px}.steps{gap:7px;padding:11px;font-size:10px}.steps em{display:none}.panel{padding:19px 16px;border-radius:19px}.grid{grid-template-columns:1fr;gap:10px}.panel-heading{margin-bottom:12px}h1{font-size:27px}}
+.developer-marquee{overflow:hidden;margin:0 0 18px;border:1px solid rgba(200,155,82,.35);border-radius:15px;background:linear-gradient(100deg,#f5f1e8,#fffdf8);color:#465039;box-shadow:0 8px 22px rgba(45,52,35,.05)}
+.developer-track{display:flex;width:max-content;animation:ameer-marquee 27s linear infinite}
+.developer-copy{display:flex;align-items:center;gap:28px;padding:13px 24px;white-space:nowrap;font-size:12px;font-weight:800}
+.developer-copy strong{color:#94713c}.developer-copy .dot{color:#c89b52}
+@keyframes ameer-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.developer-marquee:hover .developer-track{animation-play-state:paused}
+.application.rejected{border-color:#e6c7bd;background:#fffaf8}
+.rejection-alert{margin-top:12px;padding:14px;border:1px solid #edc7bb;border-radius:13px;background:#fff1ec;color:#713d32}
+.rejection-alert strong{display:block;font-size:13px;color:#963f30;margin-bottom:6px}
+.rejection-alert p{margin:0;font-size:12px;line-height:1.8}
+.rejection-alert small{display:block;margin-top:7px;color:#825b52;font-size:11px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -68,9 +79,15 @@ textarea{min-height:100px;resize:vertical}
       <p class="intro" id="pageIntro">أنشئ حساب صاحب المطعم وقدّم طلب انضمامك إلى منصة أمير. بعد مراجعة بياناتك وموافقة صاحب المنصة، تقدر تبدأ بإعداد منيو مطعمك وإدارة طلبات زبائنك من مكان واحد.</p>
     </div>
     <aside class="hero-side">
-      <strong>أهلاً بيك في منصة أمير</strong>
-      <p>خطوات واضحة وبسيطة حتى تنقل مطعمك إلى تجربة رقمية مرتبة، مع مراجعة طلب الانضمام قبل تفعيل مساحة المطعم.</p>
+      <strong>عندك مطعم وحاير شلون توصله لزبائن أكثر؟</strong>
+      <p>خلّي منيو مطعمك متاحاً برابط خاص، ونظّم أصنافك واستقبل طلبات زبائنك من لوحة إدارة واحدة. منصة أمير تجمع لك الأدوات الأساسية حتى تبدأ بخطوات واضحة وبسيطة.</p>
     </aside>
+  </section>
+  <section class="developer-marquee" aria-label="عن مطور منصة أمير للمطاعم">
+    <div class="developer-track">
+      <div class="developer-copy"><strong>أمير فائق</strong><span>مطور منصة أمير للمطاعم</span><span class="dot">✦</span><span>أطوّر حلولاً رقمية تساعد المطاعم على تنظيم حضورها وإدارة أعمالها بسهولة</span><span class="dot">✦</span><span>منيو إلكتروني · إدارة الطلبات · لوحة تحكم خاصة · تجربة أسهل للزبائن</span></div>
+      <div class="developer-copy" aria-hidden="true"><strong>أمير فائق</strong><span>مطور منصة أمير للمطاعم</span><span class="dot">✦</span><span>أطوّر حلولاً رقمية تساعد المطاعم على تنظيم حضورها وإدارة أعمالها بسهولة</span><span class="dot">✦</span><span>منيو إلكتروني · إدارة الطلبات · لوحة تحكم خاصة · تجربة أسهل للزبائن</span></div>
+    </div>
   </section>
   <section class="highlights" aria-label="مميزات المنصة">
     <div class="highlight"><span class="highlight-icon">▤</span><div><b>منيو إلكتروني أنيق</b><small>اعرض أصناف مطعمك بصورة مرتبة</small></div></div>
@@ -190,7 +207,12 @@ async function loadMyApplications(){
   const links=x.status==="approved"?'<div class="row"><a class="btn primary" href="./?r='+slug+'" target="_blank" rel="noopener">فتح موقع الزبائن</a><a class="btn" href="./admin.html?r='+slug+'" target="_blank" rel="noopener">فتح لوحة الإدارة</a></div>':"";
   const wa=x.status==="pending"&&x.plan_type&&x.plan_type!=="trial"?'<div class="row"><a class="btn" style="background:#26734b" href="'+paymentWhatsappLink(x)+'" target="_blank" rel="noopener">تأكيد التحويل عبر واتساب وإرفاق الإيصال</a></div>':"";
   const legacy=x.status==="pending"&&!x.plan_type?'<div class="muted">هذا طلب سابق يحتاج استكمال اختيار الباقة. اختار الباقة أعلاه ثم اضغط إرسال طلب الانضمام.</div>':"";
-  return '<div class="application"><strong>'+escapeHtml(x.business_name)+'</strong><div class="muted">الرابط: '+escapeHtml(x.requested_slug)+' — الحالة: '+(x.status==="pending"?"بانتظار موافقة الإدارة العليا":x.status==="approved"?"تمت الموافقة":"مرفوض")+'</div><div class="muted">الاشتراك: '+escapeHtml(plan)+' · '+escapeHtml(period)+(amount?" · "+escapeHtml(amount):"")+'</div><div class="muted">الدفع: '+escapeHtml(pay)+'</div>'+legacy+wa+links+(x.review_note?'<div class="muted">ملاحظة الإدارة: '+escapeHtml(x.review_note)+'</div>':"")+'</div>';
+  const rejected=x.status==="rejected?'<div class="rejection-alert" role="alert"><strong>نعتذر، طلب انضمام مطعمك غير مؤهل حالياً</strong><p>بعد مراجعة بيانات المطعم، لم تتم الموافقة على طلب الانضمام. سبب الرفض: '+escapeHtml(x.review_note||"لم تُذكر ملاحظة إضافية من الإدارة.")+'</p><small>إذا عالجت الملاحظات، يمكنك التواصل مع إدارة المنصة للاستفسار عن إمكانية إعادة التقديم.</small></div>':"";
+  if(x.status==="rejected"&&"Notification" in window&&Notification.permission==="granted"){
+    try{const noticeKey="ameer-application-rejected-"+x.id;if(!sessionStorage.getItem(noticeKey)){new Notification("نعتذر، طلب انضمام مطعمك غير مؤهل حالياً",{body:"سبب الرفض: "+(x.review_note||"راجع صفحة طلب الانضمام لمعرفة التفاصيل."),icon:"./assets/ameer-push-icon.svg"});sessionStorage.setItem(noticeKey,"1");}}catch(_){}
+  }
+  const statusLabel=x.status==="pending"?"بانتظار موافقة الإدارة العليا":x.status==="approved"?"تمت الموافقة":"لم تتم الموافقة";
+  return '<div class="application '+(x.status==="rejected"?'rejected':'')+'"><strong>'+escapeHtml(x.business_name)+'</strong><div class="muted">الرابط: '+escapeHtml(x.requested_slug)+' — الحالة: '+statusLabel+'</div><div class="muted">الاشتراك: '+escapeHtml(plan)+' · '+escapeHtml(period)+(amount?" · "+escapeHtml(amount):"")+'</div><div class="muted">الدفع: '+escapeHtml(pay)+'</div>'+legacy+wa+links+rejected+(x.status!=="rejected"&&x.review_note?'<div class="muted">ملاحظة الإدارة: '+escapeHtml(x.review_note)+'</div>':"")+'</div>';
  }).join("");
 }
 function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}

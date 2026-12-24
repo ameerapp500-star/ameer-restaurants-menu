@@ -1213,6 +1213,7 @@ body.owner-menu-open{overflow:hidden}
       if ($("rSlug")) $("rSlug").value = data.slug;
       return data;
     }
+    // Use the RPCs already deployed to the live database; the newer granular migration remains staged.
     async function refreshCurrentStaffPermissions(restaurantId) {
       currentStaffPermissions = null;
       if (!restaurantId || !currentAccessRole || ["owner","super_admin"].includes(currentAccessRole)) return;

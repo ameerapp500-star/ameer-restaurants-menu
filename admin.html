@@ -1509,26 +1509,18 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
 
     window.loadIssuesAndReviews = async () => {
       if (!currentRestaurantId) return;
-      const [issRes, revRes] = await Promise.all([
-        supabase.from("site_issues").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100),
-        supabase.from("restaurant_reviews").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100)
+      const canIssues=staffHasTab("t-issues"),canReviews=staffHasTab("t-reviews");
+      const [issRes,revRes] = await Promise.all([
+        canIssues ? supabase.from("site_issues").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100) : Promise.resolve({data:[],error:null}),
+        canReviews ? supabase.from("restaurant_reviews").select("*").eq("restaurant_id", currentRestaurantId).order("created_at", { ascending: false }).limit(100) : Promise.resolve({data:[],error:null})
       ]);
-      if (issRes.error) {
-        $("issuesList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل البلاغات: ${escapeHtml(issRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`;
-      } else {
-        siteIssues = Array.isArray(issRes.data) ? issRes.data : [];
-        updateIssuesAndReviewsMeta();
-        renderIssues();
-        renderOwnerNotifications();
-      }
-      if (revRes.error) {
-        $("reviewsList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل التقييمات: ${escapeHtml(revRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`;
-      } else {
-        reviews = Array.isArray(revRes.data) ? revRes.data : [];
-        updateIssuesAndReviewsMeta();
-        renderReviews();
-        renderOwnerNotifications();
-      }
+      if (!canIssues) { siteIssues=[]; $("issuesList").innerHTML="<div class='hint'>لا توجد صلاحية لعرض البلاغات.</div>"; }
+      else if (issRes.error) { $("issuesList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل البلاغات: ${escapeHtml(issRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`; }
+      else { siteIssues = Array.isArray(issRes.data) ? issRes.data : []; renderIssues(); }
+      if (!canReviews) { reviews=[]; $("reviewsList").innerHTML="<div class='hint'>لا توجد صلاحية لعرض التقييمات.</div>"; }
+      else if (revRes.error) { $("reviewsList").innerHTML = `<div class="hint" style="color:var(--danger)">تعذر تحميل التقييمات: ${escapeHtml(revRes.error.message)} — اضغط تحديث للمحاولة مجدداً.</div>`; }
+      else { reviews = Array.isArray(revRes.data) ? revRes.data : []; renderReviews(); }
+      updateIssuesAndReviewsMeta(); renderOwnerNotifications();
     };
     function updateIssuesAndReviewsMeta() { const openCount = siteIssues.filter(i => i.status === "open").length, progCount = siteIssues.filter(i => i.status === "in_progress").length, resCount = siteIssues.filter(i => i.status === "resolved").length, badge = $("issuesBadge"); if (badge) { badge.textContent = String(openCount); badge.style.display = openCount > 0 ? "inline-block" : "none"; } setText("issuesSummary", `مفتوحة: ${openCount} | قيد المعالجة: ${progCount} | محلولة: ${resCount}`); const approved = reviews.filter(r => r.is_approved !== false), countTag = $("reviewsCountTag"); if (countTag) countTag.textContent = approved.length ? `(${approved.length})` : ""; if (!approved.length) setText("reviewsSummary", `المتوسط: — (إجمالي السجلات: ${reviews.length})`); else { const avg = (approved.reduce((a, b) => a + Number(b.rating || 0), 0) / approved.length).toFixed(1); setText("reviewsSummary", `المتوسط: ⭐ ${avg} من 5 (${approved.length} تقييم ظاهر)`); } }
     window.renderIssues = () => { const filter = $("issueFilter")?.value || "all", rows = filter === "all" ? siteIssues : siteIssues.filter(i => i.status === filter); if (!rows.length) { $("issuesList").innerHTML = `<div class="hint">لا توجد مشاكل مطابقة للفلتر.</div>`; return; } $("issuesList").innerHTML = rows.map(it => { const st = it.status || "open", stLabel = st === "resolved" ? "محلولة" : st === "in_progress" ? "قيد المعالجة" : "مفتوحة", chipCls = st === "resolved" ? "confirmed" : st === "in_progress" ? "preparing" : "cancelled", srcLabel = it.source === "auto" ? "تلقائي" : "بلاغ زبون", created = it.created_at ? new Date(it.created_at).toLocaleString("ar-IQ") : ""; return `<div class="order-card ${st === "open" ? "cancelled" : st === "resolved" ? "confirmed" : "preparing"}"><div class="order-top"><div class="actions"><span class="chip ${chipCls}">${stLabel}</span><span class="chip pending">${escapeHtml(srcLabel)} · ${escapeHtml(it.issue_type || "general")}</span></div><span class="hint" style="margin:0">${escapeHtml(created)}</span></div><div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${escapeHtml(it.message || "")}</div>${it.device_info ? `<div class="hint" style="margin:0 0 8px">${escapeHtml(it.device_info)}</div>` : ""}<div class="actions"><button class="btn ghost" onclick="setIssueStatus('${it.id}','in_progress')">قيد المعالجة</button><button class="btn ok" onclick="setIssueStatus('${it.id}','resolved')">تم الحل</button><button class="btn ghost" onclick="setIssueStatus('${it.id}','open')">إعادة فتح</button><button class="btn danger" onclick="deleteIssue('${it.id}')">حذف</button></div></div>`; }).join(""); };
@@ -1682,21 +1674,25 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
           setStatus(currentAccessRole === "owner" ? "اشتراك المطعم غير مفعّل بعد. تظهر لك صفحة الاشتراكات فقط إلى أن تؤكد الإدارة التفعيل." : "اشتراك المطعم غير مفعّل؛ الوصول إلى أدوات المطعم متوقف حالياً.");
           return;
         }
-        const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary()); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadRestaurantReports());
-        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
-        if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) roleLoads.push(loadOrders({ alertNew: false }));
-        if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadIssuesAndReviews());
-        await Promise.all(roleLoads); if (["owner","super_admin","manager","order_manager"].includes(currentAccessRole)) subscribeOrdersRealtime(rest.id);
-        const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
-        if (error) setStatus("خطأ التحميل: " + error.message);
-        else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
-        else setStatus("لا يوجد منيو منشور بعد");
+        const roleLoads = []; if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary());
+        if (staffHasTab("t-reports")) roleLoads.push(loadRestaurantReports());
+        if (["owner","super_admin","manager"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
+        if (staffHasTab("t-orders")) roleLoads.push(loadOrders({ alertNew: false }));
+        if (staffHasTab("t-issues")||staffHasTab("t-reviews")) roleLoads.push(loadIssuesAndReviews());
+        await Promise.all(roleLoads); if (staffHasTab("t-orders")) subscribeOrdersRealtime(rest.id);
+        const canLoadMenu=["owner","super_admin"].includes(currentAccessRole)||staffHasTab("t-offers")||STAFF_MENU_TABS.some(tab=>staffHasTab(tab));
+        if(canLoadMenu){
+          const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
+          if (error) setStatus("خطأ التحميل: " + error.message);
+          else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
+          else setStatus("لا يوجد منيو منشور بعد");
+        } else { state=structuredClone(DEFAULT_DATA); setStatus("تم تحميل الأقسام المصرح بها"); }
         applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes(); renderOfferTargetOptions(); applyRoleUi();
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 
     window.saveStaffMenuChanges = async () => {
-      if (!["manager","menu_editor"].includes(currentAccessRole)) {
+      if (!["manager","menu_editor"].includes(currentAccessRole) || (currentAccessRole==="manager" && !STAFF_MENU_TABS.some(tab=>staffHasTab(tab)))) {
         showToast("هذه الصلاحية لا تسمح بحفظ تعديلات المنيو");
         return;
       }
@@ -1857,6 +1853,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if(first) switchTab(first.dataset.tab);
       } else switchTab(activeId);
     }
+    function staffHasTab(tab){return ["owner","super_admin"].includes(currentAccessRole)||(Array.isArray(currentStaffPermissions)&&currentStaffPermissions.includes(tab));}
     function planName(){return currentSubscriptionPlan || currentPlanUsage?.plan_type || "trial";}
     function renderBusinessLists(){
       const trial=planName()==="trial";
@@ -1897,16 +1894,17 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
 
     }
     window.loadBusinessTools=async()=>{
-      if(!currentRestaurantId || !["owner","super_admin"].includes(currentAccessRole))return;
+      if(!currentRestaurantId||!["owner","super_admin","manager"].includes(currentAccessRole))return;
+      const ownerView=["owner","super_admin"].includes(currentAccessRole),has=tab=>ownerView||staffHasTab(tab),empty={data:[],error:null};
       const [b,s,q,o,c,z,ls,la]=await Promise.all([
-        supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
-        supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}),
-        supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}),
-        supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
-        supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}),
-        supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"),
-        supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle(),
-        supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20)
+        has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
+        ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
+        ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
+        has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
+        has("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
+        has("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
+        has("t-loyalty")?supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle():Promise.resolve({data:null,error:null}),
+        has("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve(empty)
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
       if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);

@@ -122,3 +122,120 @@ using(bucket_id='menu-media' and (public.is_super_admin()
 with check(bucket_id='menu-media' and (public.is_super_admin()
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid()))
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and private.staff_has_any_tab_permission(r.id,array['t-media']))));
+
+
+-- Grant the selected operational sections to staff without granting owner or billing controls.
+create or replace function private.enforce_restaurant_resource_limits()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,private
+as $$
+declare v_owner uuid; v_limit integer; v_count integer;
+begin
+  if tg_table_name='restaurant_branches' then
+    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
+    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
+       and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-branches']) then raise exception 'غير مخول لإدارة الفروع'; end if;
+    if new.is_active then
+      select l.max_branches into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
+      select count(*)::integer into v_count from public.restaurant_branches b where b.restaurant_id=new.restaurant_id and b.is_active and (tg_op<>'UPDATE' or b.id<>new.id);
+      if v_count>=v_limit then raise exception 'وصلت حد الفروع في باقتك: الحد %',v_limit; end if;
+    end if;
+  elsif tg_table_name='restaurant_staff' then
+    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
+    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin() then raise exception 'غير مخول لإدارة الموظفين'; end if;
+    if new.is_active then
+      select l.max_staff into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
+      select count(*)::integer into v_count from public.restaurant_staff s where s.restaurant_id=new.restaurant_id and s.is_active and (tg_op<>'UPDATE' or s.id<>new.id);
+      if v_count>=v_limit then raise exception 'وصلت حد الموظفين في باقتك: الحد %',v_limit; end if;
+    end if;
+  elsif tg_table_name='restaurant_offers' then
+    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
+    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
+       and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-offers']) then raise exception 'غير مخول لإدارة العروض'; end if;
+    if new.is_active then
+      select l.max_active_offers into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
+      if v_limit=0 then raise exception 'العروض متاحة ابتداءً من باقة Pro'; end if;
+      if v_limit is not null then
+        select count(*)::integer into v_count from public.restaurant_offers o where o.restaurant_id=new.restaurant_id and o.is_active and (tg_op<>'UPDATE' or o.id<>new.id);
+        if v_count>=v_limit then raise exception 'وصلت الحد الأقصى للعروض النشطة: %',v_limit; end if;
+      end if;
+    end if;
+  end if;
+  new.updated_at=now(); return new;
+end; $$;
+
+-- Replace owner-only policies with per-section grants for operational resources.
+drop policy if exists restaurant_branches_owner_manage on public.restaurant_branches;
+create policy restaurant_branches_owner_manage on public.restaurant_branches for all to authenticated
+using(private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_any_tab_permission(restaurant_id,array['t-branches']))
+with check(private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_any_tab_permission(restaurant_id,array['t-branches']));
+drop policy if exists restaurant_offers_owner_manage on public.restaurant_offers;
+create policy restaurant_offers_owner_manage on public.restaurant_offers for all to authenticated
+using(private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_any_tab_permission(restaurant_id,array['t-offers']))
+with check(private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_any_tab_permission(restaurant_id,array['t-offers']));
+drop policy if exists restaurant_delivery_zones_owner_manage on public.restaurant_delivery_zones;
+create policy restaurant_delivery_zones_owner_manage on public.restaurant_delivery_zones for all to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-delivery']))
+with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-delivery']));
+drop policy if exists restaurant_coupons_owner_manage on public.restaurant_coupons;
+create policy restaurant_coupons_owner_manage on public.restaurant_coupons for all to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-coupons']))
+with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-coupons']));
+drop policy if exists restaurant_loyalty_settings_owner_manage on public.restaurant_loyalty_settings;
+create policy restaurant_loyalty_settings_owner_manage on public.restaurant_loyalty_settings for all to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-loyalty']))
+with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-loyalty']));
+drop policy if exists restaurant_loyalty_accounts_owner_read on public.restaurant_loyalty_accounts;
+create policy restaurant_loyalty_accounts_owner_read on public.restaurant_loyalty_accounts for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-loyalty']));
+drop policy if exists restaurant_loyalty_ledger_owner_read on public.restaurant_loyalty_ledger;
+create policy restaurant_loyalty_ledger_owner_read on public.restaurant_loyalty_ledger for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-loyalty']));
+drop policy if exists restaurant_reviews_owner_manage on public.restaurant_reviews;
+create policy restaurant_reviews_owner_manage on public.restaurant_reviews for all to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-reviews']))
+with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-reviews']));
+drop policy if exists site_issues_owner_manage on public.site_issues;
+create policy site_issues_owner_manage on public.site_issues for all to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-issues']))
+with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-issues']));
+drop policy if exists restaurant_stats_owner_select on public.restaurant_stats;
+create policy restaurant_stats_owner_select on public.restaurant_stats for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-reports']));
+
+-- Reports can read only the assigned branch orders; order editing still requires t-orders.
+create or replace function private.staff_can_read_report_orders(p_restaurant_id uuid,p_branch_id uuid)
+returns boolean language sql stable security definer set search_path=pg_catalog,public,private
+as $$ select exists(select 1 from public.restaurant_staff s where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
+ and coalesce(s.permissions,private.staff_default_permissions(s.role)) ? 't-reports'
+ and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)); $$;
+revoke all on function private.staff_can_read_report_orders(uuid,uuid) from public,anon,authenticated;
+drop policy if exists restaurant_orders_owner_select on public.restaurant_orders;
+create policy restaurant_orders_owner_select on public.restaurant_orders for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
+ or private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager']) or private.staff_can_read_report_orders(restaurant_id,branch_id));
+
+-- Branch names may be read by a report-only manager for the report breakdown, without branch-management rights.
+create policy restaurant_branches_report_select on public.restaurant_branches for select to authenticated
+using(private.staff_has_any_tab_permission(restaurant_id,array['t-reports']));
+
+-- Allow a manager to read menu data for offer targeting without granting menu write access.
+drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;
+create policy restaurant_menus_owner_select on public.restaurant_menus for select to authenticated
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
+ or private.staff_has_any_tab_permission(restaurant_id,array['t-info','t-media','t-colors','t-tpl','t-cats','t-items','t-offers']));
+
+-- Enforce which portions of the shared menu document a staff member may actually modify.
+create or replace function private.enforce_staff_menu_section_permissions()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,private
+as $$
+begin
+ if exists(select 1 from public.restaurants r where r.id=new.restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() then return new; end if;
+ if new.data->'items' is distinct from old.data->'items' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-items']) then raise exception 'غير مخول لتعديل الأصناف'; end if;
+ if new.data->'categories' is distinct from old.data->'categories' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-cats']) then raise exception 'غير مخول لتعديل الأقسام'; end if;
+ if new.data->'restaurant' is distinct from old.data->'restaurant' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-info','t-media','t-colors','t-tpl','t-site-theme','t-panel-theme']) then raise exception 'غير مخول لتعديل إعدادات المطعم'; end if;
+ return new;
+end; $$;
+revoke all on function private.enforce_staff_menu_section_permissions() from public,anon,authenticated;
+drop trigger if exists restaurant_menus_staff_section_permissions on public.restaurant_menus;
+create trigger restaurant_menus_staff_section_permissions before update of data on public.restaurant_menus
+for each row execute function private.enforce_staff_menu_section_permissions();

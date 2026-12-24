@@ -14,6 +14,10 @@ on:
       - "index.html"
       - "admin.html"
       - "superadmin.html"
+      - "apply.html"
+      - "register.html"
+      - ".github/workflows/audit-static.yml"
+      - ".github/workflows/deploy-pages.yml"
       - "supabase/migrations/**"
 
 permissions:
@@ -172,7 +176,7 @@ jobs:
           assert 'id="subbanner" data-owner-only="true"' in owner_admin
           assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
           employee_page = Path("register.html").read_text().lower()
-          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin
+          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin and "register.html?staff=1" in owner_admin
           assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html register.html site/" in deploy

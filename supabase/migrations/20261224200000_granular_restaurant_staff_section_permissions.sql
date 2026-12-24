@@ -151,20 +151,29 @@ create policy restaurant_orders_owner_delete on public.restaurant_orders for del
 using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
  or private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager']));
 
--- Align the storage quota trigger with the explicit media-section permission.
+-- Align the storage quota trigger with explicit media permission while preserving subscription enforcement.
 create or replace function private.enforce_menu_media_plan_limits()
 returns trigger language plpgsql security definer set search_path=pg_catalog,public,storage,private
 as $$
-declare v_slug text; v_owner uuid; v_restaurant_id uuid; v_max_images integer; v_count integer;
+declare
+ v_slug text; v_owner uuid; v_restaurant_id uuid; v_max_images integer; v_count integer;
+ v_sub_status text; v_payment_status text; v_expires timestamptz; v_trial_ends timestamptz; v_plan text;
 begin
  if new.bucket_id<>'menu-media' then return new; end if;
  if (storage.foldername(new.name))[1]<>'restaurants' or coalesce((storage.foldername(new.name))[2],'')='' then raise exception 'مسار الصورة غير صالح'; end if;
  v_slug:=(storage.foldername(new.name))[2];
- select r.id,r.owner_id into v_restaurant_id,v_owner from public.restaurants r where r.slug=v_slug;
+ select r.id,r.owner_id,s.status,s.payment_status,s.expires_at,s.trial_ends_at,s.plan_type
+ into v_restaurant_id,v_owner,v_sub_status,v_payment_status,v_expires,v_trial_ends,v_plan
+ from public.restaurants r left join public.subscriptions s on s.restaurant_id=r.id where r.slug=v_slug;
  if v_restaurant_id is null then raise exception 'المطعم غير موجود'; end if;
  if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
     and not private.staff_has_any_tab_permission(v_restaurant_id,array['t-media']) then
    raise exception 'غير مخول لرفع الصور';
+ end if;
+ if v_sub_status is distinct from 'active'
+ or (coalesce(v_plan,'trial')='trial' and coalesce(v_trial_ends,v_expires,'-infinity'::timestamptz)<=now())
+ or (coalesce(v_plan,'trial')<>'trial' and (v_payment_status is distinct from 'paid' or coalesce(v_expires,'-infinity'::timestamptz)<=now())) then
+   raise exception 'الاشتراك غير فعال أو بانتظار تأكيد الدفع';
  end if;
  select max_images into v_max_images from private.plan_limits_for_restaurant(v_restaurant_id);
  if tg_op='UPDATE' then
@@ -211,43 +220,73 @@ using(bucket_id='menu-media' and (public.is_super_admin()
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and private.staff_has_any_tab_permission(r.id,array['t-media']))));
 
 
--- Grant the selected operational sections to staff without granting owner or billing controls.
+-- Preserve subscription and plan-limit enforcement while authorizing the selected resource sections.
 create or replace function private.enforce_restaurant_resource_limits()
 returns trigger language plpgsql security definer set search_path=pg_catalog,public,private
 as $$
-declare v_owner uuid; v_limit integer; v_count integer;
+declare
+ v_owner uuid; v_limit integer; v_count integer; v_plan text;
+ v_sub_status text; v_payment_status text; v_expires timestamptz; v_trial_ends timestamptz;
 begin
-  if tg_table_name='restaurant_branches' then
-    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
-    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
-       and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-branches']) then raise exception 'غير مخول لإدارة الفروع'; end if;
-    if new.is_active then
-      select l.max_branches into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
-      select count(*)::integer into v_count from public.restaurant_branches b where b.restaurant_id=new.restaurant_id and b.is_active and (tg_op<>'UPDATE' or b.id<>new.id);
-      if v_count>=v_limit then raise exception 'وصلت حد الفروع في باقتك: الحد %',v_limit; end if;
-    end if;
-  elsif tg_table_name='restaurant_staff' then
-    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
-    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin() then raise exception 'غير مخول لإدارة الموظفين'; end if;
-    if new.is_active then
-      select l.max_staff into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
-      select count(*)::integer into v_count from public.restaurant_staff s where s.restaurant_id=new.restaurant_id and s.is_active and (tg_op<>'UPDATE' or s.id<>new.id);
-      if v_count>=v_limit then raise exception 'وصلت حد الموظفين في باقتك: الحد %',v_limit; end if;
-    end if;
-  elsif tg_table_name='restaurant_offers' then
-    select r.owner_id into v_owner from public.restaurants r where r.id=new.restaurant_id;
-    if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
-       and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-offers']) then raise exception 'غير مخول لإدارة العروض'; end if;
-    if new.is_active then
-      select l.max_active_offers into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id) l;
-      if v_limit=0 then raise exception 'العروض متاحة ابتداءً من باقة Pro'; end if;
-      if v_limit is not null then
-        select count(*)::integer into v_count from public.restaurant_offers o where o.restaurant_id=new.restaurant_id and o.is_active and (tg_op<>'UPDATE' or o.id<>new.id);
-        if v_count>=v_limit then raise exception 'وصلت الحد الأقصى للعروض النشطة: %',v_limit; end if;
-      end if;
-    end if;
-  end if;
-  new.updated_at=now(); return new;
+ select r.owner_id,s.plan_type,s.status,s.payment_status,s.expires_at,s.trial_ends_at
+ into v_owner,v_plan,v_sub_status,v_payment_status,v_expires,v_trial_ends
+ from public.restaurants r left join public.subscriptions s on s.restaurant_id=r.id
+ where r.id=new.restaurant_id;
+ if v_owner is null then raise exception 'المطعم غير موجود'; end if;
+
+ if tg_table_name='restaurant_branches' then
+   if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
+      and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-branches'])
+      and not ((select auth.uid()) is null and new.slug='main' and tg_op='INSERT') then
+     raise exception 'غير مخول لإدارة الفروع';
+   end if;
+ elsif tg_table_name='restaurant_staff' then
+   if v_owner is distinct from (select auth.uid()) and not public.is_super_admin() then
+     raise exception 'غير مخول لإدارة الموظفين';
+   end if;
+ elsif tg_table_name='restaurant_offers' then
+   if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
+      and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-offers']) then
+     raise exception 'غير مخول لإدارة العروض';
+   end if;
+ end if;
+
+ if not public.is_super_admin() and (
+   v_sub_status is distinct from 'active'
+   or (coalesce(v_plan,'trial')='trial' and coalesce(v_trial_ends,v_expires,'-infinity'::timestamptz)<=now())
+   or (coalesce(v_plan,'trial')<>'trial' and (v_payment_status is distinct from 'paid' or coalesce(v_expires,'-infinity'::timestamptz)<=now()))
+ ) then
+   raise exception 'انتهت التجربة أو الاشتراك — اختر باقة وأكمل الدفع لتفعيل المميزات';
+ end if;
+
+ if tg_table_name='restaurant_branches' then
+   if new.is_active then
+     select max_branches into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id);
+     select count(*)::integer into v_count from public.restaurant_branches b
+     where b.restaurant_id=new.restaurant_id and b.is_active and (tg_op<>'UPDATE' or b.id<>new.id);
+     if v_limit is not null and v_count>=v_limit then raise exception 'وصلت حد الفروع في باقتك: الحد %',v_limit; end if;
+   end if;
+ elsif tg_table_name='restaurant_staff' then
+   if new.is_active then
+     select max_staff into v_limit from private.restaurant_plan_resource_limits(new.restaurant_id);
+     select count(*)::integer into v_count from public.restaurant_staff s
+     where s.restaurant_id=new.restaurant_id and s.is_active and (tg_op<>'UPDATE' or s.id<>new.id);
+     if v_limit is not null and v_count>=v_limit then raise exception 'وصلت حد الموظفين في باقتك: الحد %',v_limit; end if;
+   end if;
+ elsif tg_table_name='restaurant_offers' then
+   select plan_type,max_active_offers into v_plan,v_limit from private.restaurant_plan_resource_limits(new.restaurant_id);
+   if new.is_active then
+     if v_limit=0 then raise exception 'العروض متاحة ابتداءً من باقة Pro'; end if;
+     if v_plan='pro' and new.applies_to<>'all' then raise exception 'العروض المخصصة للأقسام أو الأصناف متاحة في Premium فقط'; end if;
+     if v_limit is not null then
+       select count(*)::integer into v_count from public.restaurant_offers o
+       where o.restaurant_id=new.restaurant_id and o.is_active and (tg_op<>'UPDATE' or o.id<>new.id);
+       if v_count>=v_limit then raise exception 'وصلت الحد الأقصى للعروض النشطة: %',v_limit; end if;
+     end if;
+   end if;
+ end if;
+ new.updated_at=now();
+ return new;
 end; $$;
 
 -- Subscription and billing records remain strictly owner/admin-only for every staff role.

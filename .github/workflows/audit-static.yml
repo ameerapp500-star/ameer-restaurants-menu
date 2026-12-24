@@ -286,7 +286,7 @@ jobs:
           assert "grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated" in staff_permissions, "RLS section helper must be executable by authenticated staff"
           assert "grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated" in staff_permissions, "Report RLS helper must be executable by authenticated staff"
           assert "private.enforce_menu_media_plan_limits()" in staff_permissions, "Media permission trigger must remain installed"
-          assert len(staff_permissions.split("$")) % 2 == 1 and not re.search(r"as \$(?!\$)", staff_permissions), "Staff permission migration SQL delimiters must be balanced"
+          assert len(staff_permissions.split("$$")) % 2 == 1 and not re.search(r"as \$(?!\$)", staff_permissions), "Staff permission migration SQL delimiters must be balanced"
           assert "add column if not exists permissions jsonb" not in staff_permissions, "Keep the established permission table as the source of truth"
           assert "left join public.restaurant_staff_permissions sp" in staff_permissions, "Staff grants must preserve existing permission records"
           assert "new.data->'restaurant'->'heroimage'" in staff_permissions and "new.data->'restaurant'->'name'" in staff_permissions, "Menu profile changes must be checked by individual permission section"
@@ -294,7 +294,7 @@ jobs:
 
           assert "s.branch_id is null or granted.tab=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Branch-assigned staff must not access restaurant-wide settings"
           assert "where x=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Staff permission RPC must filter branch-wide grants"
-          assert "s.branch_id is null" in staff_permissions and "'t-reports'=any(coalesce(sp.allowed_sections" in staff_permissions, "Branch reports must not expose restaurant-wide aggregate statistics"
+          assert "private.staff_has_global_tab_permission(restaurant_id,'t-reports')" in staff_permissions and "s.branch_id is null" in staff_permissions and "p_tab=any(coalesce(sp.allowed_sections" in staff_permissions, "Branch reports must not expose restaurant-wide aggregate statistics"
           assert "v_sub_status is distinct from 'active'" in staff_permissions and "v_plan='pro' and new.applies_to<>'all'" in staff_permissions, "Resource triggers must preserve subscription and plan guards"
           assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
           assert 'if(currentaccessrole!=="super_admin"&&planname()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;' in owner_ui, "Basic plan section limits must be applied before loading staff data"

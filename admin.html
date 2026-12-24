@@ -1829,7 +1829,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       let allowed=role==="owner"||role==="super_admin" ? null
         : role==="manager" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : STAFF_PERMISSION_TABS.map(x=>x.id))
         : role==="order_manager" ? ["t-orders"]
-        : ["t-items","t-cats","t-media","t-colors","t-info"];
+        : role==="menu_editor" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : []) : [];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
@@ -1839,7 +1839,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
       ["savePreviewBtn","publishBtn","customerLink","ownerPreviewLink"].forEach(id => { const el = $(id); if (el) el.hidden = !ownerView || subscriptionRestricted; });
       const maintenanceCard = $("maintenanceCard"); if (maintenanceCard) maintenanceCard.hidden = !ownerView || subscriptionRestricted;
-      const staffCanEditMenu = (role === "menu_editor" || role === "manager") && (!Array.isArray(currentStaffPermissions) || STAFF_MENU_TABS.some(tab=>currentStaffPermissions.includes(tab)));
+      const staffCanEditMenu = (role === "menu_editor" || role === "manager") && Array.isArray(currentStaffPermissions) && STAFF_MENU_TABS.some(tab=>currentStaffPermissions.includes(tab));
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});

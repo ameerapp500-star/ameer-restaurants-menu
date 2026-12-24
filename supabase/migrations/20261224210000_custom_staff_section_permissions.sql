@@ -10,7 +10,7 @@ create table if not exists public.restaurant_staff_permissions (
   constraint restaurant_staff_permissions_allowed_sections_check check (
     allowed_sections <@ array[
       't-orders','t-kitchen','t-issues','t-reviews','t-reports',
-      't-info','t-media','t-site-theme','t-colors','t-tpl','t-cats','t-items',
+      't-media','t-site-theme','t-colors','t-tpl','t-cats','t-items',
       't-delivery','t-offers','t-coupons','t-loyalty','t-panel-theme','t-seasonal'
     ]::text[]
   )
@@ -49,9 +49,9 @@ immutable
 set search_path = pg_catalog
 as $$
   select case p_role
-    when 'manager' then array['t-orders','t-kitchen','t-reports','t-items','t-cats','t-media','t-colors','t-info']::text[]
+    when 'manager' then array['t-orders','t-kitchen','t-reports','t-items','t-cats','t-media','t-colors']::text[]
     when 'order_manager' then array['t-orders']::text[]
-    when 'menu_editor' then array['t-items','t-cats','t-media','t-colors','t-info']::text[]
+    when 'menu_editor' then array['t-items','t-cats','t-media','t-colors']::text[]
     else array[]::text[]
   end;
 $$;
@@ -109,7 +109,7 @@ as $$
     or private.staff_has_section_permission(p_restaurant_id, 't-cats')
     or private.staff_has_section_permission(p_restaurant_id, 't-media')
     or private.staff_has_section_permission(p_restaurant_id, 't-colors')
-    or private.staff_has_section_permission(p_restaurant_id, 't-info');
+    ;
 $$;
 
 create or replace function private.staff_can_access_order(
@@ -168,7 +168,7 @@ on public.restaurant_orders for select to authenticated
 using (
   exists (select 1 from public.restaurants r where r.id=restaurant_orders.restaurant_id and r.owner_id=(select auth.uid()))
   or public.is_super_admin()
-  or private.staff_can_access_order(restaurant_id, branch_id, array['manager','order_manager'])
+  or private.staff_can_access_order(restaurant_id, branch_id, array['manager','order_manager','menu_editor'])
 );
 
 drop policy if exists restaurant_orders_owner_update on public.restaurant_orders;
@@ -191,11 +191,20 @@ on public.restaurant_orders for delete to authenticated
 using (
   exists (select 1 from public.restaurants r where r.id=restaurant_orders.restaurant_id and r.owner_id=(select auth.uid()))
   or public.is_super_admin()
-  or private.staff_can_manage_order(restaurant_id, branch_id, array['manager'])
+  or private.staff_can_manage_order(restaurant_id, branch_id, array['manager','order_manager','menu_editor'])
 );
 
 -- The menu is a single JSON document, so any menu-related permission grants
 -- access to that document; owner-only sections remain outside this allow-list.
+drop policy if exists restaurant_menus_owner_insert on public.restaurant_menus;
+create policy restaurant_menus_owner_insert
+on public.restaurant_menus for insert to authenticated
+with check (
+  exists (select 1 from public.restaurants r where r.id=restaurant_menus.restaurant_id and r.owner_id=(select auth.uid()))
+  or public.is_super_admin()
+  or private.staff_has_menu_permission(restaurant_id)
+);
+
 drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;
 create policy restaurant_menus_owner_select
 on public.restaurant_menus for select to authenticated
@@ -218,6 +227,46 @@ with check (
   or public.is_super_admin()
   or private.staff_has_menu_permission(restaurant_id)
 );
+
+
+-- Delegate operational datasets only when the matching section is explicitly granted.
+drop policy if exists restaurant_offers_owner_manage on public.restaurant_offers;
+create policy restaurant_offers_owner_manage on public.restaurant_offers for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-offers'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-offers'));
+
+drop policy if exists restaurant_coupons_owner_manage on public.restaurant_coupons;
+create policy restaurant_coupons_owner_manage on public.restaurant_coupons for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-coupons'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-coupons'));
+
+drop policy if exists restaurant_delivery_zones_owner_manage on public.restaurant_delivery_zones;
+create policy restaurant_delivery_zones_owner_manage on public.restaurant_delivery_zones for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-delivery'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-delivery'));
+
+drop policy if exists restaurant_loyalty_settings_owner_manage on public.restaurant_loyalty_settings;
+create policy restaurant_loyalty_settings_owner_manage on public.restaurant_loyalty_settings for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-loyalty'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-loyalty'));
+
+drop policy if exists restaurant_loyalty_accounts_owner_read on public.restaurant_loyalty_accounts;
+create policy restaurant_loyalty_accounts_owner_read on public.restaurant_loyalty_accounts for select to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-loyalty'));
+
+drop policy if exists restaurant_loyalty_ledger_owner_read on public.restaurant_loyalty_ledger;
+create policy restaurant_loyalty_ledger_owner_read on public.restaurant_loyalty_ledger for select to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-loyalty'));
+
+drop policy if exists restaurant_reviews_owner_manage on public.restaurant_reviews;
+create policy restaurant_reviews_owner_manage on public.restaurant_reviews for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-reviews'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-reviews'));
+
+drop policy if exists site_issues_owner_manage on public.site_issues;
+create policy site_issues_owner_manage on public.site_issues for all to authenticated
+using (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-issues'))
+with check (private.is_restaurant_owner_or_admin(restaurant_id) or private.staff_has_section_permission(restaurant_id,'t-issues'));
 
 -- Staff may resolve the restaurant record only if at least one section is granted.
 drop policy if exists restaurants_owner_select on public.restaurants;

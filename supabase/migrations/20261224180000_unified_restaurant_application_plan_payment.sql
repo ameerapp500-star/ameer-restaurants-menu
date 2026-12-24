@@ -142,7 +142,7 @@ begin
   select * into v_app from public.restaurant_applications
     where id=p_application_id and status='pending' for update;
   if not found then raise exception 'طلب الانضمام غير موجود أو تمت مراجعته'; end if;
-  if v_app.plan_type not in ('basic','pro','premium') then
+  if v_app.plan_type is null or v_app.plan_type not in ('basic','pro','premium') then
     raise exception 'هذا الطلب لا يتطلب تأكيد دفع';
   end if;
   update public.restaurant_applications

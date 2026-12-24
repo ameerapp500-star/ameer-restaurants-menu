@@ -168,7 +168,7 @@ jobs:
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
           assert 'if (["t-staff","t-staff-permissions"].includes(tabid) && currentaccessrole !== "owner") return' in owner_admin
-          assert 't-staff-permissions' in owner_admin and 'get_restaurant_staff_permissions' in owner_admin and 'update_restaurant_staff_access' in owner_admin
+          assert 't-staff-permissions' in owner_admin and 'get_my_restaurant_staff_permissions' in owner_admin and 'set_restaurant_staff_permissions' in owner_admin
           staff_permissions = Path("supabase/migrations/20261224173145_custom_staff_section_permissions.sql").read_text().lower()
           staff_menu_group = Path("supabase/migrations/20261224173410_secure_staff_menu_permission_group.sql").read_text().lower()
           staff_reports = Path("supabase/migrations/20261224173811_secure_reports_only_staff_access.sql").read_text().lower()

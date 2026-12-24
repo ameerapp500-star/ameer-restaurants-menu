@@ -1994,6 +1994,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
+      // Staff workspaces expose only role-authorized tabs, never owner navigation/tools.
+      ["reloadBtn","customerLink","ownerPreviewLink","soundBtn"].forEach(id=>{const el=$(id);if(el)el.hidden=!ownerView;});
+      document.querySelectorAll(".owner-home-tab").forEach(el=>{el.hidden=!ownerView;});
       const subscriptionRestricted = roleIsOwner && !isSubActive;
       if (subscriptionRestricted) allowed = ["t-subscriptions"];
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });

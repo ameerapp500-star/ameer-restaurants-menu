@@ -1221,7 +1221,7 @@
     function setSocial(el, url) { if (!el) return false; const safe = safeUrl(url, ""); el.classList.toggle("show", Boolean(safe)); if (safe) el.href = safe; return Boolean(safe); }
     function renderRestaurant() {
       const r = state.restaurant, waDigits = toIntlWhatsapp(r.whatsapp || r.phone), telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`, mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
-      document.title = `${r.name} | AMEER RESTAURANTS`; $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
+      document.title = r.name || "اسم المطعم"; const footerName = document.querySelector(".brand-footer .brand-text .top"), footerSub = document.querySelector(".brand-footer .brand-text .sub"), footerMark = document.querySelector(".brand-footer .brand-mark"); if (footerName) footerName.textContent = r.name || "اسم المطعم"; if (footerSub) footerSub.textContent = ""; if (footerMark) footerMark.textContent = (r.name || "م").trim().slice(0, 1); $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
       const nextHero = safeUrl(r.heroImage, FALLBACK_IMG);
       if ($("coverImg").getAttribute("src") !== nextHero) $("coverImg").src = nextHero;
       $("callLink").href = telHref; $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#"; $("mapLink").href = mapHref; if ($("drawerMapLink")) $("drawerMapLink").href = mapHref; if ($("drawerCallLink")) $("drawerCallLink").href = telHref;

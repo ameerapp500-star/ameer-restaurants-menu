@@ -1427,6 +1427,7 @@
           if (!menuRow?.data) throw new Error("احفظ بيانات المنيو من لوحة المالك أولاً حتى تظهر في المعاينة.");
           currentRestaurantId = privateRest.id;
           applyMenuPayload(menuRow.data);
+          state.restaurant.name = String(privateRest.name || state.restaurant.name || "اسم المطعم").trim();
           PRIVATE_PREVIEW = true;
           menuActive = true;
           state.restaurant.orderingEnabled = false;
@@ -1505,6 +1506,8 @@
       const menuRow = menuRes.status === "fulfilled" && !menuRes.value.error ? menuRes.value.data : null;
       const menuData = menuRow?.data && Object.keys(menuRow.data).length ? menuRow.data : null;
       if (menuData) applyMenuPayload(menuData);
+      // The restaurant record is authoritative for tenant identity; menu JSON/cache may contain an old platform label.
+      state.restaurant.name = String(rest.name || state.restaurant.name || "اسم المطعم").trim();
       const { data: closedBanners, error: closedBannersError } = await supabase.rpc("get_public_closed_screen_banners", { p_restaurant_id: rest.id });
       state.restaurant.closedScreenBanners = !closedBannersError && Array.isArray(closedBanners) ? closedBanners : [];
       renderOffersBanner();

@@ -994,6 +994,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
     async function fetchRestaurantRecord(knownUser = null) {
       lastAccessResolutionError = null;
       currentAccessRole = null;
+      currentStaffPermissions = null;
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
       // Use the user returned by signInWithPassword immediately; do not depend on
@@ -1064,6 +1065,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
           authPassedForSlug = null;
           currentUserId = null;
           currentAccessRole = null;
+          currentStaffPermissions = null;
           localStorage.removeItem(authSessionKey(getSlug()));
           showAuthGate("تم إنهاء جلسة الدخول. سجّل الدخول للمتابعة.");
           return;

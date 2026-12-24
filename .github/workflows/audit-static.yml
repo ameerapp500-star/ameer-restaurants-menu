@@ -60,6 +60,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           migration = Path("supabase/migrations/20261222132736_initial_menu_platform.sql").read_text().lower()
           for table in ["restaurants", "restaurant_menus", "restaurant_orders", "restaurant_reviews", "restaurant_stats", "site_issues", "subscriptions", "super_admins"]:
               assert f"create table public.{table}" in migration, f"Missing table: {table}"
@@ -167,7 +168,7 @@ jobs:
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
           assert 'if (["t-staff","t-staff-permissions"].includes(tabid) && currentaccessrole !== "owner") return' in owner_admin
-          assert 't-staff-permissions' in owner_admin and 'get_my_restaurant_staff_permissions' in owner_admin and 'set_restaurant_staff_permissions' in owner_admin
+          assert 't-staff-permissions' in owner_admin and 'get_restaurant_staff_permissions' in owner_admin and 'update_restaurant_staff_access' in owner_admin
           staff_permissions = Path("supabase/migrations/20261224173145_custom_staff_section_permissions.sql").read_text().lower()
           staff_menu_group = Path("supabase/migrations/20261224173410_secure_staff_menu_permission_group.sql").read_text().lower()
           staff_reports = Path("supabase/migrations/20261224173811_secure_reports_only_staff_access.sql").read_text().lower()
@@ -270,5 +271,63 @@ jobs:
           assert sound_asset.is_file() and sound_asset.stat().st_size > 1000, "Owner notification sound asset is missing or empty"
           assert "assets/sounds/comcell_message%201%20(id%201111)_bigsoundbank.com.wav" in owner_ui
           assert "if [ -d assets ]; then cp -R assets site/; fi" in deploy
+          staff_permissions = Path("supabase/migrations/20261224200000_granular_restaurant_staff_section_permissions.sql").read_text().lower()
+          for token in ["create table if not exists public.restaurant_staff_permissions","restaurant_staff_permissions_allowed_sections_check","private.staff_default_permissions","private.staff_has_any_tab_permission","public.get_restaurant_staff_permissions","public.update_restaurant_staff_access","p_permissions jsonb","private.staff_can_access_order","t-orders","menu_media_owner_upload","menu_media_owner_update"]:
+              assert token in staff_permissions, f"Missing granular staff permission invariant: {token}"
+          assert "s.user_id=(select auth.uid()) and s.is_active" in staff_permissions
+          assert "v_owner is distinct from (select auth.uid())" in staff_permissions
+          assert "jsonb_array_elements_text(p_permissions)" in staff_permissions
+          assert "coalesce(cardinality(v_allowed),0)=0" in staff_permissions, "Reject empty or invalid manager permission lists"
+          assert "p_role='menu_editor' and p_branch_id is not null" in staff_permissions, "Shared menu editors must be assigned to all branches"
+          assert "currentstaffpermissions" in owner_ui and "staff-permissions-grid" in owner_ui
+          assert "update_restaurant_staff_access" in owner_ui and "get_restaurant_staff_permissions" in owner_ui
+          assert 'role==="order_manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Order manager UI must fail closed when permissions cannot load"
+          assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
+          assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
+          assert 'if(select.value==="manager"&&previousrole!=="manager")panel.queryselectorall("input[data-staff-permission]").foreach(input=>input.checked=true)' in owner_ui, "Switching to manager must preselect the available manager sections"
+          assert 'role==="manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Manager UI must fail closed when permissions cannot load"
+          assert 'if(plan==="basic"&&role!=="super_admin") allowed=' in owner_ui and 'if(["trial","basic"].includes(plan))' not in owner_ui, "Seven-day trial must retain full dashboard entitlements"
+          for token in ["restaurant_branches_owner_manage","restaurant_offers_owner_manage","restaurant_delivery_zones_owner_manage","restaurant_coupons_owner_manage","restaurant_loyalty_settings_owner_manage","restaurant_loyalty_accounts_owner_read","restaurant_loyalty_ledger_owner_read","restaurant_reviews_owner_manage","site_issues_owner_manage","restaurant_stats_owner_select","staff_can_read_report_orders","enforce_staff_menu_section_permissions","restaurant_menus_staff_section_permissions"]:
+              assert token in staff_permissions, f"Missing section-level database enforcement: {token}"
+          assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-branches" + chr(39) + "])" in staff_permissions
+          assert "private.staff_has_any_tab_permission(new.restaurant_id,array[" + chr(39) + "t-offers" + chr(39) + "])" in staff_permissions
+          assert "new.data->" + chr(39) + "items" + chr(39) + " is distinct from old.data->" + chr(39) + "items" + chr(39) in staff_permissions
+          assert "new.data->" + chr(39) + "categories" + chr(39) + " is distinct from old.data->" + chr(39) + "categories" + chr(39) in staff_permissions
+          assert "create policy restaurant_menus_owner_insert on public.restaurant_menus for insert" in staff_permissions and "with check(private.is_restaurant_owner_or_admin(restaurant_id))" in staff_permissions, "Only the owner or platform admin may create the shared menu row"
+          assert "create policy subscriptions_owner_select on public.subscriptions for select" in staff_permissions, "Subscription policy must be explicitly replaced"
+          assert "or public.is_super_admin());" in staff_permissions, "Subscription reads must be limited to owner and super admin"
+          assert "grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated" in staff_permissions, "RLS section helper must be executable by authenticated staff"
+          assert "grant execute on function private.staff_can_access_order(uuid,uuid,text[]) to authenticated" in staff_permissions, "Order RLS helper must be executable by authenticated staff"
+          assert "create or replace function private.staff_has_global_tab_permission(p_restaurant_id uuid,p_tab text)" in staff_permissions and "private.staff_has_global_tab_permission(restaurant_id,'t-reports')" in staff_permissions, "Aggregate report access must use a privileged global-scope helper"
+          assert "revoke all on function private.enforce_restaurant_resource_limits() from public,anon,authenticated" in staff_permissions, "Resource trigger must not be directly executable by API roles"
+          assert "create or replace function private.restaurant_subscription_is_active(p_restaurant_id uuid)" in staff_permissions and staff_permissions.count("private.restaurant_subscription_is_active(s.restaurant_id)") >= 4, "Staff data access must stop when the restaurant subscription expires"
+          assert "granted.tab<>all(array['t-kitchen','t-reports','t-offers','t-coupons']::text[])" in staff_permissions, "Basic plan section limits must be enforced by RLS"
+          assert "drop policy if exists restaurant_staff_permissions_staff_read_own" in staff_permissions and "create policy restaurant_staff_permissions_staff_read_own" not in staff_permissions, "Staff permission rows must be exposed only through scoped RPCs"
+          assert "create policy restaurant_staff_permissions_owner_update on public.restaurant_staff_permissions for update" in staff_permissions and "create policy restaurant_staff_permissions_owner_delete" not in staff_permissions, "Permission records cannot be accidentally deleted and reset to broad defaults"
+          assert "grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated" in staff_permissions, "Report RLS helper must be executable by authenticated staff"
+          assert "if 't-kitchen'=any(v_allowed) and not 't-orders'=any(v_allowed)" in staff_permissions, "Report-only staff must be assignable without order-edit access"
+          assert "private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager'])" in staff_permissions, "Order managers must have the same order deletion grant"
+          assert "using(private.staff_can_read_report_orders(restaurant_id,id))" in staff_permissions, "Report branch visibility must respect assigned branch"
+          assert "private.staff_has_any_tab_permission(v_restaurant_id,array['t-media'])" in staff_permissions, "Media upload/update trigger must require explicit media permission"
+          assert "create policy menu_media_owner_delete on storage.objects for delete" in staff_permissions, "Media deletion must be gated by explicit media permission"
+          assert "grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated" in staff_permissions, "RLS section helper must be executable by authenticated staff"
+          assert "grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated" in staff_permissions, "Report RLS helper must be executable by authenticated staff"
+          assert "private.enforce_menu_media_plan_limits()" in staff_permissions, "Media permission trigger must remain installed"
+          assert len(staff_permissions.split("$$")) % 2 == 1 and not re.search(r"(?<!\$)\$(?!\$)", staff_permissions), "Staff permission migration SQL delimiters must be balanced"
+          assert "add column if not exists permissions jsonb" not in staff_permissions, "Keep the established permission table as the source of truth"
+          assert "left join public.restaurant_staff_permissions sp" in staff_permissions, "Staff grants must preserve existing permission records"
+          assert "new.data->'restaurant'->'heroimage'" in staff_permissions and "new.data->'restaurant'->'name'" in staff_permissions, "Menu profile changes must be checked by individual permission section"
+          assert "new.data - array['restaurant','categories','items']::text[]" in staff_permissions and "jsonb_each(coalesce(new.data->'restaurant'" in staff_permissions, "Unclassified menu fields must not bypass section permissions"
+
+          assert "s.branch_id is null or granted.tab=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Branch-assigned staff must not access restaurant-wide settings"
+          assert "where x=any(array['t-orders','t-kitchen','t-reports']::text[])" in staff_permissions, "Staff permission RPC must filter branch-wide grants"
+          assert "private.staff_has_global_tab_permission(restaurant_id,'t-reports')" in staff_permissions and "s.branch_id is null" in staff_permissions and "p_tab=any(coalesce(sp.allowed_sections" in staff_permissions, "Branch reports must not expose restaurant-wide aggregate statistics"
+          assert "v_sub_status is distinct from 'active'" in staff_permissions and "v_plan='pro' and new.applies_to<>'all'" in staff_permissions, "Resource triggers must preserve subscription and plan guards"
+          assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
+          assert 'if(currentaccessrole!=="super_admin"&&planname()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;' in owner_ui, "Basic plan section limits must be applied before loading staff data"
+          assert "إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع" in owner_ui and "عند تعيين فرع محدد" in owner_ui, "The UI must explain shared-menu and branch-only scope"
+          assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
+          assert "if(plan===" + chr(34) + "basic" + chr(34) + "&&role!==" + chr(34) + "super_admin" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
+          assert 'allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers")' in owner_ui, "Basic plan must hide reports, kitchen and offers sections"
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

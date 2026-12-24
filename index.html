@@ -840,14 +840,102 @@
     function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
-    window.downloadMenu = (format = "pdf") => {
+    window.downloadMenu = async (format = "pdf") => {
       if (!menuActive || !state.items.length) { showToast("المنيو غير جاهز للتحميل حالياً"); return; }
-      const directDownload = format === "html";
-      let printWindow = null;
-      if (!directDownload) {
-        printWindow = window.open("", "_blank");
-        if (!printWindow) { showToast("اسمح بفتح النوافذ المنبثقة لتحميل المنيو"); return; }
+      if (format === "html") {
+        const button = document.activeElement;
+        if (button) button.blur();
+        showToast("جاري تجهيز نسخة مطابقة من الموقع...");
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll("script, noscript").forEach(node => node.remove());
+        const sourceNodes = [document.documentElement, ...document.documentElement.querySelectorAll("*")];
+        const cloneNodes = [clone, ...clone.querySelectorAll("*")];
+        const pseudoRules = [];
+        const toDataUrl = async (url) => {
+          try {
+            if (!url || url.startsWith("data:") || url.startsWith("blob:")) return url;
+            const response = await fetch(url, { mode: "cors", credentials: "omit" });
+            if (!response.ok) return url;
+            const blob = await response.blob();
+            return await new Promise(resolve => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result || url));
+              reader.onerror = () => resolve(url);
+              reader.readAsDataURL(blob);
+            });
+          } catch { return url; }
+        };
+        const inlineCssUrls = async (value) => {
+          const matches = [...String(value || "").matchAll(/url\(["']?(.*?)["']?\)/g)];
+          let result = String(value || "");
+          for (const match of matches) {
+            const absolute = new URL(match[1], location.href).href;
+            const embedded = await toDataUrl(absolute);
+            result = result.replace(match[0], 'url("' + embedded.replace(/"/g, "%22") + '")');
+          }
+          return result;
+        };
+        for (let i = 0; i < sourceNodes.length; i++) {
+          const source = sourceNodes[i], target = cloneNodes[i];
+          if (!source || !target || source.nodeType !== 1) continue;
+          try {
+            const computed = getComputedStyle(source);
+            let css = "";
+            for (let j = 0; j < computed.length; j++) {
+              const property = computed[j];
+              let value = computed.getPropertyValue(property);
+              if (value && value !== "none") value = await inlineCssUrls(value);
+              css += property + ":" + value + ";";
+            }
+            target.setAttribute("style", css);
+            if (source.tagName === "IMG") {
+              const imageUrl = source.currentSrc || source.src;
+              if (imageUrl) target.setAttribute("src", await toDataUrl(imageUrl));
+              target.removeAttribute("srcset");
+              target.removeAttribute("loading");
+            }
+            for (const pseudo of ["::before", "::after"]) {
+              const ps = getComputedStyle(source, pseudo);
+              if (ps.content && ps.content !== "none" && ps.content !== "normal") {
+                const id = "offline-snapshot-" + i;
+                target.setAttribute("data-offline-snapshot", id);
+                let rule = '[data-offline-snapshot="' + id + '"]' + pseudo + "{";
+                for (let k = 0; k < ps.length; k++) {
+                  const p = ps[k]; let v = ps.getPropertyValue(p);
+                  if (v) v = await inlineCssUrls(v);
+                  rule += p + ":" + v + ";";
+                }
+                pseudoRules.push(rule + "}");
+              }
+            }
+          } catch {}
+        }
+        clone.querySelectorAll("link[rel='stylesheet'], link[rel='preload'][as='style']").forEach(node => node.remove());
+        const style = document.createElement("style");
+        style.textContent = pseudoRules.join("\n") + "\n@media print{body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }}";
+        clone.querySelector("head")?.appendChild(style);
+        clone.querySelectorAll("button, a, input, select, textarea").forEach(node => {
+          if (node.tagName === "INPUT" || node.tagName === "TEXTAREA") {
+            node.setAttribute("value", node.value || "");
+            if (node.tagName === "TEXTAREA") node.textContent = node.value || "";
+          }
+        });
+        const html = "<!doctype html>\n" + clone.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeName = String(state.restaurant.name || "menu").replace(/[\\/:*?"<>|]+/g, "-").trim() || "menu";
+        link.href = url;
+        link.download = safeName + "-menu.html";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        showToast("تم تنزيل نسخة الموقع كاملة");
+        return;
       }
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) { showToast("اسمح بفتح النوافذ المنبثقة لتحميل PDF"); return; }
       const esc = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[ch]);
       const categories = buildEffectiveCategories();
       const groups = categories.length ? categories.map(cat => ({ name: cat.name, items: state.items.filter(item => cat._isVirtual ? (cat._items || []).some(x => String(x.id) === String(item.id)) : String(item.categoryId) === String(cat.id)) })).filter(group => group.items.length) : [{ name: "المنيو", items: state.items }];
@@ -856,44 +944,18 @@
       if (unassignedItems.length && categories.length) groups.push({ name: "أصناف أخرى", items: unassignedItems });
       const itemHtml = (item) => {
         const info = getItemPriceAndLabel(item, 0);
-        const price = info.hasVariants
-          ? info.variants.map(v => esc(v.label) + " — " + fmt(getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price) : Number(item.price || 0), item))).join(" | ")
-          : (info.price > 0 ? fmt(info.price) : "حسب الطلب");
+        const price = info.hasVariants ? info.variants.map(v => esc(v.label) + " — " + fmt(getDiscountedPrice(Number(v.price || 0) > 0 ? Number(v.price) : Number(item.price || 0), item))).join(" | ") : (info.price > 0 ? fmt(info.price) : "حسب الطلب");
         const unavailable = !isItemOrderable(item);
-        return '<article class="dish"><div><strong>' + esc(item.name) + '</strong>' +
-          (item.desc ? '<p>' + esc(item.desc) + '</p>' : '') +
-          (unavailable ? '<small>غير متوفر حالياً</small>' : '') +
-          '</div><b>' + price + '</b></article>';
+        return '<article class="dish"><div><strong>' + esc(item.name) + '</strong>' + (item.desc ? '<p>' + esc(item.desc) + '</p>' : '') + (unavailable ? '<small>غير متوفر حالياً</small>' : '') + '</div><b>' + price + '</b></article>';
       };
       const restaurantName = esc(state.restaurant.name || "منيو المطعم");
       const phone = state.restaurant.phone ? '<div>' + esc(state.restaurant.phone) + '</div>' : '';
       const address = state.restaurant.address ? '<div>' + esc(state.restaurant.address) + '</div>' : '';
       const content = groups.map(group => '<section><h2>' + esc(group.name) + '</h2>' + group.items.map(itemHtml).join('') + '</section>').join('');
-      const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + restaurantName + ' - المنيو</title><style>' +
-        '@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#25231e;margin:0;background:#fff}header{text-align:center;border-bottom:2px solid #b68a45;padding:0 0 14px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px;color:#51452f}header div{font-size:12px;color:#70695f;line-height:1.8}section{margin:0 0 18px;break-inside:avoid}h2{font-size:17px;color:#6b593b;border-bottom:1px solid #e6dccb;padding:0 0 7px;margin:0 0 8px}.dish{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 2px;border-bottom:1px dashed #e8e2d8;break-inside:avoid}.dish strong{font-size:14px}.dish p{font-size:11px;color:#777;margin:4px 0 0;line-height:1.6}.dish b{font-size:12px;white-space:nowrap;color:#6b593b}.dish small{display:block;color:#a34b3c;font-size:10px;margin-top:4px}footer{text-align:center;color:#999;font-size:10px;margin-top:24px}@media screen{body{max-width:800px;margin:24px auto;padding:24px;box-shadow:0 0 18px #ddd}}' +
-        (directDownload ? 'body{max-width:760px;margin:22px auto;padding:22px;background:#f5f2eb;color:#30352b}header{padding:28px 18px;margin-bottom:22px;border:1px solid #c89b52;border-radius:22px;background:linear-gradient(145deg,#3d4630,#20291f);color:#f8f4e9;box-shadow:0 12px 28px rgba(34,42,30,.14)}header h1{color:#f8f4e9;font-size:clamp(25px,5vw,34px)}header div,header>div{color:#e7d5b4}section{padding:18px 18px 10px;margin:0 0 16px;border:1px solid #e8e1d4;border-radius:18px;background:#fff;box-shadow:0 5px 16px rgba(40,45,34,.05)}h2{padding-bottom:10px;color:#556143;border-bottom-color:#e9dfce}.dish{padding:13px 4px;border-bottom:1px solid #f0ece4}.dish strong{font-size:15px;color:#30352b}.dish p{font-size:12px;color:#777}.dish b{color:#8b682f;font-size:13px}footer{padding:12px;color:#78806d}@media(max-width:600px){body{margin:0;padding:14px}header{padding:24px 14px}section{padding:15px 13px}.dish{gap:8px}}' : '') +
-        '</style></head><body><header><h1>' + restaurantName + '</h1><div>قائمة الطعام</div>' + phone + address + '</header>' + content + '<footer>تم إنشاء المنيو إلكترونياً</footer>' +
-        (directDownload ? '' : '<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},350)});window.addEventListener("afterprint",function(){window.close()});<\\/script>') + '</body></html>';
-      if (directDownload) {
-        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        const safeName = String(state.restaurant.name || "menu").replace(/[\\\\/:*?"<>|]+/g, "-").trim() || "menu";
-        link.href = url;
-        link.download = safeName + "-menu.html";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast("تم تنزيل المنيو كملف HTML");
-        return;
-      }
-      printWindow.document.open();
-      printWindow.document.write(html);
-      printWindow.document.close();
+      const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + restaurantName + ' - المنيو</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;color:#25231e;margin:0;background:#fff}header{text-align:center;border-bottom:2px solid #b68a45;padding:0 0 14px;margin-bottom:18px}h1{font-size:25px;margin:0 0 8px;color:#51452f}section{margin:0 0 18px;break-inside:avoid}.dish{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px dashed #e8e2d8}</style></head><body><header><h1>' + restaurantName + '</h1><div>قائمة الطعام</div>' + phone + address + '</header>' + content + '</body></html>';
+      printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
       showToast("اختر حفظ كـ PDF من خيارات الطباعة");
     };
-
 
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
     function levenshtein(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); return dp[m][n]; }

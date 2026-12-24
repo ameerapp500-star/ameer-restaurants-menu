@@ -1854,6 +1854,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBasicStatsSummary());
         if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-reports")) roleLoads.push(loadRestaurantReports());
         if (["owner","super_admin"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
+        else if (["t-offers","t-coupons","t-delivery","t-loyalty"].some(staffHasSection)) roleLoads.push(loadStaffOperationalSections());
         if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-orders")) roleLoads.push(loadOrders({ alertNew: false }));
         if (["owner","super_admin"].includes(currentAccessRole) || staffHasSection("t-issues") || staffHasSection("t-reviews")) roleLoads.push(loadIssuesAndReviews());
         await Promise.all(roleLoads);
@@ -2060,6 +2061,29 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       return true;
     }
     function staffHasSection(key){return ["owner","super_admin"].includes(currentAccessRole) || (Array.isArray(currentStaffAllowedSections) && currentStaffAllowedSections.includes(key));}
+    async function loadStaffOperationalSections(){
+      const [o,c,z,ls,la]=await Promise.all([
+        staffHasSection("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
+        staffHasSection("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
+        staffHasSection("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve({data:[]}),
+        staffHasSection("t-loyalty")?supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle():Promise.resolve({data:null}),
+        staffHasSection("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve({data:[]})
+      ]);
+      businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];
+      renderStaffOperationalLists();
+    }
+    function renderStaffOperationalLists(){
+      if(staffHasSection("t-offers")&&$("offersList"))$("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(o.title)+'</strong><div class="hint">'+(o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value))+' · '+(o.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleOffer(\''+o.id+'\','+(!o.is_active)+')">'+(o.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantOffer(\''+o.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantOffer(\''+o.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
+      if(staffHasSection("t-delivery")&&$("deliveryZonesList"))$("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل.</p>";
+      if(staffHasSection("t-coupons")&&$("couponsList"))$("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
+      if(staffHasSection("t-loyalty")){
+        const cfg=businessLoyaltySettings||{is_enabled:false,points_per_1000:1};
+        if($("loyaltyEnabled"))$("loyaltyEnabled").value=cfg.is_enabled?"true":"false";
+        if($("loyaltyRate"))$("loyaltyRate").value=Number(cfg.points_per_1000||1);
+        if($("loyaltySummary"))$("loyaltySummary").textContent=cfg.is_enabled?"البرنامج فعال: "+Number(cfg.points_per_1000||1)+" نقطة لكل 1,000 د.ع.":"برنامج الولاء متوقف حالياً.";
+        if($("loyaltyAccountsList"))$("loyaltyAccountsList").innerHTML=businessLoyaltyAccounts.length?businessLoyaltyAccounts.map(a=>'<div class="row" style="border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0"><div><strong>'+escapeHtml(a.customer_name||"عميل")+'</strong><div class="hint">'+escapeHtml(a.customer_phone)+'</div></div><strong>'+Number(a.points_balance||0).toLocaleString("en")+' نقطة</strong></div>').join(""):"<p class='hint'>لا توجد أرصدة نقاط بعد.</p>";
+      }
+    }
     function staffHasMenuSection(){return ["t-items","t-cats","t-media","t-colors"].every(staffHasSection);}
     function planName(){return currentSubscriptionPlan || currentPlanUsage?.plan_type || "trial";}
     function renderBusinessLists(){

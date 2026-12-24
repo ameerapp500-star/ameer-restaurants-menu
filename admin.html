@@ -400,7 +400,45 @@ body.owner-menu-open{overflow:hidden}
 .owner-app-shell .main-stage{width:min(100%,1500px);margin:0 auto;padding:18px clamp(14px,2vw,30px) 24px;min-width:0}
 body.owner-menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none}}
-</style>
+
+/* Owner workspace redesign: persistent collapsible navigation + readable contrast */
+.owner-app-shell{display:grid!important;grid-template-columns:270px minmax(0,1fr)!important;direction:rtl;align-items:start;min-height:100vh;gap:0}
+.owner-app-shell .owner-menu-backdrop{grid-column:1;grid-row:1;position:relative!important;inset:auto!important;display:block!important;width:270px;height:100%;min-height:100vh;background:transparent!important;backdrop-filter:none!important;z-index:4;overflow:visible}
+.owner-app-shell .owner-info-drawer{position:sticky!important;top:0!important;right:auto!important;width:270px!important;height:100dvh!important;max-height:100dvh!important;min-height:100vh;padding:22px 16px!important;overflow-y:auto!important;overflow-x:hidden!important;transform:none!important;visibility:visible!important;border:0!important;border-left:1px solid #d9dfd1!important;border-radius:0!important;background:linear-gradient(180deg,#fbfaf5 0%,#f0f1e9 100%)!important;color:#263427!important;box-shadow:8px 0 28px rgba(35,48,34,.07)!important;gap:14px!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{padding:4px 2px 16px!important;border-bottom:1px solid #d8dfd2!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong{color:#263c2c!important;font-size:15px!important;font-weight:900!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head small{color:#596a56!important;font-size:11px!important;font-weight:800!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head button{width:38px;height:38px;border:1px solid #d6ddcf!important;border-radius:11px;background:#e7ecdf!important;color:#263c2c!important;font-size:25px!important;font-weight:900;cursor:pointer}
+.owner-app-shell .owner-info-drawer .rail-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:10px 0!important;overflow-y:auto!important;align-content:start}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{width:100%;min-height:46px!important;padding:11px 13px!important;border:1px solid #dce3d7!important;border-radius:12px!important;background:#fff!important;color:#263c2c!important;font-size:13px!important;font-weight:900!important;line-height:1.5;box-shadow:0 2px 6px rgba(36,52,35,.035)!important;text-align:right!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover{background:#edf2e8!important;color:#203b29!important;border-color:#b9c9b3!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#344b35!important;color:#fff!important;border-color:#344b35!important;box-shadow:inset -4px 0 #d4aa69,0 5px 13px rgba(37,58,39,.13)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{background:#e0b76f!important;color:#263427!important;font-size:11px!important}
+.owner-app-shell .owner-info-drawer .rail-footer{display:flex!important;margin-top:auto;color:#536650!important;border-top:1px solid #d8dfd2!important}
+.owner-app-shell .main-stage{grid-column:2;grid-row:1;width:100%!important;max-width:none!important;margin:0!important;padding:22px clamp(14px,2vw,30px) 28px!important;min-width:0}
+.owner-app-shell>.owner-menu-toggle{position:fixed!important;top:14px!important;right:14px!important;z-index:1300!important;display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd7c5!important;border-radius:12px;background:#344b35!important;color:#fff!important;padding:10px 14px!important;font-size:13px!important;font-weight:900!important;box-shadow:0 6px 18px rgba(35,55,37,.18)!important}
+.owner-app-shell:not(.owner-sidebar-collapsed)>.owner-menu-toggle{display:none!important}
+.owner-app-shell.owner-sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)!important}
+.owner-app-shell.owner-sidebar-collapsed .owner-menu-backdrop{width:0;min-height:0;overflow:hidden}
+.owner-app-shell.owner-sidebar-collapsed .owner-info-drawer{transform:translateX(110%)!important;visibility:hidden!important}
+.owner-app-shell.owner-sidebar-collapsed .main-stage{grid-column:2}
+.owner-app-shell .tab-pane{color:#20291f}
+.owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3{color:#263c2c!important}
+@media(max-width:720px){
+ .owner-app-shell,.owner-app-shell.owner-sidebar-collapsed{display:block!important;min-height:100vh}
+ .owner-app-shell .owner-menu-backdrop{display:none!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;z-index:1201!important;background:rgba(17,25,17,.48)!important;backdrop-filter:blur(2px)!important;overflow:hidden}
+ .owner-app-shell .owner-menu-backdrop.open{display:block!important}
+ .owner-app-shell .owner-info-drawer{position:absolute!important;top:0!important;right:0!important;width:min(330px,88vw)!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;transform:translateX(110%)!important;visibility:hidden!important;padding:18px 14px!important}
+ .owner-app-shell .owner-menu-backdrop.open .owner-info-drawer{transform:translateX(0)!important;visibility:visible!important}
+ .owner-app-shell .owner-menu-backdrop .ameer-drawer-head button{display:inline-grid;place-items:center}
+ .owner-app-shell .main-stage,.owner-app-shell.owner-sidebar-collapsed .main-stage{display:block;width:100%!important;padding:68px 10px 22px!important}
+ .owner-app-shell>.owner-menu-toggle,.owner-app-shell:not(.owner-sidebar-collapsed)>.owner-menu-toggle{display:inline-flex!important;position:fixed!important;top:12px!important;right:12px!important}
+ .owner-app-shell .owner-menu-backdrop .rail-footer{display:flex!important}
+}
+@media(min-width:721px) and (max-width:980px){.owner-app-shell{grid-template-columns:235px minmax(0,1fr)!important}.owner-app-shell .owner-menu-backdrop,.owner-app-shell .owner-info-drawer{width:235px!important}.owner-app-shell .main-stage{padding:18px 14px 24px!important}}
+@media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none!important}}
+
+  </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -480,9 +518,9 @@ body.owner-menu-open{overflow:hidden}
     <div id="adminApp" style="display:none">
       <div class="owner-app-shell">
         <button class="owner-menu-toggle menu-btn" type="button" aria-label="فتح قائمة إدارة المطعم" aria-controls="ownerMenuBackdrop" aria-expanded="false" onclick="toggleOwnerMenu(true)">☰ القائمة</button>
-        <div class="owner-menu-backdrop drawer-backdrop" id="ownerMenuBackdrop" onclick="if(event.target===this)toggleOwnerMenu(false)" aria-hidden="true">
-        <aside class="side-rail drawer owner-info-drawer" id="ownerInfoDrawer" aria-label="قائمة إدارة المطعم" aria-hidden="true">
-          <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small id="workspaceRoleCaption">مساحة صاحب المطعم</small></div><button type="button" aria-label="إغلاق القائمة" onclick="toggleOwnerMenu(false)">×</button></div>
+        <div class="owner-menu-backdrop drawer-backdrop" id="ownerMenuBackdrop" onclick="if(event.target===this)toggleOwnerMenu(false)" aria-hidden="false">
+        <aside class="side-rail drawer owner-info-drawer" id="ownerInfoDrawer" aria-label="قائمة إدارة المطعم" aria-hidden="false">
+          <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small id="workspaceRoleCaption">مساحة صاحب المطعم</small></div><button type="button" aria-label="طي الشريط الجانبي" title="طي الشريط الجانبي" onclick="toggleOwnerMenu('collapse')">‹</button></div>
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
             
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
@@ -2527,7 +2565,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-close-drawer]")
 </script>
 
 <script>
-function toggleOwnerMenu(open){const backdrop=document.getElementById("ownerMenuBackdrop"),drawer=document.getElementById("ownerInfoDrawer"),toggle=document.querySelector(".owner-menu-toggle");if(!backdrop||!drawer)return;backdrop.classList.toggle("open",!!open);backdrop.setAttribute("aria-hidden",String(!open));drawer.setAttribute("aria-hidden",String(!open));document.body.classList.toggle("owner-menu-open",!!open);if(toggle)toggle.setAttribute("aria-expanded",String(!!open));}
+function toggleOwnerMenu(open){const shell=document.querySelector(".owner-app-shell"),backdrop=document.getElementById("ownerMenuBackdrop"),drawer=document.getElementById("ownerInfoDrawer"),toggle=document.querySelector(".owner-menu-toggle");if(!shell||!backdrop||!drawer)return;const mobile=window.matchMedia("(max-width: 720px)").matches;if(open==="collapse"&&!mobile){shell.classList.add("owner-sidebar-collapsed");return;}if(!mobile){if(open===true)shell.classList.remove("owner-sidebar-collapsed");return;}const show=open===true;backdrop.classList.toggle("open",show);backdrop.setAttribute("aria-hidden",String(!show));drawer.setAttribute("aria-hidden",String(!show));document.body.classList.toggle("owner-menu-open",show);if(toggle)toggle.setAttribute("aria-expanded",String(show));}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleOwnerMenu(false)});
 document.addEventListener("click",e=>{if(e.target.closest(".owner-rail-nav .tab-btn"))toggleOwnerMenu(false)});
 </script>

@@ -195,6 +195,67 @@ using (
   or private.staff_can_manage_order(restaurant_id, branch_id, array['manager','order_manager','menu_editor'])
 );
 
+
+-- Media upload/update/delete is granted only by the dedicated media section.
+drop policy if exists menu_media_owner_upload on storage.objects;
+create policy menu_media_owner_upload on storage.objects for insert to authenticated
+with check (
+  bucket_id='menu-media'
+  and (
+    public.is_super_admin()
+    or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))
+    or exists(
+      select 1 from public.restaurant_staff s join public.restaurants r on r.id=s.restaurant_id
+      where r.slug=(storage.foldername(name))[2] and s.user_id=(select auth.uid()) and s.is_active
+        and private.staff_has_section_permission(r.id,'t-media')
+    )
+  )
+);
+
+drop policy if exists menu_media_owner_update on storage.objects;
+create policy menu_media_owner_update on storage.objects for update to authenticated
+using (
+  bucket_id='menu-media'
+  and (
+    public.is_super_admin()
+    or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))
+    or exists(
+      select 1 from public.restaurant_staff s join public.restaurants r on r.id=s.restaurant_id
+      where r.slug=(storage.foldername(name))[2] and s.user_id=(select auth.uid()) and s.is_active
+        and private.staff_has_section_permission(r.id,'t-media')
+    )
+  )
+)
+with check (
+  bucket_id='menu-media'
+  and (
+    public.is_super_admin()
+    or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))
+    or exists(
+      select 1 from public.restaurant_staff s join public.restaurants r on r.id=s.restaurant_id
+      where r.slug=(storage.foldername(name))[2] and s.user_id=(select auth.uid()) and s.is_active
+        and private.staff_has_section_permission(r.id,'t-media')
+    )
+  )
+);
+
+drop policy if exists menu_media_owner_delete on storage.objects;
+create policy menu_media_owner_delete on storage.objects for delete to authenticated
+using (
+  bucket_id='menu-media'
+  and (
+    public.is_super_admin()
+    or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(name))[2] and r.owner_id=(select auth.uid()))
+    or exists(
+      select 1 from public.restaurant_staff s join public.restaurants r on r.id=s.restaurant_id
+      where r.slug=(storage.foldername(name))[2] and s.user_id=(select auth.uid()) and s.is_active
+        and private.staff_has_section_permission(r.id,'t-media')
+    )
+  )
+);
+
+revoke all on table public.restaurant_staff_permissions from anon, authenticated;
+
 -- The menu is a single JSON document, so any menu-related permission grants
 -- access to that document; owner-only sections remain outside this allow-list.
 drop policy if exists restaurant_menus_owner_insert on public.restaurant_menus;

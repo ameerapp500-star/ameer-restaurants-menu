@@ -256,6 +256,7 @@ jobs:
           assert 'role==="order_manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Order manager UI must fail closed when permissions cannot load"
           assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
           assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
+          assert 'if(select.value==="manager"&&previousrole!=="manager")panel.queryselectorall("input[data-staff-permission]").foreach(input=>input.checked=true)' in owner_ui, "Switching to manager must preselect the available manager sections"
           assert 'role==="manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Manager UI must fail closed when permissions cannot load"
           assert 'if(plan==="basic"&&role!=="super_admin") allowed=' in owner_ui and 'if(["trial","basic"].includes(plan))' not in owner_ui, "Seven-day trial must retain full dashboard entitlements"
           for token in ["restaurant_branches_owner_manage","restaurant_offers_owner_manage","restaurant_delivery_zones_owner_manage","restaurant_coupons_owner_manage","restaurant_loyalty_settings_owner_manage","restaurant_loyalty_accounts_owner_read","restaurant_loyalty_ledger_owner_read","restaurant_reviews_owner_manage","site_issues_owner_manage","restaurant_stats_owner_select","staff_can_read_report_orders","enforce_staff_menu_section_permissions","restaurant_menus_staff_section_permissions"]:

@@ -1202,7 +1202,7 @@
       if(notice){
         notice.hidden=!closedByHours;
         if(closedByHours&&!closedScreenVisible){
-          notice.innerHTML=`<div class="closed-hours-kicker">AMEER RESTAURANTS · CLOSED</div><div class="closed-hours-icon" aria-hidden="true">◷</div><h2>نلقاكم قريباً</h2><p>المطعم مغلق حالياً، لكننا ننتظر زيارتكم بكل حب. يمكنكم العودة إلينا عند بدء ساعات العمل القادمة.</p><div class="closed-hours-next"><span>نستقبل طلباتكم من جديد</span><strong>${escapeHtml(hours.opensAt)}</strong></div><div class="closed-hours-brand">شكراً لانتظاركم 🤍</div>`;
+          notice.innerHTML=`<div class="closed-hours-kicker">${escapeHtml(state.restaurant.name || "المطعم")} · مغلق حالياً</div><div class="closed-hours-icon" aria-hidden="true">◷</div><h2>نلقاكم قريباً</h2><p>المطعم مغلق حالياً، لكننا ننتظر زيارتكم بكل حب. يمكنكم العودة إلينا عند بدء ساعات العمل القادمة.</p><div class="closed-hours-next"><span>نستقبل طلباتكم من جديد</span><strong>${escapeHtml(hours.opensAt)}</strong></div><div class="closed-hours-brand">شكراً لانتظاركم 🤍</div>`;
           renderClosedScreenBanners(notice);closedScreenVisible=true;
         }else if(!closedByHours&&closedScreenVisible){
           if(closedBannerRotateTimer)clearTimeout(closedBannerRotateTimer);closedBannerRotateTimer=null;notice.replaceChildren();closedScreenVisible=false;

@@ -311,10 +311,10 @@
             <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
             <div class="traffic-explain"><strong>شنو معنى «بانتظار الربط»؟</strong>لوحة الإدارة جاهزة لعرض المؤشرات، لكن مصدر قياس نقل البيانات من الاستضافة لم يُوصَل بعد. لذلك ماكو رقم حقيقي متاح حالياً، وما راح نعرض أرقاماً تقديرية أو أشرطة استهلاك وهمية.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
-              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending">المصدر غير موصول</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>كمية البيانات التي يرسلها الموقع للزوار، مثل صور المنيو والصفحات، وتقاس عادةً بـ MB أو GB خلال الشهر.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات دخول الزوار إلى الموقع خلال الشهر. الزيارة قد تحتوي عدة صفحات، وليست بالضرورة عدد الأشخاص.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا توجد قراءة بعد</div><small>عدد مرات فتح صفحات المطاعم أو عرض قوائم الطعام، ويمكن لاحقاً معرفة المطاعم الأكثر مشاهدة.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending">تظهر بعد الربط</span></div><div class="traffic-value pending">لا يمكن حسابها الآن</div><small>حد نقل البيانات الشهري ناقص الاستهلاك الفعلي. لا نعرف المتبقي قبل معرفة الحد والاستهلاك من المصدر.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><small>حجم البيانات المنقولة فعلياً إلى زوار الموقع. واجهة GitHub Pages الحالية لا توفر هذا القياس ضمن بيانات المشروع المتاحة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي من سجلات تحليلات المنصة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><small>إجمالي مرات مشاهدة منيو المطاعم المسجلة خلال الشهر الحالي.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending" data-traffic-status="quota">لا يوجد حد مقاس</span></div><div class="traffic-value pending" data-traffic-value="quota">غير قابلة للحساب حالياً</div><small>تحتاج حداً شهرياً معتمداً وقياساً فعلياً للباندويث؛ لن نعرض حصة متبقية تخمينية.</small></article>
             </div>
             <div class="storage-note">حتى تظهر الأرقام، نحتاج ربط إحصائيات نقل البيانات من مزود الاستضافة. الزيارات ومشاهدات المنيو تُعرض من سجلات التحليلات بعد ربطها بالمؤشرات المناسبة. عدم ظهور هذه الأرقام لا يعني وجود خلل بالموقع.</div>
           </div>
@@ -667,7 +667,33 @@
       }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
       $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
     }
+    async function loadTrafficMetrics() {
+      const monthStart = currentAnalyticsMonth() + "-01";
+      const { data, error } = await supabase.rpc("get_super_admin_monthly_analytics", { p_month: monthStart });
+      const visits = document.querySelector('[data-traffic-value="visits"]');
+      const views = document.querySelector('[data-traffic-value="menu-views"]');
+      const visitStatus = document.querySelector('[data-traffic-status="visits"]');
+      const viewStatus = document.querySelector('[data-traffic-status="menu-views"]');
+      if (error) {
+        if (visits) { visits.textContent = "تعذرت القراءة"; visits.classList.add("pending"); }
+        if (views) { views.textContent = "تعذرت القراءة"; views.classList.add("pending"); }
+        if (visitStatus) visitStatus.textContent = "خطأ في مصدر التحليلات";
+        if (viewStatus) viewStatus.textContent = "خطأ في مصدر التحليلات";
+        return;
+      }
+      const rows = Array.isArray(data) ? data : data ? [data] : [];
+      const totals = rows.reduce((sum, row) => ({
+        visits: sum.visits + Number(row.visits_count || 0),
+        views: sum.views + Number(row.menu_views_count || 0)
+      }), { visits: 0, views: 0 });
+      if (visits) { visits.textContent = totals.visits.toLocaleString("en-US"); visits.classList.remove("pending"); }
+      if (views) { views.textContent = totals.views.toLocaleString("en-US"); views.classList.remove("pending"); }
+      if (visitStatus) visitStatus.textContent = "قراءة فعلية · هذا الشهر";
+      if (viewStatus) viewStatus.textContent = "قراءة فعلية · هذا الشهر";
+    }
+
     window.loadStorageUsage = async () => {
+      loadTrafficMetrics();
       $("storageStatus").textContent = "جاري قراءة أحجام الصور والبيانات...";
       $("storageRestaurants").innerHTML = "<div class='card'>جاري تحميل تفاصيل المطاعم...</div>";
       const {data,error}=await supabase.rpc("get_super_admin_storage_usage");

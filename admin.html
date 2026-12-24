@@ -1145,6 +1145,8 @@ body.owner-menu-open{overflow:hidden}
     async function fetchRestaurantRecord(knownUser = null) {
       lastAccessResolutionError = null;
       currentAccessRole = null;
+      // Keep all role-sensitive UI locked until this identity is verified again.
+      document.documentElement.classList.remove("role-ready");
       const slug = getSlug();
       localStorage.setItem("ameer_last_admin_slug", slug);
       // Use the user returned by signInWithPassword immediately; do not depend on
@@ -1214,6 +1216,9 @@ body.owner-menu-open{overflow:hidden}
         // If another tab switches from owner to employee or super-admin, re-check
         // the new identity instead of leaving a stale role visible in this tab.
         if (event === "SIGNED_IN" && session?.user?.id && currentUserId && session.user.id !== currentUserId) {
+          currentAccessRole = null;
+          document.documentElement.classList.remove("role-ready");
+          showBootLoader("جاري التحقق من صلاحيات الحساب الجديد...");
           setTimeout(() => { restoreOrRouteAccess().catch(() => showAuthGate("تعذر تحديث صلاحية الحساب؛ أعد تحميل الصفحة.")); }, 0);
         }
       });
@@ -1962,7 +1967,13 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       });
     })();
     function applyRoleUi() {
-      const role=currentAccessRole||"owner", plan=planName();
+      const role=currentAccessRole, plan=planName();
+      const recognizedRoles=["owner","super_admin","manager","order_manager","menu_editor"];
+      if (!recognizedRoles.includes(role)) {
+        document.documentElement.classList.remove("role-ready");
+        document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = true; });
+        return false;
+      }
       const roleIsOwner=role==="owner", roleIsSuper=role==="super_admin";
       const roleCaption=$("workspaceRoleCaption"),roleTitle=$("workspaceRoleTitle");
       if(roleCaption)roleCaption.textContent=roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف";
@@ -1989,15 +2000,24 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const permitted = !allowed || allowed.includes(p.id);
         if (!permitted) { p.classList.remove("active"); p.hidden = true; p.setAttribute("aria-hidden","true"); }
       });
-      let rememberedTab="";
-      try { rememberedTab=localStorage.getItem(roleTabStorageKey())||""; } catch {}
-      const activeId=document.querySelector(".tab-btn.active")?.dataset.tab;
-      const rememberedAllowed=rememberedTab && (!allowed || allowed.includes(rememberedTab)) && document.querySelector('.tab-btn[data-tab="'+rememberedTab+'"]')?.style.display!=="none";
-      if(rememberedAllowed) switchTab(rememberedTab);
-      else if(!activeId || (allowed && !allowed.includes(activeId))) {
-        const first=[...document.querySelectorAll(".tab-btn")].find(b=>b.style.display!=="none");
-        if(first) switchTab(first.dataset.tab);
-      } else switchTab(activeId);
+      // Staff always enter the workspace selected by the owner, never a
+      // previously remembered owner tab from this browser.
+      if (role==="order_manager" || role==="manager") {
+        switchTab("t-orders");
+      } else if (role==="menu_editor") {
+        switchTab("t-items");
+      } else {
+        let rememberedTab="";
+        try { rememberedTab=localStorage.getItem(roleTabStorageKey())||""; } catch {}
+        const activeId=document.querySelector(".tab-btn.active")?.dataset.tab;
+        const rememberedAllowed=rememberedTab && (!allowed || allowed.includes(rememberedTab)) && document.querySelector('.tab-btn[data-tab="'+rememberedTab+'"]')?.style.display!=="none";
+        if(rememberedAllowed) switchTab(rememberedTab);
+        else if(!activeId || (allowed && !allowed.includes(activeId))) {
+          const first=[...document.querySelectorAll(".tab-btn")].find(b=>b.style.display!=="none");
+          if(first) switchTab(first.dataset.tab);
+        } else switchTab(activeId);
+      }
+      return true;
     }
     function planName(){return currentSubscriptionPlan || currentPlanUsage?.plan_type || "trial";}
     function renderBusinessLists(){

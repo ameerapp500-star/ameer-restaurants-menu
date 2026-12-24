@@ -305,5 +305,6 @@ jobs:
           assert "إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع" in owner_ui and "عند تعيين فرع محدد" in owner_ui, "The UI must explain shared-menu and branch-only scope"
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
           assert "if(plan===" + chr(34) + "basic" + chr(34) + "&&role!==" + chr(34) + "super_admin" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
+          assert 'allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers")' in owner_ui, "Basic plan must hide reports, kitchen and offers sections"
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

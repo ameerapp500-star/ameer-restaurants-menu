@@ -97,6 +97,32 @@ create policy restaurant_orders_owner_delete on public.restaurant_orders for del
 using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
  or private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager']));
 
+-- Align the storage quota trigger with the explicit media-section permission.
+create or replace function private.enforce_menu_media_plan_limits()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public,storage,private
+as $
+declare v_slug text; v_owner uuid; v_restaurant_id uuid; v_max_images integer; v_count integer;
+begin
+ if new.bucket_id<>'menu-media' then return new; end if;
+ if (storage.foldername(new.name))[1]<>'restaurants' or coalesce((storage.foldername(new.name))[2],'')='' then raise exception 'مسار الصورة غير صالح'; end if;
+ v_slug:=(storage.foldername(new.name))[2];
+ select r.id,r.owner_id into v_restaurant_id,v_owner from public.restaurants r where r.slug=v_slug;
+ if v_restaurant_id is null then raise exception 'المطعم غير موجود'; end if;
+ if v_owner is distinct from (select auth.uid()) and not public.is_super_admin()
+    and not private.staff_has_any_tab_permission(v_restaurant_id,array['t-media']) then
+   raise exception 'غير مخول لرفع الصور';
+ end if;
+ select max_images into v_max_images from private.plan_limits_for_restaurant(v_restaurant_id);
+ if tg_op='UPDATE' then
+   select count(*)::integer into v_count from storage.objects o where o.bucket_id='menu-media' and (storage.foldername(o.name))[2]=v_slug and o.id<>old.id and o.archived_at is null and not o.is_delete_marker;
+ else
+   select count(*)::integer into v_count from storage.objects o where o.bucket_id='menu-media' and (storage.foldername(o.name))[2]=v_slug and o.archived_at is null and not o.is_delete_marker;
+ end if;
+ if v_count>=v_max_images then raise exception 'وصلت حد الصور في باقتك: الحد % صورة',v_max_images; end if;
+ return new;
+end; $;
+revoke all on function private.enforce_menu_media_plan_limits() from public,anon,authenticated;
+
 -- Menu reads/updates require an allowed menu section; image uploads require media permission.
 drop policy if exists restaurant_menus_owner_select on public.restaurant_menus;
 create policy restaurant_menus_owner_select on public.restaurant_menus for select to authenticated
@@ -120,6 +146,13 @@ using(bucket_id='menu-media' and (public.is_super_admin()
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid()))
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and private.staff_has_any_tab_permission(r.id,array['t-media']))))
 with check(bucket_id='menu-media' and (public.is_super_admin()
+ or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid()))
+ or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and private.staff_has_any_tab_permission(r.id,array['t-media']))));
+
+-- Deleting menu media requires the same explicit media permission.
+drop policy if exists menu_media_owner_delete on storage.objects;
+create policy menu_media_owner_delete on storage.objects for delete to authenticated
+using(bucket_id='menu-media' and (public.is_super_admin()
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and r.owner_id=(select auth.uid()))
  or exists(select 1 from public.restaurants r where r.slug=(storage.foldername(storage.objects.name))[2] and private.staff_has_any_tab_permission(r.id,array['t-media']))));
 

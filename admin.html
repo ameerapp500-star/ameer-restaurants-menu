@@ -2173,7 +2173,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     const STAFF_PERMISSION_SECTIONS = [
       ["t-orders","الطلبات"],["t-kitchen","شاشة المطبخ"],["t-issues","مشاكل الزبائن"],["t-reviews","التقييمات"],["t-reports","التقارير"],
       ["t-media","الصور والشعار"],["t-colors","ألوان المطعم"],["t-cats","الأقسام وترتيبها"],["t-items","الوجبات والأسعار"],
-      ["t-delivery","مناطق التوصيل"],["t-offers","العروض والخصومات"],["t-coupons","الكوبونات"],["t-loyalty","نقاط الولاء"],["t-panel-theme","ثيم اللوحة"],["t-seasonal","الثيمات الموسمية"]
+      ["t-delivery","مناطق التوصيل"],["t-offers","العروض والخصومات"],["t-coupons","الكوبونات"],["t-loyalty","نقاط الولاء"],["t-panel-theme","ثيم اللوحة"]
     ];
     window.renderStaffPermissionCards=()=>{
       const host=$("staffPermissionsList");if(!host)return;
@@ -2183,13 +2183,21 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const matrix=businessStaffPermissions.find(p=>p.staff_id===s.id);
         const selected=Array.isArray(matrix?.allowed_sections)?matrix.allowed_sections:(defaults[s.role]||[]);
         const checks=STAFF_PERMISSION_SECTIONS.map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0"><input type="checkbox" data-staff-permission="${s.id}" value="${key}" ${selected.includes(key)?"checked":""} style="width:18px;height:18px;flex:0 0 auto"><span>${label}</span></label>`).join("");
-        const ownerOnlyChecks=[["t-info","الهوية والتواصل"],["t-site-theme","ثيم الموقع"],["t-tpl","قوالب الأقسام"],["t-branches","الفروع"],["t-staff","إدارة الموظفين"],["t-subscriptions","الاشتراكات والتجديد"]].map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:9px;padding:9px;opacity:.65"><input type="checkbox" disabled aria-label="${label} — للمالك فقط" style="width:18px;height:18px"><span>${label} <small>🔒 للمالك فقط</small></span></label>`).join("");
+        const ownerOnlyChecks=[["t-info","الهوية والتواصل"],["t-site-theme","ثيم الموقع"],["t-tpl","قوالب الأقسام"],["t-branches","الفروع"],["t-staff","إدارة الموظفين"],["t-subscriptions","الاشتراكات والتجديد"],["t-seasonal","الثيمات الموسمية"]].map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:9px;padding:9px;opacity:.65"><input type="checkbox" disabled aria-label="${label} — للمالك فقط" style="width:18px;height:18px"><span>${label} <small>🔒 للمالك فقط</small></span></label>`).join("");
         return `<div class="application" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.role==="manager"?"مدير شامل":s.role==="order_manager"?"إدارة الطلبات":"إدارة المنيو والصور"} · ${matrix?.is_custom?"صلاحيات مخصصة":"القالب الافتراضي"}</div></div><div class="form-grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${checks}</div><div class="hint" style="margin:12px 0 6px">أقسام تبقى محمية لحساب صاحب المطعم</div><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${ownerOnlyChecks}</div><div class="actions" style="margin-top:12px"><button class="btn accent" onclick="saveStaffPermissions('${s.id}')">حفظ صلاحيات هذا الموظف</button></div></div>`;
       }).join("")||"<p class='hint'>لا يوجد موظفون فعالون.</p>";
       host.querySelectorAll('input[data-staff-permission]').forEach(el=>{
         if(["t-items","t-cats","t-media","t-colors"].includes(el.value)){
           el.dataset.staffMenuPermission="1";
           el.addEventListener("change",()=>window.toggleStaffMenuPermissionGroup(el,el.getAttribute("data-staff-permission")));
+        }
+        if(["t-orders","t-kitchen"].includes(el.value)){
+          el.addEventListener("change",()=>{
+            const orderBox=host.querySelector('input[data-staff-permission="'+el.getAttribute("data-staff-permission")+'"][value="t-orders"]');
+            const kitchenBox=host.querySelector('input[data-staff-permission="'+el.getAttribute("data-staff-permission")+'"][value="t-kitchen"]');
+            if(el.value==="t-kitchen"&&el.checked&&orderBox)orderBox.checked=true;
+            if(el.value==="t-orders"&&!el.checked&&kitchenBox)kitchenBox.checked=false;
+          });
         }
       });
     };
@@ -2202,6 +2210,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const sections=[...document.querySelectorAll('input[data-staff-permission="'+staffId+'"]:checked')].map(el=>el.value);
       const menuKeys=["t-items","t-cats","t-media","t-colors"],menuCount=menuKeys.filter(key=>sections.includes(key)).length;
       if(menuCount!==0&&menuCount!==menuKeys.length){showToast("أقسام المنيو مترابطة؛ حدد الأصناف والأقسام والصور والألوان معاً.");return;}
+      if(sections.includes("t-kitchen")&&!sections.includes("t-orders")){showToast("صلاحية شاشة المطبخ تتطلب صلاحية إدارة الطلبات أيضاً.");return;}
       const {error}=await supabase.rpc("set_restaurant_staff_permissions",{p_staff_id:staffId,p_allowed_sections:sections});
       if(error){showToast("تعذر حفظ الصلاحيات: "+error.message);return;}
       await loadBusinessTools();showToast("تم حفظ صلاحيات الموظف وتطبيقها");

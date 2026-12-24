@@ -1859,15 +1859,28 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if (["owner","super_admin","manager"].includes(currentAccessRole)) roleLoads.push(loadBusinessTools());
         if (staffHasTab("t-orders")) roleLoads.push(loadOrders({ alertNew: false }));
         if (staffHasTab("t-issues")||staffHasTab("t-reviews")) roleLoads.push(loadIssuesAndReviews());
-        await Promise.all(roleLoads); if (staffHasTab("t-orders")) subscribeOrdersRealtime(rest.id);
+        // A slow optional dashboard section must never block the core owner workspace.
+        const roleResults = await Promise.allSettled(roleLoads);
+        const failedSections = roleResults.filter(result => result.status === "rejected");
+        if (staffHasTab("t-orders")) subscribeOrdersRealtime(rest.id);
         const canLoadMenu=["owner","super_admin"].includes(currentAccessRole)||staffHasTab("t-offers")||STAFF_MENU_TABS.some(tab=>staffHasTab(tab));
+        let menuLoadFailed = false;
         if(canLoadMenu){
-          const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
-          if (error) setStatus("خطأ التحميل: " + error.message);
-          else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
-          else setStatus("لا يوجد منيو منشور بعد");
+          try {
+            const { data, error } = await supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle();
+            if (error) { menuLoadFailed = true; setStatus("تعذر تحميل المنيو من السحابة: " + error.message); }
+            else if (data?.data && Object.keys(data.data).length) { state = { restaurant: { ...DEFAULT_DATA.restaurant, ...(data.data.restaurant || {}) }, categories: Array.isArray(data.data.categories) ? data.data.categories : [], items: Array.isArray(data.data.items) ? data.data.items.map(i => ({ ...i, variants: normalizeVariants(i.variants) })) : [] }; setStatus("تم تحميل البيانات من السحابة"); }
+            else setStatus("لا يوجد منيو منشور بعد");
+          } catch (menuError) {
+            menuLoadFailed = true;
+            setStatus("تعذر الاتصال بالسحابة لتحميل المنيو. بياناتك المحلية لم تتغير؛ أعد المحاولة.");
+          }
         } else { state=structuredClone(DEFAULT_DATA); setStatus("تم تحميل الأقسام المصرح بها"); }
+        // Keep rendering the usable dashboard even if an optional section or network call fails.
         applyPanelTheme(); fillConfigForm(); renderPanelThemes(); renderSiteThemes(); renderPalettes(); renderSeasonalThemes(); renderCatTemplates(); renderAdmin(); renderDraftSizes(); renderOfferTargetOptions(); applyRoleUi();
+        if (failedSections.length || menuLoadFailed) {
+          setStatus("تم فتح لوحة المطعم، لكن تعذر تحميل بعض الأقسام مؤقتاً. استخدم تحديث من السحابة عند استقرار الاتصال.");
+        }
       } finally { if ($("reloadBtn")) $("reloadBtn").disabled = false; }
     };
 

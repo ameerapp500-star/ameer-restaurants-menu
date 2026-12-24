@@ -1828,7 +1828,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         : role==="manager" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : STAFF_PERMISSION_TABS.map(x=>x.id))
         : role==="order_manager" ? ["t-orders"]
         : role==="menu_editor" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : []) : [];
-      if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
+      if(plan==="basic") allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty"]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
       if(plan==="basic" && allowed!==null) allowed=allowed.filter(x=>x!=="t-coupons");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");

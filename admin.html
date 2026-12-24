@@ -572,6 +572,7 @@ body.owner-menu-open{overflow:hidden}
           <button class="tab-btn" data-tab="t-loyalty" onclick="switchTab('t-loyalty')">نقاط الولاء ⭐</button>
           <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
           <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
+          <button class="tab-btn" data-tab="t-seasonal" onclick="switchTab('t-seasonal')">الثيمات الموسمية 🎄</button>
           <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
           <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
@@ -811,12 +812,21 @@ body.owner-menu-open{overflow:hidden}
         </div>
 
         <div class="tab-pane" id="t-colors" hidden>
+          <div class="sec-head"><div><h3>ألوان موقع الزبائن</h3><div class="hint">هذه الألوان تخص واجهة المنيو التي يراها الزبائن فقط، ولا تغيّر ثيم لوحة الإدارة.</div></div></div>
           <div class="palette-grid" id="paletteGrid"></div>
-          <div style="margin-top:14px">
-            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية والسنة — كل ثيم باسمه وموسيقاه الخاصة:</div>
+
+          <div class="picker-row" style="margin-top:10px">
+            <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
+            <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
+            
+          </div>
+        </div>
+
+        <div class="tab-pane" id="t-seasonal" hidden>
+          <div class="sec-head"><div><h3>الثيمات الموسمية 🎄</h3><div class="hint">اختر موسماً لموقع الزبائن، وحدد السنة والموسيقى والمؤثرات. هذه الإعدادات لا تغيّر ثيم لوحة الإدارة.</div></div></div>
+          <div style="margin-top:8px">
             <div class="form-grid" style="margin-bottom:8px">
-              <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
-                سنة الثيم الموسمي (مثال: 2027)
+              <label style="font-size:12px;font-weight:800;display:grid;gap:4px">سنة الثيم الموسمي (مثال: 2027)
                 <input id="cfgSeasonalYear" type="number" min="2024" max="2035" value="2027" onchange="updateSeasonalSettings()">
               </label>
             </div>
@@ -829,29 +839,20 @@ body.owner-menu-open{overflow:hidden}
                 </label>
                 <div class="hint" id="seasonalTrackInfo" style="grid-column:1/-1">اختر مقطوعة مجانية مرخّصة تناسب الثيم.</div>
                 <select id="cfgSeasonalSound" onchange="updateSeasonalSettings()">
-                  <option value="true">السماح بالموسيقى: تشغيل</option>
-                  <option value="false">السماح بالموسيقى: إيقاف</option>
+                  <option value="true">السماح بالموسيقى: تشغيل</option><option value="false">السماح بالموسيقى: إيقاف</option>
                 </select>
                 <select id="cfgSeasonalFx" onchange="updateSeasonalSettings()">
-                  <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option>
-                  <option value="balanced">المؤثرات: متوازنة (فخامة إضافية)</option>
+                  <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option><option value="balanced">المؤثرات: متوازنة (فخامة إضافية)</option>
                 </select>
-                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
-                  مستوى الصوت: <span id="seasonalVolLabel">25%</span>
+                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">مستوى الصوت: <span id="seasonalVolLabel">25%</span>
                   <input id="cfgSeasonalVol" type="range" min="8" max="65" step="1" value="25" oninput="updateSeasonalSettings()" style="padding:0">
                 </label>
               </div>
               <div class="actions">
                 <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة موسيقى الثيم الحالي</button>
                 <button class="btn ghost" type="button" onclick="stopSeasonalPreview()">إيقاف المعاينة</button>
-                
               </div>
             </div>
-          </div>
-          <div class="picker-row" style="margin-top:10px">
-            <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
-            <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
-            
           </div>
         </div>
 

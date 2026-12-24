@@ -2339,15 +2339,20 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(!$("reportFrom").value)$("reportFrom").value=from.toISOString().slice(0,10);
       if(!$("reportTo").value)$("reportTo").value=today.toISOString().slice(0,10);
       const start=new Date($("reportFrom").value+"T00:00:00").toISOString(),end=new Date($("reportTo").value+"T23:59:59.999").toISOString();
-      const {data,error}=await supabase.from("restaurant_orders").select("id,order_code,total,status,items,created_at").eq("restaurant_id",currentRestaurantId).gte("created_at",start).lte("created_at",end).order("created_at",{ascending:false}).limit(2000);
+      const isStaffReport=!["owner","super_admin"].includes(currentAccessRole);
+      const {data,error}=isStaffReport
+        ? await supabase.rpc("get_staff_restaurant_report_orders",{p_restaurant_id:currentRestaurantId,p_from:start,p_to:end,p_limit:2000})
+        : await supabase.from("restaurant_orders").select("id,order_code,total,status,items,created_at,branch_id").eq("restaurant_id",currentRestaurantId).gte("created_at",start).lte("created_at",end).order("created_at",{ascending:false}).limit(2000);
       if(error){$("reportSummary").textContent="تعذر تحميل التقرير: "+error.message;return;}
       lastReportRows=data||[];const done=lastReportRows.filter(x=>x.status==="completed"),revenue=done.reduce((n,x)=>n+Number(x.total||0),0),avg=done.length?revenue/done.length:0;
       const products={};done.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name||"صنف";products[k]=(products[k]||0)+Number(i.qty||1);}));
       const top=Object.entries(products).sort((x,y)=>y[1]-x[1]).slice(0,10);
       $("reportSummary").innerHTML=`<div class="stats-row"><div><strong>${lastReportRows.length}</strong>كل الطلبات</div><div><strong>${done.length}</strong>الطلبات المكتملة</div><div><strong>${fmt(revenue)}</strong>إيراد المكتمل</div><div><strong>${fmt(avg)}</strong>متوسط الطلب</div></div>`;
       $("reportTopItems").innerHTML="<h4>الأصناف الأكثر مبيعاً (من الطلبات المكتملة)</h4>"+(top.length?top.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${escapeHtml(n)}</span><strong>${q} قطعة</strong></div>`).join(""):"<p class='hint'>لا توجد مبيعات مكتملة في الفترة.</p>");
-      const {data:branchRows}=await supabase.from("restaurant_branches").select("id,name").eq("restaurant_id",currentRestaurantId);
-      const branchMap=Object.fromEntries((branchRows||[]).map(b=>[b.id,b.name]));
+      const branchRows=isStaffReport
+        ? lastReportRows.filter(o=>o.branch_id&&o.branch_name).map(o=>({id:o.branch_id,name:o.branch_name}))
+        : (await supabase.from("restaurant_branches").select("id,name").eq("restaurant_id",currentRestaurantId)).data||[];
+      const branchMap=Object.fromEntries(branchRows.map(b=>[b.id,b.name]));
       const byBranch={};done.forEach(o=>{const k=o.branch_id||"unassigned";byBranch[k]=(byBranch[k]||0)+Number(o.total||0);});
       $("reportBranchBreakdown").innerHTML=planName()==="premium"?"<h4>مقارنة الفروع — إيراد الطلبات المكتملة</h4>"+(Object.keys(byBranch).length?Object.entries(byBranch).map(([id,total])=>`<div class="row"><span>${escapeHtml(branchMap[id]||"غير محدد")}</span><strong>${fmt(total)}</strong></div>`).join(""):"<p class='hint'>لا توجد بيانات للفترة.</p>"):"";
     };

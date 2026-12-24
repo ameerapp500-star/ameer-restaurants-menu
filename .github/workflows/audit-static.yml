@@ -168,7 +168,7 @@ jobs:
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
           assert 'if (["t-staff","t-staff-permissions"].includes(tabid) && currentaccessrole !== "owner") return' in owner_admin
-          assert 't-staff-permissions' in owner_admin and 'get_restaurant_staff_permissions' in owner_admin and 'update_restaurant_staff_access' in owner_admin
+          assert 't-staff-permissions' in owner_admin and 'get_my_restaurant_staff_permissions' in owner_admin and 'get_restaurant_staff_permission_matrix' in owner_admin and 'update_restaurant_staff_access' in owner_admin
           staff_permissions = Path("supabase/migrations/20261224173145_custom_staff_section_permissions.sql").read_text().lower()
           staff_menu_group = Path("supabase/migrations/20261224173410_secure_staff_menu_permission_group.sql").read_text().lower()
           staff_reports = Path("supabase/migrations/20261224173811_secure_reports_only_staff_access.sql").read_text().lower()
@@ -280,7 +280,7 @@ jobs:
           assert "coalesce(cardinality(v_allowed),0)=0" in staff_permissions, "Reject empty or invalid manager permission lists"
           assert "p_role='menu_editor' and p_branch_id is not null" in staff_permissions, "Shared menu editors must be assigned to all branches"
           assert "currentstaffpermissions" in owner_ui and "staff-permissions-grid" in owner_ui
-          assert "update_restaurant_staff_access" in owner_ui and "get_restaurant_staff_permissions" in owner_ui
+          assert "update_restaurant_staff_access" in owner_ui and "get_my_restaurant_staff_permissions" in owner_ui and "get_restaurant_staff_permission_matrix" in owner_ui
           assert 'role==="order_manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Order manager UI must fail closed when permissions cannot load"
           assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
           assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui

@@ -4,7 +4,7 @@
 drop function if exists public.get_restaurant_staff_signup_requests(uuid);
 
 create function public.get_restaurant_staff_signup_requests(p_restaurant_id uuid)
-returns table(id uuid, email text, created_at timestamptz, role text, branch_id uuid, branch_name text)
+returns table(id uuid, full_name text, email text, created_at timestamptz, role text, branch_id uuid, branch_name text)
 language plpgsql stable security definer
 set search_path = pg_catalog, public, private
 as $$
@@ -13,8 +13,9 @@ begin
     raise exception 'غير مخول لعرض طلبات الموظفين';
   end if;
   return query
-    select q.id,q.email,q.created_at,q.role,q.branch_id,b.name
+    select q.id,coalesce(nullif(trim(u.raw_user_meta_data->>'full_name'),''),split_part(u.email,'@',1)),q.email,q.created_at,q.role,q.branch_id,b.name
     from public.restaurant_staff_signup_requests q
+    join auth.users u on u.id=q.user_id
     left join public.restaurant_branches b on b.id=q.branch_id and b.restaurant_id=q.restaurant_id
     where q.restaurant_id=p_restaurant_id and q.status='pending'
     order by q.created_at asc;

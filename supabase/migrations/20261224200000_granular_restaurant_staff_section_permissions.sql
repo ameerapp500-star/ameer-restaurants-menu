@@ -24,9 +24,6 @@ create policy restaurant_staff_permissions_owner_all on public.restaurant_staff_
 using(private.is_restaurant_owner_or_admin(restaurant_id))
 with check(private.is_restaurant_owner_or_admin(restaurant_id));
 drop policy if exists restaurant_staff_permissions_staff_read_own on public.restaurant_staff_permissions;
-create policy restaurant_staff_permissions_staff_read_own on public.restaurant_staff_permissions for select to authenticated
-using(exists(select 1 from public.restaurant_staff s where s.id=staff_id and s.restaurant_id=restaurant_id
- and s.user_id=(select auth.uid()) and s.is_active));
 
 create or replace function private.staff_default_sections(p_role text)
 returns text[] language sql immutable set search_path=pg_catalog

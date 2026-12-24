@@ -14,6 +14,10 @@ on:
       - "index.html"
       - "admin.html"
       - "superadmin.html"
+      - "apply.html"
+      - "register.html"
+      - ".github/workflows/audit-static.yml"
+      - ".github/workflows/deploy-pages.yml"
       - "supabase/migrations/**"
 
 permissions:
@@ -33,7 +37,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, re
-          files = ["index.html", "admin.html", "superadmin.html", "apply.html"]
+          files = ["index.html", "admin.html", "superadmin.html", "apply.html", "register.html"]
           out = pathlib.Path("/tmp/ameer-inline-js")
           out.mkdir(parents=True, exist_ok=True)
           for name in files:
@@ -69,7 +73,9 @@ jobs:
           assert "create or replace function public.get_public_order_status(" in migration
           assert "create or replace function public.get_super_admin_kpis()" in migration
           assert "sb_secret_" not in migration and "service_role" not in migration
-          application_page = Path("apply.html").read_text().lower()
+          application_page = Path("register.html").read_text().lower()
+          homepage = Path("apply.html").read_text().lower()
+          assert "auth.signup" not in homepage and "restaurant_applications" not in homepage, "Homepage must not contain registration workflow"
           assert "auth.signup" in application_page and "restaurant_applications" in application_page
           assert "emailredirectto" in application_page
           applications = Path("supabase/migrations/20261222153740_owner_applications_and_paid_plan_access.sql").read_text().lower()
@@ -161,7 +167,18 @@ jobs:
           assert "branch_id: selectedbranchid" in customer and "getdiscountedprice" in customer
           owner_admin = Path("admin.html").read_text().lower()
           assert "t-reports" in owner_admin and "t-staff" in owner_admin and "t-branches" in owner_admin and "t-offers" in owner_admin
-          assert 'if (tabid === "t-staff" && currentaccessrole !== "owner") return' in owner_admin
+          assert 'if (["t-staff","t-staff-permissions"].includes(tabid) && currentaccessrole !== "owner") return' in owner_admin
+          assert 't-staff-permissions' in owner_admin and 'get_my_restaurant_staff_permissions' in owner_admin and 'set_restaurant_staff_permissions' in owner_admin
+          staff_permissions = Path("supabase/migrations/20261224173145_custom_staff_section_permissions.sql").read_text().lower()
+          staff_menu_group = Path("supabase/migrations/20261224173410_secure_staff_menu_permission_group.sql").read_text().lower()
+          staff_reports = Path("supabase/migrations/20261224173811_secure_reports_only_staff_access.sql").read_text().lower()
+          staff_kitchen = Path("supabase/migrations/20261224173921_staff_kitchen_and_seasonal_guards.sql").read_text().lower()
+          for token in ["create table if not exists public.restaurant_staff_permissions","private.staff_has_section_permission","private.staff_can_manage_order","get_restaurant_staff_permission_matrix","get_my_restaurant_staff_permissions","set_restaurant_staff_permissions","staff_has_menu_permission","menu_media_owner_upload"]:
+              assert token in staff_permissions, f"Missing staff permission invariant: {token}"
+          assert "and private.staff_has_section_permission(p_restaurant_id, 't-colors')" in staff_menu_group
+          assert "get_staff_restaurant_report_orders" in staff_reports and "private.staff_has_section_permission(p_restaurant_id,'t-reports')" in staff_reports
+          assert "t-kitchen" in staff_kitchen and "صلاحية شاشة المطبخ" in staff_kitchen and "t-seasonal" not in staff_kitchen
+          assert "menucount!==0&&menucount!==menukeys.length" in owner_admin and "togglestaffmenupermissiongroup" in owner_admin
           assert 'if(role!=="owner") allowed=allowed===null?' in owner_admin
           assert 'data-owner-only="true"' in owner_admin
           owner_admin_compact = "".join(owner_admin.split())
@@ -170,11 +187,14 @@ jobs:
           assert "subscription-showcase" in owner_admin and 'data-owner-only="true"' in owner_admin
           assert 'id="subbanner" data-owner-only="true"' in owner_admin
           assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
-          employee_page = Path("apply.html").read_text().lower()
-          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin
-          assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
+          employee_page = Path("register.html").read_text().lower()
+          assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin and 'new url("./register.html"' in owner_admin
+          assert "إعادة إرسال طلب الانضمام" not in employee_page and "تم رفض طلب الانضمام. تواصل مع صاحب المطعم" in employee_page
+          assert 'id="staffname"' in employee_page and "full_name:fullname" in employee_page
+          staff_signup_edge = Path("supabase/functions/staff-signup/index.ts").read_text().lower()
+          assert "full_name: rawfullname" in staff_signup_edge and "user_metadata: { full_name: fullname }" in staff_signup_edge
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
-          assert "cp index.html admin.html superadmin.html apply.html site/" in deploy
+          assert "cp index.html admin.html superadmin.html apply.html register.html site/" in deploy
           assert "path: site" in deploy
           server_hardening = Path("supabase/migrations/20261222180137_harden_category_availability_and_staff_verification.sql").read_text().lower()
           assert "v_category_availability" in server_hardening
@@ -206,6 +226,13 @@ jobs:
               assert token in maintenance_invites, f"Missing public submission rate limit: {token}"
           assert "get_public_restaurant_maintenance" in customer
           assert "create or replace function public.review_restaurant_staff_signup_request" in maintenance_invites
+          staff_approval = Path("supabase/migrations/20261224190000_lock_staff_invite_approval_to_owner.sql").read_text().lower()
+          assert "v_owner is distinct from auth.uid()" in staff_approval
+          assert "p_role not in ('manager','order_manager','menu_editor')" in staff_approval
+          assert "v_req.branch_id,p_role,true" in staff_approval
+          assert "staffreqrole_" in owner_admin and "p_role:decision===\"approve\"?role:null" in owner_admin
+          assert "decision" in staff_approval and "p_decision='reject'" in staff_approval
+          assert "grant execute on function public.review_restaurant_staff_signup_request" in staff_approval
           assert "if v_limit is not null and v_count >= v_limit then" in maintenance_invites
           assert "نغمة 1" in owner_admin
           assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy
@@ -233,7 +260,7 @@ jobs:
           assert "get_super_admin_monthly_analytics" in superadmin_ui
           assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
           # Public client bundles must contain only the publishable key and the isolated project URL.
-          for client_name in ["index.html", "admin.html", "superadmin.html", "apply.html"]:
+          for client_name in ["index.html", "admin.html", "superadmin.html", "register.html"]:  # apply.html is a public landing page with no Supabase client
               client_source = Path(client_name).read_text(encoding="utf-8").lower()
               for forbidden in ["sb_secret_", "service_role", "service_role_key"]:
                   assert forbidden not in client_source, f"Privileged credential marker found in {client_name}: {forbidden}"

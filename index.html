@@ -444,6 +444,8 @@
       <button class="drawer-link" type="button" onclick="closeDrawer(); openRatingModal();"><span id="drawerRateLabel">تقييم المطعم</span><span>⭐</span></button>
       <button class="drawer-link" type="button" onclick="closeDrawer(); openIssueModal();"><span id="drawerIssueLabel">واجهتك مشكلة؟</span><span>🛠️</span></button>
       <button class="drawer-link" type="button" onclick="closeDrawer(); shareMenu();"><span id="drawerShareLabel">مشاركة المنيو</span><span>🔗</span></button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); downloadMenu('html');"><span id="drawerDirectDownloadLabel">تحميل مباشر (مثل الموقع)</span><span>⬇️</span></button>
+      <button class="drawer-link" type="button" onclick="closeDrawer(); downloadMenu('pdf');"><span id="drawerDownloadLabel">تحميل المنيو PDF</span><span>📄</span></button>
     </aside>
   </div>
 
@@ -727,8 +729,8 @@
     window.setUiLang = (lang) => {
       uiLang = lang === "en" ? "en" : "ar"; document.documentElement.lang = uiLang; document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
       $("langEnBtn")?.classList.toggle("active", uiLang === "en"); $("langArBtn")?.classList.toggle("active", uiLang === "ar");
-      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
-      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", download: "Download Menu PDF", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", download: "تحميل المنيو PDF", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
+      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("drawerDownloadLabel")) $("drawerDownloadLabel").textContent = t.download; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
       renderRatingSummary();
     };
 
@@ -838,6 +840,149 @@
     function wipeCartCompletely() { Object.keys(cart).forEach(k => delete cart[k]); appliedCoupon=null; if($("couponCodeInput"))$("couponCodeInput").value=""; if($("couponStatus"))$("couponStatus").style.display="none"; try { localStorage.removeItem(CART_KEY); } catch {} updateCart(); }
     function showToast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2500); }
     window.shareMenu = async () => { const shareUrl = location.href, shareText = `${state.restaurant.name || "منيو إلكتروني"} — تصفح الأقسام والوجبات`; try { if (navigator.share) { await navigator.share({ title: state.restaurant.name || "منيو إلكتروني", text: shareText, url: shareUrl }); return; } } catch (err) { if (err?.name === "AbortError") return; } try { await navigator.clipboard.writeText(shareUrl); showToast("تم نسخ رابط المنيو"); } catch { showToast("تعذر نسخ الرابط تلقائياً"); } };
+    window.downloadMenu = async (format = "pdf") => {
+      if (!menuActive || !state.items.length) { showToast("المنيو غير جاهز للتحميل حالياً"); return; }
+      if (format === "html") {
+        const button = document.activeElement;
+        if (button) button.blur();
+        showToast("جاري تجهيز نسخة مطابقة من الموقع...");
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll("script, noscript").forEach(node => node.remove());
+        const sourceNodes = [document.documentElement, ...document.documentElement.querySelectorAll("*")];
+        const cloneNodes = [clone, ...clone.querySelectorAll("*")];
+        const pseudoRules = [];
+        const toDataUrl = async (url) => {
+          try {
+            if (!url || url.startsWith("data:") || url.startsWith("blob:")) return url;
+            const response = await fetch(url, { mode: "cors", credentials: "omit" });
+            if (!response.ok) return url;
+            const blob = await response.blob();
+            return await new Promise(resolve => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result || url));
+              reader.onerror = () => resolve(url);
+              reader.readAsDataURL(blob);
+            });
+          } catch { return url; }
+        };
+        const inlineCssUrls = async (value) => {
+          const matches = [...String(value || "").matchAll(/url\(["']?(.*?)["']?\)/g)];
+          let result = String(value || "");
+          for (const match of matches) {
+            const absolute = new URL(match[1], location.href).href;
+            const embedded = await toDataUrl(absolute);
+            result = result.replace(match[0], 'url("' + embedded.replace(/"/g, "%22") + '")');
+          }
+          return result;
+        };
+        for (let i = 0; i < sourceNodes.length; i++) {
+          const source = sourceNodes[i], target = cloneNodes[i];
+          if (!source || !target || source.nodeType !== 1) continue;
+          try {
+            const computed = getComputedStyle(source);
+            let css = "";
+            for (let j = 0; j < computed.length; j++) {
+              const property = computed[j];
+              let value = computed.getPropertyValue(property);
+              if (value && value !== "none") value = await inlineCssUrls(value);
+              css += property + ":" + value + ";";
+            }
+            target.setAttribute("style", css);
+            if (source.tagName === "IMG") {
+              const imageUrl = source.currentSrc || source.src;
+              if (imageUrl) target.setAttribute("src", await toDataUrl(imageUrl));
+              target.removeAttribute("srcset");
+              target.removeAttribute("loading");
+            }
+            for (const pseudo of ["::before", "::after"]) {
+              const ps = getComputedStyle(source, pseudo);
+              if (ps.content && ps.content !== "none" && ps.content !== "normal") {
+                const id = "offline-snapshot-" + i;
+                target.setAttribute("data-offline-snapshot", id);
+                let rule = '[data-offline-snapshot="' + id + '"]' + pseudo + "{";
+                for (let k = 0; k < ps.length; k++) {
+                  const p = ps[k]; let v = ps.getPropertyValue(p);
+                  if (v) v = await inlineCssUrls(v);
+                  rule += p + ":" + v + ";";
+                }
+                pseudoRules.push(rule + "}");
+              }
+            }
+          } catch {}
+        }
+        clone.querySelectorAll("link[rel='stylesheet'], link[rel='preload'][as='style']").forEach(node => node.remove());
+        const style = document.createElement("style");
+        style.textContent = pseudoRules.join("\n") + "\n@media print{body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }}";
+        clone.querySelector("head")?.appendChild(style);
+        clone.querySelectorAll("button, a, input, select, textarea").forEach(node => {
+          if (node.tagName === "INPUT" || node.tagName === "TEXTAREA") {
+            node.setAttribute("value", node.value || "");
+            if (node.tagName === "TEXTAREA") node.textContent = node.value || "";
+          }
+        });
+        const html = "<!doctype html>\n" + clone.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeName = String(state.restaurant.name || "menu").replace(/[\\/:*?"<>|]+/g, "-").trim() || "menu";
+        link.href = url;
+        link.download = safeName + "-menu.html";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        showToast("تم تنزيل نسخة الموقع كاملة");
+        return;
+      }
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) { showToast("اسمح بفتح النوافذ المنبثقة لتحميل PDF"); return; }
+      showToast("جاري تجهيز نسخة PDF بتصميم الموقع...");
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("script, noscript").forEach(node => node.remove());
+      clone.querySelectorAll("input, textarea, select").forEach((node, index) => {
+        const source = document.querySelectorAll("input, textarea, select")[index];
+        if (!source) return;
+        if (node.tagName === "INPUT") {
+          if (node.type === "checkbox" || node.type === "radio") node.toggleAttribute("checked", source.checked);
+          else node.setAttribute("value", source.value || "");
+        } else if (node.tagName === "TEXTAREA") node.textContent = source.value || "";
+        else node.querySelectorAll("option").forEach((option, optionIndex) => option.toggleAttribute("selected", Boolean(source.options[optionIndex]?.selected)));
+      });
+      const base = document.createElement("base");
+      base.href = location.href;
+      clone.querySelector("head")?.prepend(base);
+      const printStyle = document.createElement("style");
+      printStyle.textContent = `
+        @page { size: A4; margin: 10mm; }
+        html, body { height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { background: var(--page-bg, #f5f2eb) !important; }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .drawer-backdrop, .modal-backdrop, #toast { display: none !important; }
+        @media print {
+          a { color: inherit !important; text-decoration: none !important; }
+          img { max-width: 100% !important; }
+          section, article, .dish, .menu-card, .menu-item { break-inside: avoid; page-break-inside: avoid; }
+        }
+      `;
+      clone.querySelector("head")?.appendChild(printStyle);
+      printWindow.document.open();
+      printWindow.document.write("<!doctype html>\\n" + clone.outerHTML);
+      printWindow.document.close();
+      const safeName = String(state.restaurant.name || "menu").replace(/[\\\\/:*?"<>|]+/g, "-").trim() || "menu";
+      printWindow.document.title = safeName + " - المنيو";
+      let didPrint = false;
+      const triggerPrint = () => {
+        if (didPrint) return;
+        didPrint = true;
+        try { printWindow.focus(); printWindow.print(); }
+        catch { showToast("اختر حفظ كـ PDF من خيارات الطباعة"); }
+      };
+      printWindow.addEventListener("load", triggerPrint, { once: true });
+      setTimeout(triggerPrint, 1200);
+      showToast("تم تجهيز المنيو بنفس تصميم الموقع؛ اختر حفظ كـ PDF");
+
+    };
+
     function fmt(n) { return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(state.restaurant.currency || "د.ع")}`; }
     function levenshtein(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); return dp[m][n]; }
     function normalizeVariants(v) { if (!Array.isArray(v)) return []; return v.map(x => ({ label: String(x?.label || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label); }

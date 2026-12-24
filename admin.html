@@ -75,6 +75,20 @@
     .subscription-price small { display:block; font-size:11px; color:var(--muted); font-weight:700; }
     .subscription-card ul { list-style:none; display:grid; gap:5px; font-size:12px; font-weight:700; color:var(--muted); }
     .subscription-card li:before { content:"✓"; color:var(--ok); font-weight:900; margin-left:7px; }
+    .renewal-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+    .renewal-step{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--border);border-radius:14px;background:var(--bg);min-width:0}
+    .renewal-step>span{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:900}
+    .renewal-step strong{display:block;font-size:11.5px;color:var(--ink);line-height:1.5}
+    .renewal-step small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.55;font-weight:700}
+    .subscription-showcase .subscription-heading{padding:12px 14px;border-radius:15px;background:var(--bg);border:1px solid var(--border)}
+    .subscription-showcase .subscription-period{padding:12px;border:1px solid var(--border);border-radius:15px;margin:12px 0;background:var(--bg)}
+    .subscription-showcase .subscription-grid{align-items:stretch}
+    .subscription-showcase .subscription-card{display:flex;flex-direction:column;gap:10px}
+    .subscription-showcase .subscription-card ul{flex:1}
+    .subscription-showcase .subscription-payment.shared-payment{padding:13px 15px;border:1px dashed var(--accent);border-radius:14px;background:var(--accent-soft)}
+    .subscription-showcase .subscription-note{margin-top:9px;line-height:1.8}
+    @media(max-width:900px){.renewal-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.renewal-flow{grid-template-columns:1fr}.renewal-step{padding:9px}.subscription-showcase .subscription-payment.shared-payment{grid-template-columns:1fr auto;gap:6px 10px}}
     .subscription-payment { display:grid; grid-template-columns:1fr auto; gap:3px 8px; padding:9px; border-radius:12px; background:var(--bg); font-size:11px; align-items:center; margin-top:auto; } .shared-payment { grid-template-columns:1fr auto 1fr auto; margin-top:10px; }
     .subscription-payment strong { direction:ltr; font-size:12px; }
     .subscription-action { width:100%; min-height:42px; }
@@ -233,6 +247,8 @@
     .owner-app-shell .brand-lockup span{display:block;color:#b5bba9;font-size:9px;letter-spacing:2.2px}
     .owner-app-shell .rail-caption{padding:0 12px;color:#a5ae9f;font-size:11px;font-weight:800}
     .owner-app-shell .rail-nav{display:grid;gap:7px;align-content:start}
+    .owner-app-shell .rail-nav-group-label{padding:13px 12px 3px;color:#9da895;font-size:10px;font-weight:900;letter-spacing:.2px;border-top:1px solid rgba(255,255,255,.09);margin-top:3px}
+    .owner-app-shell .rail-nav-group-label:first-of-type{border-top:0;margin-top:0;padding-top:7px}
     .owner-app-shell .rail-nav .tab-btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:43px;padding:11px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#c5cbbb;text-align:right;font-size:12px;font-weight:800;white-space:normal}
     .owner-app-shell .rail-nav .tab-btn:hover,.owner-app-shell .rail-nav .tab-btn.active{background:rgba(225,203,162,.12);color:#fff;border-color:transparent;box-shadow:inset -3px 0 #d0a66b}
     .owner-app-shell .rail-nav .tab-btn .badge{margin-inline-start:auto;background:#c59a5b;color:#20291f}
@@ -315,6 +331,13 @@
     .auth-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:#e8c992;font-size:10px;font-weight:900;letter-spacing:.4px}.auth-eyebrow span{width:19px;height:2px;background:#c89b52}
     .auth-hero h1{max-width:560px;margin:0 0 8px;font-size:clamp(24px,4.4vw,34px);font-weight:900;line-height:1.4;letter-spacing:-.5px}
     .auth-hero>p{max-width:600px;color:rgba(255,255,255,.78);font-size:12px;line-height:1.9}
+    .auth-role-tabs{display:flex;gap:8px;overflow-x:auto;padding:15px 0 4px;scrollbar-width:none;position:relative;z-index:1}
+    .auth-role-tabs::-webkit-scrollbar{display:none}
+    .auth-role-tab{flex:1 0 auto;white-space:nowrap;padding:9px 17px;border-radius:999px;border:1px solid #e3e6dc;background:#fff;color:#3d4933;font:800 12px Cairo,sans-serif;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+    .auth-role-tab:hover{transform:translateY(-1px);border-color:#c39a59}
+    .auth-role-tab.active{background:#46543b;color:#fff;border-color:#46543b;box-shadow:0 6px 15px rgba(48,59,42,.16)}
+    .auth-role-description{position:relative;z-index:1;margin:4px 0 0;color:rgba(255,255,255,.78);font-size:11px;line-height:1.8}
+    @media(max-width:560px){.auth-role-tabs{gap:7px;padding-top:13px}.auth-role-tab{padding:9px 12px;font-size:11px}}
     .auth-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:21px;position:relative;z-index:1}
     .auth-role-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.075);backdrop-filter:blur(8px)}
     .auth-role-icon{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(221,190,137,.16);color:#f1d6a6;font-size:21px}
@@ -354,6 +377,127 @@
 .ameer-drawer-actions{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e6e3d8}
 .ameer-drawer-actions a{display:block;padding:11px 12px;border-radius:12px;background:#3d4933;color:#fff;text-align:center;text-decoration:none;font-size:11px;font-weight:900}.ameer-drawer-actions a+a{background:#c39a59;color:#25291f}
 body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.ameer-info-drawer{transition:none}}
+
+.drawer-home-link{display:flex;align-items:center;gap:9px;padding:12px 13px;border:1px solid #d9dfd1;border-radius:13px;background:#edf0e8;color:#35432d;text-decoration:none;font-size:12px;font-weight:900}
+
+/* Owner workspace navigation uses the same ivory sliding drawer as the platform home */
+.owner-app-shell{display:block!important;min-height:100vh}
+.owner-app-shell .owner-info-drawer{z-index:1202;display:flex;flex-direction:column;gap:14px;padding:18px 16px 22px;background:#f8f7f1;color:#283024;border-left:1px solid #dedbce;box-shadow:-18px 0 55px rgba(20,25,17,.2);transform:translateX(110%);visibility:hidden;transition:transform .28s ease,visibility .28s ease}
+.owner-app-shell .owner-info-drawer.open{transform:translateX(0);visibility:visible}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{flex:0 0 auto}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong{color:#3d4933;letter-spacing:.4px}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head small{display:block;color:#777d70;font-size:10px}
+.owner-app-shell .owner-info-drawer .rail-nav{display:grid;gap:8px;padding:14px 0;overflow:auto;min-height:0;align-content:start}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:43px;padding:11px 13px;border:1px solid #e7e6dc;border-radius:12px;background:#fff;color:#35432d;text-align:right;font-size:12px;font-weight:900;white-space:normal;box-shadow:none}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#edf0e8;color:#35432d;border-color:#d9dfd1;box-shadow:inset -3px 0 #c39a59}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{margin-inline-start:auto;background:#c39a59;color:#25291f}
+.owner-app-shell .owner-info-drawer .rail-footer{margin-top:auto;border-top:1px solid #e6e3d8;padding:15px 10px 4px;color:#697163}
+.owner-app-shell .owner-info-drawer .live-dot{background:#8bc39a}
+.owner-app-shell .main-stage{width:min(100%,1500px);margin:0 auto;padding:76px clamp(14px,2vw,30px) 24px;min-width:0}
+.owner-menu-backdrop{position:fixed;inset:0;z-index:1201;background:rgba(17,22,16,.48);backdrop-filter:blur(3px)}
+.owner-menu-toggle{position:fixed;z-index:1200;top:16px;right:16px}
+body.owner-menu-open{overflow:hidden}
+@media(max-width:720px){.owner-app-shell .main-stage{padding:72px 12px 22px}.owner-app-shell .owner-info-drawer{position:fixed;top:0;right:0;width:min(365px,88vw);height:100dvh;overflow:auto}.owner-app-shell .owner-info-drawer .rail-caption,.owner-app-shell .owner-info-drawer .rail-footer{display:flex}}
+@media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none}}
+
+/* Match the platform home drawer geometry and ivory/olive/gold styling exactly */
+.owner-app-shell{display:block!important;min-height:100vh}
+.owner-app-shell .owner-menu-toggle{position:relative;display:inline-flex;align-items:center;gap:7px;margin:16px 18px 0;border:1px solid #e6e2d5;border-radius:12px;background:#fff;color:#3d4933;padding:10px 14px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 5px 16px rgba(40,50,32,.05)}
+.owner-app-shell .owner-menu-backdrop{position:fixed;inset:0;z-index:1201;display:none;background:rgba(15,20,13,.48);backdrop-filter:blur(2px)}
+.owner-app-shell .owner-menu-backdrop.open{display:block}
+.owner-app-shell .owner-info-drawer{position:absolute;right:0;top:0;width:min(360px,88vw);height:100%;max-height:100dvh;overflow:auto;padding:18px 16px;background:#f8f7f1;color:#283024;box-shadow:-18px 0 55px rgba(20,25,17,.2);border:0;border-radius:0;display:flex;flex-direction:column;gap:14px;transform:translateX(110%);transition:transform .25s ease}
+.owner-app-shell .owner-menu-backdrop.open .owner-info-drawer{transform:translateX(0)}
+.owner-app-shell .owner-menu-backdrop.open .owner-info-drawer{visibility:visible}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{display:flex;justify-content:space-between;align-items:center;padding:0 0 13px;border-bottom:1px solid #e6e2d5}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong{color:#3d4933;letter-spacing:.5px}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head small{display:block;color:#777d70;font-size:10px}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head button{border:0;border-radius:10px;padding:7px 12px;background:#e9ece4;color:#283024;font-size:20px;cursor:pointer}
+.owner-app-shell .owner-info-drawer .rail-caption{padding:0;color:#777d70}
+.owner-app-shell .owner-info-drawer .rail-nav{display:grid;gap:8px;padding:14px 0;overflow:auto;max-height:none;align-content:start}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:43px;padding:11px 12px;border:1px solid #e7e6dc;border-radius:12px;background:#fff;color:#3d4933;text-align:right;font-size:11px;font-weight:900;white-space:normal;box-shadow:none}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#edf0e8;color:#3d4933;border-color:#d9dfd1;box-shadow:none}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{margin-inline-start:auto;background:#c39a59;color:#28291f}
+.owner-app-shell .owner-info-drawer .rail-footer{margin-top:auto;border-top:1px solid #e6e2d5;padding:15px 10px 4px;color:#777d70}
+.owner-app-shell .main-stage{width:min(100%,1500px);margin:0 auto;padding:18px clamp(14px,2vw,30px) 24px;min-width:0}
+body.owner-menu-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none}}
+
+/* Owner workspace redesign: persistent collapsible navigation + readable contrast */
+.owner-app-shell{display:grid!important;grid-template-columns:270px minmax(0,1fr)!important;direction:rtl;align-items:start;min-height:100vh;gap:0}
+.owner-app-shell .owner-menu-backdrop{grid-column:1;grid-row:1;position:relative!important;inset:auto!important;display:block!important;width:270px;height:100%;min-height:100vh;background:transparent!important;backdrop-filter:none!important;z-index:4;overflow:visible}
+.owner-app-shell .owner-info-drawer{position:sticky!important;top:0!important;right:auto!important;width:270px!important;height:100dvh!important;max-height:100dvh!important;min-height:100vh;padding:22px 16px!important;overflow-y:auto!important;overflow-x:hidden!important;transform:none!important;visibility:visible!important;border:0!important;border-left:1px solid #d9dfd1!important;border-radius:0!important;background:linear-gradient(180deg,#fbfaf5 0%,#f0f1e9 100%)!important;color:#263427!important;box-shadow:8px 0 28px rgba(35,48,34,.07)!important;gap:14px!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{padding:4px 2px 16px!important;border-bottom:1px solid #d8dfd2!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong{color:#263c2c!important;font-size:15px!important;font-weight:900!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head small{color:#596a56!important;font-size:11px!important;font-weight:800!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head button{width:38px;height:38px;border:1px solid #d6ddcf!important;border-radius:11px;background:#e7ecdf!important;color:#263c2c!important;font-size:25px!important;font-weight:900;cursor:pointer}
+.owner-app-shell .owner-info-drawer .rail-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:10px 0!important;overflow-y:auto!important;align-content:start}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{width:100%;min-height:46px!important;padding:11px 13px!important;border:1px solid #dce3d7!important;border-radius:12px!important;background:#fff!important;color:#263c2c!important;font-size:13px!important;font-weight:900!important;line-height:1.5;box-shadow:0 2px 6px rgba(36,52,35,.035)!important;text-align:right!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{background:#e8eee3!important;border-color:#cbd7c5!important;color:#263c2c!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab{background:#344b35!important;color:#fff!important;border-color:#344b35!important;box-shadow:0 5px 13px rgba(37,58,39,.13)!important;margin-bottom:5px}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab:hover{background:#263d2c!important;color:#fff!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab){background:#e4ebdf!important;color:#243b2b!important;border-color:#c4d1bd!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab):hover{background:#d7e2d1!important;color:#1e3525!important;border-color:#aebfa6!important}
+.owner-toolbar{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;width:100%;padding:10px;margin-top:8px;border:1px solid #dce4d8;border-radius:16px;background:linear-gradient(135deg,#f7f9f4,#edf2e9)}
+.owner-toolbar>.btn{flex:1 1 155px;min-width:0;min-height:43px;padding:9px 12px;border:1px solid #cbd7c5!important;background:#fff;color:#263c2c;font-size:12px;font-weight:900;white-space:normal;line-height:1.45;box-shadow:0 2px 7px rgba(36,52,35,.055);text-align:center}
+.owner-toolbar>.btn.accent{background:#a9824d!important;color:#fff!important;border-color:#987342!important}
+.owner-toolbar>.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.owner-toolbar>.owner-logout-btn{flex:0 1 145px;background:#f8eeee!important;color:#922f2f!important;border-color:#e5caca!important}
+.owner-toolbar>.btn:focus-visible{outline:3px solid rgba(169,130,77,.35);outline-offset:2px}
+@media(max-width:560px){.owner-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}.owner-toolbar>.btn{width:100%;min-width:0;min-height:46px;padding:8px 6px;font-size:11px}.owner-toolbar>#soundBtn{grid-column:1/-1}.owner-toolbar>.owner-logout-btn{flex:initial}}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover{background:#edf2e8!important;color:#203b29!important;border-color:#b9c9b3!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#344b35!important;color:#fff!important;border-color:#344b35!important;box-shadow:inset -4px 0 #d4aa69,0 5px 13px rgba(37,58,39,.13)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{background:#e0b76f!important;color:#263427!important;font-size:11px!important}
+.owner-app-shell .owner-info-drawer .rail-footer{display:flex!important;margin-top:auto;color:#536650!important;border-top:1px solid #d8dfd2!important}
+.owner-app-shell .main-stage{grid-column:2;grid-row:1;width:100%!important;max-width:none!important;margin:0!important;padding:22px clamp(14px,2vw,30px) 28px!important;min-width:0}
+.owner-app-shell>.owner-menu-toggle{position:fixed!important;top:14px!important;right:14px!important;z-index:1300!important;display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd7c5!important;border-radius:12px;background:#344b35!important;color:#fff!important;padding:10px 14px!important;font-size:13px!important;font-weight:900!important;box-shadow:0 6px 18px rgba(35,55,37,.18)!important}
+.owner-app-shell:not(.owner-sidebar-collapsed)>.owner-menu-toggle{display:none!important}
+.owner-app-shell.owner-sidebar-collapsed{grid-template-columns:0 minmax(0,1fr)!important}
+.owner-app-shell.owner-sidebar-collapsed .owner-menu-backdrop{width:0;min-height:0;overflow:hidden}
+.owner-app-shell.owner-sidebar-collapsed .owner-info-drawer{transform:translateX(110%)!important;visibility:hidden!important}
+.owner-app-shell.owner-sidebar-collapsed .main-stage{grid-column:2}
+.owner-app-shell .tab-pane{color:#20291f}
+.owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3{color:#263c2c!important}
+@media(max-width:720px){
+ .owner-app-shell,.owner-app-shell.owner-sidebar-collapsed{display:block!important;min-height:100vh}
+ .owner-app-shell .owner-menu-backdrop{display:none!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;z-index:1201!important;background:rgba(17,25,17,.48)!important;backdrop-filter:blur(2px)!important;overflow:hidden}
+ .owner-app-shell .owner-menu-backdrop.open{display:block!important}
+ .owner-app-shell .owner-info-drawer{position:absolute!important;top:0!important;right:0!important;width:min(330px,88vw)!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;transform:translateX(110%)!important;visibility:hidden!important;padding:18px 14px!important}
+ .owner-app-shell .owner-menu-backdrop.open .owner-info-drawer{transform:translateX(0)!important;visibility:visible!important}
+ .owner-app-shell .owner-menu-backdrop .ameer-drawer-head button{display:inline-grid;place-items:center}
+ .owner-app-shell .main-stage,.owner-app-shell.owner-sidebar-collapsed .main-stage{display:block;width:100%!important;padding:68px 10px 22px!important}
+ .owner-app-shell>.owner-menu-toggle,.owner-app-shell:not(.owner-sidebar-collapsed)>.owner-menu-toggle{display:inline-flex!important;position:fixed!important;top:12px!important;right:12px!important}
+ .owner-app-shell .owner-menu-backdrop .rail-footer{display:flex!important}
+}
+@media(min-width:721px) and (max-width:980px){.owner-app-shell{grid-template-columns:235px minmax(0,1fr)!important}.owner-app-shell .owner-menu-backdrop,.owner-app-shell .owner-info-drawer{width:235px!important}.owner-app-shell .main-stage{padding:18px 14px 24px!important}}
+@media(prefers-reduced-motion:reduce){.owner-app-shell .owner-info-drawer{transition:none!important}}
+
+  
+/* Theme propagation: keep every owner workspace surface driven by the selected panel theme. */
+.owner-app-shell{background:var(--bg)!important;color:var(--ink)!important}
+.owner-app-shell .side-rail,.owner-app-shell .owner-info-drawer{background:var(--owner-rail-bg)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .brand-lockup strong,.owner-app-shell .brand-lockup span,.owner-app-shell .rail-caption,.owner-app-shell .rail-footer{color:var(--owner-rail-muted)!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head{border-color:var(--owner-rail-border)!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head strong,.owner-app-shell .owner-info-drawer .ameer-drawer-head small{color:var(--owner-rail-muted)!important}
+.owner-app-shell .owner-info-drawer .ameer-drawer-head button{background:rgba(255,255,255,.12)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .rail-nav-group-label{color:var(--owner-rail-muted)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .brand-mark{border-color:var(--owner-rail-border)!important;color:var(--owner-rail-accent)!important}
+.owner-app-shell .rail-nav .tab-btn,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab){background:transparent!important;color:var(--owner-rail-muted)!important;border-color:transparent!important;box-shadow:none!important}
+.owner-app-shell .rail-nav .tab-btn:hover,.owner-app-shell .rail-nav .tab-btn.active,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab):hover{background:var(--owner-rail-active)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important;box-shadow:inset -4px 0 var(--owner-rail-accent)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab,.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab:hover{background:var(--owner-rail-active)!important;color:var(--owner-rail-text)!important;border-color:var(--owner-rail-border)!important;box-shadow:inset -4px 0 var(--owner-rail-accent)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.24)}
+.owner-app-shell .owner-info-drawer .rail-footer{border-color:var(--owner-rail-border)!important}
+.owner-app-shell .main-stage{background:transparent!important;color:var(--ink)!important}
+.owner-app-shell .tab-pane,.owner-app-shell .tab-pane.active{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .tab-pane h1,.owner-app-shell .tab-pane h2,.owner-app-shell .tab-pane h3,.owner-app-shell .tab-pane .sec-head h2,.owner-app-shell .tab-pane .sec-head h3,.owner-app-shell .tab-pane strong{color:var(--ink)}
+.owner-app-shell .tab-pane .hint,.owner-app-shell .tab-pane small{color:var(--muted)}
+.owner-app-shell .owner-toolbar{background:var(--owner-toolbar-bg)!important;border-color:var(--owner-rail-border)!important}
+.owner-app-shell .owner-toolbar>.btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .owner-toolbar>.btn.accent{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.owner-app-shell .owner-toolbar>.owner-logout-btn{background:rgba(185,28,28,.09)!important;color:var(--danger)!important;border-color:rgba(185,28,28,.24)!important}
+.owner-app-shell>.owner-menu-toggle{background:var(--dark)!important;color:#fff!important;border-color:var(--accent)!important}
+.owner-app-shell .panel,.owner-app-shell .dialog-card,.owner-app-shell .notification-panel{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .order-card,.owner-app-shell .pay-box,.owner-app-shell .editor-box,.owner-app-shell .size-builder{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--border)!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:focus-visible,.owner-app-shell>.owner-menu-toggle:focus-visible{outline:3px solid var(--owner-rail-accent)!important;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -369,8 +513,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 <aside class="ameer-info-drawer" id="ameerInfoDrawer" aria-label="معلومات منصة أمير" aria-hidden="true">
  <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small>دليلك المختصر للمنصة</small></div><button type="button" aria-label="إغلاق القائمة" onclick="toggleAmeerInfoMenu(false)">×</button></div>
  <nav class="ameer-drawer-nav">
-  <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./apply.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
-  <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./apply.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
+  <a class="drawer-home-link" href="./apply.html" data-close-drawer>🏠 الرئيسية</a>
+  <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أنشئ حساب مالك واحداً، أكمل بيانات المطعم، اختر التجربة أو الباقة، ثم أرسل الطلب وانتظر مراجعة الإدارة.</p><a href="./register.html#registrationGuide" data-close-drawer>عرض خطوات التسجيل</a></details>
+  <details><summary>💳 الباقات والأسعار</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./register.html#applicationPanel" data-close-drawer>اختيار الباقة</a></details>
   <details><summary>🧭 كيف تعمل المنصة؟</summary><ol><li>إنشاء حساب وتقديم طلب المطعم.</li><li>مراجعة الإدارة للبيانات والدفع إن وجد.</li><li>بعد الموافقة، الدخول وإعداد المنيو.</li><li>إدارة الطلبات والفريق من لوحة المطعم.</li></ol></details>
   <details><summary>✨ مميزات المنصة</summary><ul><li>صفحة منيو إلكترونية مستقلة ورابط خاص لكل مطعم.</li><li>إضافة الوجبات والأقسام والصور وتنظيمها.</li><li>استقبال طلبات الزبائن ومتابعة حالاتها.</li><li>لوحة خاصة لإدارة بيانات المطعم والمنيو.</li><li>دعوة الموظفين وتحديد صلاحيات الوصول.</li><li>خيارات لتخصيص مظهر المنيو بما يناسب هوية المطعم.</li></ul></details>
   <details><summary>🏛️ عن منصة أمير</summary><p>منصة رقمية متعددة المطاعم، تجمع أدوات عرض المنيو وإدارة الطلبات والعمل اليومي في مكان واحد. لكل مطعم صفحته وبياناته ومساحة إدارته الخاصة، ويُراجع طلب الانضمام قبل تفعيل إدارة المطعم.</p></details>
@@ -378,9 +523,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
   <details><summary>🛡️ الموافقة والصلاحيات</summary><p>إنشاء الحساب أو إرسال الطلب لا يعني الموافقة التلقائية. لا تُفتح إدارة المطعم قبل اعتماد الإدارة العليا. الموظف يدخل من دعوة يرسلها صاحب المطعم، وتُحدد صلاحياته من لوحة المطعم.</p></details>
   <details><summary>🧾 الدفع وتأكيد الاشتراك</summary><p>للباقات المدفوعة، حوّل المبلغ الموضح في صفحة الطلب وأرسل تأكيد التحويل مع صورة الإيصال عبر واتساب. فتح واتساب وحده لا يفعّل الاشتراك؛ الإدارة تؤكد وصول المبلغ أولاً. التجربة المجانية لا تحتاج دفعاً.</p></details>
   <details><summary>❔ الأسئلة الشائعة</summary><p><b>البريد مستخدم؟</b> لا تنشئ حساباً ثانياً؛ استخدم تسجيل الدخول بنفس البريد.</p><p><b>طلبي قيد المراجعة؟</b> سجّل الدخول وراجع حالته، ولا ترسل طلباً مكرراً.</p><p><b>نسيت كلمة المرور؟</b> استخدم استعادة كلمة المرور إذا كانت متاحة، أو تواصل مع الإدارة.</p><p><b>أريد إضافة موظف؟</b> صاحب المطعم يرسل دعوة للموظف من لوحة الإدارة.</p></details>
-  <details><summary>🎧 الدعم والتواصل</summary><p>للاستفسارات المتعلقة بالطلب أو الدفع، راجع صفحة الانضمام واستخدم وسيلة التواصل المعروضة فيها، مع ذكر اسم المطعم والبريد المستخدم.</p><a href="./apply.html" data-close-drawer>صفحة الانضمام</a></details>
+  <details><summary>🎧 الدعم والتواصل</summary><p>للاستفسارات المتعلقة بالطلب أو الدفع، راجع صفحة الانضمام واستخدم وسيلة التواصل المعروضة فيها، مع ذكر اسم المطعم والبريد المستخدم.</p><a href="./register.html" data-close-drawer>صفحة الانضمام</a></details>
  </nav>
- <div class="ameer-drawer-actions"><a href="./apply.html#accountPanel" data-close-drawer>إنشاء حساب / طلب انضمام</a><a href="./admin.html" data-close-drawer>تسجيل دخول صاحب المطعم أو الموظف</a></div>
+ <div class="ameer-drawer-actions"><a href="./register.html#accountPanel" data-close-drawer>إنشاء حساب / طلب انضمام</a><a href="./admin.html" data-close-drawer>تسجيل دخول صاحب المطعم أو الموظف</a></div>
 </aside>
       <header class="auth-brand">
         <div class="auth-brand-mark">أ</div>
@@ -390,16 +535,11 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         <div class="auth-eyebrow"><span></span> مساحة العمل الخاصة بك</div>
         <h1>إدارتك لمطعمك، بكل أناقة وبساطة.</h1>
         <p>سجّل دخولك للوصول إلى مساحة العمل المخصصة لحسابك، مع أدوات تساعدك على تنظيم المنيو والطلبات والفريق.</p>
-        <div class="auth-role-grid">
-          <article class="auth-role-card">
-            <span class="auth-role-icon">⌂</span>
-            <div><strong>صاحب المطعم</strong><small>إدارة المطعم والمنيو والطلبات والاشتراك والفريق.</small></div>
-          </article>
-          <article class="auth-role-card">
-            <span class="auth-role-icon">♙</span>
-            <div><strong>الموظف</strong><small>الوصول إلى المهام والأقسام التي سمح بها صاحب المطعم.</small></div>
-          </article>
+        <div class="auth-role-tabs" role="tablist" aria-label="نوع الحساب">
+          <button class="auth-role-tab active" id="authOwnerTab" type="button" role="tab" aria-selected="true" aria-controls="authRoleDescription" onclick="setAuthRoleTab('owner')">⌂ صاحب المطعم</button>
+          <button class="auth-role-tab" id="authStaffTab" type="button" role="tab" aria-selected="false" aria-controls="authRoleDescription" onclick="setAuthRoleTab('staff')">♙ الموظف</button>
         </div>
+        <p class="auth-role-description" id="authRoleDescription" role="tabpanel">دخول صاحب المطعم لإدارة المنيو والطلبات والاشتراك وفريق العمل.</p>
       </div>
       <section class="auth-promo" aria-label="مميزات منصة أمير للمطاعم">
         <div class="auth-promo-heading"><strong>مطعمك يستحق حضوراً رقمياً يليق به</strong><span>كل ما تحتاجه لتنظيم منيو مطعمك وطلبات زبائنك بمكان واحد.</span></div>
@@ -429,7 +569,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         <div class="status" id="authStatus" role="status" aria-live="polite"></div>
         <button class="btn ghost auth-retry" type="button" onclick="window.retrySessionCheck?.()">إعادة التحقق من الجلسة</button>
         <div class="auth-divider"><span>جديد على منصة أمير؟</span></div>
-        <a class="auth-join-link" href="./apply.html">قدّم طلب انضمام مطعم جديد <span aria-hidden="true">←</span></a>
+        <a class="auth-join-link" href="./register.html">قدّم طلب انضمام مطعم جديد <span aria-hidden="true">←</span></a>
         <p class="auth-staff-note">إذا كنت موظفاً، اطلب رابط الدعوة من صاحب المطعم. لا يمكن إنشاء حساب موظف دون دعوة، وتُحدد صلاحياتك تلقائياً حسب الحساب.</p>
       </div>
       <footer class="auth-footer">© AMEER RESTAURANTS <span>·</span> تطوير أمير فائق</footer>
@@ -437,48 +577,60 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 
     <div id="adminApp" style="display:none">
       <div class="owner-app-shell">
-        <aside class="side-rail">
-          <div class="brand-lockup"><div class="brand-mark">A</div><div><strong>AMEER</strong><span>RESTAURANTS</span></div></div>
-          <div class="rail-caption" id="workspaceRoleCaption">مساحة صاحب المطعم</div>
+        <button class="owner-menu-toggle menu-btn" type="button" aria-label="فتح قائمة إدارة المطعم" aria-controls="ownerMenuBackdrop" aria-expanded="false" onclick="toggleOwnerMenu(true)">☰ القائمة</button>
+        <div class="owner-menu-backdrop drawer-backdrop" id="ownerMenuBackdrop" onclick="if(event.target===this)toggleOwnerMenu(false)" aria-hidden="false">
+        <aside class="side-rail drawer owner-info-drawer" id="ownerInfoDrawer" aria-label="قائمة إدارة المطعم" aria-hidden="false">
+          <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small id="workspaceRoleCaption">مساحة صاحب المطعم</small></div><button type="button" aria-label="طي الشريط الجانبي" title="طي الشريط الجانبي" onclick="toggleOwnerMenu('collapse')">‹</button></div>
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
-            
+          <button class="tab-btn owner-home-tab" type="button" onclick="location.href='./apply.html'">🏠 الرئيسية</button>
+
+          <div class="rail-nav-group-label">إدارة الطلبات</div>
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-kitchen" onclick="switchTab('t-kitchen')">شاشة المطبخ 🍳</button>
           <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-reviews" onclick="switchTab('t-reviews')">التقييمات <span class="hint" id="reviewsCountTag" style="margin:0"></span></button>
           <button class="tab-btn" data-tab="t-reports" onclick="switchTab('t-reports')">التقارير 📊</button>
-          <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">الاشتراكات والباقات</button>
-          <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
-          <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
-          <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
-          <button class="tab-btn" data-tab="t-coupons" onclick="switchTab('t-coupons')">الكوبونات 🎟️</button>
-          <button class="tab-btn" data-tab="t-loyalty" onclick="switchTab('t-loyalty')">نقاط الولاء ⭐</button>
-          <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
-          <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
-          <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
+
+          <div class="rail-nav-group-label">إعدادات المطعم والمنيو</div>
           <button class="tab-btn" data-tab="t-info" onclick="switchTab('t-info')">الهوية والتواصل</button>
           <button class="tab-btn" data-tab="t-media" onclick="switchTab('t-media')">الصور والشعار</button>
+          <button class="tab-btn" data-tab="t-site-theme" onclick="switchTab('t-site-theme')">ثيم الموقع 🌐</button>
           <button class="tab-btn" data-tab="t-colors" onclick="switchTab('t-colors')">ألوان المطعم</button>
           <button class="tab-btn" data-tab="t-tpl" onclick="switchTab('t-tpl')">قوالب الأقسام</button>
           <button class="tab-btn" data-tab="t-cats" onclick="switchTab('t-cats')">الأقسام وترتيبها</button>
           <button class="tab-btn" data-tab="t-items" onclick="switchTab('t-items')">الوجبات والأسعار</button>
-        
-          </nav>
+
+          <div class="rail-nav-group-label">الفروع وفريق العمل والتوصيل</div>
+          <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
+          <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
+          <button class="tab-btn" data-tab="t-staff-permissions" data-owner-only="true" hidden onclick="switchTab('t-staff-permissions')">إدارة صلاحيات الموظفين</button>
+          <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
+
+          <div class="rail-nav-group-label">التسويق وبرامج الزبائن</div>
+          <button class="tab-btn" data-tab="t-offers" onclick="switchTab('t-offers')">العروض والخصومات</button>
+          <button class="tab-btn" data-tab="t-coupons" onclick="switchTab('t-coupons')">الكوبونات 🎟️</button>
+          <button class="tab-btn" data-tab="t-loyalty" onclick="switchTab('t-loyalty')">نقاط الولاء ⭐</button>
+
+          <div class="rail-nav-group-label">المظهر والاشتراك</div>
+          <button class="tab-btn" data-tab="t-panel-theme" onclick="switchTab('t-panel-theme')">ثيم اللوحة 🎨</button>
+          <button class="tab-btn" data-tab="t-seasonal" onclick="switchTab('t-seasonal')">الثيمات الموسمية 🎄</button>
+          <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">🔄 تجديد الاشتراك</button>
+        </nav>
           <div class="rail-footer"><span class="live-dot"></span> لوحة المطعم متصلة</div>
-        </aside>
+        </aside></div>
         <main class="main-stage">
       <div class="panel">
         <div class="sec-head" style="margin-bottom:8px">
           <h2 id="workspaceRoleTitle">لوحة تحكم صاحب المطعم</h2>
-          <div class="actions">
-            <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
-            <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
-            <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">حفظ تعديلات المنيو</button>
-            <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
-            <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">معاينة خاصة للمالك</a>
-            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت التنبيهات والإشعارات</button>
-            <button class="btn ghost" type="button" onclick="logout()">خروج</button>
+          <div class="actions owner-toolbar" aria-label="أدوات صاحب المطعم">
+            <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">💾 حفظ المعاينة</button>
+            <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">🚀 حفظ ونشر للزبائن</button>
+            <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">💾 حفظ تعديلات المنيو</button>
+            <button data-owner-only="true" hidden class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">☁️ تحديث من السحابة</button>
+            <a data-owner-only="true" hidden class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">🌐 فتح موقع الزبائن</a>
+            <a data-owner-only="true" hidden class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">👁️ معاينة خاصة للمالك</a>
+            <button data-owner-only="true" hidden class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">🔔 تفعيل صوت التنبيهات والإشعارات</button>
+            <button class="btn ghost owner-logout-btn" type="button" onclick="logout()">↪ تسجيل الخروج</button>
           </div>
         </div>
         <div class="owner-top-tools" data-owner-only="true" hidden>
@@ -506,13 +658,19 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         
 
         <div class="tab-pane" id="t-subscriptions" hidden>
-          <div class="sec-head"><div><h3>الاشتراكات والباقات</h3><div class="hint">تفاصيل اشتراك المطعم والباقة وطرق التجديد.</div></div></div>
+          <div class="sec-head"><div><h3>الباقات والاشتراكات</h3><div class="hint">جدّد باقتك الحالية أو اختر باقة أخرى، مع بقاء التفعيل بعد مراجعة الإدارة وتأكيد التحويل.</div></div></div>
+          <div class="renewal-flow" aria-label="خطوات تجديد الاشتراك">
+            <div class="renewal-step"><span>١</span><div><strong>اختر الباقة والمدة</strong><small>شهري أو سنوي حسب احتياج مطعمك.</small></div></div>
+            <div class="renewal-step"><span>٢</span><div><strong>حوّل المبلغ</strong><small>إلى حساب التحويل المعروض أدناه.</small></div></div>
+            <div class="renewal-step"><span>٣</span><div><strong>أرسل الطلب عبر واتساب</strong><small>تصلنا بيانات المطعم والباقة تلقائياً.</small></div></div>
+            <div class="renewal-step"><span>٤</span><div><strong>تأكيد الإدارة</strong><small>يتم تفعيل أو تمديد الاشتراك بعد تأكيد وصول المبلغ.</small></div></div>
+          </div>
                   <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
                   <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
                   <div class="pay-box subscription-showcase" data-owner-only="true" hidden>
                     <div class="subscription-heading">
                       <div class="pay-title">باقات اشتراك مطاعم أمير</div>
-                      <div class="pay-meta">اختر الباقة المناسبة الآن، أو اطلب تجربة مجانية لمدة 7 أيام. لا تُفتح أدوات المطعم إلا بعد موافقة الإدارة على التجربة أو تأكيد الدفع للباقة.</div>
+                      <div class="pay-meta">يمكنك تجديد باقتك الحالية أو الترقية إلى باقة أخرى. الطلب يُسجّل داخل المنصة ثم يفتح واتساب برسالة جاهزة؛ لا يتغير اشتراكك إلا بعد مراجعة الإدارة وتأكيد وصول التحويل.</div>
                     </div>
                     <div class="actions" style="margin:10px 0 14px"><button class="btn ghost" type="button" onclick="requestFreeTrial()">طلب تجربة مجانية لمدة 7 أيام</button></div>
                     <div class="subscription-period">
@@ -533,25 +691,25 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
                         <div class="subscription-price"><span data-renew-price="basic">20,000</span> <small data-renew-label="basic">د.ع / شهرياً</small></div>
                         <ul><li>150 صنفاً في المنيو</li><li>250 صورة</li><li>موظف واحد وفرع واحد</li><li>إدارة الطلبات والمنيو والأحجام والأسعار</li><li>مناطق التوصيل ونقاط الولاء</li><li>ثيمان للموقع و4 ألوان و3 تصاميم للأقسام</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اشترك بالباقة الأساسية عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('basic')">اختيار الأساسية وإرسال طلب التجديد</button>
                       </article>
                       <article class="subscription-card">
                         <div class="subscription-card-head"><strong>الباقة الاحترافية</strong><span class="subscription-tag">PRO</span></div>
                         <div class="subscription-price"><span data-renew-price="pro">35,000</span> <small data-renew-label="pro">د.ع / شهرياً</small></div>
                         <ul><li>300 صنف</li><li>500 صورة</li><li>5 موظفين وفرع واحد</li><li>كل ميزات الأساسية</li><li>الكوبونات والعروض العامة حتى 20 عرضاً نشطاً</li><li>التقارير المتقدمة</li><li>4 ثيمات و7 ألوان و7 تصاميم للأقسام</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اشترك بالباقة الاحترافية عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('pro')">اختيار الاحترافية وإرسال طلب التجديد</button>
                       </article>
                       <article class="subscription-card featured">
                         <div class="subscription-card-head"><strong>الباقة المميزة</strong><span class="subscription-tag">PREMIUM</span></div>
                         <div class="subscription-price"><span data-renew-price="premium">50,000</span> <small data-renew-label="premium">د.ع / شهرياً</small></div>
                         <ul><li>أصناف غير محدودة و1500 صورة</li><li>15 موظفاً و5 فروع</li><li>كل ميزات الاحترافية</li><li>عروض مخصصة للأقسام والأصناف بلا حد نشط</li><li>5 ثيمات و10 ألوان و10 تصاميم للأقسام</li><li>جميع التصاميم الموسمية</li></ul>
                         
-                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اشترك بالباقة المميزة عبر واتساب</button>
+                        <button class="btn accent subscription-action" type="button" onclick="renewSelectedPlan('premium')">اختيار المميزة وإرسال طلب التجديد</button>
                       </article>
                     </div>
                     <div class="subscription-payment shared-payment"><span>حساب التحويل</span><strong dir="ltr">7141189832</strong><span>واتساب تأكيد الدفع</span><strong dir="ltr">07800492739</strong></div>
-                    <div class="subscription-note">حوّل المبلغ ثم اضغط اشتراك لإرسال بيانات الباقة. التفعيل يتم بعد تأكيد وصول المبلغ من الإدارة.</div>
+                    <div class="subscription-note">آلية الدفع اليدوي: حوّل المبلغ إلى حساب التحويل، ثم اضغط زر الباقة المطلوبة. يُسجّل الطلب أولاً وتُفتح رسالة واتساب جاهزة؛ لا يتم التفعيل أو التمديد تلقائياً قبل تأكيد الإدارة.</div>
                     <div class="pay-meta" id="planUsage" aria-live="polite">جاري تحميل استهلاك الباقة...</div>
                     <select id="renewPlan" aria-label="الباقة المختارة" style="display:none">
                       <option value="basic">الأساسية</option><option value="pro">الاحترافية</option><option value="premium">المميزة</option>
@@ -610,7 +768,12 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         </div>
         <div class="tab-pane" id="t-staff" hidden>
           <div class="sec-head"><div><h3>إدارة الموظفين والصلاحيات</h3><div class="hint" id="staffPlanHint">أنشئ دعوة آمنة وحدد صلاحية الموظف والفرع قبل إرسال الرابط.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
-          <div class="staff-invite-card"><strong>إنشاء رابط دعوة موظف</strong><div class="hint">الموظف يفتح الرابط، يكتب إيميله وكلمة مروره، ويؤكد بريده. بعدها يتفعل حسابه تلقائياً بالصلاحية والفرع المحددين، دون إضافة يدوية في Supabase.</div><div class="form-grid"><label>صلاحية الموظف<select id="staffInviteRole"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffInviteBranch"><option value="">كل الفروع</option></select></label></div><div class="actions"><button class="btn accent" id="createStaffInviteBtn" type="button" onclick="createStaffInvite()">إنشاء رابط الدعوة ونسخه</button></div><input id="staffInviteUrl" type="url" readonly hidden aria-label="رابط دعوة الموظف"><div class="hint" id="staffInviteStatus" aria-live="polite"></div></div><h4 style="margin:14px 0 6px">طلبات التسجيل القديمة بانتظار الموافقة</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
+          <div class="staff-invite-card"><strong>إنشاء رابط دعوة موظف</strong><div class="hint">الموظف يفتح الرابط ويدخل اسمه وبريده وكلمة مروره، ثم يُرسل طلب انضمام معلّق. بعد ذلك تختار أنت الدور المناسب له عند الموافقة، ويبقى نطاق الفرع حسب الدعوة.</div><div class="form-grid"><label>صلاحية الموظف<select id="staffInviteRole"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffInviteBranch"><option value="">كل الفروع</option></select></label></div><div class="actions"><button class="btn accent" id="createStaffInviteBtn" type="button" onclick="createStaffInvite()">إنشاء رابط الدعوة ونسخه</button></div><div class="staff-invite-link-card" id="staffInviteLinkCard" hidden><div class="staff-invite-link-head"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>رابط الدعوة جاهز</div><div class="staff-invite-link-row"><input id="staffInviteUrl" type="url" readonly hidden aria-label="رابط دعوة الموظف"><button class="btn accent" id="copyStaffInviteBtn" type="button" onclick="copyStaffInviteLink()" hidden aria-label="نسخ رابط الدعوة" title="نسخ رابط الدعوة">نسخ الرابط</button></div><div class="hint">أرسل هذا الرابط للموظف لإكمال التسجيل. الرابط صالح لمدة 48 ساعة ولمرة واحدة.</div></div><div class="hint" id="staffInviteStatus" aria-live="polite"></div></div><h4 style="margin:14px 0 6px">طلبات الانضمام بانتظار موافقتك</h4><div id="staffRequestsList"></div><h4 style="margin:14px 0 6px">الموظفون الحاليون</h4><div id="staffList" style="margin-top:8px"></div>
+        </div>
+        <div class="tab-pane" id="t-staff-permissions" hidden>
+          <div class="sec-head"><div><h3>إدارة صلاحيات الموظفين</h3><div class="hint">حدد لكل موظف الأقسام التي يستطيع فتحها وإدارتها. الأقسام الحساسة تبقى لصاحب المطعم فقط.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
+          <div class="hint" style="margin:8px 0 12px">كل علامة صح تمنح الموظف عرض القسم وإدارة محتواه. عند حفظ التخصيص تصبح هذه القائمة هي الصلاحيات الفعلية بدلاً من القالب الافتراضي للدور.</div>
+          <div id="staffPermissionsList"><p class="hint">جاري تحميل الموظفين والصلاحيات...</p></div>
         </div>
         <div class="tab-pane" id="t-loyalty" hidden>
           <div class="sec-head"><div><h3>نظام نقاط الولاء</h3><div class="hint">الزبون يجمع نقاطاً بعد اكتمال الطلب، وإذا أُلغي طلب مكتمل تُعكس نقاطه تلقائياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -694,12 +857,21 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         </div>
 
         <div class="tab-pane" id="t-colors" hidden>
+          <div class="sec-head"><div><h3>ألوان موقع الزبائن</h3><div class="hint">هذه الألوان تخص واجهة المنيو التي يراها الزبائن فقط، ولا تغيّر ثيم لوحة الإدارة.</div></div></div>
           <div class="palette-grid" id="paletteGrid"></div>
-          <div style="margin-top:14px">
-            <div class="hint" style="margin-top:0;margin-bottom:6px">الثيمات الموسمية والسنة — كل ثيم باسمه وموسيقاه الخاصة:</div>
+
+          <div class="picker-row" style="margin-top:10px">
+            <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
+            <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
+            
+          </div>
+        </div>
+
+        <div class="tab-pane" id="t-seasonal" hidden>
+          <div class="sec-head"><div><h3>الثيمات الموسمية 🎄</h3><div class="hint">اختر موسماً لموقع الزبائن، وحدد السنة والموسيقى والمؤثرات. هذه الإعدادات لا تغيّر ثيم لوحة الإدارة.</div></div></div>
+          <div style="margin-top:8px">
             <div class="form-grid" style="margin-bottom:8px">
-              <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
-                سنة الثيم الموسمي (مثال: 2027)
+              <label style="font-size:12px;font-weight:800;display:grid;gap:4px">سنة الثيم الموسمي (مثال: 2027)
                 <input id="cfgSeasonalYear" type="number" min="2024" max="2035" value="2027" onchange="updateSeasonalSettings()">
               </label>
             </div>
@@ -712,29 +884,20 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
                 </label>
                 <div class="hint" id="seasonalTrackInfo" style="grid-column:1/-1">اختر مقطوعة مجانية مرخّصة تناسب الثيم.</div>
                 <select id="cfgSeasonalSound" onchange="updateSeasonalSettings()">
-                  <option value="true">السماح بالموسيقى: تشغيل</option>
-                  <option value="false">السماح بالموسيقى: إيقاف</option>
+                  <option value="true">السماح بالموسيقى: تشغيل</option><option value="false">السماح بالموسيقى: إيقاف</option>
                 </select>
                 <select id="cfgSeasonalFx" onchange="updateSeasonalSettings()">
-                  <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option>
-                  <option value="balanced">المؤثرات: متوازنة (فخامة إضافية)</option>
+                  <option value="soft">المؤثرات: هادئة جداً (مريحة للتصفح)</option><option value="balanced">المؤثرات: متوازنة (فخامة إضافية)</option>
                 </select>
-                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">
-                  مستوى الصوت: <span id="seasonalVolLabel">25%</span>
+                <label style="font-size:12px;font-weight:800;display:grid;gap:4px">مستوى الصوت: <span id="seasonalVolLabel">25%</span>
                   <input id="cfgSeasonalVol" type="range" min="8" max="65" step="1" value="25" oninput="updateSeasonalSettings()" style="padding:0">
                 </label>
               </div>
               <div class="actions">
                 <button class="btn ghost" type="button" onclick="previewSeasonalSound()">معاينة موسيقى الثيم الحالي</button>
                 <button class="btn ghost" type="button" onclick="stopSeasonalPreview()">إيقاف المعاينة</button>
-                
               </div>
             </div>
-          </div>
-          <div class="picker-row" style="margin-top:10px">
-            <span style="font-size:12.5px;font-weight:700">لون مخصص:</span>
-            <input type="color" id="cfgColor" value="#b47b2b" style="width:54px;height:38px;padding:2px" onchange="applyCustomColor(this.value)">
-            
           </div>
         </div>
 
@@ -838,7 +1001,15 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-owner-auth-v1" } });
+    // Give each tab its own storage and BroadcastChannel namespace. Supabase syncs auth events
+    // between tabs that share a storageKey, so the key must be unique per tab as well.
+    const AUTH_TAB_SCOPE_KEY = "ameer-menu-auth-tab-scope-v1";
+    let authTabScope = sessionStorage.getItem(AUTH_TAB_SCOPE_KEY);
+    if (!authTabScope || window.opener) {
+      authTabScope = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      sessionStorage.setItem(AUTH_TAB_SCOPE_KEY, authTabScope);
+    }
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage, storageKey: `ameer-menu-owner-auth-v1-${authTabScope}` } });
 
     const THEME_PRESETS = [
       { id: "linen-luxury", name: "كريمي فاخر", styleTag: "بطاقات دافئة + إطار ناعم", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "24px", bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", border: "rgba(23,20,18,0.10)", cardBorder: "1px solid rgba(180,123,43,0.22)", cardGrad: "linear-gradient(165deg, #ffffff 0%, #fbf7f0 100%)", accent: "#b47b2b", paletteId: "royal-gold", catTemplate: "grid2", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },
@@ -977,16 +1148,16 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
       try { await restoreOrRouteAccess(); }
       catch { showAuthGate("تعذر الاتصال بالخدمة حالياً. جلستك لم تُحذف؛ حاول مرة أخرى بعد التأكد من الإنترنت."); }
     };
-    function saveAuthSession(slug, userId) { localStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
-    function getValidAuthSession(slug) { try { const raw = localStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { localStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
-    function clearSlugSessions(slug) { localStorage.removeItem(authSessionKey(slug)); }
+    function saveAuthSession(slug, userId) { sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
+    function getValidAuthSession(slug) { try { const raw = sessionStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { sessionStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
+    function clearSlugSessions(slug) { sessionStorage.removeItem(authSessionKey(slug)); }
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const showToast = msg => { const t = $("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); };
 
     function hexToRgba(hex, alpha = 0.16) { const clean = String(hex || "#b47b2b").replace("#", ""); if (clean.length !== 6) return `rgba(180,123,43,${alpha})`; const r = parseInt(clean.slice(0, 2), 16), g = parseInt(clean.slice(2, 4), 16), b = parseInt(clean.slice(4, 6), 16); return `rgba(${r},${g},${b},${alpha})`; }
-    function applyPanelTheme(themeId = null) { const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury"; const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0]; activePanelThemeId = th.id; const root = document.documentElement.style; root.setProperty("--font", th.font); root.setProperty("--radius", th.radius); root.setProperty("--bg", th.bg); root.setProperty("--surface", th.surface); root.setProperty("--ink", th.ink); root.setProperty("--muted", th.muted); root.setProperty("--dark", th.dark); root.setProperty("--border", th.border); root.setProperty("--card-border", th.cardBorder); root.setProperty("--card-bg-grad", th.cardGrad); root.setProperty("--accent", th.accent); root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18)); document.body.dataset.panelTheme = th.id; }
+    function applyPanelTheme(themeId = null) { const savedId = themeId || localStorage.getItem(panelThemeKey(getSlug())) || "linen-luxury"; const th = THEME_PRESETS.find(x => x.id === savedId) || THEME_PRESETS[0]; activePanelThemeId = th.id; const root = document.documentElement.style; root.setProperty("--font", th.font); root.setProperty("--radius", th.radius); root.setProperty("--bg", th.bg); root.setProperty("--surface", th.surface); root.setProperty("--ink", th.ink); root.setProperty("--muted", th.muted); root.setProperty("--dark", th.dark); root.setProperty("--border", th.border); root.setProperty("--card-border", th.cardBorder); root.setProperty("--card-bg-grad", th.cardGrad); root.setProperty("--accent", th.accent); root.setProperty("--accent-soft", hexToRgba(th.accent, 0.18)); root.setProperty("--owner-rail-bg", `linear-gradient(165deg, ${th.dark}, ${th.dark})`); root.setProperty("--owner-rail-text", "#ffffff"); root.setProperty("--owner-rail-muted", "rgba(255,255,255,.88)"); root.setProperty("--owner-rail-active", hexToRgba(th.accent, 0.26)); root.setProperty("--owner-rail-border", hexToRgba(th.accent, 0.62)); root.setProperty("--owner-rail-accent", th.accent); root.setProperty("--owner-toolbar-bg", `linear-gradient(135deg, ${hexToRgba(th.accent, 0.10)}, ${hexToRgba(th.accent, 0.04)})`); document.body.dataset.panelTheme = th.id; }
     function clearLoginFields() { if ($("email")) $("email").value = ""; if ($("password")) $("password").value = ""; setAuthStatus(""); }
 
     function showAuthGate(message = "") { hideBootLoader(); clearLoginFields(); $("adminApp").style.display = "none"; $("authBox").style.display = "block"; setAuthStatus(message); setTimeout(() => $("email")?.focus(), 80); }
@@ -1070,10 +1241,12 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
           showAuthGate("تم إنهاء جلسة الدخول. سجّل الدخول للمتابعة.");
           return;
         }
-        // Supabase auth storage is shared by all dashboards on this origin.
-        // If another tab switches from owner to employee or super-admin, re-check
-        // the new identity instead of leaving a stale role visible in this tab.
+        // Supabase auth storage is isolated per tab via sessionStorage.
+        // Keep this listener for identity changes within the current tab only.
         if (event === "SIGNED_IN" && session?.user?.id && currentUserId && session.user.id !== currentUserId) {
+          currentAccessRole = null;
+          document.documentElement.classList.remove("role-ready");
+          showBootLoader("جاري التحقق من صلاحيات الحساب الجديد...");
           setTimeout(() => { restoreOrRouteAccess().catch(() => showAuthGate("تعذر تحديث صلاحية الحساب؛ أعد تحميل الصفحة.")); }, 0);
         }
       });
@@ -1264,12 +1437,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
       const pad=n=>String(n).padStart(2,"0");
       const value=`${days} يوم · ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-      const urgent=remaining<=3*3600000,soon=remaining<=24*3600000;
+      const urgent=remaining<=3*3600000,soon=remaining<=48*3600000;
       bar.hidden=false;bar.className="subscription-countdown"+(urgent?" urgent":soon?" soon":"");
       $("countdownIcon").textContent=urgent?"!":soon?"◷":"✓";
       $("countdownKicker").textContent=subscriptionIsTrial?"الفترة التجريبية المجانية":"الوقت المتبقي للاشتراك";
       $("countdownValue").textContent=value;
-      $("countdownNote").textContent=soon?"اقترب موعد الانتهاء — اضغط لمراجعة الباقات":"العداد يتحدث تلقائياً كل ثانية";
+      $("countdownNote").textContent=soon?(subscriptionIsTrial?"تنبيه: التجربة المجانية على وشك الانتهاء — اختر باقتك للاستمرار":"اقترب موعد انتهاء الاشتراك — اضغط لمراجعة الباقات"):"العداد يتحدث تلقائياً كل ثانية";
     }
     function setSubscriptionCountdown(targetDate,isTrial,pending=false){
       subscriptionEndsAt=targetDate?new Date(targetDate).getTime():null;
@@ -1492,6 +1665,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       reviews.filter(r=>r.is_approved===false).forEach(r=>items.push({id:"review:"+r.id,tab:"t-reviews",title:"تقييم جديد يحتاج مراجعة",detail:`تقييم ${r.rating||"—"} من 5`,date:r.created_at}));
       businessStaffRequests.forEach(r=>items.push({id:"staff:"+r.id,tab:"t-staff",title:"طلب انضمام موظف جديد",detail:r.email||"موظف جديد",date:r.created_at}));
       if(subscriptionPaymentPending)items.push({id:"subscription:pending",tab:"t-subscriptions",title:"طلب اشتراك بانتظار التأكيد",detail:"التفعيل بعد تأكيد وصول المبلغ",date:new Date().toISOString()});
+      const subscriptionRemaining=subscriptionEndsAt?subscriptionEndsAt-Date.now():null;
+      if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining>0&&subscriptionRemaining<=48*3600000)items.push({id:"subscription:trial-ending",tab:"t-subscriptions",title:"التجربة المجانية على وشك الانتهاء",detail:"باقي يومان أو أقل — اختر باقتك حتى تستمر الخدمة دون انقطاع",date:new Date(subscriptionEndsAt).toISOString()});
+      if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining<=0)items.push({id:"subscription:trial-expired",tab:"t-subscriptions",title:"انتهت الفترة التجريبية المجانية",detail:"اختر باقتك واطلب التفعيل لاستعادة ميزات المطعم",date:new Date(subscriptionEndsAt).toISOString()});
       return items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,30);
     }
     function renderOwnerNotifications(){
@@ -1775,7 +1951,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     window.switchTab = (tabId) => {
       // Each navigation item owns exactly one content pane; no controls from
       // the previous section remain visible, focusable, or interactive.
-      if (tabId === "t-staff" && currentAccessRole !== "owner") return;
+      if (["t-staff","t-staff-permissions"].includes(tabId) && currentAccessRole !== "owner") return;
       const app = document.getElementById("adminApp");
       if (!app) return;
       const target = app.querySelector('.tab-pane[id="' + tabId + '"]');
@@ -1818,7 +1994,13 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       });
     })();
     function applyRoleUi() {
-      const role=currentAccessRole||"owner", plan=planName();
+      const role=currentAccessRole, plan=planName();
+      const recognizedRoles=["owner","super_admin","manager","order_manager","menu_editor"];
+      if (!recognizedRoles.includes(role)) {
+        document.documentElement.classList.remove("role-ready");
+        document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = true; });
+        return false;
+      }
       const roleIsOwner=role==="owner", roleIsSuper=role==="super_admin";
       const roleCaption=$("workspaceRoleCaption"),roleTitle=$("workspaceRoleTitle");
       if(roleCaption)roleCaption.textContent=roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف";
@@ -1833,6 +2015,10 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(plan==="basic"&&role!=="super_admin" && allowed!==null) allowed=allowed.filter(x=>x!=="t-coupons");
       if(role!=="owner") allowed=allowed===null?[...document.querySelectorAll(".tab-btn")].map(b=>b.dataset.tab).filter(x=>x!=="t-staff"):allowed.filter(x=>x!=="t-staff");
       const ownerView = role === "owner" || role === "super_admin";
+      const staffPermissionsTab=$('.tab-btn[data-tab="t-staff-permissions"]'); if(staffPermissionsTab) staffPermissionsTab.hidden=role!=="owner";
+      // Staff workspaces expose only role-authorized tabs, never owner navigation/tools.
+      ["reloadBtn","customerLink","ownerPreviewLink","soundBtn"].forEach(id=>{const el=$(id);if(el)el.hidden=!ownerView;});
+      document.querySelectorAll(".owner-home-tab").forEach(el=>{el.hidden=!ownerView;});
       const subscriptionRestricted = roleIsOwner && !isSubActive;
       if (subscriptionRestricted) allowed = ["t-subscriptions"];
       document.querySelectorAll("[data-owner-only='true']").forEach(el => { el.hidden = !ownerView; });
@@ -1842,19 +2028,60 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
+      // Hide empty sidebar section headings after applying the current role's tab permissions.
+      document.querySelectorAll(".owner-rail-nav .rail-nav-group-label").forEach(label=>{
+        let sibling=label.nextElementSibling,hasVisibleTab=false;
+        while(sibling && !sibling.classList.contains("rail-nav-group-label")){
+          if(sibling.classList.contains("tab-btn") && sibling.style.display!=="none" && !sibling.hidden) hasVisibleTab=true;
+          sibling=sibling.nextElementSibling;
+        }
+        label.hidden=!hasVisibleTab;
+      });
       document.querySelectorAll(".tab-pane").forEach(p=>{
         const permitted = !allowed || allowed.includes(p.id);
         if (!permitted) { p.classList.remove("active"); p.hidden = true; p.setAttribute("aria-hidden","true"); }
       });
-      let rememberedTab="";
-      try { rememberedTab=localStorage.getItem(roleTabStorageKey())||""; } catch {}
-      const activeId=document.querySelector(".tab-btn.active")?.dataset.tab;
-      const rememberedAllowed=rememberedTab && (!allowed || allowed.includes(rememberedTab)) && document.querySelector('.tab-btn[data-tab="'+rememberedTab+'"]')?.style.display!=="none";
-      if(rememberedAllowed) switchTab(rememberedTab);
-      else if(!activeId || (allowed && !allowed.includes(activeId))) {
-        const first=[...document.querySelectorAll(".tab-btn")].find(b=>b.style.display!=="none");
-        if(first) switchTab(first.dataset.tab);
-      } else switchTab(activeId);
+      // Staff always enter the workspace selected by the owner, never a
+      // previously remembered owner tab from this browser.
+      if (role==="order_manager" || role==="manager" || role==="menu_editor") {
+        const preferred = allowed?.includes("t-orders") ? "t-orders" : allowed?.[0];
+        if (preferred) switchTab(preferred);
+      } else {
+        let rememberedTab="";
+        try { rememberedTab=localStorage.getItem(roleTabStorageKey())||""; } catch {}
+        const activeId=document.querySelector(".tab-btn.active")?.dataset.tab;
+        const rememberedAllowed=rememberedTab && (!allowed || allowed.includes(rememberedTab)) && document.querySelector('.tab-btn[data-tab="'+rememberedTab+'"]')?.style.display!=="none";
+        if(rememberedAllowed) switchTab(rememberedTab);
+        else if(!activeId || (allowed && !allowed.includes(activeId))) {
+          const first=[...document.querySelectorAll(".tab-btn")].find(b=>b.style.display!=="none");
+          if(first) switchTab(first.dataset.tab);
+        } else switchTab(activeId);
+      }
+      return true;
+    }
+    function staffHasSection(key){return ["owner","super_admin"].includes(currentAccessRole) || (Array.isArray(currentStaffAllowedSections) && currentStaffAllowedSections.includes(key));}
+    async function loadStaffOperationalSections(){
+      const [o,c,z,ls,la]=await Promise.all([
+        staffHasSection("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
+        staffHasSection("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
+        staffHasSection("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve({data:[]}),
+        staffHasSection("t-loyalty")?supabase.from("restaurant_loyalty_settings").select("is_enabled,points_per_1000").eq("restaurant_id",currentRestaurantId).maybeSingle():Promise.resolve({data:null}),
+        staffHasSection("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve({data:[]})
+      ]);
+      businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];
+      renderStaffOperationalLists();
+    }
+    function renderStaffOperationalLists(){
+      if(staffHasSection("t-offers")&&$("offersList"))$("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(o.title)+'</strong><div class="hint">'+(o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value))+' · '+(o.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleOffer(\''+o.id+'\','+(!o.is_active)+')">'+(o.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantOffer(\''+o.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantOffer(\''+o.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
+      if(staffHasSection("t-delivery")&&$("deliveryZonesList"))$("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل.</p>";
+      if(staffHasSection("t-coupons")&&$("couponsList"))$("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
+      if(staffHasSection("t-loyalty")){
+        const cfg=businessLoyaltySettings||{is_enabled:false,points_per_1000:1};
+        if($("loyaltyEnabled"))$("loyaltyEnabled").value=cfg.is_enabled?"true":"false";
+        if($("loyaltyRate"))$("loyaltyRate").value=Number(cfg.points_per_1000||1);
+        if($("loyaltySummary"))$("loyaltySummary").textContent=cfg.is_enabled?"البرنامج فعال: "+Number(cfg.points_per_1000||1)+" نقطة لكل 1,000 د.ع.":"برنامج الولاء متوقف حالياً.";
+        if($("loyaltyAccountsList"))$("loyaltyAccountsList").innerHTML=businessLoyaltyAccounts.length?businessLoyaltyAccounts.map(a=>'<div class="row" style="border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0"><div><strong>'+escapeHtml(a.customer_name||"عميل")+'</strong><div class="hint">'+escapeHtml(a.customer_phone)+'</div></div><strong>'+Number(a.points_balance||0).toLocaleString("en")+' نقطة</strong></div>').join(""):"<p class='hint'>لا توجد أرصدة نقاط بعد.</p>";
+      }
     }
     function staffHasTab(tab){
       if(currentAccessRole!=="super_admin"&&planName()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;
@@ -1873,10 +2100,16 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       $("branchesList").innerHTML=businessBranches.length?businessBranches.map(b=>`<div class="row"><div><strong>${escapeHtml(b.name)}</strong><div class="hint">${escapeHtml(b.slug)} · ${escapeHtml(b.phone||"بدون هاتف")} · ${b.is_active?"فعال":"متوقف"}</div></div><button class="btn ghost" onclick="toggleBranch('${b.id}',${!b.is_active})">${b.is_active?"إيقاف":"تفعيل"}</button></div>`).join(""):"<p class='hint'>لا توجد فروع بعد.</p>";
       const branchOptions='<option value="">كل الفروع</option>'+businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join("");
       if($("staffInviteBranch"))$("staffInviteBranch").innerHTML=branchOptions;
-      $("staffRequestsList").innerHTML=businessStaffRequests.length?businessStaffRequests.map(r=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><strong>'+escapeHtml(r.email||"موظف جديد")+'</strong><div class="hint">طلب انضمام · '+new Date(r.created_at).toLocaleString("ar-IQ")+'</div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffReqRole_'+r.id+'"><option value="order_manager">إدارة الطلبات</option><option value="menu_editor">إدارة المنيو والصور</option><option value="manager">مدير شامل</option></select></label><label>الفرع<select id="staffReqBranch_'+r.id+'">'+branchOptions+'</select></label></div><div class="actions"><button class="btn accent" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'approve\')">موافقة وتفعيل</button><button class="btn ghost" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'reject\')">رفض الطلب</button></div></div>').join(""):"<p class='hint'>لا توجد طلبات موظفين جديدة.</p>";
+      $("staffRequestsList").innerHTML=businessStaffRequests.length?businessStaffRequests.map(r=>{
+        const roleOptions=[["order_manager","إدارة الطلبات"],["menu_editor","إدارة المنيو والصور"],["manager","مدير شامل"]];
+        const roleField='<label style="display:block;min-width:0;font-weight:800">صلاحية الموظف<select id="staffReqRole_'+r.id+'" style="width:100%;margin-top:6px"><option value="">اختر صلاحية الموظف</option>'+roleOptions.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("")+'</select></label>';
+        const branchField='<label style="display:block;min-width:0;font-weight:800">الفرع<select id="staffReqBranch_'+r.id+'" style="width:100%;margin-top:6px"><option value="">اختر الفرع</option>'+businessBranches.filter(b=>b.is_active).map(b=>'<option value="'+b.id+'" '+(r.branch_id===b.id?"selected":"")+'>'+escapeHtml(b.name)+'</option>').join("")+'<option value="__all__">كل الفروع</option></select></label>';
+        return '<div class="application" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)"><strong>'+escapeHtml(r.full_name||r.email||"موظف جديد")+'</strong><div class="hint">'+escapeHtml(r.email||"")+' · طلب انضمام بانتظار الموافقة · '+new Date(r.created_at).toLocaleString("ar-IQ")+'</div><div class="form-grid" style="margin-top:12px;gap:10px">'+roleField+branchField+'</div><div class="actions" style="margin-top:12px">'+(currentAccessRole==="owner"?'<button class="btn accent" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'approve\')">موافقة وتفعيل</button><button class="btn ghost" onclick="reviewStaffSignupRequest(\''+r.id+'\',\'reject\')">رفض الطلب</button>':'<span class="hint">قرار القبول أو الرفض متاح لصاحب المطعم فقط.</span>')+'</div></div>';
+      }).join(""):"<p class='hint'>لا توجد طلبات موظفين جديدة.</p>";
       renderOwnerNotifications();
       const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
-      $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>الصلاحية<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${s.branch_id===b.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ الصلاحية والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
+      $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>القالب الأساسي<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${s.branch_id===b.id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ القالب والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
+      renderStaffPermissionCards();
       const staffCards=$("staffList")?.querySelectorAll(".application")||[];
       businessStaff.forEach((s,index)=>{
         const card=staffCards[index]; if(!card)return;
@@ -1913,7 +2146,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     window.loadBusinessTools=async()=>{
       if(!currentRestaurantId||!["owner","super_admin","manager"].includes(currentAccessRole))return;
       const ownerView=["owner","super_admin"].includes(currentAccessRole),has=tab=>ownerView||staffHasTab(tab),empty={data:[],error:null};
-      const [b,s,q,o,c,z,ls,la]=await Promise.all([
+      const [b,s,q,o,c,z,ls,la,pm]=await Promise.all([
         has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
         ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
         ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
@@ -1931,7 +2164,8 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(z.error)showToast("تعذر تحميل مناطق التوصيل: "+z.error.message);
       if(ls.error)showToast("تعذر تحميل إعدادات الولاء: "+ls.error.message);
       if(la.error)showToast("تعذر تحميل أرصدة الولاء: "+la.error.message);
-      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];renderBusinessLists();
+      if(pm.error)showToast("تعذر تحميل صلاحيات الموظفين: "+pm.error.message);
+      businessBranches=b.data||[];businessStaff=s.data||[];businessStaffRequests=q.data||[];businessStaffPermissions=pm.data||[];businessOffers=o.data||[];businessCoupons=c.data||[];businessDeliveryZones=z.data||[];businessLoyaltySettings=ls.data||null;businessLoyaltyAccounts=la.data||[];renderBusinessLists();
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}
@@ -1951,8 +2185,8 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const {data,error}=await supabase.rpc("create_restaurant_staff_invite",{p_restaurant_id:currentRestaurantId,p_role:role,p_branch_id:branch});
         if(error)throw error;
         const token=typeof data==="string"?data:data?.token;if(!token)throw new Error("لم يرجع الخادم رمز الدعوة.");
-        const url=new URL("./apply.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("invite",token);
-        const field=$("staffInviteUrl");if(field){field.value=url.href;field.hidden=false;}
+        const url=new URL("./register.html",location.href);url.searchParams.set("staff","1");url.searchParams.set("invite",token);
+        const field=$("staffInviteUrl");if(field){field.value=url.href;field.hidden=false;}const copyButton=$("copyStaffInviteBtn");if(copyButton)copyButton.hidden=false;const inviteCard=$("staffInviteLinkCard");if(inviteCard)inviteCard.hidden=false;
         try{await navigator.clipboard.writeText(url.href);if(status)status.textContent="تم إنشاء رابط دعوة لمرة واحدة ونسخه. صلاحيته 48 ساعة.";}
         catch{if(status)status.textContent="تم إنشاء الدعوة. انسخ الرابط الظاهر وأرسله للموظف. صلاحيته 48 ساعة.";}
       }catch(error){if(status)status.textContent="تعذر إنشاء الدعوة: "+(error?.message||"خطأ غير معروف");}
@@ -1960,6 +2194,51 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     };
     window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",branch=$("staffReqBranch_"+id)?.value||null;if(decision==="approve"&&role==="menu_editor"&&branch){showToast("إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع.");return;}const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_id:decision==="approve"?branch:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
+    const STAFF_PERMISSION_SECTIONS = [
+      ["t-orders","الطلبات"],["t-kitchen","شاشة المطبخ"],["t-issues","مشاكل الزبائن"],["t-reviews","التقييمات"],["t-reports","التقارير"],
+      ["t-media","الصور والشعار"],["t-colors","ألوان المطعم"],["t-cats","الأقسام وترتيبها"],["t-items","الوجبات والأسعار"],
+      ["t-delivery","مناطق التوصيل"],["t-offers","العروض والخصومات"],["t-coupons","الكوبونات"],["t-loyalty","نقاط الولاء"],["t-panel-theme","ثيم اللوحة"]
+    ];
+    window.renderStaffPermissionCards=()=>{
+      const host=$("staffPermissionsList");if(!host)return;
+      if(!businessStaff.length){host.innerHTML="<p class='hint'>أضف موظفاً أولاً حتى تتمكن من تخصيص صلاحياته.</p>";return;}
+      const defaults={manager:["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors"],order_manager:["t-orders"],menu_editor:["t-items","t-cats","t-media","t-colors"]};
+      host.innerHTML=businessStaff.filter(s=>s.is_active).map(s=>{
+        const matrix=businessStaffPermissions.find(p=>p.staff_id===s.id);
+        const selected=Array.isArray(matrix?.allowed_sections)?matrix.allowed_sections:(defaults[s.role]||[]);
+        const checks=STAFF_PERMISSION_SECTIONS.map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px;min-width:0"><input type="checkbox" data-staff-permission="${s.id}" value="${key}" ${selected.includes(key)?"checked":""} style="width:18px;height:18px;flex:0 0 auto"><span>${label}</span></label>`).join("");
+        const ownerOnlyChecks=[["t-info","الهوية والتواصل"],["t-site-theme","ثيم الموقع"],["t-tpl","قوالب الأقسام"],["t-branches","الفروع"],["t-staff","إدارة الموظفين"],["t-subscriptions","الاشتراكات والتجديد"],["t-seasonal","الثيمات الموسمية"]].map(([key,label])=>`<label style="display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:9px;padding:9px;opacity:.65"><input type="checkbox" disabled aria-label="${label} — للمالك فقط" style="width:18px;height:18px"><span>${label} <small>🔒 للمالك فقط</small></span></label>`).join("");
+        return `<div class="application" style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.role==="manager"?"مدير شامل":s.role==="order_manager"?"إدارة الطلبات":"إدارة المنيو والصور"} · ${matrix?.is_custom?"صلاحيات مخصصة":"القالب الافتراضي"}</div></div><div class="form-grid" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${checks}</div><div class="hint" style="margin:12px 0 6px">أقسام تبقى محمية لحساب صاحب المطعم</div><div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">${ownerOnlyChecks}</div><div class="actions" style="margin-top:12px"><button class="btn accent" onclick="saveStaffPermissions('${s.id}')">حفظ صلاحيات هذا الموظف</button></div></div>`;
+      }).join("")||"<p class='hint'>لا يوجد موظفون فعالون.</p>";
+      host.querySelectorAll('input[data-staff-permission]').forEach(el=>{
+        if(["t-items","t-cats","t-media","t-colors"].includes(el.value)){
+          el.dataset.staffMenuPermission="1";
+          el.addEventListener("change",()=>window.toggleStaffMenuPermissionGroup(el,el.getAttribute("data-staff-permission")));
+        }
+        if(["t-orders","t-kitchen"].includes(el.value)){
+          el.addEventListener("change",()=>{
+            const orderBox=host.querySelector('input[data-staff-permission="'+el.getAttribute("data-staff-permission")+'"][value="t-orders"]');
+            const kitchenBox=host.querySelector('input[data-staff-permission="'+el.getAttribute("data-staff-permission")+'"][value="t-kitchen"]');
+            if(el.value==="t-kitchen"&&el.checked&&orderBox)orderBox.checked=true;
+            if(el.value==="t-orders"&&!el.checked&&kitchenBox)kitchenBox.checked=false;
+          });
+        }
+      });
+    };
+    window.toggleStaffMenuPermissionGroup=(source,staffId)=>{
+      if(source?.dataset.staffMenuPermission!=="1")return;
+      document.querySelectorAll('input[data-staff-permission="'+staffId+'"][data-staff-menu-permission="1"]').forEach(el=>{el.checked=source.checked;});
+    };
+    window.saveStaffPermissions=async(staffId)=>{
+      if(currentAccessRole!=="owner"){showToast("تعديل صلاحيات الموظفين متاح لصاحب المطعم فقط");return;}
+      const sections=[...document.querySelectorAll('input[data-staff-permission="'+staffId+'"]:checked')].map(el=>el.value);
+      const menuKeys=["t-items","t-cats","t-media","t-colors"],menuCount=menuKeys.filter(key=>sections.includes(key)).length;
+      if(menuCount!==0&&menuCount!==menuKeys.length){showToast("أقسام المنيو مترابطة؛ حدد الأصناف والأقسام والصور والألوان معاً.");return;}
+      if(sections.includes("t-kitchen")&&!sections.includes("t-orders")){showToast("صلاحية شاشة المطبخ تتطلب صلاحية إدارة الطلبات أيضاً.");return;}
+      const {error}=await supabase.rpc("set_restaurant_staff_permissions",{p_staff_id:staffId,p_allowed_sections:sections});
+      if(error){showToast("تعذر حفظ الصلاحيات: "+error.message);return;}
+      await loadBusinessTools();showToast("تم حفظ صلاحيات الموظف وتطبيقها");
+    };
     window.updateStaffAssignment=async(id)=>{
       if(!currentRestaurantId||currentAccessRole!=="owner"){showToast("تعديل صلاحيات الموظفين متاح لصاحب المطعم فقط");return;}
       const role=$("staffRole_"+id)?.value,branchId=$("staffBranch_"+id)?.value||null;
@@ -2096,15 +2375,20 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(!$("reportFrom").value)$("reportFrom").value=from.toISOString().slice(0,10);
       if(!$("reportTo").value)$("reportTo").value=today.toISOString().slice(0,10);
       const start=new Date($("reportFrom").value+"T00:00:00").toISOString(),end=new Date($("reportTo").value+"T23:59:59.999").toISOString();
-      const {data,error}=await supabase.from("restaurant_orders").select("id,order_code,total,status,items,created_at").eq("restaurant_id",currentRestaurantId).gte("created_at",start).lte("created_at",end).order("created_at",{ascending:false}).limit(2000);
+      const isStaffReport=!["owner","super_admin"].includes(currentAccessRole);
+      const {data,error}=isStaffReport
+        ? await supabase.rpc("get_staff_restaurant_report_orders",{p_restaurant_id:currentRestaurantId,p_from:start,p_to:end,p_limit:2000})
+        : await supabase.from("restaurant_orders").select("id,order_code,total,status,items,created_at,branch_id").eq("restaurant_id",currentRestaurantId).gte("created_at",start).lte("created_at",end).order("created_at",{ascending:false}).limit(2000);
       if(error){$("reportSummary").textContent="تعذر تحميل التقرير: "+error.message;return;}
       lastReportRows=data||[];const done=lastReportRows.filter(x=>x.status==="completed"),revenue=done.reduce((n,x)=>n+Number(x.total||0),0),avg=done.length?revenue/done.length:0;
       const products={};done.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name||"صنف";products[k]=(products[k]||0)+Number(i.qty||1);}));
       const top=Object.entries(products).sort((x,y)=>y[1]-x[1]).slice(0,10);
       $("reportSummary").innerHTML=`<div class="stats-row"><div><strong>${lastReportRows.length}</strong>كل الطلبات</div><div><strong>${done.length}</strong>الطلبات المكتملة</div><div><strong>${fmt(revenue)}</strong>إيراد المكتمل</div><div><strong>${fmt(avg)}</strong>متوسط الطلب</div></div>`;
       $("reportTopItems").innerHTML="<h4>الأصناف الأكثر مبيعاً (من الطلبات المكتملة)</h4>"+(top.length?top.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${escapeHtml(n)}</span><strong>${q} قطعة</strong></div>`).join(""):"<p class='hint'>لا توجد مبيعات مكتملة في الفترة.</p>");
-      const {data:branchRows}=await supabase.from("restaurant_branches").select("id,name").eq("restaurant_id",currentRestaurantId);
-      const branchMap=Object.fromEntries((branchRows||[]).map(b=>[b.id,b.name]));
+      const branchRows=isStaffReport
+        ? lastReportRows.filter(o=>o.branch_id&&o.branch_name).map(o=>({id:o.branch_id,name:o.branch_name}))
+        : (await supabase.from("restaurant_branches").select("id,name").eq("restaurant_id",currentRestaurantId)).data||[];
+      const branchMap=Object.fromEntries(branchRows.map(b=>[b.id,b.name]));
       const byBranch={};done.forEach(o=>{const k=o.branch_id||"unassigned";byBranch[k]=(byBranch[k]||0)+Number(o.total||0);});
       $("reportBranchBreakdown").innerHTML=planName()==="premium"?"<h4>مقارنة الفروع — إيراد الطلبات المكتملة</h4>"+(Object.keys(byBranch).length?Object.entries(byBranch).map(([id,total])=>`<div class="row"><span>${escapeHtml(branchMap[id]||"غير محدد")}</span><strong>${fmt(total)}</strong></div>`).join(""):"<p class='hint'>لا توجد بيانات للفترة.</p>"):"";
     };
@@ -2522,6 +2806,28 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
 function toggleAmeerInfoMenu(open){const drawer=document.getElementById("ameerInfoDrawer"),backdrop=document.getElementById("ameerMenuBackdrop"),toggle=document.querySelector(".ameer-menu-toggle");if(!drawer||!backdrop)return;drawer.classList.toggle("open",!!open);drawer.setAttribute("aria-hidden",String(!open));backdrop.hidden=!open;document.body.classList.toggle("ameer-menu-open",!!open);if(toggle)toggle.setAttribute("aria-expanded",String(!!open));}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleAmeerInfoMenu(false)});
 document.addEventListener("click",e=>{if(e.target.closest("[data-close-drawer]"))toggleAmeerInfoMenu(false)});
+</script>
+
+<script>
+function toggleOwnerMenu(open){const shell=document.querySelector(".owner-app-shell"),backdrop=document.getElementById("ownerMenuBackdrop"),drawer=document.getElementById("ownerInfoDrawer"),toggle=document.querySelector(".owner-menu-toggle");if(!shell||!backdrop||!drawer)return;const mobile=window.matchMedia("(max-width: 720px)").matches;if(open==="collapse"&&!mobile){shell.classList.add("owner-sidebar-collapsed");return;}if(!mobile){if(open===true)shell.classList.remove("owner-sidebar-collapsed");return;}const show=open===true;backdrop.classList.toggle("open",show);backdrop.setAttribute("aria-hidden",String(!show));drawer.setAttribute("aria-hidden",String(!show));document.body.classList.toggle("owner-menu-open",show);if(toggle)toggle.setAttribute("aria-expanded",String(show));}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleOwnerMenu(false)});
+document.addEventListener("click",e=>{if(e.target.closest(".owner-rail-nav .tab-btn"))toggleOwnerMenu(false)});
+</script>
+<script>
+function setAuthRoleTab(role){
+  const owner=role==="owner";
+  const ownerTab=document.getElementById("authOwnerTab");
+  const staffTab=document.getElementById("authStaffTab");
+  const description=document.getElementById("authRoleDescription");
+  if(!ownerTab||!staffTab||!description)return;
+  ownerTab.classList.toggle("active",owner);
+  staffTab.classList.toggle("active",!owner);
+  ownerTab.setAttribute("aria-selected",String(owner));
+  staffTab.setAttribute("aria-selected",String(!owner));
+  description.textContent=owner
+    ?"دخول صاحب المطعم لإدارة المنيو والطلبات والاشتراك وفريق العمل."
+    :"دخول الموظف إلى المهام والأقسام التي سمح بها صاحب المطعم، باستخدام حساب الدعوة.";
+}
 </script>
 </body>
 </html>

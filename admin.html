@@ -2179,8 +2179,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         showToast("تعذر تحميل الموظفين: "+staffResult.error.message);
         renderStaffDirectory();
       }
-      const [b,q,o,c,z,ls,la,pm]=await Promise.all([
+      const [b,s,q,o,c,z,ls,la,pm]=await Promise.all([
         safe(has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty)),
+        Promise.resolve(staffResult),
         safe(ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
         safe(ownerView?supabase.rpc("get_restaurant_staff_permission_matrix",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
         safe(has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty)),
@@ -2190,6 +2191,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         safe(has("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve(empty))
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
+      if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);
       if(q.error)showToast("تعذر تحميل طلبات الموظفين: "+q.error.message);
       if(o.error)showToast("تعذر تحميل العروض: "+o.error.message);
       if(c.error)showToast("تعذر تحميل الكوبونات: "+c.error.message);
@@ -2198,6 +2200,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(la.error)showToast("تعذر تحميل أرصدة الولاء: "+la.error.message);
       if(pm.error)showToast("تعذر تحميل صلاحيات الموظفين: "+pm.error.message);
       businessBranches=b.error?businessBranches:(b.data||[]);
+      businessStaff=s.error?businessStaff:(s.data||[]);
       businessStaffRequests=q.error?businessStaffRequests:(q.data||[]);
       businessStaffPermissions=pm.error?businessStaffPermissions:(pm.data||[]);
       businessOffers=o.error?businessOffers:(o.data||[]);
@@ -2210,7 +2213,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         renderStaffDirectory();
         showToast("تم تحميل الموظفين، لكن تعذر رسم بعض الأقسام الأخرى مؤقتاً.");
       }
-      return {partial:[b,q,o,c,z,ls,la,pm].some(result=>!!result.error)||!!staffResult.error};
+      return {partial:[b,s,q,o,c,z,ls,la,pm].some(result=>!!result.error)};
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}

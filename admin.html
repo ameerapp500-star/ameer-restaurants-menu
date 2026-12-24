@@ -1214,6 +1214,7 @@ body.owner-menu-open{overflow:hidden}
       return data;
     }
     // Use the RPCs already deployed to the live database; the newer granular migration remains staged.
+    // Permission reads stay fail-closed: a missing membership or RPC error exposes no staff sections.
     async function refreshCurrentStaffPermissions(restaurantId) {
       currentStaffPermissions = null;
       if (!restaurantId || !currentAccessRole || ["owner","super_admin"].includes(currentAccessRole)) return;

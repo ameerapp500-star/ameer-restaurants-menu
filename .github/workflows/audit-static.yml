@@ -266,6 +266,8 @@ jobs:
           assert "using(private.staff_can_read_report_orders(restaurant_id,id))" in staff_permissions, "Report branch visibility must respect assigned branch"
           assert "private.staff_has_any_tab_permission(v_restaurant_id,array['t-media'])" in staff_permissions, "Media upload/update trigger must require explicit media permission"
           assert "create policy menu_media_owner_delete on storage.objects for delete" in staff_permissions, "Media deletion must be gated by explicit media permission"
+          assert "grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated" in staff_permissions, "RLS section helper must be executable by authenticated staff"
+          assert "grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated" in staff_permissions, "Report RLS helper must be executable by authenticated staff"
           assert "private.enforce_menu_media_plan_limits()" in staff_permissions, "Media permission trigger must remain installed"
           assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui

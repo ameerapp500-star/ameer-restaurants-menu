@@ -28,6 +28,18 @@ create policy restaurant_staff_permissions_staff_read_own on public.restaurant_s
 using(exists(select 1 from public.restaurant_staff s where s.id=staff_id and s.restaurant_id=restaurant_id
  and s.user_id=(select auth.uid()) and s.is_active));
 
+create or replace function private.staff_default_sections(p_role text)
+returns text[] language sql immutable set search_path=pg_catalog
+as $ select case p_role
+ when 'manager' then array[
+  't-orders','t-kitchen','t-issues','t-reviews','t-reports','t-branches','t-delivery','t-coupons',
+  't-loyalty','t-offers','t-panel-theme','t-site-theme','t-info','t-media','t-colors','t-tpl','t-cats','t-items'
+ ]::text[]
+ when 'order_manager' then array['t-orders']::text[]
+ when 'menu_editor' then array['t-info','t-media','t-colors','t-tpl','t-cats','t-items']::text[]
+ else array[]::text[] end; $;
+revoke all on function private.staff_default_sections(text) from public,anon,authenticated;
+
 create or replace function private.staff_default_permissions(p_role text)
 returns jsonb language sql immutable set search_path=pg_catalog
 as $ select to_jsonb(private.staff_default_sections(p_role)); $;
@@ -35,24 +47,25 @@ revoke all on function private.staff_default_permissions(text) from public,anon,
 
 create or replace function private.staff_has_any_tab_permission(p_restaurant_id uuid,p_tabs text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $ select exists(
+as $$ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
  and coalesce(sp.allowed_sections,private.staff_default_sections(s.role)) && coalesce(p_tabs,array[]::text[])
+ and (s.branch_id is null or coalesce(p_tabs,array[]::text[]) <@ array['t-orders','t-kitchen','t-reports']::text[])
 ); $;
 revoke all on function private.staff_has_any_tab_permission(uuid,text[]) from public,anon,authenticated;
 grant execute on function private.staff_has_any_tab_permission(uuid,text[]) to authenticated;
 
 create or replace function private.staff_can_access_order(p_restaurant_id uuid,p_branch_id uuid,p_roles text[])
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $ select exists(
+as $$ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.role=any(p_roles)
  and 't-orders'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
  and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
-); $;
+); $$;
 revoke all on function private.staff_can_access_order(uuid,uuid,text[]) from public,anon,authenticated;
 
 -- Extend the owner-only staff list RPC with each member's saved permissions.
@@ -73,14 +86,18 @@ grant execute on function public.get_restaurant_staff(uuid) to authenticated;
 
 create or replace function public.get_restaurant_staff_permissions(p_restaurant_id uuid)
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,private
-as $ declare v_permissions jsonb; begin
- select to_jsonb(coalesce(sp.allowed_sections,private.staff_default_sections(s.role))) into v_permissions
+as $$ declare v_permissions jsonb; begin
+ select to_jsonb(case when s.branch_id is null
+   then coalesce(sp.allowed_sections,private.staff_default_sections(s.role))
+   else array(select x from unnest(coalesce(sp.allowed_sections,private.staff_default_sections(s.role))) x
+     where x=any(array['t-orders','t-kitchen','t-reports']::text[]))
+ end) into v_permissions
  from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active;
  if not found then raise exception 'لا توجد عضوية موظف فعالة لهذا المطعم'; end if;
  return coalesce(v_permissions,'[]'::jsonb);
-end; $;
+end; $$;
 revoke all on function public.get_restaurant_staff_permissions(uuid) from public,anon;
 grant execute on function public.get_restaurant_staff_permissions(uuid) to authenticated;
 
@@ -88,6 +105,7 @@ create or replace function public.update_restaurant_staff_access(
  p_staff_id uuid,p_role text,p_branch_id uuid default null,p_permissions jsonb default null
 ) returns void language plpgsql security definer set search_path=pg_catalog,public,private,auth
 as $ declare v_staff public.restaurant_staff%rowtype; v_owner uuid; v_allowed text[];
+begin
  select * into v_staff from public.restaurant_staff where id=p_staff_id for update;
  if not found then raise exception 'الموظف غير موجود'; end if;
  select owner_id into v_owner from public.restaurants where id=v_staff.restaurant_id;
@@ -136,7 +154,7 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
 -- Align the storage quota trigger with the explicit media-section permission.
 create or replace function private.enforce_menu_media_plan_limits()
 returns trigger language plpgsql security definer set search_path=pg_catalog,public,storage,private
-as $
+as $$
 declare v_slug text; v_owner uuid; v_restaurant_id uuid; v_max_images integer; v_count integer;
 begin
  if new.bucket_id<>'menu-media' then return new; end if;
@@ -156,7 +174,7 @@ begin
  end if;
  if v_count>=v_max_images then raise exception 'وصلت حد الصور في باقتك: الحد % صورة',v_max_images; end if;
  return new;
-end; $;
+end; $$;
 revoke all on function private.enforce_menu_media_plan_limits() from public,anon,authenticated;
 
 -- Menu reads/updates require an allowed menu section; image uploads require media permission.
@@ -275,18 +293,21 @@ using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.o
 with check(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-issues']));
 drop policy if exists restaurant_stats_owner_select on public.restaurant_stats;
 create policy restaurant_stats_owner_select on public.restaurant_stats for select to authenticated
-using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() or private.staff_has_any_tab_permission(restaurant_id,array['t-reports']));
+using(exists(select 1 from public.restaurants r where r.id=restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin()
+ or exists(select 1 from public.restaurant_staff s left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
+   where s.restaurant_id=restaurant_stats.restaurant_id and s.user_id=(select auth.uid()) and s.is_active and s.branch_id is null
+   and 't-reports'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))));
 
 -- Reports can read only the assigned branch orders; order editing still requires t-orders.
 create or replace function private.staff_can_read_report_orders(p_restaurant_id uuid,p_branch_id uuid)
 returns boolean language sql stable security definer set search_path=pg_catalog,public,private
-as $ select exists(
+as $$ select exists(
  select 1 from public.restaurant_staff s
  left join public.restaurant_staff_permissions sp on sp.staff_id=s.id and sp.restaurant_id=s.restaurant_id
  where s.restaurant_id=p_restaurant_id and s.user_id=(select auth.uid()) and s.is_active
  and 't-reports'=any(coalesce(sp.allowed_sections,private.staff_default_sections(s.role)))
  and (s.branch_id is null or s.branch_id is not distinct from p_branch_id)
-); $;
+); $$;
 revoke all on function private.staff_can_read_report_orders(uuid,uuid) from public,anon,authenticated;
 grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated;
 drop policy if exists restaurant_orders_owner_select on public.restaurant_orders;

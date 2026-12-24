@@ -2158,6 +2158,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       $("loyaltyAccountsList").innerHTML=businessLoyaltyAccounts.length?businessLoyaltyAccounts.map(a=>'<div class="row" style="border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0"><div><strong>'+escapeHtml(a.customer_name||"عميل")+'</strong><div class="hint">'+escapeHtml(a.customer_phone)+'</div></div><div style="text-align:left"><strong>'+Number(a.points_balance||0).toLocaleString("en")+' نقطة</strong><div class="hint">إجمالي مكتسب: '+Number(a.lifetime_points||0).toLocaleString("en")+'</div></div></div>').join(""):"<p class='hint'>لا توجد أرصدة نقاط بعد. ستظهر الحسابات بعد اكتمال أول طلب مؤهل.</p>";
 
     }
+    function renderStaffDirectory(){
+      const host=$("staffList");
+      if(!host)return;
+      host.innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${businessBranches.find(b=>b.id===s.branch_id)?.name||(s.branch_id?"الفرع المحدد":"كل الفروع")}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button></div><div class="form-grid" style="margin-top:8px"><label>القالب الأساسي<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}"><option value="" ${!s.branch_id?"selected":""}>كل الفروع</option>${businessBranches.filter(b=>b.is_active).map(b=>`<option value="${b.id}" ${b.id===s.branch_id?"selected":""}>${escapeHtml(b.name)}</option>`).join("")}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ القالب والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
+      try{window.renderStaffPermissionCards?.();}catch(error){console.error("تعذر رسم صلاحيات الموظفين",error);}
+    }
     window.loadBusinessTools=async()=>{
       if(!currentRestaurantId||!["owner","super_admin","manager"].includes(currentAccessRole))return;
       const ownerView=["owner","super_admin"].includes(currentAccessRole),has=tab=>ownerView||staffHasTab(tab),empty={data:[],error:null};
@@ -2165,9 +2171,17 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         try{return await request;}
         catch(error){return {data:null,error:{message:error?.message||"تعذر الاتصال بالسحابة"}};}
       };
-      const [b,s,q,o,c,z,ls,la,pm]=await Promise.all([
+      // Fetch and render the employee directory first; optional dashboard calls must not delay it.
+      const staffResult=await safe(ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty));
+      if(ownerView&&!staffResult.error){
+        businessStaff=Array.isArray(staffResult.data)?staffResult.data:[];
+        renderStaffDirectory();
+      }else if(staffResult.error){
+        showToast("تعذر تحميل الموظفين: "+staffResult.error.message);
+        renderStaffDirectory();
+      }
+      const [b,q,o,c,z,ls,la,pm]=await Promise.all([
         safe(has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty)),
-        safe(ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
         safe(ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
         safe(ownerView?supabase.rpc("get_restaurant_staff_permission_matrix",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty)),
         safe(has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty)),
@@ -2177,7 +2191,6 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         safe(has("t-loyalty")?supabase.from("restaurant_loyalty_accounts").select("customer_phone,customer_name,points_balance,lifetime_points,last_earned_at").eq("restaurant_id",currentRestaurantId).order("points_balance",{ascending:false}).limit(20):Promise.resolve(empty))
       ]);
       if(b.error)showToast("تعذر تحميل الفروع: "+b.error.message);
-      if(s.error)showToast("تعذر تحميل الموظفين: "+s.error.message);
       if(q.error)showToast("تعذر تحميل طلبات الموظفين: "+q.error.message);
       if(o.error)showToast("تعذر تحميل العروض: "+o.error.message);
       if(c.error)showToast("تعذر تحميل الكوبونات: "+c.error.message);
@@ -2186,7 +2199,6 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if(la.error)showToast("تعذر تحميل أرصدة الولاء: "+la.error.message);
       if(pm.error)showToast("تعذر تحميل صلاحيات الموظفين: "+pm.error.message);
       businessBranches=b.error?businessBranches:(b.data||[]);
-      businessStaff=s.error?businessStaff:(s.data||[]);
       businessStaffRequests=q.error?businessStaffRequests:(q.data||[]);
       businessStaffPermissions=pm.error?businessStaffPermissions:(pm.data||[]);
       businessOffers=o.error?businessOffers:(o.data||[]);
@@ -2194,8 +2206,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       businessDeliveryZones=z.error?businessDeliveryZones:(z.data||[]);
       businessLoyaltySettings=ls.error?businessLoyaltySettings:(ls.data||null);
       businessLoyaltyAccounts=la.error?businessLoyaltyAccounts:(la.data||[]);
-      renderBusinessLists();
-      return {partial:[b,s,q,o,c,z,ls,la,pm].some(result=>!!result.error)};
+      try{renderBusinessLists();}catch(error){
+        console.error("تعذر رسم بعض أدوات المطعم",error);
+        renderStaffDirectory();
+        showToast("تم تحميل الموظفين، لكن تعذر رسم بعض الأقسام الأخرى مؤقتاً.");
+      }
+      return {partial:[b,q,o,c,z,ls,la,pm].some(result=>!!result.error)||!!staffResult.error};
     };
     window.addRestaurantBranch=async()=>{
       if(!currentRestaurantId||!["premium","trial"].includes(planName())){showToast("إضافة فروع إضافية متاحة في Premium أو خلال التجربة المجانية");return;}

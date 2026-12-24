@@ -58,10 +58,10 @@ begin
      or length(coalesce(p_details,'')) > 1200 then
     raise exception 'يرجى إكمال معلومات المطعم بصورة صحيحة';
   end if;
-  if p_plan_type not in ('trial','basic','pro','premium') then
+  if p_plan_type is null or p_plan_type not in ('trial','basic','pro','premium') then
     raise exception 'نوع الاشتراك المختار غير صالح';
   end if;
-  if p_billing_period not in ('monthly','yearly') then
+  if p_billing_period is null or p_billing_period not in ('monthly','yearly') then
     raise exception 'مدة الاشتراك غير صالحة';
   end if;
 
@@ -103,8 +103,8 @@ declare
   v_rows integer;
 begin
   if auth.uid() is null then raise exception 'يجب تسجيل الدخول أولاً'; end if;
-  if p_plan_type not in ('trial','basic','pro','premium')
-     or p_billing_period not in ('monthly','yearly') then
+  if p_plan_type is null or p_plan_type not in ('trial','basic','pro','premium')
+     or p_billing_period is null or p_billing_period not in ('monthly','yearly') then
     raise exception 'نوع الاشتراك أو المدة غير صالح';
   end if;
   v_amount := case p_plan_type
@@ -177,7 +177,7 @@ begin
   if v_app.plan_type is null then
     raise exception 'يجب على صاحب الطلب استكمال اختيار الباقة أولاً';
   end if;
-  if v_app.plan_type in ('basic','pro','premium') and v_app.payment_status<>'paid' then
+  if v_app.plan_type in ('basic','pro','premium') and v_app.payment_status is distinct from 'paid' then
     raise exception 'لا يمكن تفعيل الباقة قبل تأكيد استلام التحويل عبر واتساب';
   end if;
   if exists(select 1 from public.restaurants r where r.slug=v_app.requested_slug) then
@@ -235,7 +235,7 @@ begin
 end;
 $function$;
 
-revoke all on public.restaurant_applications from anon;
+revoke all on public.restaurant_applications from public,anon;
 revoke insert on public.restaurant_applications from authenticated;
 grant select on public.restaurant_applications to authenticated;
 

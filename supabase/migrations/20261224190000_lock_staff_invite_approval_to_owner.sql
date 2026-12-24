@@ -1,5 +1,5 @@
 -- Keep invited staff requests pending until the restaurant owner decides.
--- The role and branch are fixed by the invitation and cannot be changed during review.
+-- The restaurant owner chooses the final role when approving; branch scope stays invitation-bound.
 
 drop function if exists public.get_restaurant_staff_signup_requests(uuid);
 
@@ -50,8 +50,8 @@ begin
   end if;
   if p_decision <> 'approve' then raise exception 'قرار المراجعة غير صالح'; end if;
 
-  -- Use only the role and branch saved from the invitation.
-  if v_req.role not in ('manager','order_manager','menu_editor') then raise exception 'صلاحية الدعوة غير صحيحة'; end if;
+  -- The owner chooses the final role at approval. Branch scope remains invitation-bound.
+  if p_role not in ('manager','order_manager','menu_editor') then raise exception 'صلاحية الموظف غير صحيحة'; end if;
   if v_req.user_id=v_owner then raise exception 'لا يمكن إضافة المالك كموظف'; end if;
   if v_req.branch_id is not null and not exists(
     select 1 from public.restaurant_branches where id=v_req.branch_id and restaurant_id=v_req.restaurant_id and is_active
@@ -63,12 +63,12 @@ begin
   if v_limit is not null and v_count>=v_limit then raise exception 'وصلت حد الموظفين في باقتك: الحد %',v_limit; end if;
 
   insert into public.restaurant_staff(restaurant_id,user_id,branch_id,role,is_active)
-  values(v_req.restaurant_id,v_req.user_id,v_req.branch_id,v_req.role,true)
+  values(v_req.restaurant_id,v_req.user_id,v_req.branch_id,p_role,true)
   on conflict(restaurant_id,user_id) do update
     set branch_id=excluded.branch_id,role=excluded.role,is_active=true,updated_at=now();
 
   update public.restaurant_staff_signup_requests
-  set status='approved',reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
+  set status='approved',role=p_role,reviewed_by=auth.uid(),reviewed_at=now(),updated_at=now()
   where id=p_request_id;
 end;
 $$;

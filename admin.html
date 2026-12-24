@@ -991,7 +991,15 @@ body.owner-menu-open{overflow:hidden}
     const MASTER_ACCOUNT = "7141189832";
     const ADMIN_WA = "9647800492739";
     const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "ameer-menu-owner-auth-v1" } });
+    // Give each tab its own storage and BroadcastChannel namespace. Supabase syncs auth events
+    // between tabs that share a storageKey, so the key must be unique per tab as well.
+    const AUTH_TAB_SCOPE_KEY = "ameer-menu-auth-tab-scope-v1";
+    let authTabScope = sessionStorage.getItem(AUTH_TAB_SCOPE_KEY);
+    if (!authTabScope || window.opener) {
+      authTabScope = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      sessionStorage.setItem(AUTH_TAB_SCOPE_KEY, authTabScope);
+    }
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.sessionStorage, storageKey: `ameer-menu-owner-auth-v1-${authTabScope}` } });
 
     const THEME_PRESETS = [
       { id: "linen-luxury", name: "كريمي فاخر", styleTag: "بطاقات دافئة + إطار ناعم", fontLabel: "خط Cairo", font: '"Cairo", system-ui, sans-serif', radius: "24px", bg: "#f6f3ee", surface: "#ffffff", ink: "#171412", muted: "#6c635b", dark: "#12100e", border: "rgba(23,20,18,0.10)", cardBorder: "1px solid rgba(180,123,43,0.22)", cardGrad: "linear-gradient(165deg, #ffffff 0%, #fbf7f0 100%)", accent: "#b47b2b", paletteId: "royal-gold", catTemplate: "grid2", colors: ["#f6f3ee", "#ffffff", "#b47b2b"] },
@@ -1128,9 +1136,9 @@ body.owner-menu-open{overflow:hidden}
       try { await restoreOrRouteAccess(); }
       catch { showAuthGate("تعذر الاتصال بالخدمة حالياً. جلستك لم تُحذف؛ حاول مرة أخرى بعد التأكد من الإنترنت."); }
     };
-    function saveAuthSession(slug, userId) { localStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
-    function getValidAuthSession(slug) { try { const raw = localStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { localStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
-    function clearSlugSessions(slug) { localStorage.removeItem(authSessionKey(slug)); }
+    function saveAuthSession(slug, userId) { sessionStorage.setItem(authSessionKey(slug), JSON.stringify({ userId, exp: Date.now() + ADMIN_SESSION_TTL_MS })); }
+    function getValidAuthSession(slug) { try { const raw = sessionStorage.getItem(authSessionKey(slug)); if (!raw) return null; const parsed = JSON.parse(raw); if (!parsed?.exp || Date.now() >= Number(parsed.exp)) { sessionStorage.removeItem(authSessionKey(slug)); return null; } return parsed; } catch { return null; } }
+    function clearSlugSessions(slug) { sessionStorage.removeItem(authSessionKey(slug)); }
 
     const fmt = n => `${Number(n || 0).toLocaleString("en-US")} ${state.restaurant.currency || "د.ع"}`;
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -1212,9 +1220,8 @@ body.owner-menu-open{overflow:hidden}
           showAuthGate("تم إنهاء جلسة الدخول. سجّل الدخول للمتابعة.");
           return;
         }
-        // Supabase auth storage is shared by all dashboards on this origin.
-        // If another tab switches from owner to employee or super-admin, re-check
-        // the new identity instead of leaving a stale role visible in this tab.
+        // Supabase auth storage is isolated per tab via sessionStorage.
+        // Keep this listener for identity changes within the current tab only.
         if (event === "SIGNED_IN" && session?.user?.id && currentUserId && session.user.id !== currentUserId) {
           currentAccessRole = null;
           document.documentElement.classList.remove("role-ready");

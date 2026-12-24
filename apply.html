@@ -6,53 +6,114 @@
 <title>طلب انضمام مطعم | AMEER RESTAURANTS</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ee;--surface:#fff;--ink:#171412;--muted:#6c635b;--accent:#b47b2b;--border:rgba(23,20,18,.1);--ok:#15803d;--danger:#b91c1c}
-*{box-sizing:border-box;font-family:Cairo,system-ui,sans-serif}body{margin:0;padding:18px;background:var(--bg);color:var(--ink);line-height:1.6}
-.wrap{max-width:680px;margin:24px auto}.panel{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 14px 32px rgba(18,16,14,.06)}
-h1{font-size:22px;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
-input,textarea,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:white;font-size:14px;color:var(--ink);outline:none}
-textarea{min-height:95px;resize:vertical}.btn{border:0;border-radius:12px;background:#171412;color:white;padding:11px 16px;font-weight:800;font-size:13px;cursor:pointer}.btn.primary{background:var(--accent)}.btn:disabled{opacity:.55;cursor:wait}
-.status{min-height:24px;margin-top:10px;font-size:13px;font-weight:800;color:var(--accent);white-space:pre-wrap}.status.error{color:var(--danger)}.status.ok{color:var(--ok)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}.application{border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px}
+:root{--bg:#f4f2ec;--surface:#fff;--ink:#20251d;--muted:#70776b;--olive:#46543b;--olive-dark:#303b2a;--gold:#c39a59;--line:#e8e7df;--soft:#f7f8f3;--ok:#15803d;--danger:#b91c1c}
+*{box-sizing:border-box;font-family:Cairo,system-ui,sans-serif}
+body{margin:0;padding:24px 18px 48px;background:radial-gradient(ellipse at 85% 0%,rgba(195,154,89,.13),transparent 34%),linear-gradient(180deg,#f8f7f2 0%,var(--bg) 100%);color:var(--ink);line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto}
+.brandbar{display:flex;align-items:center;gap:11px;margin:0 0 22px;padding:0 4px}
+.brandmark{width:42px;height:42px;border-radius:14px;background:var(--olive);color:#f7e8c9;display:grid;place-items:center;font-size:22px;font-weight:900;box-shadow:0 8px 18px rgba(48,59,42,.18)}
+.brandname{font-size:14px;font-weight:900;letter-spacing:.8px;color:var(--olive-dark)}.brandtag{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;padding:34px;border-radius:28px;background:linear-gradient(125deg,#303b2a 0%,#4b5b3e 72%,#596747 100%);color:#fff;box-shadow:0 22px 50px rgba(48,59,42,.17);margin-bottom:18px}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(255,255,255,.12);border-radius:50%;left:-95px;top:-125px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#f0d9ad;font-size:11px;font-weight:800;letter-spacing:.7px;margin-bottom:10px}
+.eyebrow:before{content:"";width:20px;height:2px;background:var(--gold)}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.35;margin:0 0 10px;font-weight:900;max-width:620px}
+.hero .intro{color:rgba(255,255,255,.82);font-size:14px;max-width:650px;margin:0}
+.hero-side{position:relative;z-index:1;border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.08);border-radius:20px;padding:19px}
+.hero-side strong{display:block;font-size:14px;color:#f3dfba;margin-bottom:8px}
+.hero-side p{font-size:12px;color:rgba(255,255,255,.8);margin:0}
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}
+.highlight{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;align-items:center;gap:11px}
+.highlight-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#edf0e8;color:var(--olive);display:grid;place-items:center;font-size:18px}
+.highlight b{display:block;font-size:12px;color:var(--ink)}.highlight small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;background:#eeefe8;border:1px solid #e3e6dc;border-radius:15px;color:var(--olive-dark);font-size:11px;font-weight:800}
+.steps span{display:flex;align-items:center;gap:7px}.steps i{font-style:normal;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--olive);color:#fff;font-size:10px}.steps em{font-style:normal;color:#9da391}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:15px;box-shadow:0 12px 34px rgba(34,39,29,.045)}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-heading h2,.panel-heading h3{font-size:19px;margin:0 0 3px;font-weight:900}.panel-heading p{margin:0;color:var(--muted);font-size:12px}
+.section-tag{font-size:10px;font-weight:900;color:var(--olive);background:#edf0e8;border-radius:99px;padding:6px 10px;white-space:nowrap}
+.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid #e3e5dc;border-radius:13px;background:#fcfcfa;font-size:13px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:#879477;box-shadow:0 0 0 3px rgba(70,84,59,.1);background:#fff}
+input::placeholder,textarea::placeholder{color:#92988c}
+textarea{min-height:100px;resize:vertical}
+.btn{border:0;border-radius:13px;background:#303b2a;color:white;padding:12px 18px;font-weight:800;font-size:12px;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.primary{background:linear-gradient(135deg,#536447,#3e4b34);box-shadow:0 7px 16px rgba(62,75,52,.18)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.status{min-height:24px;margin-top:11px;font-size:12px;font-weight:800;color:var(--gold);white-space:pre-wrap}.status.error{color:var(--danger)}.status.ok{color:var(--ok)}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}
+.approval-note{display:flex;align-items:flex-start;gap:11px;margin-top:15px;padding:14px 15px;border:1px solid #eadcc1;border-radius:15px;background:#fbf7ef;color:#70562f;font-size:12px;font-weight:700}
+.approval-note .note-icon{flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#f1e6d2;display:grid;place-items:center}
+.application{border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:11px;background:#fcfcfa}
+@media(max-width:700px){body{padding:16px 12px 32px}.hero{grid-template-columns:1fr;padding:25px 21px;border-radius:22px;gap:16px}.hero-side{max-width:none}.highlights{grid-template-columns:1fr;gap:8px}.highlight{padding:11px 13px}.steps{gap:7px;padding:11px;font-size:10px}.steps em{display:none}.panel{padding:19px 16px;border-radius:19px}.grid{grid-template-columns:1fr;gap:10px}.panel-heading{margin-bottom:12px}h1{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <section class="panel">
-    <h1 id="pageTitle">انضم إلى منصة أمير للمطاعم</h1>
-    <div class="muted" id="pageIntro">قدّم بيانات مطعمك، وسيبقى طلبك بانتظار موافقة الإدارة العليا (صاحب المنصة). لن يتم إنشاء مساحة المطعم أو منح صاحبه صلاحية الإدارة قبل موافقة صاحب المنصة.</div>
-  </section>
-  <section class="panel" id="accountPanel">
-    <h3 id="accountHeading">إنشاء حساب صاحب المطعم</h3>
-    <div class="grid">
-      <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
-      <input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password">
+  <header class="brandbar">
+    <div class="brandmark">أ</div>
+    <div class="brandname">AMEER RESTAURANTS<span class="brandtag">منصتك الرقمية لإدارة مطعمك</span></div>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">مساحتك تبدأ من هنا</div>
+      <h1 id="pageTitle">خلّي مطعمك أقرب لزبائنك</h1>
+      <p class="intro" id="pageIntro">أنشئ حساب صاحب المطعم وقدّم طلب انضمامك إلى منصة أمير. بعد مراجعة بياناتك وموافقة صاحب المنصة، تقدر تبدأ بإعداد منيو مطعمك وإدارة طلبات زبائنك من مكان واحد.</p>
     </div>
-    <div class="muted" id="ownerApprovalNotice" style="margin-top:12px;padding:11px 13px;border:1px solid rgba(180,123,43,.28);border-radius:12px;background:#fbf6ed;color:#76501e;font-weight:700">بعد إنشاء حسابك، سيبقى طلب انضمام مطعمك بانتظار موافقة صاحب المنصة. يرجى الانتظار لحين مراجعة حسابك ومعلوماتك والموافقة عليها. لن تتمكن من إدارة المطعم قبل الموافقة.</div>
+    <aside class="hero-side">
+      <strong>أهلاً بيك في منصة أمير</strong>
+      <p>خطوات واضحة وبسيطة حتى تنقل مطعمك إلى تجربة رقمية مرتبة، مع مراجعة طلب الانضمام قبل تفعيل مساحة المطعم.</p>
+    </aside>
+  </section>
+  <section class="highlights" aria-label="مميزات المنصة">
+    <div class="highlight"><span class="highlight-icon">▤</span><div><b>منيو إلكتروني أنيق</b><small>اعرض أصناف مطعمك بصورة مرتبة</small></div></div>
+    <div class="highlight"><span class="highlight-icon">▦</span><div><b>لوحة إدارة خاصة</b><small>إدارة بيانات مطعمك من مكان واحد</small></div></div>
+    <div class="highlight"><span class="highlight-icon">✓</span><div><b>طلبات تحت المراجعة</b><small>تفعيل بعد موافقة صاحب المنصة</small></div></div>
+  </section>
+  <div class="steps" aria-label="خطوات الانضمام">
+    <span><i>1</i> إنشاء حسابك</span><em>←</em>
+    <span><i>2</i> إرسال بيانات المطعم</span><em>←</em>
+    <span><i>3</i> مراجعة وموافقة الإدارة</span>
+  </div>
+  <section class="panel" id="accountPanel">
+    <div class="panel-heading">
+      <div><h3 id="accountHeading">ابدأ بإنشاء حساب صاحب المطعم</h3><p>أدخل بريدك الإلكتروني وأنشئ كلمة مرور آمنة للمتابعة.</p></div>
+      <span class="section-tag">الخطوة الأولى</span>
+    </div>
+    <div class="grid">
+      <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email" aria-label="البريد الإلكتروني">
+      <input id="password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" aria-label="كلمة المرور">
+    </div>
+    <div class="approval-note" id="ownerApprovalNotice"><span class="note-icon">ⓘ</span><span>بعد إنشاء حسابك وتقديم بيانات المطعم، يبقى طلبك بانتظار مراجعة وموافقة صاحب المنصة. ما راح تتفعّل إدارة المطعم قبل الموافقة.</span></div>
     <div class="row">
-      <button class="btn primary" id="signupBtn" type="button" onclick="signup()">إنشاء حساب</button>
-      <button class="btn" id="signinBtn" type="button" onclick="signin()">لدي حساب — تسجيل الدخول</button>
+      <button class="btn primary" id="signupBtn" type="button" onclick="signup()">إنشاء حساب جديد</button>
+      <button class="btn" id="signinBtn" type="button" onclick="signin()">عندي حساب — تسجيل الدخول</button>
     </div>
     <div class="status" id="accountStatus"></div>
     <div class="muted" id="staffModeNote"></div>
   </section>
   <section class="panel hidden" id="applicationPanel">
-    <div class="row" style="justify-content:space-between;margin-top:0">
-      <div><h3 style="margin:0">بيانات المطعم</h3><div class="muted" id="signedEmail"></div></div>
-      <button class="btn" type="button" onclick="logout()">تسجيل الخروج</button>
+    <div class="panel-heading">
+      <div><h3 style="margin:0">خلّينا نتعرّف على مطعمك</h3><p>أكمل المعلومات التالية حتى نرسل طلبك للمراجعة.</p><div class="muted" id="signedEmail"></div></div>
+      <span class="section-tag">بيانات المطعم</span>
     </div>
     <div class="grid">
-      <input id="businessName" maxlength="160" placeholder="اسم المطعم">
-      <input id="slug" maxlength="63" placeholder="رابط المطعم المقترح (مثال: al-noor)" oninput="normalizeSlug()">
-      <input id="phone" maxlength="40" placeholder="رقم الهاتف / واتساب">
-      <input id="city" maxlength="100" placeholder="المحافظة / المدينة">
-      <input id="businessType" maxlength="100" placeholder="نوع النشاط (مطعم، كافيه، حلويات...)">
+      <input id="businessName" maxlength="160" placeholder="اسم المطعم" aria-label="اسم المطعم">
+      <input id="slug" maxlength="63" placeholder="رابط المطعم المقترح (مثال: al-noor)" oninput="normalizeSlug()" aria-label="رابط المطعم المقترح">
+      <input id="phone" maxlength="40" placeholder="رقم الهاتف / واتساب" aria-label="رقم الهاتف">
+      <input id="city" maxlength="100" placeholder="المحافظة / المدينة" aria-label="المحافظة أو المدينة">
+      <input id="businessType" maxlength="100" placeholder="نوع النشاط (مطعم، كافيه، حلويات...)" aria-label="نوع النشاط">
     </div>
-    <textarea id="details" maxlength="1200" placeholder="معلومات إضافية عن المطعم (اختياري)" style="margin-top:10px"></textarea>
-    <div class="row"><button class="btn primary" id="submitBtn" type="button" onclick="submitApplication()">إرسال طلب المراجعة</button></div>
+    <textarea id="details" maxlength="1200" placeholder="معلومات إضافية عن المطعم (اختياري)" aria-label="معلومات إضافية عن المطعم" style="margin-top:12px"></textarea>
+    <div class="row">
+      <button class="btn primary" id="submitBtn" type="button" onclick="submitApplication()">إرسال طلب الانضمام للمراجعة</button>
+      <button class="btn" type="button" onclick="logout()">تسجيل الخروج</button>
+    </div>
     <div class="status" id="applicationStatus"></div>
     <div id="myApplications"></div>
   </section>
+  <footer style="text-align:center;color:#8b9084;font-size:10px;padding:10px">AMEER RESTAURANTS · تجربة رقمية أسهل لمطعمك</footer>
 </div>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";

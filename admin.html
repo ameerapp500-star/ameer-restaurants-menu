@@ -1988,7 +1988,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       document.title=(roleIsSuper?"الإدارة العليا":roleIsOwner?"مساحة صاحب المطعم":"مساحة الموظف")+" | AMEER RESTAURANTS";
       let allowed=role==="owner"||role==="super_admin" ? null
         : role==="manager" ? ["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors","t-info"]
-        : role==="order_manager" ? ["t-orders","t-kitchen","t-reports"]
+        : role==="order_manager" ? ["t-orders"]
         : ["t-items","t-cats","t-media","t-colors","t-info"];
       if(["trial","basic"].includes(plan)) allowed=allowed===null?["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-panel-theme","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-branches","t-delivery","t-loyalty",...(plan==="trial"?["t-coupons"]:[])]:allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen");
       if(plan==="basic" && allowed===null) allowed=allowed.filter(x=>x!=="t-kitchen");
@@ -2003,6 +2003,15 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       document.querySelectorAll("[data-staff-menu-save='true']").forEach(el => { el.hidden = !staffCanEditMenu; });
       document.documentElement.classList.add("role-ready");
       document.querySelectorAll(".tab-btn").forEach(b=>{b.style.display=allowed&&!allowed.includes(b.dataset.tab)?"none":"";});
+      // Hide empty sidebar section headings after applying the current role's tab permissions.
+      document.querySelectorAll(".owner-rail-nav .rail-nav-group-label").forEach(label=>{
+        let sibling=label.nextElementSibling,hasVisibleTab=false;
+        while(sibling && !sibling.classList.contains("rail-nav-group-label")){
+          if(sibling.classList.contains("tab-btn") && sibling.style.display!=="none" && !sibling.hidden) hasVisibleTab=true;
+          sibling=sibling.nextElementSibling;
+        }
+        label.hidden=!hasVisibleTab;
+      });
       document.querySelectorAll(".tab-pane").forEach(p=>{
         const permitted = !allowed || allowed.includes(p.id);
         if (!permitted) { p.classList.remove("active"); p.hidden = true; p.setAttribute("aria-hidden","true"); }

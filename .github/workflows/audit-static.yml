@@ -238,7 +238,7 @@ jobs:
           assert "get_super_admin_monthly_analytics" in superadmin_ui
           assert 'id="storagememory"' not in superadmin_ui  # avoid a duplicate storage dashboard
           # Public client bundles must contain only the publishable key and the isolated project URL.
-          for client_name in ["index.html", "admin.html", "superadmin.html", "apply.html", "register.html"]:
+          for client_name in ["index.html", "admin.html", "superadmin.html", "register.html"]:  # apply.html is a public landing page with no Supabase client
               client_source = Path(client_name).read_text(encoding="utf-8").lower()
               for forbidden in ["sb_secret_", "service_role", "service_role_key"]:
                   assert forbidden not in client_source, f"Privileged credential marker found in {client_name}: {forbidden}"

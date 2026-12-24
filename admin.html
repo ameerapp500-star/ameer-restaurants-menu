@@ -1416,12 +1416,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
       const pad=n=>String(n).padStart(2,"0");
       const value=`${days} يوم · ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-      const urgent=remaining<=3*3600000,soon=remaining<=24*3600000;
+      const urgent=remaining<=3*3600000,soon=remaining<=48*3600000;
       bar.hidden=false;bar.className="subscription-countdown"+(urgent?" urgent":soon?" soon":"");
       $("countdownIcon").textContent=urgent?"!":soon?"◷":"✓";
       $("countdownKicker").textContent=subscriptionIsTrial?"الفترة التجريبية المجانية":"الوقت المتبقي للاشتراك";
       $("countdownValue").textContent=value;
-      $("countdownNote").textContent=soon?"اقترب موعد الانتهاء — اضغط لمراجعة الباقات":"العداد يتحدث تلقائياً كل ثانية";
+      $("countdownNote").textContent=soon?(subscriptionIsTrial?"تنبيه: التجربة المجانية على وشك الانتهاء — اختر باقتك للاستمرار":"اقترب موعد انتهاء الاشتراك — اضغط لمراجعة الباقات"):"العداد يتحدث تلقائياً كل ثانية";
     }
     function setSubscriptionCountdown(targetDate,isTrial,pending=false){
       subscriptionEndsAt=targetDate?new Date(targetDate).getTime():null;
@@ -1644,6 +1644,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       reviews.filter(r=>r.is_approved===false).forEach(r=>items.push({id:"review:"+r.id,tab:"t-reviews",title:"تقييم جديد يحتاج مراجعة",detail:`تقييم ${r.rating||"—"} من 5`,date:r.created_at}));
       businessStaffRequests.forEach(r=>items.push({id:"staff:"+r.id,tab:"t-staff",title:"طلب انضمام موظف جديد",detail:r.email||"موظف جديد",date:r.created_at}));
       if(subscriptionPaymentPending)items.push({id:"subscription:pending",tab:"t-subscriptions",title:"طلب اشتراك بانتظار التأكيد",detail:"التفعيل بعد تأكيد وصول المبلغ",date:new Date().toISOString()});
+      const subscriptionRemaining=subscriptionEndsAt?subscriptionEndsAt-Date.now():null;
+      if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining>0&&subscriptionRemaining<=48*3600000)items.push({id:"subscription:trial-ending",tab:"t-subscriptions",title:"التجربة المجانية على وشك الانتهاء",detail:"باقي يومان أو أقل — اختر باقتك حتى تستمر الخدمة دون انقطاع",date:new Date(subscriptionEndsAt).toISOString()});
+      if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining<=0)items.push({id:"subscription:trial-expired",tab:"t-subscriptions",title:"انتهت الفترة التجريبية المجانية",detail:"اختر باقتك واطلب التفعيل لاستعادة ميزات المطعم",date:new Date(subscriptionEndsAt).toISOString()});
       return items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,30);
     }
     function renderOwnerNotifications(){

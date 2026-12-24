@@ -411,6 +411,18 @@ body.owner-menu-open{overflow:hidden}
 .owner-app-shell .owner-info-drawer .ameer-drawer-head button{width:38px;height:38px;border:1px solid #d6ddcf!important;border-radius:11px;background:#e7ecdf!important;color:#263c2c!important;font-size:25px!important;font-weight:900;cursor:pointer}
 .owner-app-shell .owner-info-drawer .rail-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:10px 0!important;overflow-y:auto!important;align-content:start}
 .owner-app-shell .owner-info-drawer .rail-nav .tab-btn{width:100%;min-height:46px!important;padding:11px 13px!important;border:1px solid #dce3d7!important;border-radius:12px!important;background:#fff!important;color:#263c2c!important;font-size:13px!important;font-weight:900!important;line-height:1.5;box-shadow:0 2px 6px rgba(36,52,35,.035)!important;text-align:right!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn{background:#e8eee3!important;border-color:#cbd7c5!important;color:#263c2c!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab{background:#344b35!important;color:#fff!important;border-color:#344b35!important;box-shadow:0 5px 13px rgba(37,58,39,.13)!important;margin-bottom:5px}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn.owner-home-tab:hover{background:#263d2c!important;color:#fff!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab){background:#e4ebdf!important;color:#243b2b!important;border-color:#c4d1bd!important}
+.owner-app-shell .owner-info-drawer .rail-nav .tab-btn:not(.active):not(.owner-home-tab):hover{background:#d7e2d1!important;color:#1e3525!important;border-color:#aebfa6!important}
+.owner-toolbar{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;width:100%;padding:10px;margin-top:8px;border:1px solid #dce4d8;border-radius:16px;background:linear-gradient(135deg,#f7f9f4,#edf2e9)}
+.owner-toolbar>.btn{flex:1 1 155px;min-width:0;min-height:43px;padding:9px 12px;border:1px solid #cbd7c5!important;background:#fff;color:#263c2c;font-size:12px;font-weight:900;white-space:normal;line-height:1.45;box-shadow:0 2px 7px rgba(36,52,35,.055);text-align:center}
+.owner-toolbar>.btn.accent{background:#a9824d!important;color:#fff!important;border-color:#987342!important}
+.owner-toolbar>.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.owner-toolbar>.owner-logout-btn{flex:0 1 145px;background:#f8eeee!important;color:#922f2f!important;border-color:#e5caca!important}
+.owner-toolbar>.btn:focus-visible{outline:3px solid rgba(169,130,77,.35);outline-offset:2px}
+@media(max-width:560px){.owner-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}.owner-toolbar>.btn{width:100%;min-width:0;min-height:46px;padding:8px 6px;font-size:11px}.owner-toolbar>#soundBtn{grid-column:1/-1}.owner-toolbar>.owner-logout-btn{flex:initial}}
 .owner-app-shell .owner-info-drawer .rail-nav .tab-btn:hover{background:#edf2e8!important;color:#203b29!important;border-color:#b9c9b3!important}
 .owner-app-shell .owner-info-drawer .rail-nav .tab-btn.active{background:#344b35!important;color:#fff!important;border-color:#344b35!important;box-shadow:inset -4px 0 #d4aa69,0 5px 13px rgba(37,58,39,.13)!important}
 .owner-app-shell .owner-info-drawer .rail-nav .tab-btn .badge{background:#e0b76f!important;color:#263427!important;font-size:11px!important}
@@ -522,13 +534,13 @@ body.owner-menu-open{overflow:hidden}
         <aside class="side-rail drawer owner-info-drawer" id="ownerInfoDrawer" aria-label="قائمة إدارة المطعم" aria-hidden="false">
           <div class="ameer-drawer-head"><div><strong>AMEER RESTAURANTS</strong><small id="workspaceRoleCaption">مساحة صاحب المطعم</small></div><button type="button" aria-label="طي الشريط الجانبي" title="طي الشريط الجانبي" onclick="toggleOwnerMenu('collapse')">‹</button></div>
           <nav class="rail-nav owner-rail-nav" aria-label="التنقل الرئيسي">
-            
+          <button class="tab-btn owner-home-tab" type="button" onclick="location.href='./apply.html'">🏠 الرئيسية</button>
           <button class="tab-btn active" data-tab="t-orders" onclick="switchTab('t-orders')">الطلبات <span class="badge" id="ordersBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-kitchen" onclick="switchTab('t-kitchen')">شاشة المطبخ 🍳</button>
           <button class="tab-btn" data-tab="t-issues" onclick="switchTab('t-issues')">مشاكل الزبائن <span class="badge" id="issuesBadge" style="display:none">0</span></button>
           <button class="tab-btn" data-tab="t-reviews" onclick="switchTab('t-reviews')">التقييمات <span class="hint" id="reviewsCountTag" style="margin:0"></span></button>
           <button class="tab-btn" data-tab="t-reports" onclick="switchTab('t-reports')">التقارير 📊</button>
-          <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">الاشتراكات والباقات</button>
+          <button class="tab-btn" data-tab="t-subscriptions" onclick="switchTab('t-subscriptions')">🔄 تجديد الاشتراك</button>
           <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
           <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
@@ -551,15 +563,15 @@ body.owner-menu-open{overflow:hidden}
       <div class="panel">
         <div class="sec-head" style="margin-bottom:8px">
           <h2 id="workspaceRoleTitle">لوحة تحكم صاحب المطعم</h2>
-          <div class="actions">
-            <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">حفظ المعاينة</button>
-            <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">حفظ ونشر للزبائن</button>
-            <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">حفظ تعديلات المنيو</button>
-            <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">تحديث من السحابة</button>
-            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">فتح موقع الزبائن</a>
-            <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">معاينة خاصة للمالك</a>
-            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">تفعيل صوت التنبيهات والإشعارات</button>
-            <button class="btn ghost" type="button" onclick="logout()">خروج</button>
+          <div class="actions owner-toolbar" aria-label="أدوات صاحب المطعم">
+            <button data-owner-only="true" hidden class="btn ghost" id="savePreviewBtn" type="button" onclick="savePreviewDraft()">💾 حفظ المعاينة</button>
+            <button data-owner-only="true" hidden class="btn accent" id="publishBtn" type="button" onclick="publishToCloud()">🚀 حفظ ونشر للزبائن</button>
+            <button data-staff-menu-save="true" hidden class="btn accent" id="saveStaffMenuBtn" type="button" onclick="saveStaffMenuChanges()">💾 حفظ تعديلات المنيو</button>
+            <button class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">☁️ تحديث من السحابة</button>
+            <a class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">🌐 فتح موقع الزبائن</a>
+            <a class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">👁️ معاينة خاصة للمالك</a>
+            <button class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">🔔 تفعيل صوت التنبيهات والإشعارات</button>
+            <button class="btn ghost owner-logout-btn" type="button" onclick="logout()">↪ تسجيل الخروج</button>
           </div>
         </div>
         <div class="owner-top-tools" data-owner-only="true" hidden>
@@ -587,7 +599,7 @@ body.owner-menu-open{overflow:hidden}
         
 
         <div class="tab-pane" id="t-subscriptions" hidden>
-          <div class="sec-head"><div><h3>الاشتراكات والباقات</h3><div class="hint">تفاصيل اشتراك المطعم والباقة وطرق التجديد.</div></div></div>
+          <div class="sec-head"><div><h3>تجديد الاشتراك</h3><div class="hint">راجع باقتك الحالية، واختر التجديد الشهري أو السنوي وأكمل طلب الدفع.</div></div></div>
                   <div class="form-grid" data-owner-only="true" hidden><input id="rSlug" value="ameer-demo" placeholder="معرف المطعم (slug)" onchange="onSlugChanged()" /></div>
                   <div class="sub-banner" id="subBanner" data-owner-only="true" hidden>جاري فحص الاشتراك...</div>
                   <div class="pay-box subscription-showcase" data-owner-only="true" hidden>

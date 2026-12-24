@@ -323,7 +323,7 @@
         </section>
 
         <section class="section-block" id="applications">
-          <div class="section-heading"><div><span class="section-kicker">طلبات جديدة</span><h2>طلبات انضمام المطاعم</h2><p>راجع بيانات النشاط قبل الموافقة أو الرفض.</p></div><button class="btn ghost" type="button" onclick="loadApplications()">↻ تحديث الطلبات</button></div>
+          <div class="section-heading"><div><span class="section-kicker">طلبات جديدة</span><h2>طلبات انضمام المطاعم</h2><p>راجع بيانات النشاط واتخذ قرار الموافقة أو الرفض بصفتك صاحب المنصة. لن يُنشأ المطعم قبل موافقتك.</p></div><button class="btn ghost" type="button" onclick="loadApplications()">↻ تحديث الطلبات</button></div>
           <div class="applications-panel"><div class="status" id="applicationsStatus"></div><div class="cards" id="applicationsGrid"></div></div>
         </section>
 
@@ -976,11 +976,11 @@
         .select("id,user_id,contact_email,business_name,requested_slug,phone,city,business_type,details,created_at")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(100);
       if (error) { status.textContent = "تعذر تحميل الطلبات: " + error.message; box.innerHTML = ""; return; }
-      status.textContent = "طلبات بانتظار المراجعة: " + (data || []).length;
+      status.textContent = "طلبات بانتظار موافقتك بصفتك صاحب المنصة: " + (data || []).length;
       if(typeof renderSuperNotifications==="function")renderSuperNotifications();
       box.innerHTML = (data || []).map(app => `
         <div class="card">
-          <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">قيد المراجعة</span></div>
+          <div class="card-top"><div><h3>${escapeApplicationText(app.business_name)}</h3><div class="slug">الرابط: ${escapeApplicationText(app.requested_slug)}</div></div><span class="badge warn">بانتظار موافقة صاحب المنصة</span></div>
           <div class="meta">
             <div>البريد: <strong>${escapeApplicationText(app.contact_email)}</strong></div><div>صاحب الطلب UUID: <strong>${escapeApplicationText(app.user_id)}</strong></div>
             <div>الهاتف: <strong>${escapeApplicationText(app.phone)}</strong> | المدينة: <strong>${escapeApplicationText(app.city)}</strong></div>

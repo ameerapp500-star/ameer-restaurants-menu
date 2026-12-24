@@ -1216,7 +1216,7 @@ body.owner-menu-open{overflow:hidden}
     async function refreshCurrentStaffPermissions(restaurantId) {
       currentStaffPermissions = null;
       if (!restaurantId || !currentAccessRole || ["owner","super_admin"].includes(currentAccessRole)) return;
-      const { data, error } = await supabase.rpc("get_restaurant_staff_permissions", { p_restaurant_id: restaurantId });
+      const { data, error } = await supabase.rpc("get_my_restaurant_staff_permissions", { p_restaurant_id: restaurantId });
       if (error) { currentStaffPermissions = []; lastAccessResolutionError = error; return; }
       currentStaffPermissions = Array.isArray(data) ? data : [];
     }
@@ -2059,7 +2059,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       }
       return true;
     }
-    function staffHasSection(key){return ["owner","super_admin"].includes(currentAccessRole) || (Array.isArray(currentStaffAllowedSections) && currentStaffAllowedSections.includes(key));}
+    function staffHasSection(key){return ["owner","super_admin"].includes(currentAccessRole) || (Array.isArray(currentStaffPermissions) && currentStaffPermissions.includes(key));}
     async function loadStaffOperationalSections(){
       const [o,c,z,ls,la]=await Promise.all([
         staffHasSection("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve({data:[]}),
@@ -2150,6 +2150,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         has("t-branches")||has("t-reports")?supabase.from("restaurant_branches").select("id,name,slug,phone,address,whatsapp,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),
         ownerView?supabase.rpc("get_restaurant_staff",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
         ownerView?supabase.rpc("get_restaurant_staff_signup_requests",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
+        ownerView?supabase.rpc("get_restaurant_staff_permission_matrix",{p_restaurant_id:currentRestaurantId}):Promise.resolve(empty),
         has("t-offers")?supabase.from("restaurant_offers").select("id,title,description,discount_type,discount_value,applies_to,target_ids,is_active,starts_at,ends_at").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
         has("t-coupons")?supabase.from("restaurant_coupons").select("id,code,description,discount_type,discount_value,minimum_order_total,max_discount,usage_limit,usage_count,starts_at,ends_at,is_active").eq("restaurant_id",currentRestaurantId).order("created_at",{ascending:false}):Promise.resolve(empty),
         has("t-delivery")?supabase.from("restaurant_delivery_zones").select("id,name,fee,free_delivery_threshold,is_active").eq("restaurant_id",currentRestaurantId).order("created_at"):Promise.resolve(empty),

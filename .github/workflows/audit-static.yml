@@ -243,5 +243,16 @@ jobs:
           assert sound_asset.is_file() and sound_asset.stat().st_size > 1000, "Owner notification sound asset is missing or empty"
           assert "assets/sounds/comcell_message%201%20(id%201111)_bigsoundbank.com.wav" in owner_ui
           assert "if [ -d assets ]; then cp -R assets site/; fi" in deploy
+          staff_permissions = Path("supabase/migrations/20261224200000_granular_restaurant_staff_section_permissions.sql").read_text().lower()
+          for token in ["add column if not exists permissions jsonb","restaurant_staff_permissions_array_check","private.staff_default_permissions","private.staff_has_any_tab_permission","public.get_restaurant_staff_permissions","public.update_restaurant_staff_access","p_permissions jsonb","private.staff_can_access_order","t-orders","menu_media_owner_upload","menu_media_owner_update"]:
+              assert token in staff_permissions, f"Missing granular staff permission invariant: {token}"
+          assert "s.user_id=(select auth.uid()) and s.is_active" in staff_permissions
+          assert "v_owner is distinct from (select auth.uid())" in staff_permissions
+          assert "jsonb_array_elements_text(p_permissions)" in staff_permissions
+          assert "currentstaffpermissions" in owner_ui and "staff-permissions-grid" in owner_ui
+          assert "update_restaurant_staff_access" in owner_ui and "get_restaurant_staff_permissions" in owner_ui
+          assert "role===" + chr(34) + "order_manager" + chr(34) + " ? [" + chr(34) + "t-orders" + chr(34) + "]" in owner_ui
+          assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
+          assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

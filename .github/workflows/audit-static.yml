@@ -177,7 +177,10 @@ jobs:
           assert 'id="publishbtn"' in owner_admin and 'data-owner-only="true" hidden' in owner_admin
           employee_page = Path("register.html").read_text().lower()
           assert "staffmode" in employee_page and "createstaffinvite" in owner_admin and 'url.searchparams.set("staff","1")' in owner_admin and 'url.searchparams.set("invite",token)' in owner_admin and "apply.html?staff=1" not in owner_admin and 'new url("./register.html"' in owner_admin
-          assert "إعادة إرسال طلب الانضمام" in employee_page and "submit_my_staff_signup_request" in employee_page
+          assert "إعادة إرسال طلب الانضمام" not in employee_page and "تم رفض طلب الانضمام. تواصل مع صاحب المطعم" in employee_page
+          assert 'id="staffname"' in employee_page and "full_name:fullname" in employee_page
+          staff_signup_edge = Path("supabase/functions/staff-signup/index.ts").read_text().lower()
+          assert "full_name: rawfullname" in staff_signup_edge and "user_metadata: { full_name: fullname }" in staff_signup_edge
           deploy = Path(".github/workflows/deploy-pages.yml").read_text()
           assert "cp index.html admin.html superadmin.html apply.html register.html site/" in deploy
           assert "path: site" in deploy
@@ -211,6 +214,13 @@ jobs:
               assert token in maintenance_invites, f"Missing public submission rate limit: {token}"
           assert "get_public_restaurant_maintenance" in customer
           assert "create or replace function public.review_restaurant_staff_signup_request" in maintenance_invites
+          staff_approval = Path("supabase/migrations/20261224190000_lock_staff_invite_approval_to_owner.sql").read_text().lower()
+          assert "v_owner is distinct from auth.uid()" in staff_approval
+          assert "p_role not in ('manager','order_manager','menu_editor')" in staff_approval
+          assert "v_req.branch_id,p_role,true" in staff_approval
+          assert "staffreqrole_" in owner_admin and "p_role:decision===\"approve\"?role:null" in owner_admin
+          assert "decision" in staff_approval and "p_decision='reject'" in staff_approval
+          assert "grant execute on function public.review_restaurant_staff_signup_request" in staff_approval
           assert "if v_limit is not null and v_count >= v_limit then" in maintenance_invites
           assert "نغمة 1" in owner_admin
           assert "- qa/integrated-platform-review-2026-12-23" not in deploy and "- main" in deploy

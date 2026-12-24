@@ -420,6 +420,21 @@ begin
  if exists(select 1 from public.restaurants r where r.id=new.restaurant_id and r.owner_id=(select auth.uid())) or public.is_super_admin() then return new; end if;
  if new.data->'items' is distinct from old.data->'items' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-items']) then raise exception 'غير مخول لتعديل الأصناف'; end if;
  if new.data->'categories' is distinct from old.data->'categories' and not private.staff_has_any_tab_permission(new.restaurant_id,array['t-cats']) then raise exception 'غير مخول لتعديل الأقسام'; end if;
+ if (new.data - array['restaurant','categories','items']::text[]) is distinct from (old.data - array['restaurant','categories','items']::text[]) then
+   raise exception 'غير مخول لتعديل بيانات منيو غير مصنفة';
+ end if;
+ if exists(
+   select 1
+   from jsonb_each(coalesce(new.data->'restaurant','{}'::jsonb)) n
+   full join jsonb_each(coalesce(old.data->'restaurant','{}'::jsonb)) o using(key)
+   where n.value is distinct from o.value
+     and coalesce(n.key,o.key)<>all(array[
+       'name','subtitle','phone','whatsapp','mapUrl','currency','hours','deliveryFee','waFooter','orderingEnabled',
+       'instagram','tiktok','facebook','heroImage','logoImage','paletteId','accent','customerThemeConfig',
+       'siteTheme','seasonalTheme','seasonal_theme','seasonalMusicName','seasonalYear','seasonalSoundEnabled',
+       'seasonalSoundVolume','seasonalFxIntensity','seasonalMusicTracks','autoHotEnabled','autoHotCategoryId','catTemplate'
+     ]::text[])
+ ) then raise exception 'غير مخول لتعديل إعدادات مطعم غير مصنفة'; end if;
 
  -- Restaurant profile fields are separated by their actual dashboard section.
  if (new.data->'restaurant'->'name' is distinct from old.data->'restaurant'->'name'

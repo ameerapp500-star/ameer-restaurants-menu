@@ -290,6 +290,59 @@ create trigger restaurant_staff_permissions_active_subscription_write_guard
 before insert or update or delete on public.restaurant_staff_permissions
 for each row execute function private.enforce_active_subscription_for_restaurant_write();
 
+-- Customer issue reports and the owner's issue-management actions are also
+-- restaurant-scoped writes; preserve public reporting only while the restaurant
+-- itself is publicly active.
+drop trigger if exists site_issues_active_subscription_write_guard on public.site_issues;
+create trigger site_issues_active_subscription_write_guard
+before insert or update or delete on public.site_issues
+for each row execute function private.enforce_active_subscription_for_restaurant_write();
+
+-- Storage uploads and updates already have a plan/subscription trigger. Add the
+-- missing delete-side check so an expired owner cannot mutate the media bucket
+-- directly through the Storage API.
+create or replace function private.enforce_active_subscription_for_menu_media_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_slug text;
+  v_restaurant_id uuid;
+begin
+  if public.is_super_admin() then return old; end if;
+  if old.bucket_id <> 'menu-media' then return old; end if;
+
+  if (storage.foldername(old.name))[1] is distinct from 'restaurants'
+     or coalesce((storage.foldername(old.name))[2], '') = '' then
+    raise exception using
+      errcode = '42501',
+      message = 'مسار ملف المطعم غير صالح';
+  end if;
+
+  v_slug := (storage.foldername(old.name))[2];
+  select r.id into v_restaurant_id
+  from public.restaurants r
+  where r.slug = v_slug;
+
+  if v_restaurant_id is null
+     or not private.restaurant_subscription_is_active(v_restaurant_id) then
+    raise exception using
+      errcode = '42501',
+      message = 'انتهت التجربة أو الاشتراك. لا يمكن حذف ملفات المطعم قبل التجديد.';
+  end if;
+  return old;
+end;
+$function$;
+
+revoke all on function private.enforce_active_subscription_for_menu_media_delete() from public, anon, authenticated;
+
+drop trigger if exists menu_media_active_subscription_delete_guard on storage.objects;
+create trigger menu_media_active_subscription_delete_guard
+before delete on storage.objects
+for each row execute function private.enforce_active_subscription_for_menu_media_delete();
+
 -- Public reviews are served through a deliberately narrow RPC. The base table
 -- is no longer directly readable by anonymous clients, so customer_phone and
 -- other private columns cannot be enumerated through PostgREST.

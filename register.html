@@ -233,7 +233,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://ndthxabscezowspddxbn.supabase.co","sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const BASE="https://ameerapp500-star.github.io/ameer-restaurants-menu/register.html";
+const BASE=new URL("./register.html",location.href).href;
 const MASTER_ACCOUNT="7141189832",ADMIN_WA="9647800492739";
 const PLAN_LABELS={trial:"التجربة المجانية",basic:"الأساسية",pro:"الاحترافية",premium:"المميزة"};
 function planAmount(plan,period){const prices={basic:{monthly:20000,yearly:200000},pro:{monthly:35000,yearly:350000},premium:{monthly:50000,yearly:500000}};return prices[plan]?.[period]||0;}

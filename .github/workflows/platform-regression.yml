@@ -1,0 +1,33 @@
+name: Platform regression audit
+
+on:
+  push:
+    branches:
+      - qa/comprehensive-platform-regression-2026-12-25
+      - fix/staff-signup-cloudflare-cors-2026-12-25
+      - hosting-trial-cloudflare-isolated-2026-12-25
+  pull_request:
+    branches:
+      - hosting-trial-cloudflare-isolated-2026-12-25
+    paths:
+      - "index.html"
+      - "admin.html"
+      - "superadmin.html"
+      - "register.html"
+      - "supabase/functions/staff-signup/index.ts"
+      - "scripts/platform-regression.mjs"
+      - ".github/workflows/platform-regression.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run platform regression checks
+        run: node scripts/platform-regression.mjs

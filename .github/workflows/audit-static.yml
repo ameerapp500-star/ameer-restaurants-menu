@@ -6,6 +6,7 @@ on:
       - audit-fixes-2026-12-22
       - feature/complete-restaurant-suite-2026-12-23
       - qa/integrated-platform-review-2026-12-23
+      - hosting-trial-cloudflare-isolated-2026-12-25
       - main
   pull_request:
     branches:

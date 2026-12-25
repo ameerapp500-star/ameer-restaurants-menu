@@ -327,7 +327,7 @@
   <div class="toast" id="toast"></div>
 
   <header class="hero">
-    <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" decoding="async" />
+    <img id="coverImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&q=80" alt="غلاف" width="1200" height="400" fetchpriority="high" decoding="async" />
     <div class="top-bar">
       <div class="top-bar-group">
         <button class="icon-circle-btn" id="topCartBtn" type="button" onclick="openCartModal()" aria-label="السلة">
@@ -1223,7 +1223,7 @@
       const r = state.restaurant, waDigits = toIntlWhatsapp(r.whatsapp || r.phone), telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`, mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
       document.title = r.name || "اسم المطعم"; const footerName = document.querySelector(".brand-footer .brand-text .top"), footerSub = document.querySelector(".brand-footer .brand-text .sub"), footerMark = document.querySelector(".brand-footer .brand-mark"); if (footerName) footerName.textContent = r.name || "اسم المطعم"; if (footerSub) footerSub.textContent = ""; if (footerMark) footerMark.textContent = (r.name || "م").trim().slice(0, 1); $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
       const nextHero = safeUrl(r.heroImage, FALLBACK_IMG);
-      if ($("coverImg").getAttribute("src") !== nextHero) $("coverImg").src = nextHero;
+      if ($("coverImg").getAttribute("src") !== nextHero) { $("coverImg").setAttribute("fetchpriority", "high"); $("coverImg").src = nextHero; }
       $("callLink").href = telHref; $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#"; $("mapLink").href = mapHref; if ($("drawerMapLink")) $("drawerMapLink").href = mapHref; if ($("drawerCallLink")) $("drawerCallLink").href = telHref;
       const hasFb = setSocial($("fbLink"), r.facebook), hasIg = setSocial($("igLink"), r.instagram), hasTt = setSocial($("ttLink"), r.tiktok); $("socialRow")?.classList.toggle("show", hasFb || hasIg || hasTt);
       if (r.logoImage) {

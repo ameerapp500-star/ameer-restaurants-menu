@@ -99,7 +99,7 @@ jobs:
               assert token in unified_onboarding, f"Missing unified onboarding invariant: {token}"
           assert "submit_restaurant_application" in application_page and "p_plan_type:plan" in application_page
           assert "paymentwhatsapplink" in application_page and "7141189832" in application_page and "9647800492739" in application_page
-          assert "أمير فائق" in application_page and "مطور منصة أمير للمطاعم" in application_page
+          assert "أمير فائق" in application_page and "مطور ومؤسس منصة أمير للمطاعم" in application_page
           assert "developer-marquee" in application_page and "ameer-marquee" in application_page
           assert "نعتذر، طلب انضمام مطعمك غير مؤهل حالياً" in application_page
           assert 'notification.permission==="granted"' in application_page
@@ -289,7 +289,7 @@ jobs:
           assert 'role==="order_manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Order manager UI must fail closed when permissions cannot load"
           assert "el.hidden = !ownerview || subscriptionrestricted" in owner_ui, "Owner-only preview/publish controls must remain hidden for staff"
           assert "staff-permission-option" in owner_ui and "staff_menu_tabs" in owner_ui
-          assert 'if(select.value==="manager"&&previousrole!=="manager")panel.queryselectorall("input[data-staff-permission]").foreach(input=>input.checked=true)' in owner_ui, "Switching to manager must preselect the available manager sections"
+          assert 'const roledefaults={manager:["t-orders","t-kitchen","t-reports","t-items","t-cats","t-media","t-colors"],order_manager:["t-orders"],menu_editor:["t-items","t-cats","t-media","t-colors"]}' in owner_ui and 'const permissions=role==="manager"?' in owner_ui and ":roledefaults.manager)" in owner_ui, "Manager assignment must apply the available manager section defaults"
           assert 'role==="manager" ? (array.isarray(currentstaffpermissions) ? currentstaffpermissions : [])' in owner_ui, "Manager UI must fail closed when permissions cannot load"
           assert 'if(plan==="basic"&&role!=="super_admin") allowed=' in owner_ui and 'if(["trial","basic"].includes(plan))' not in owner_ui, "Seven-day trial must retain full dashboard entitlements"
           for token in ["restaurant_branches_owner_manage","restaurant_offers_owner_manage","restaurant_delivery_zones_owner_manage","restaurant_coupons_owner_manage","restaurant_loyalty_settings_owner_manage","restaurant_loyalty_accounts_owner_read","restaurant_loyalty_ledger_owner_read","restaurant_reviews_owner_manage","site_issues_owner_manage","restaurant_stats_owner_select","staff_can_read_report_orders","enforce_staff_menu_section_permissions","restaurant_menus_staff_section_permissions"]:
@@ -330,7 +330,7 @@ jobs:
           assert "v_sub_status is distinct from 'active'" in staff_permissions and "v_plan='pro' and new.applies_to<>'all'" in staff_permissions, "Resource triggers must preserve subscription and plan guards"
           assert "function staffhastab(tab)" in owner_ui and "window.loadbusinesstools=async()=>" in owner_ui
           assert 'if(currentaccessrole!=="super_admin"&&planname()==="basic"&&["t-kitchen","t-reports","t-offers","t-coupons"].includes(tab))return false;' in owner_ui, "Basic plan section limits must be applied before loading staff data"
-          assert "إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع" in owner_ui and "عند تعيين فرع محدد" in owner_ui, "The UI must explain shared-menu and branch-only scope"
+          assert "إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع" in owner_ui and "ويبقى نطاق الفرع حسب الدعوة" in owner_ui, "The UI must explain shared-menu and branch-only scope"
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
           assert "if(plan===" + chr(34) + "basic" + chr(34) + "&&role!==" + chr(34) + "super_admin" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
           assert 'allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers")' in owner_ui, "Basic plan must hide reports, kitchen and offers sections"

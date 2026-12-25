@@ -1302,36 +1302,53 @@
       );
       if (!firstConfirm) return;
       const finalConfirm = await window.showPlanConfirm(
-        `تأكيد أخير: سيتم حذف المطعم "${target.name}" نهائياً مع المنيو والطلبات والتقييمات والاشتراك والصور المرتبطة به. لا يمكن التراجع عن الحذف. هل أنت متأكد؟`,
+        `تأكيد نهائي: سيتم حذف المطعم "${target.name}" وكل بياناته، وحذف حساب المالك والموظفين المخصصين له فقط. الحساب المرتبط بمطعم آخر سيبقى محفوظاً. لا يمكن التراجع عن الحذف.`,
         "نعم، احذف نهائياً",
         "لا، إلغاء"
       );
       if (!finalConfirm) return;
-      while (true) {
-        const { data: storedFiles, error: listStorageError } = await supabase.storage.from("menu-media").list(`restaurants/${target.slug}`, { limit: 1000, offset: 0 });
-        if (listStorageError) { $("deleteModalError").textContent = "تعذر فحص صور المطعم: " + listStorageError.message; return; }
-        const filePaths = (storedFiles || []).filter(file => file.id && file.name).map(file => `restaurants/${target.slug}/${file.name}`);
-        if (!filePaths.length) break;
-        const { error: removeStorageError } = await supabase.storage.from("menu-media").remove(filePaths);
-        if (removeStorageError) { $("deleteModalError").textContent = "تعذر حذف صور المطعم: " + removeStorageError.message; return; }
-        if (filePaths.length < 1000) break;
+      const typedName = window.prompt(`للتأكيد النهائي، اكتب اسم المطعم كما يظهر تماماً:\n${target.name}`);
+      if (typedName !== target.name) {
+        toast("لم يتطابق اسم المطعم؛ تم إلغاء الحذف.");
+        return;
       }
-      const cleanupResults = await Promise.all([
-        supabase.from("restaurant_orders").delete().eq("restaurant_id", target.id),
-        supabase.from("restaurant_reviews").delete().eq("restaurant_id", target.id),
-        supabase.from("site_issues").delete().eq("restaurant_id", target.id),
-        supabase.from("restaurant_menus").delete().eq("restaurant_id", target.id),
-        supabase.from("restaurant_stats").delete().eq("restaurant_id", target.id),
-        supabase.from("subscriptions").delete().eq("restaurant_id", target.id)
-      ]);
-      const cleanupError = cleanupResults.find(result => result.error)?.error;
-      if (cleanupError) { $("deleteModalError").textContent = "تعذر حذف بعض بيانات المطعم: " + cleanupError.message; return; }
-      const { data, error } = await supabase.from("restaurants").delete().eq("id", target.id).select("id");
-      if (error) { $("deleteModalError").textContent = "خطأ الحذف: " + error.message; return; }
-      if (!data || !data.length) { $("deleteModalError").textContent = "لم يتم حذف أي صف — تحقق من صلاحية RLS."; return; }
-      closeDeleteModal();
-      toast(`تم حذف المطعم (${target.name}) نهائياً`);
-      await loadAll();
+
+      const errorNode = $("deleteModalError");
+      if (errorNode) errorNode.textContent = "جارٍ حذف بيانات المطعم والحسابات المرتبطة به بأمان...";
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (sessionError || !accessToken) throw new Error("انتهت جلسة الإدارة؛ سجّل الدخول مجدداً.");
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/delete-restaurant`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${accessToken}`,
+            "apikey": SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ restaurant_id: target.id, confirm_name: typedName })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+          throw new Error(result.details || result.error || "تعذر إكمال الحذف النهائي.");
+        }
+        closeDeleteModal();
+        let message = `تم حذف المطعم "${target.name}" نهائياً، وحذف ${result.accounts_deleted || 0} حساباً مخصصاً له.`;
+        if (result.accounts_preserved) message += ` تم الحفاظ على ${result.accounts_preserved} حساباً لارتباطه بمطعم آخر.`;
+        if (result.accounts_failed || (result.warnings || []).length) {
+          message += ` تنبيه: ${result.accounts_failed || 0} حساب لم يُحذف، وتم حذف ${result.storage_files_deleted || 0} من ${result.storage_files_found || 0} ملفاً.`;
+          toast(message);
+          console.warn("Restaurant deletion warnings", result);
+        } else {
+          toast(message);
+        }
+        if (errorNode) errorNode.textContent = "";
+        await loadAll();
+      } catch (error) {
+        const message = error?.message || "خطأ غير معروف أثناء الحذف.";
+        if (errorNode) errorNode.textContent = "تعذر إكمال العملية: " + message;
+        toast("تعذر إكمال الحذف النهائي: " + message);
+      }
     };
 
     window.savePaymentNote = async (restaurantId) => {

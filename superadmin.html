@@ -179,7 +179,7 @@
     .storage-usage-meter{display:grid;gap:4px;margin-top:2px}
     .storage-usage-meter>small{font-size:10px;color:var(--muted);font-weight:700;line-height:1.5}
     .storage-usage-meter .storage-meter-description{opacity:.85}
-    .storage-stat .storage-usage-meter{grid-column:1/-1}
+    .storage-visual-meter{display:grid;gap:4px;margin-top:5px}.storage-visual-track{height:9px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.18);border:1px solid rgba(100,116,139,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}.storage-visual-fill{height:100%;width:var(--visual-width,0%);border-radius:inherit;background:linear-gradient(90deg,#22c55e 0%,#84cc16 38%,#eab308 60%,#f97316 80%,#dc2626 100%);box-shadow:0 0 9px rgba(34,197,94,.48),0 0 17px rgba(34,197,94,.2);position:relative;transition:width .7s ease}.storage-visual-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:storageShimmer 2.8s linear infinite}.storage-visual-meter.offline .storage-visual-fill{background:linear-gradient(90deg,#94a3b8,#cbd5e1);box-shadow:none}.storage-visual-meter.offline .storage-visual-fill:after{display:none}.storage-stat .storage-visual-meter{grid-column:1/-1}.storage-kpi .storage-visual-meter{margin-top:7px}.storage-stat .storage-usage-meter{grid-column:1/-1}
     .storage-stat .storage-meter-scaled{height:8px}
     .storage-plan-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.storage-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
     @media(max-width:520px){.storage-global-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-kpi{padding:10px}.storage-kpi .num{font-size:17px}.storage-restaurant summary{padding:10px}.storage-restaurant-body{padding:9px}}
@@ -649,8 +649,14 @@
       const level=storageMeterClass(percent),remainingText=remaining>0?formatStorageBytes(remaining):"وصل الحد";
       return '<article class="storage-kpi storage-capacity-meter"><div class="storage-capacity-headline"><span class="lbl">'+label+'</span><strong>'+percent.toFixed(1)+'%</strong></div><strong class="storage-capacity-value">'+formatStorageBytes(used)+' / '+formatStorageBytes(limit)+'</strong>'+storageUsageMeter(label,used,limit,limitDescription)+'<span class="storage-capacity-foot">المتبقي: <strong>'+remainingText+'</strong></span></article>';
     }
-    function storageInfoCard(label, value, detail, status) {
-      return '<article class="storage-kpi storage-capacity-meter"><div class="storage-capacity-headline"><span class="lbl">'+label+'</span><strong>قياس فعلي</strong></div><strong class="storage-capacity-value">'+value+'</strong><span class="storage-capacity-foot">'+detail+'<br><strong>'+status+'</strong></span></article>';
+    function visualMetricMeter(value, label, offline=false) {
+      const n=Math.max(0,Number(value)||0);
+      // Relative visual scale only; not a quota or capacity limit.
+      const width=offline?0:n===0?0:Math.min(100,18+Math.log10(n+1)*19);
+      return '<div class="storage-visual-meter'+(offline?' offline':'')+'" aria-label="'+label+'"><div class="storage-visual-track"><i class="storage-visual-fill" style="--visual-width:'+width.toFixed(1)+'%"></i></div><small class="storage-visual-caption">'+(offline?'مصدر القياس غير متصل':'مؤشر بصري نسبي، وليس حداً أقصى')+'</small></div>';
+    }
+    function storageInfoCard(label, value, detail, status, numericValue, offline=false) {
+      return '<article class="storage-kpi storage-capacity-meter"><div class="storage-capacity-headline"><span class="lbl">'+label+'</span><strong>قياس فعلي</strong></div><strong class="storage-capacity-value">'+value+'</strong>'+visualMetricMeter(numericValue,label,offline)+'<span class="storage-capacity-foot">'+detail+'<br><strong>'+status+'</strong></span></article>';
     }
     function renderStorageUsage(payload) {
       const g = payload?.global || {};
@@ -660,11 +666,11 @@
       const imageMeter = storageCapacityCard("استهلاك مساحة الصور والملفات",g.media_bytes ?? g.image_bytes,imageLimit,"الحصة الفعلية لخطة Supabase Free؛ مشتركة على مستوى المؤسسة. هذه المؤسسة لديها مشروع واحد.");
       const dbMeter = storageCapacityCard("استهلاك قاعدة البيانات",g.database_bytes,databaseLimit,"الحصة الفعلية لخطة Supabase Free لكل مشروع.");
       const infoCards = [
-        storageInfoCard("المطاعم المسجلة",Number(g.restaurants_count||0).toLocaleString("en"),"إجمالي المطاعم المسجلة في المنصة.","لا يوجد سقف إجمالي معرّف حالياً."),
-        storageInfoCard("الصور المخزنة",Number(g.image_count||0).toLocaleString("en")+" صورة · "+formatStorageBytes(g.image_bytes),"عدد الصور وحجمها الفعلي ضمن Storage.","لا يوجد حد إجمالي موحّد لعدد الصور."),
-        storageInfoCard("كل ملفات المنيو",formatStorageBytes(g.media_bytes),Number(g.media_objects||0).toLocaleString("en")+" ملف مسجل، ويشمل الصور والملفات الأخرى.","لا يوجد سقف إجمالي معرّف حالياً."),
-        storageInfoCard("استهلاك الباندويث","غير متصل","قياس نقل البيانات الفعلي يحتاج ربط مصدر إحصائيات الاستضافة.","مصدر القياس غير مربوط."),
-        storageInfoCard("ملفات تحتاج مراجعة",formatStorageBytes(g.unassigned_media_bytes),"حجم الملفات التي لا ترتبط بمعرّف مطعم معروف.","لا يوجد حد تنبيه معتمد لهذا المؤشر.")
+        storageInfoCard("المطاعم المسجلة",Number(g.restaurants_count||0).toLocaleString("en"),"إجمالي المطاعم المسجلة في المنصة.","لا يوجد سقف إجمالي معرّف حالياً.",g.restaurants_count),
+        storageInfoCard("الصور المخزنة",Number(g.image_count||0).toLocaleString("en")+" صورة · "+formatStorageBytes(g.image_bytes),"عدد الصور وحجمها الفعلي ضمن Storage.","لا يوجد حد إجمالي موحّد لعدد الصور.",g.image_count),
+        storageInfoCard("كل ملفات المنيو",formatStorageBytes(g.media_bytes),Number(g.media_objects||0).toLocaleString("en")+" ملف مسجل، ويشمل الصور والملفات الأخرى.","لا يوجد سقف إجمالي معرّف حالياً.",g.media_bytes),
+        storageInfoCard("استهلاك الباندويث","غير متصل","قياس نقل البيانات الفعلي يحتاج ربط مصدر إحصائيات الاستضافة.","مصدر القياس غير مربوط.",0,true),
+        storageInfoCard("ملفات تحتاج مراجعة",formatStorageBytes(g.unassigned_media_bytes),"حجم الملفات التي لا ترتبط بمعرّف مطعم معروف.","لا يوجد حد تنبيه معتمد لهذا المؤشر.",g.unassigned_media_bytes)
       ];
       $("storageGlobal").innerHTML = imageMeter + dbMeter + infoCards.join("");
       const rows = Array.isArray(payload?.restaurants) ? [...payload.restaurants] : [];
@@ -680,17 +686,17 @@
         return '<details class="storage-restaurant"><summary><div class="storage-restaurant-title"><strong>'+safeName+'</strong><small>'+safeSlug+' · '+plan+' · '+published+' · الاشتراك: '+subStatus+'</small></div><span class="storage-badge">'+formatStorageBytes(r.image_bytes)+'</span></summary><div class="storage-restaurant-body"><div class="storage-plan-line"><span>عدد الصور مقابل حد الباقة</span><strong>'+imageCount.toLocaleString("en")+' / '+(imageCap?imageCap.toLocaleString("en"):"غير محدود")+'</strong></div>'+(imageCap?'<div class="storage-meter"><i class="'+storageMeterClass(percent)+'" style="width:'+percent+'%"></i></div>':'<div class="storage-note">حد الصور غير محدود خلال التجربة المجانية.</div>')+'<div class="storage-stats">'+
           '<div class="storage-stat"><span>حجم الصور</span><strong>'+formatStorageBytes(r.image_bytes)+'</strong>'+storageUsageMeter("مساهمة صور المطعم من سعة Storage المشتركة",r.image_bytes,1024**3,"جزء من حصة المؤسسة المشتركة البالغة 1 GB؛ لا تمثل حصة مستقلة للمطعم.")+'</div>'+
           '<div class="storage-stat"><span>كل ملفات المطعم</span><strong>'+formatStorageBytes(r.media_bytes)+' · '+Number(r.media_count||0)+'</strong>'+storageUsageMeter("مساهمة ملفات المطعم من سعة Storage المشتركة",r.media_bytes,1024**3,"جزء من الحصة المشتركة نفسها؛ مجموع المطاعم هو الذي يستهلكها.")+'</div>'+
-          '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong></div>'+
+          '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong>'+visualMetricMeter(dbEstimate,"بيانات قاعدة البيانات التقديرية")+'</div>'+
           '<div class="storage-stat"><span>حجم المنيو</span><strong>'+formatStorageBytes(r.menu_bytes)+'</strong>'+storageUsageMeter("مساهمة ملفات المنيو من سعة Storage المشتركة",r.menu_bytes,1024**3,"جزء من حصة المؤسسة المشتركة نفسها البالغة 1 GB.")+'</div>'+
-          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong></div>'+
-          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong></div>'+
-          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>بلاغات الدعم</span><strong>'+Number(r.issues_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong></div>'+
-          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong></div>'+          '</div></div></details>';
+          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong>'+visualMetricMeter(r.orders_count,"الطلبات")+'</div>'+
+          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong>'+visualMetricMeter(r.visits_count,"الزيارات")+'</div>'+
+          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong>'+visualMetricMeter(Number(r.branches_count||0)+Number(r.staff_count||0),"الفروع والموظفون")+'</div>'+
+          '<div class="storage-stat"><span>بلاغات الدعم</span><strong>'+Number(r.issues_count||0)+'</strong>'+visualMetricMeter(r.issues_count,"بلاغات الدعم")+'</div>'+
+          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong>'+visualMetricMeter(Number(r.reviews_count||0)+Number(r.offers_count||0),"التقييمات والعروض")+'</div>'+
+          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong>'+visualMetricMeter(Number(r.coupons_count||0)+Number(r.delivery_zones_count||0),"الكوبونات ومناطق التوصيل")+'</div>'+
+          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong>'+visualMetricMeter(r.loyalty_customers_count,"عملاء الولاء")+'</div>'+
+          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong>'+visualMetricMeter(r.loyalty_events_count,"حركات نقاط الولاء")+'</div>'+
+          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong>'+visualMetricMeter(r.last_upload_at?1:0,"آخر رفع صورة")+'</div>'+          '</div></div></details>';
       }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
       $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
     }

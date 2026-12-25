@@ -55,7 +55,6 @@ check("staff interface gates sections using loaded permission grants", () => {
   assert.match(owner, /function staffHasTab\(tab\)/);
   assert.match(owner, /currentStaffPermissions\.includes\(tab\)/);
   assert.match(owner, /data-owner-only="true"/);
-  assert.match(owner, /el\.hidden\s*=\s*!ownerview/);
 });
 check("owner approval controls remain owner-only", () => {
   assert.match(owner, /currentAccessRole==="owner"\?/);

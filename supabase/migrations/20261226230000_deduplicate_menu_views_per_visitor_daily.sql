@@ -3,6 +3,9 @@
 begin;
 
 -- Consolidate historical per-session rows to one row per visitor/day first.
+alter table private.public_analytics_dedup
+  drop constraint if exists public_analytics_dedup_event_shape_check;
+
 with ranked as (
   select ctid,
          row_number() over (
@@ -21,9 +24,6 @@ update private.public_analytics_dedup
 set visit_date = created_at::date,
     session_id = null
 where event_type = 'menu_view';
-
-alter table private.public_analytics_dedup
-  drop constraint if exists public_analytics_dedup_event_shape_check;
 
 alter table private.public_analytics_dedup
   add constraint public_analytics_dedup_event_shape_check check (

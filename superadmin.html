@@ -1295,14 +1295,19 @@
     window.deleteRestaurant = async (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId);
       if (!target) return;
-      const confirmed = await window.showPlanConfirm(
-        `تأكيد حذف المطعم "${target.name}" نهائياً؟ سيتم حذف بيانات المطعم وحساب المالك والموظفين المخصصين له فقط، مع الحفاظ على أي حساب مرتبط بمطعم آخر. لا يمكن التراجع عن الحذف.`,
+      const firstConfirm = await window.showPlanConfirm(
+        `هل تريد حذف المطعم "${target.name}"؟`,
+        "نعم، متابعة",
+        "لا، إلغاء"
+      );
+      if (!firstConfirm) return;
+      const finalConfirm = await window.showPlanConfirm(
+        `تأكيد نهائي: سيتم حذف المطعم "${target.name}" وكل بياناته، وحذف حساب المالك والموظفين المخصصين له فقط. الحساب المرتبط بمطعم آخر سيبقى محفوظاً. لا يمكن التراجع عن الحذف.`,
         "نعم، احذف نهائياً",
         "لا، إلغاء"
       );
-      if (!confirmed) return;
-      // The server still verifies the exact restaurant name; the single
-      // confirmation dialog replaces the redundant prompts and name typing.
+      if (!finalConfirm) return;
+      // Keep both confirmation dialogs; remove only the extra name-typing prompt.
       const typedName = target.name;
 
       const errorNode = $("deleteModalError");

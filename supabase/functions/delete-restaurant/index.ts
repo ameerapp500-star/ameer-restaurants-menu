@@ -75,19 +75,28 @@ Deno.serve(async req => {
     const token = authorization.replace(/^Bearer\s+/i, "").trim();
     if (!token) return reply({ error: "authentication_required" }, 401, origin);
 
+    // Carry the caller's verified JWT on every request made by this client.
+    // auth.getUser(token) validates the token but does not set the Authorization
+    // header for subsequent PostgREST RPC calls.
     const caller = createClient(url, anonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { data: authData, error: authError } = await caller.auth.getUser(token);
     if (authError || !authData.user) return reply({ error: "invalid_session" }, 401, origin);
 
+    // Use the same database-backed authorization check as superadmin.html.
+    // This ensures auth.uid() is populated from the caller JWT and avoids
+    // relying on a service-role table lookup for the authorization decision.
+    const { data: isSuperAdmin, error: authorizationError } =
+      await caller.rpc("is_super_admin");
+    if (authorizationError || isSuperAdmin !== true) {
+      return reply({ error: "super_admin_required" }, 403, origin);
+    }
+
     const admin = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data: adminRow, error: adminError } = await admin
-      .from("super_admins").select("user_id")
-      .eq("user_id", authData.user.id).maybeSingle();
-    if (adminError || !adminRow) return reply({ error: "super_admin_required" }, 403, origin);
 
     const body = await req.json().catch(() => ({}));
     const restaurantId = String(body?.restaurant_id || "").trim();

@@ -1,0 +1,120 @@
+name: Public analytics deduplication tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "supabase/migrations/20261225234000_secure_public_analytics_deduplication.sql"
+      - "supabase/tests/20261225_public_analytics_dedup_assertions.sql"
+      - ".github/workflows/public-analytics-dedup.yml"
+  push:
+    branches:
+      - security/public-analytics-dedup-2026-12-25
+
+permissions:
+  contents: read
+
+jobs:
+  database-dedup:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: analytics_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d analytics_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/analytics_test
+      FIXTURE_RESTAURANT_ID: 11111111-1111-4111-8111-111111111111
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Create disposable schema fixture
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon nologin;
+          create role authenticated nologin;
+          create schema private;
+          grant usage on schema public to anon, authenticated;
+          grant usage on schema private to authenticated;
+
+          create table public.restaurants (
+            id uuid primary key
+          );
+
+          create table public.restaurant_stats (
+            restaurant_id uuid primary key references public.restaurants(id),
+            visits_count bigint not null default 0,
+            orders_count bigint not null default 0,
+            updated_at timestamptz not null default now()
+          );
+
+          create table public.restaurant_monthly_analytics (
+            restaurant_id uuid not null references public.restaurants(id),
+            month_start date not null,
+            visits_count bigint not null default 0,
+            menu_views_count bigint not null default 0,
+            updated_at timestamptz not null default now(),
+            primary key (restaurant_id, month_start)
+          );
+
+          create function public.get_public_restaurant_status(p_restaurant_id uuid)
+          returns boolean
+          language sql
+          stable
+          as $function$
+            select p_restaurant_id = '11111111-1111-4111-8111-111111111111'::uuid;
+          $function$;
+
+          -- Legacy overloads are seeded so the migration can prove it disables them.
+          create function public.record_public_visit(p_restaurant_id uuid)
+          returns boolean language sql as $function$ select true; $function$;
+          create function public.record_public_menu_view(p_restaurant_id uuid)
+          returns boolean language sql as $function$ select true; $function$;
+          grant execute on function public.record_public_visit(uuid) to anon, authenticated;
+          grant execute on function public.record_public_menu_view(uuid) to anon, authenticated;
+
+          insert into public.restaurants(id)
+          values ('11111111-1111-4111-8111-111111111111');
+          SQL
+
+      - name: Apply analytics deduplication migration to disposable PostgreSQL
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261225234000_secure_public_analytics_deduplication.sql
+
+      - name: Run rollback-only SQL assertions
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/20261225_public_analytics_dedup_assertions.sql
+
+      - name: Verify concurrent duplicate visits and menu views count once
+        run: |
+          set -euo pipefail
+          VISITOR_ID=22222222-2222-4222-8222-222222222222
+          SESSION_ID=33333333-3333-4333-8333-333333333333
+
+          (psql "$DATABASE_URL" -X -qAt -v ON_ERROR_STOP=1 -c "set role anon; select public.record_public_visit('$FIXTURE_RESTAURANT_ID'::uuid, '$VISITOR_ID'::uuid);" > /tmp/visit-a) &
+          (psql "$DATABASE_URL" -X -qAt -v ON_ERROR_STOP=1 -c "set role anon; select public.record_public_visit('$FIXTURE_RESTAURANT_ID'::uuid, '$VISITOR_ID'::uuid);" > /tmp/visit-b) &
+          wait
+          test "$(cat /tmp/visit-a /tmp/visit-b | sort | tr '\n' ' ')" = "f t "
+          test "$(psql "$DATABASE_URL" -X -qAt -c "select visits_count from public.restaurant_stats where restaurant_id = '$FIXTURE_RESTAURANT_ID'::uuid;")" = "1"
+
+          (psql "$DATABASE_URL" -X -qAt -v ON_ERROR_STOP=1 -c "set role anon; select public.record_public_menu_view('$FIXTURE_RESTAURANT_ID'::uuid, '$VISITOR_ID'::uuid, '$SESSION_ID'::uuid);" > /tmp/view-a) &
+          (psql "$DATABASE_URL" -X -qAt -v ON_ERROR_STOP=1 -c "set role anon; select public.record_public_menu_view('$FIXTURE_RESTAURANT_ID'::uuid, '$VISITOR_ID'::uuid, '$SESSION_ID'::uuid);" > /tmp/view-b) &
+          wait
+          test "$(cat /tmp/view-a /tmp/view-b | sort | tr '\n' ' ')" = "f t "
+          test "$(psql "$DATABASE_URL" -X -qAt -c "select menu_views_count from public.restaurant_monthly_analytics where restaurant_id = '$FIXTURE_RESTAURANT_ID'::uuid and month_start = date_trunc('month', now())::date;")" = "1"

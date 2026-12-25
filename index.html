@@ -1531,23 +1531,51 @@
 
       renderRestaurant(); applyPalette(); renderChipStrip(); showCategories(); updateHoursStatus(); loadCartFromStorage(); updateCart();
       // Usage counters are independent analytics; do not delay the first menu render for them.
+      // The database is authoritative for deduplication; browser storage only avoids needless RPCs.
       if (menuActive) {
         void Promise.allSettled([
           (async () => {
             try {
+              const visitorKey = "ameer_analytics_visitor_v1";
+              const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+              let visitorId = localStorage.getItem(visitorKey);
+              if (!uuidPattern.test(visitorId || "")) {
+                visitorId = window.crypto.randomUUID();
+                localStorage.setItem(visitorKey, visitorId);
+              }
               const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
               if (!localStorage.getItem(visitKey)) {
-                const { data, error } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id });
-                if (!error && data === true) localStorage.setItem(visitKey, "1");
+                const { error } = await supabase.rpc("record_public_visit", {
+                  p_restaurant_id: rest.id,
+                  p_visitor_id: visitorId
+                });
+                if (!error) localStorage.setItem(visitKey, "1");
               }
             } catch {}
           })(),
           (async () => {
             try {
+              const visitorKey = "ameer_analytics_visitor_v1";
+              const sessionKey = "ameer_analytics_session_v1";
+              const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+              let visitorId = localStorage.getItem(visitorKey);
+              if (!uuidPattern.test(visitorId || "")) {
+                visitorId = window.crypto.randomUUID();
+                localStorage.setItem(visitorKey, visitorId);
+              }
+              let sessionId = sessionStorage.getItem(sessionKey);
+              if (!uuidPattern.test(sessionId || "")) {
+                sessionId = window.crypto.randomUUID();
+                sessionStorage.setItem(sessionKey, sessionId);
+              }
               const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
               if (!sessionStorage.getItem(viewKey)) {
-                const { data, error } = await supabase.rpc("record_public_menu_view", { p_restaurant_id: rest.id });
-                if (!error && data === true) sessionStorage.setItem(viewKey, "1");
+                const { error } = await supabase.rpc("record_public_menu_view", {
+                  p_restaurant_id: rest.id,
+                  p_visitor_id: visitorId,
+                  p_session_id: sessionId
+                });
+                if (!error) sessionStorage.setItem(viewKey, "1");
               }
             } catch {}
           })()

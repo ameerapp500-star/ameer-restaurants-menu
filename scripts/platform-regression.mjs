@@ -91,8 +91,9 @@ check("staff signup CORS explicitly allows Cloudflare Pages and preserves exact-
   assert.match(staffSignup, /DEFAULT_ALLOWED_ORIGINS = \[[\s\S]*?https:\/\/ameer-restaurants-menu-test\.pages\.dev/);
   assert.match(staffSignup, /https:\/\/ameerapp500-star\.github\.io/);
   assert.match(staffSignup, /new Set\(\[\.\.\.DEFAULT_ALLOWED_ORIGINS, \.\.\.configured\]\)/);
-  assert.match(staffSignup, /if \(!getAllowedOrigins\(\)\.has\(origin\)\)/);
-  assert.match(staffSignup, /allowedOrigins\.has\(origin\).*Access-Control-Allow-Origin/);
+  assert.match(staffSignup, /getAllowedOrigins\(\)\.has\(origin\) \? \{ "Access-Control-Allow-Origin": origin \} : \{\}/);
+  assert.match(staffSignup, /"Access-Control-Allow-Methods": "POST, OPTIONS"/);
+  assert.match(staffSignup, /"Vary": "Origin"/);
   assert.doesNotMatch(staffSignup, /Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/);
 });
 

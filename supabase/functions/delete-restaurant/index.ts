@@ -75,28 +75,30 @@ Deno.serve(async req => {
     const token = authorization.replace(/^Bearer\s+/i, "").trim();
     if (!token) return reply({ error: "authentication_required" }, 401, origin);
 
-    // Carry the caller's verified JWT on every request made by this client.
-    // auth.getUser(token) validates the token but does not set the Authorization
-    // header for subsequent PostgREST RPC calls.
+    // Verify the caller's JWT with Supabase Auth before checking privileges.
     const caller = createClient(url, anonKey, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { data: authData, error: authError } = await caller.auth.getUser(token);
-    if (authError || !authData.user) return reply({ error: "invalid_session" }, 401, origin);
+    if (authError || !authData.user?.id) return reply({ error: "invalid_session" }, 401, origin);
 
-    // Use the same database-backed authorization check as superadmin.html.
-    // This ensures auth.uid() is populated from the caller JWT and avoids
-    // relying on a service-role table lookup for the authorization decision.
-    const { data: isSuperAdmin, error: authorizationError } =
-      await caller.rpc("is_super_admin");
-    if (authorizationError || isSuperAdmin !== true) {
-      return reply({ error: "super_admin_required" }, 403, origin);
-    }
-
+    // Authorization is decided only from the verified Auth user ID and the
+    // private super_admins allow-list. The service key never leaves this server.
     const admin = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+    const { data: adminRecord, error: adminLookupError } = await admin
+      .from("super_admins")
+      .select("user_id")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (adminLookupError) {
+      console.error("delete-restaurant admin lookup failed:", adminLookupError.message);
+      return reply({ error: "admin_authorization_check_failed" }, 500, origin);
+    }
+    if (!adminRecord || adminRecord.user_id !== authData.user.id) {
+      return reply({ error: "super_admin_required" }, 403, origin);
+    }
 
     const body = await req.json().catch(() => ({}));
     const restaurantId = String(body?.restaurant_id || "").trim();
@@ -167,7 +169,8 @@ Deno.serve(async req => {
       storage_files_found: storageFiles.length,
       warnings,
     }, 200, origin);
-  } catch (_error) {
+  } catch (error) {
+    console.error("delete-restaurant unexpected failure:", error instanceof Error ? error.message : String(error));
     return reply({ error: "unexpected_delete_error" }, 500, origin);
   }
 });

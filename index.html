@@ -1513,23 +1513,6 @@
       renderOffersBanner();
 
       menuActive = nextMenuActive;
-      if (menuActive) {
-        // Count unique daily visits separately from menu views (one per tab session).
-        try {
-          const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
-          if (!localStorage.getItem(visitKey)) {
-            const { data: visitRecorded, error: visitError } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id });
-            if (!visitError && visitRecorded === true) localStorage.setItem(visitKey, "1");
-          }
-        } catch {}
-        try {
-          const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
-          if (!sessionStorage.getItem(viewKey)) {
-            const { data: viewRecorded, error: viewError } = await supabase.rpc("record_public_menu_view", { p_restaurant_id: rest.id });
-            if (!viewError && viewRecorded === true) sessionStorage.setItem(viewKey, "1");
-          }
-        } catch {}
-      }
       if (!menuActive) {
         $("noticeBox").textContent = noticeText;
         $("noticeBox").classList.add("show");
@@ -1546,7 +1529,31 @@
         try { localStorage.setItem(MENU_CACHE_KEY, serializeCacheSnapshot(menuData, menuActive)); } catch {}
       }
 
-      renderRestaurant(); applyPalette(); renderChipStrip(); showCategories(); updateHoursStatus(); loadCartFromStorage(); updateCart(); await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); await loadReviews();
+      renderRestaurant(); applyPalette(); renderChipStrip(); showCategories(); updateHoursStatus(); loadCartFromStorage(); updateCart();
+      // Usage counters are independent analytics; do not delay the first menu render for them.
+      if (menuActive) {
+        void Promise.allSettled([
+          (async () => {
+            try {
+              const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
+              if (!localStorage.getItem(visitKey)) {
+                const { data, error } = await supabase.rpc("record_public_visit", { p_restaurant_id: rest.id });
+                if (!error && data === true) localStorage.setItem(visitKey, "1");
+              }
+            } catch {}
+          })(),
+          (async () => {
+            try {
+              const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
+              if (!sessionStorage.getItem(viewKey)) {
+                const { data, error } = await supabase.rpc("record_public_menu_view", { p_restaurant_id: rest.id });
+                if (!error && data === true) sessionStorage.setItem(viewKey, "1");
+              }
+            } catch {}
+          })()
+        ]);
+      }
+      await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); await loadReviews();
     }
 
     setupAutoErrorTracking(); setUiLang("ar"); loadFavorites(); syncEditModeButtons(); setOrderMode(orderMode); await loadCloudMenu();

@@ -5,6 +5,20 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://ameerapp500-star.github.io",
 ];
 
+function readKeyMap(name: string): string | null {
+  const raw = Deno.env.get(name);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && typeof parsed.default === "string") {
+      return parsed.default;
+    }
+  } catch {
+    // Older environments may expose a plain key instead of a JSON key map.
+  }
+  return raw;
+}
+
 function allowedOrigins() {
   const configured = (Deno.env.get("AMEER_DELETE_ALLOWED_ORIGINS") || "")
     .split(",").map(value => value.trim()).filter(Boolean);
@@ -65,9 +79,21 @@ Deno.serve(async req => {
 
   try {
     const url = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !anonKey || !serviceKey) {
+    // Supabase's current runtime exposes new API keys as JSON maps. Keep
+    // legacy fallbacks so existing projects can migrate without downtime.
+    const publishableKey =
+      readKeyMap("SUPABASE_PUBLISHABLE_KEYS") ||
+      Deno.env.get("SUPABASE_ANON_KEY") ||
+      Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+    const secretKey =
+      readKeyMap("SUPABASE_SECRET_KEYS") ||
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !publishableKey || !secretKey) {
+      console.error("delete-restaurant configuration missing:", {
+        url: Boolean(url),
+        publishableKey: Boolean(publishableKey),
+        secretKey: Boolean(secretKey),
+      });
       return reply({ error: "server_configuration_missing" }, 500, origin);
     }
 
@@ -76,7 +102,7 @@ Deno.serve(async req => {
     if (!token) return reply({ error: "authentication_required" }, 401, origin);
 
     // Verify the caller's JWT with Supabase Auth before checking privileges.
-    const caller = createClient(url, anonKey, {
+    const caller = createClient(url, publishableKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { data: authData, error: authError } = await caller.auth.getUser(token);
@@ -84,12 +110,11 @@ Deno.serve(async req => {
 
     // Authorization is decided only from the verified Auth user ID and the
     // private super_admins allow-list. The service key never leaves this server.
-    const admin = createClient(url, serviceKey, {
+    // Secret API keys are API keys, not JWTs: pass them as the client
+    // key and let supabase-js send them in the apikey header. Never place a
+    // sb_secret_* value in Authorization.
+    const admin = createClient(url, secretKey, {
       auth: { autoRefreshToken: false, persistSession: false },
-      // Explicitly send the service key as the bearer JWT. Without this,
-      // PostgREST may resolve the request as the caller's authenticated role,
-      // causing the privileged lookup/RPC to fail despite using a service key.
-      global: { headers: { Authorization: `Bearer ${serviceKey}` } },
     });
     const { data: adminRecord, error: adminLookupError } = await admin
       .from("super_admins")

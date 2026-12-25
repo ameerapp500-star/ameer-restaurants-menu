@@ -1626,10 +1626,11 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
       if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; setSubscriptionCountdown(null, false); renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
-      await loadMaintenanceMode(rest.id);
-      const [{ data: sub, error: sErr }, { data: pendingRequest, error: requestErr }] = await Promise.all([
+      const [, { data: sub, error: sErr }, { data: pendingRequest, error: requestErr }] = await Promise.all([
+        loadMaintenanceMode(rest.id),
         supabase.rpc("get_restaurant_subscription_status", { p_restaurant_id: rest.id }),
-        supabase.from("restaurant_subscription_requests").select("id,request_type,plan_type,billing_period,status,payment_status,requested_at").eq("restaurant_id", rest.id).eq("status", "pending").maybeSingle()
+        supabase.from("restaurant_subscription_requests").select("id,request_type,plan_type,billing_period,status,payment_status,requested_at").eq("restaurant_id", rest.id).eq("status", "pending").maybeSingle(),
+        refreshPlanUsage(rest.id)
       ]);
       if (sErr || !sub) setSubscriptionCountdown(null, false);
       if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); }
@@ -1651,7 +1652,6 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const requestLabel = pendingRequest.request_type === "trial" ? "طلب تجربة مجانية لمدة 7 أيام" : "طلب باقة " + (PLAN_LABELS[pendingRequest.plan_type] || pendingRequest.plan_type) + (pendingRequest.billing_period === "yearly" ? " سنوية" : " شهرية");
         setSub(`${rest.name} — ${requestLabel} قيد مراجعة الإدارة. ${isSubActive ? "يبقى اشتراكك الحالي فعالاً حتى اعتماد الطلب." : "ستظهر أدوات المطعم بعد موافقة الإدارة وتفعيل الاشتراك."}`, isSubActive ? "soon" : "warn");
       }
-      await refreshPlanUsage(rest.id);
       applyLockUi(); return rest;
     }
 

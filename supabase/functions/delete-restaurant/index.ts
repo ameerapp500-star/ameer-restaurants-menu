@@ -86,6 +86,10 @@ Deno.serve(async req => {
     // private super_admins allow-list. The service key never leaves this server.
     const admin = createClient(url, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
+      // Explicitly send the service key as the bearer JWT. Without this,
+      // PostgREST may resolve the request as the caller's authenticated role,
+      // causing the privileged lookup/RPC to fail despite using a service key.
+      global: { headers: { Authorization: `Bearer ${serviceKey}` } },
     });
     const { data: adminRecord, error: adminLookupError } = await admin
       .from("super_admins")

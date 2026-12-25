@@ -340,6 +340,11 @@ jobs:
           assert "customer_phone" not in hardening.split("returns table", 1)[1].split(")\nlanguage", 1)[0], "Public reviews RPC must not return phone numbers"
           assert "restaurant_subscription_is_active(p_restaurant_id)" in hardening
           assert "private.restaurant_subscription_is_active(p_restaurant_id)" in hardening
+          for function_name in ["public.get_restaurant_access", "public.get_my_restaurant_staff_permissions", "public.get_restaurant_staff_permission_matrix"]:
+              function_start = hardening.find("create or replace function " + function_name)
+              assert function_start >= 0, f"Missing staff access function: {function_name}"
+              function_end = hardening.find("$function$;", function_start)
+              assert "restaurant_subscription_is_active" in hardening[function_start:function_end], f"Missing expiry check in {function_name}"
           customer = Path("index.html").read_text().lower()
           assert 'supabase.rpc("get_public_restaurant_reviews", { p_restaurant_slug: restaurant_slug })' in customer, "Public reviews must use the privacy-safe RPC"
           assert '.from("restaurant_reviews").select(' not in customer, "Public client must not query private review rows directly"

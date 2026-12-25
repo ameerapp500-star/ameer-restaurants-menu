@@ -223,7 +223,33 @@
       .renew-plan-card .renew-price{font-size:14px}
     }
 
-</style>
+
+    /* Refined pricing cards: clear monthly/yearly comparison without changing plan limits. */
+    #plans .plans-panel{padding:20px}
+    #plans .plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+    #plans .plan-card{position:relative;min-width:0;gap:14px;padding:19px;border:1px solid rgba(39,51,39,.11);border-radius:20px;background:linear-gradient(180deg,#fff 0%,#faf9f5 100%);box-shadow:0 8px 24px rgba(30,38,29,.045);transition:transform .2s ease,box-shadow .2s ease}
+    #plans .plan-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,38,29,.09)}
+    #plans .plan-card.featured{border:2px solid #c59a5b;background:linear-gradient(180deg,#fffaf1 0%,#fff 65%);box-shadow:0 12px 30px rgba(173,130,68,.12)}
+    #plans .plan-card-top{padding-bottom:11px;border-bottom:1px solid var(--border)}
+    #plans .plan-card-top strong{font-size:16px;color:#263327}
+    #plans .plan-chip{font-size:10px;letter-spacing:.5px;padding:5px 10px}
+    #plans .plan-price-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    #plans .plan-price-option{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:12px 10px;border:1px solid var(--border);border-radius:14px;background:#fff}
+    #plans .plan-price-option>span{font-size:11px;font-weight:800;color:var(--muted)}
+    #plans .plan-price-option strong{font-size:clamp(16px,1.5vw,21px);line-height:1.3;font-weight:900;color:#263327;direction:rtl;white-space:nowrap}
+    #plans .plan-price-option strong small{font-size:10px;color:var(--muted);font-weight:800}
+    #plans .plan-price-option.annual{border-color:rgba(197,154,91,.38);background:#fbf6eb}
+    #plans .plan-price-option.annual em{font-size:9px;font-style:normal;color:#98703c;font-weight:800}
+    #plans .plan-features{gap:7px;font-size:12px;line-height:1.75}
+    #plans .plan-features li{position:relative;padding-right:2px}
+    #plans .plan-pay{grid-template-columns:1fr;gap:4px;padding:11px 12px;border:1px solid var(--border);background:rgba(255,255,255,.82);border-radius:13px}
+    #plans .plan-pay span{font-size:10px;color:var(--muted);font-weight:800}
+    #plans .plan-pay strong{font-size:12px;letter-spacing:.4px;color:#263327;text-align:right}
+    #plans .plan-foot{margin-top:2px;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:#f8f7f2;line-height:1.9}
+    @media(max-width:1100px){#plans .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){#plans .plans-panel{padding:12px}#plans .plans-grid{grid-template-columns:minmax(0,1fr);gap:12px}#plans .plan-card{padding:16px}#plans .plan-price-option strong{font-size:20px}#plans .plan-card:hover{transform:none}}
+
+  </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -368,9 +394,9 @@
           <div class="section-heading"><div><span class="section-kicker">المنتج والتسعير</span><h2>الباقات والأسعار</h2><p>مواصفات وحدود كل باقة كما تظهر لأصحاب المطاعم.</p></div></div>
           <details class="plan-details"><summary><span>عرض تفاصيل الباقات الثلاث</span><small>Basic · Pro · Premium</small></summary>
             <div class="plans-panel"><div class="plans-grid">
-            <article class="plan-card"><div class="plan-card-top"><strong>الأساسية</strong><span class="plan-chip">BASIC</span></div><div class="plan-price">20,000 <small>د.ع شهرياً · 200,000 سنوياً</small></div><ul class="plan-features"><li>150 صنفاً و250 صورة</li><li>موظف واحد وفرع واحد</li><li>إدارة الطلبات والمنيو والأحجام والأسعار</li><li>مناطق التوصيل ونقاط الولاء</li><li>ثيمان للموقع و4 ألوان و3 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
-            <article class="plan-card"><div class="plan-card-top"><strong>الاحترافية</strong><span class="plan-chip">PRO</span></div><div class="plan-price">35,000 <small>د.ع شهرياً · 350,000 سنوياً</small></div><ul class="plan-features"><li>300 صنف و500 صورة</li><li>5 موظفين وفرع واحد</li><li>كل ميزات الأساسية</li><li>الكوبونات والعروض العامة حتى 20 عرضاً نشطاً</li><li>التقارير المتقدمة</li><li>4 ثيمات و7 ألوان و7 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
-            <article class="plan-card featured"><div class="plan-card-top"><strong>المميزة</strong><span class="plan-chip">PREMIUM</span></div><div class="plan-price">50,000 <small>د.ع شهرياً · 500,000 سنوياً</small></div><ul class="plan-features"><li>أصناف غير محدودة و1500 صورة</li><li>15 موظفاً و5 فروع</li><li>كل ميزات الاحترافية</li><li>عروض مخصصة للأقسام والأصناف بلا حد نشط</li><li>5 ثيمات و10 ألوان و10 تصاميم للأقسام</li><li>جميع التصاميم الموسمية</li><li>بنرات إعلانية لشاشة إغلاق المطعم (صور وفيديوهات)</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card"><div class="plan-card-top"><strong>الأساسية</strong><span class="plan-chip">BASIC</span></div><div class="plan-price-grid"><div class="plan-price-option"><span>شهرياً</span><strong>20,000 <small>د.ع</small></strong></div><div class="plan-price-option annual"><span>سنوياً</span><strong>200,000 <small>د.ع</small></strong><em>10 أشهر بسعر السنة</em></div></div><ul class="plan-features"><li>150 صنفاً و250 صورة</li><li>موظف واحد وفرع واحد</li><li>إدارة الطلبات والمنيو والأحجام والأسعار</li><li>مناطق التوصيل ونقاط الولاء</li><li>ثيمان للموقع و4 ألوان و3 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card"><div class="plan-card-top"><strong>الاحترافية</strong><span class="plan-chip">PRO</span></div><div class="plan-price-grid"><div class="plan-price-option"><span>شهرياً</span><strong>35,000 <small>د.ع</small></strong></div><div class="plan-price-option annual"><span>سنوياً</span><strong>350,000 <small>د.ع</small></strong><em>10 أشهر بسعر السنة</em></div></div><ul class="plan-features"><li>300 صنف و500 صورة</li><li>5 موظفين وفرع واحد</li><li>كل ميزات الأساسية</li><li>الكوبونات والعروض العامة حتى 20 عرضاً نشطاً</li><li>التقارير المتقدمة</li><li>4 ثيمات و7 ألوان و7 تصاميم للأقسام</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
+            <article class="plan-card featured"><div class="plan-card-top"><strong>المميزة</strong><span class="plan-chip">PREMIUM</span></div><div class="plan-price-grid"><div class="plan-price-option"><span>شهرياً</span><strong>50,000 <small>د.ع</small></strong></div><div class="plan-price-option annual"><span>سنوياً</span><strong>500,000 <small>د.ع</small></strong><em>10 أشهر بسعر السنة</em></div></div><ul class="plan-features"><li>أصناف غير محدودة و1500 صورة</li><li>15 موظفاً و5 فروع</li><li>كل ميزات الاحترافية</li><li>عروض مخصصة للأقسام والأصناف بلا حد نشط</li><li>5 ثيمات و10 ألوان و10 تصاميم للأقسام</li><li>جميع التصاميم الموسمية</li><li>بنرات إعلانية لشاشة إغلاق المطعم (صور وفيديوهات)</li></ul><div class="plan-pay"><span>حساب الماستر</span><strong>7141189832</strong><span>واتساب التأكيد</span><strong>07800492739</strong></div></article>
           </div>
             <div class="plan-foot">التجربة المجانية: 7 أيام مع إتاحة تجربة جميع الثيمات والألوان والتصاميم. بعد انتهاء التجربة تُطبّق حدود الباقة المختارة. الدفع يدوي وتأكيد التحويل من الإدارة العليا؛ لا يوجد تفعيل تلقائي بمجرد فتح واتساب.</div>
             </div>

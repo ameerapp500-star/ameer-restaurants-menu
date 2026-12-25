@@ -1312,6 +1312,7 @@
 
       const errorNode = $("deleteModalError");
       if (errorNode) errorNode.textContent = "جارٍ حذف بيانات المطعم والحسابات المرتبطة به بأمان...";
+      let deletionResult;
       try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         const accessToken = sessionData?.session?.access_token;
@@ -1323,28 +1324,38 @@
             "apikey": SUPABASE_ANON_KEY,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ restaurant_id: target.id, confirm_name: typedName })
+          body: JSON.stringify({ restaurant_id: target.id, confirm_name: target.name })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) {
           throw new Error(result.details || result.error || "تعذر إكمال الحذف النهائي.");
         }
-        closeDeleteModal();
-        let message = `تم حذف المطعم "${target.name}" نهائياً، وحذف ${result.accounts_deleted || 0} حساباً مخصصاً له.`;
-        if (result.accounts_preserved) message += ` تم الحفاظ على ${result.accounts_preserved} حساباً لارتباطه بمطعم آخر.`;
-        if (result.accounts_failed || (result.warnings || []).length) {
-          message += ` تنبيه: ${result.accounts_failed || 0} حساب لم يُحذف، وتم حذف ${result.storage_files_deleted || 0} من ${result.storage_files_found || 0} ملفاً.`;
-          toast(message);
-          console.warn("Restaurant deletion warnings", result);
-        } else {
-          toast(message);
-        }
-        if (errorNode) errorNode.textContent = "";
-        await loadAll();
+        deletionResult = result;
       } catch (error) {
         const message = error?.message || "خطأ غير معروف أثناء الحذف.";
         if (errorNode) errorNode.textContent = "تعذر إكمال العملية: " + message;
         toast("تعذر إكمال الحذف النهائي: " + message);
+        return;
+      }
+
+      // The server has confirmed deletion. Never turn a later dashboard-refresh
+      // failure into a false deletion failure: the destructive operation is done.
+      closeDeleteModal();
+      let message = `تم حذف المطعم "${target.name}" نهائياً، وحذف ${deletionResult.accounts_deleted || 0} حساباً مخصصاً له.`;
+      if (deletionResult.accounts_preserved) message += ` تم الحفاظ على ${deletionResult.accounts_preserved} حساباً لارتباطه بمطعم آخر.`;
+      if (deletionResult.accounts_failed || (deletionResult.warnings || []).length) {
+        message += ` تنبيه: ${deletionResult.accounts_failed || 0} حساب لم يُحذف، وتم حذف ${deletionResult.storage_files_deleted || 0} من ${deletionResult.storage_files_found || 0} ملفاً.`;
+        console.warn("Restaurant deletion warnings", deletionResult);
+      }
+      if (errorNode) errorNode.textContent = "";
+      toast(message);
+      rows = rows.filter(row => row.id !== restaurantId);
+      renderCards();
+      try {
+        await loadAll();
+      } catch (refreshError) {
+        console.error("Dashboard refresh after confirmed restaurant deletion failed", refreshError);
+        toast("تم الحذف بنجاح؛ تعذر تحديث بقية بيانات اللوحة تلقائياً. حدّث الصفحة لإعادة تحميلها.");
       }
     };
 

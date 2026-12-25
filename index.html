@@ -1543,7 +1543,8 @@
                 visitorId = window.crypto.randomUUID();
                 localStorage.setItem(visitorKey, visitorId);
               }
-              const visitKey = `ameer_visit_v2_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
+              const visitDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+              const visitKey = `ameer_visit_v2_${RESTAURANT_SLUG}_${visitDay}`;
               if (!localStorage.getItem(visitKey)) {
                 const { error } = await supabase.rpc("record_public_visit", {
                   p_restaurant_id: rest.id,
@@ -1568,14 +1569,15 @@
                 sessionId = window.crypto.randomUUID();
                 sessionStorage.setItem(sessionKey, sessionId);
               }
-              const viewKey = `ameer_menu_view_v2_${RESTAURANT_SLUG}`;
-              if (!sessionStorage.getItem(viewKey)) {
+              const viewDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+              const viewKey = `ameer_menu_view_daily_v3_${RESTAURANT_SLUG}_${viewDay}`;
+              if (!localStorage.getItem(viewKey)) {
                 const { error } = await supabase.rpc("record_public_menu_view", {
                   p_restaurant_id: rest.id,
                   p_visitor_id: visitorId,
                   p_session_id: sessionId
                 });
-                if (!error) sessionStorage.setItem(viewKey, "1");
+                if (!error) localStorage.setItem(viewKey, "1");
               }
             } catch {}
           })()

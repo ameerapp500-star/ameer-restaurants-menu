@@ -99,7 +99,7 @@ jobs:
               assert token in unified_onboarding, f"Missing unified onboarding invariant: {token}"
           assert "submit_restaurant_application" in application_page and "p_plan_type:plan" in application_page
           assert "paymentwhatsapplink" in application_page and "7141189832" in application_page and "9647800492739" in application_page
-          assert "أمير فائق" in application_page and "مطور منصة أمير للمطاعم" in application_page
+          assert "أمير فائق" in application_page and "مطور ومؤسس منصة أمير للمطاعم" in application_page
           assert "developer-marquee" in application_page and "ameer-marquee" in application_page
           assert "نعتذر، طلب انضمام مطعمك غير مؤهل حالياً" in application_page
           assert 'notification.permission==="granted"' in application_page

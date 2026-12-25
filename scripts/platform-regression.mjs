@@ -6,6 +6,7 @@ const customer = read("../index.html");
 const owner = read("../admin.html");
 const superadmin = read("../superadmin.html");
 const register = read("../register.html");
+const staffSignup = read("../supabase/functions/staff-signup/index.ts");
 const clients = { customer, owner, superadmin, register };
 
 const checks = [];
@@ -83,6 +84,16 @@ check("application views escape user-controlled text", () => {
   assert.match(register, /escapeHtml\(x\.review_note/);
   assert.match(superadmin, /escapeApplicationText\(app\.business_name\)/);
   assert.match(superadmin, /escapeApplicationText\(app\.details/);
+});
+
+// The deployed staff-signup function must permit the current Pages origin without wildcard CORS.
+check("staff signup CORS explicitly allows Cloudflare Pages and preserves exact-origin checks", () => {
+  assert.match(staffSignup, /DEFAULT_ALLOWED_ORIGINS = \[[\s\S]*?https:\/\/ameer-restaurants-menu-test\.pages\.dev/);
+  assert.match(staffSignup, /https:\/\/ameerapp500-star\.github\.io/);
+  assert.match(staffSignup, /new Set\(\[\.\.\.DEFAULT_ALLOWED_ORIGINS, \.\.\.configured\]\)/);
+  assert.match(staffSignup, /if \(!getAllowedOrigins\(\)\.has\(origin\)\)/);
+  assert.match(staffSignup, /allowedOrigins\.has\(origin\).*Access-Control-Allow-Origin/);
+  assert.doesNotMatch(staffSignup, /Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/);
 });
 
 console.log("AMEER platform regression audit: PASS");

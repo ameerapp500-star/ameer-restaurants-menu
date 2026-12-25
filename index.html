@@ -1543,7 +1543,7 @@
                 visitorId = window.crypto.randomUUID();
                 localStorage.setItem(visitorKey, visitorId);
               }
-              const visitKey = `ameer_visit_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
+              const visitKey = `ameer_visit_v2_${RESTAURANT_SLUG}_${new Date().toISOString().slice(0,10)}`;
               if (!localStorage.getItem(visitKey)) {
                 const { error } = await supabase.rpc("record_public_visit", {
                   p_restaurant_id: rest.id,
@@ -1568,7 +1568,7 @@
                 sessionId = window.crypto.randomUUID();
                 sessionStorage.setItem(sessionKey, sessionId);
               }
-              const viewKey = `ameer_menu_view_${RESTAURANT_SLUG}`;
+              const viewKey = `ameer_menu_view_v2_${RESTAURANT_SLUG}`;
               if (!sessionStorage.getItem(viewKey)) {
                 const { error } = await supabase.rpc("record_public_menu_view", {
                   p_restaurant_id: rest.id,

@@ -7,6 +7,7 @@ on:
       - feature/complete-restaurant-suite-2026-12-23
       - qa/integrated-platform-review-2026-12-23
       - hosting-trial-cloudflare-isolated-2026-12-25
+      - security/prelaunch-hardening-2026-12-25
       - main
   pull_request:
     branches:
@@ -333,5 +334,29 @@ jobs:
           assert "canissues=staffhastab(" + chr(34) + "t-issues" + chr(34) + ")" in owner_ui and "canreviews=staffhastab(" + chr(34) + "t-reviews" + chr(34) + ")" in owner_ui
           assert "if(plan===" + chr(34) + "basic" + chr(34) + "&&role!==" + chr(34) + "super_admin" + chr(34) + " && allowed!==null) allowed=allowed.filter(x=>x!==" + chr(34) + "t-coupons" + chr(34) + ")" in owner_ui
           assert 'allowed.filter(x=>x!=="t-reports" && x!=="t-kitchen" && x!=="t-offers")' in owner_ui, "Basic plan must hide reports, kitchen and offers sections"
+          hardening = Path("supabase/migrations/20261225100000_prelaunch_security_hardening.sql").read_text().lower()
+          for token in ["private.restaurant_subscription_is_active", "private.enforce_active_subscription_for_restaurant_write", "restaurant_orders_active_subscription_write_guard", "restaurant_reviews_active_subscription_write_guard", "restaurant_coupons_active_subscription_write_guard", "restaurant_delivery_zones_active_subscription_write_guard", "restaurant_loyalty_settings_active_subscription_write_guard", "restaurant_staff_invites_active_subscription_write_guard", "restaurant_staff_permissions_active_subscription_write_guard", "site_issues_active_subscription_write_guard", "menu_media_active_subscription_delete_guard", "private.enforce_active_subscription_for_menu_media_delete", "revoke select on table public.restaurant_reviews from anon, public", "public.get_public_restaurant_reviews"]:
+              assert token in hardening, f"Missing pre-launch hardening invariant: {token}"
+          assert "customer_phone" not in hardening.split("returns table", 1)[1].split(")\nlanguage", 1)[0], "Public reviews RPC must not return phone numbers"
+          assert "restaurant_subscription_is_active(p_restaurant_id)" in hardening
+          assert "private.restaurant_subscription_is_active(p_restaurant_id)" in hardening
+          for function_name in ["public.get_restaurant_access", "public.get_my_restaurant_staff_permissions", "public.get_restaurant_staff_permission_matrix"]:
+              function_start = hardening.find("create or replace function " + function_name)
+              assert function_start >= 0, f"Missing staff access function: {function_name}"
+              function_end = hardening.find("$function$;", function_start)
+              assert "restaurant_subscription_is_active" in hardening[function_start:function_end], f"Missing expiry check in {function_name}"
+          customer = Path("index.html").read_text().lower()
+          assert 'supabase.rpc("get_public_restaurant_reviews", { p_restaurant_slug: restaurant_slug })' in customer, "Public reviews must use the privacy-safe RPC"
+          assert '.from("restaurant_reviews").select(' not in customer, "Public client must not query private review rows directly"
+          staff_signup = Path("supabase/functions/staff-signup/index.ts").read_text().lower()
+          assert "subscriptionactive" in staff_signup and "trial_ends_at" in staff_signup and "payment_status" in staff_signup
+          assert staff_signup.index("subscriptionactive") < staff_signup.index("auth.admin.createuser"), "Staff subscription check must run before Auth user creation"
+          web_push = Path("supabase/functions/web-push/index.ts").read_text().lower()
+          assert "https://ameer-restaurants-menu-test.pages.dev" in web_push and "web_push_allowed_origins" in web_push
+          assert "access-control-allow-origin" in web_push and "origin not allowed" in web_push
+          assert 'const cors={' not in web_push, "Web Push must not use the old fixed CORS origin"
+          assert Path("supabase/tests/20261225_prelaunch_security_hardening_assertions.sql").is_file()
+          assert Path("SECURITY_HARDENING_TEST_PLAN.md").is_file()
+          print("Pre-launch security hardening source and privacy invariants: PASS")
           print("Isolated database, onboarding, billing, role guards, dashboard features and deployment invariants: PASS")
           PY

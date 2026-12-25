@@ -40,12 +40,27 @@ Deno.serve(async req => {
     if (!url || !serviceKey) return reply({ error: "إعدادات إنشاء حساب الموظف غير مكتملة على الخادم." }, 500, origin);
     const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: invite, error: inviteError } = await admin.from("restaurant_staff_invites")
-      .select("id, expires_at, used_at, revoked_at").eq("token_hash", await sha256(token)).maybeSingle();
+      .select("id, restaurant_id, expires_at, used_at, revoked_at").eq("token_hash", await sha256(token)).maybeSingle();
     if (inviteError) return reply({ error: "تعذر التحقق من الدعوة." }, 500, origin);
     if (!invite) return reply({ error: "الدعوة غير موجودة أو غير صالحة." }, 404, origin);
     if (invite.revoked_at) return reply({ error: "تم إلغاء هذه الدعوة." }, 410, origin);
     if (invite.used_at) return reply({ error: "تم استخدام هذه الدعوة مسبقاً." }, 409, origin);
     if (new Date(invite.expires_at).getTime() <= Date.now()) return reply({ error: "انتهت صلاحية الدعوة؛ اطلب رابطاً جديداً." }, 410, origin);
+    const { data: subscription, error: subscriptionError } = await admin.from("subscriptions")
+      .select("plan_type, status, payment_status, expires_at, trial_ends_at")
+      .eq("restaurant_id", invite.restaurant_id).maybeSingle();
+    if (subscriptionError) return reply({ error: "تعذر التحقق من صلاحية اشتراك المطعم." }, 500, origin);
+    const isTrial = !subscription?.plan_type || subscription.plan_type === "trial";
+    const expiryValue = isTrial
+      ? (subscription?.trial_ends_at || subscription?.expires_at)
+      : subscription?.expires_at;
+    const expiryTime = expiryValue ? new Date(expiryValue).getTime() : 0;
+    const subscriptionActive = subscription?.status === "active"
+      && Number.isFinite(expiryTime) && expiryTime > Date.now()
+      && (isTrial || subscription?.payment_status === "paid");
+    if (!subscriptionActive) {
+      return reply({ error: "اشتراك المطعم منتهٍ أو غير مدفوع. اطلب من صاحب المطعم تجديد الاشتراك أولاً." }, 403, origin);
+    }
     const { error: createError } = await admin.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { full_name: fullName }
     });

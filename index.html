@@ -769,7 +769,7 @@
     async function loadReviews() {
       let localList = []; try { const raw = JSON.parse(localStorage.getItem(RATINGS_KEY) || "[]"); if (Array.isArray(raw)) localList = raw.map(x => ({ rating: Number(x.stars || x.rating || 5), customer_name: x.name || "زبون", comment: x.comment || "" })); } catch {}
       if (!currentRestaurantId) { reviewsCache = localList; renderRatingSummary(); return; }
-      try { const { data, error } = await supabase.from("restaurant_reviews").select("rating, customer_name, comment, created_at").eq("restaurant_id", currentRestaurantId).eq("is_approved", true).order("created_at", { ascending: false }).limit(100); if (!error && Array.isArray(data)) { reviewsCache = data; renderRatingSummary(); return; } } catch {}
+      try { const { data, error } = await supabase.rpc("get_public_restaurant_reviews", { p_restaurant_slug: RESTAURANT_SLUG }); if (!error && Array.isArray(data)) { reviewsCache = data; renderRatingSummary(); return; } } catch {}
       reviewsCache = localList; renderRatingSummary();
     }
     window.openRatingModal = () => { ratingStars = 0; document.querySelectorAll(".star-btn").forEach(b => b.classList.remove("active")); renderRatingSummary(); $("ratingModal")?.classList.add("open"); };

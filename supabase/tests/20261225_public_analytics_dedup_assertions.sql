@@ -44,7 +44,7 @@ begin
     select 1
     from pg_catalog.pg_index i
     join pg_catalog.pg_class x on x.oid = i.indexrelid
-    where x.relname = 'public_analytics_dedup_session_view_uidx'
+    where x.relname = 'public_analytics_dedup_daily_menu_view_uidx'
       and i.indisunique
   ) then
     raise exception 'FAIL: unique deduplication indexes are missing';

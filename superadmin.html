@@ -1336,7 +1336,7 @@
         let message = `تم حذف المطعم "${target.name}" نهائياً، وحذف ${result.accounts_deleted || 0} حساباً مخصصاً له.`;
         if (result.accounts_preserved) message += ` تم الحفاظ على ${result.accounts_preserved} حساباً لارتباطه بمطعم آخر.`;
         if (result.accounts_failed || (result.warnings || []).length) {
-          message += " توجد عناصر لم يكتمل تنظيفها؛ راجع تفاصيل العملية قبل إعادة المحاولة.";
+          message += ` تنبيه: ${result.accounts_failed || 0} حساب لم يُحذف، وتم حذف ${result.storage_files_deleted || 0} من ${result.storage_files_found || 0} ملفاً.`;
           toast(message);
           console.warn("Restaurant deletion warnings", result);
         } else {
@@ -1347,7 +1347,7 @@
       } catch (error) {
         const message = error?.message || "خطأ غير معروف أثناء الحذف.";
         if (errorNode) errorNode.textContent = "تعذر إكمال العملية: " + message;
-        toast("تعذر إكمال الحذف النهائي.");
+        toast("تعذر إكمال الحذف النهائي: " + message);
       }
     };
 

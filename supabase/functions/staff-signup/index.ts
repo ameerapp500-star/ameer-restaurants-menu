@@ -50,13 +50,14 @@ Deno.serve(async req => {
       .select("plan_type, status, payment_status, expires_at, trial_ends_at")
       .eq("restaurant_id", invite.restaurant_id).maybeSingle();
     if (subscriptionError) return reply({ error: "تعذر التحقق من صلاحية اشتراك المطعم." }, 500, origin);
-    const expiryValue = subscription?.plan_type === "trial"
-      ? (subscription.trial_ends_at || subscription.expires_at)
+    const isTrial = !subscription?.plan_type || subscription.plan_type === "trial";
+    const expiryValue = isTrial
+      ? (subscription?.trial_ends_at || subscription?.expires_at)
       : subscription?.expires_at;
     const expiryTime = expiryValue ? new Date(expiryValue).getTime() : 0;
     const subscriptionActive = subscription?.status === "active"
       && Number.isFinite(expiryTime) && expiryTime > Date.now()
-      && (subscription.plan_type === "trial" || subscription.payment_status === "paid");
+      && (isTrial || subscription?.payment_status === "paid");
     if (!subscriptionActive) {
       return reply({ error: "اشتراك المطعم منتهٍ أو غير مدفوع. اطلب من صاحب المطعم تجديد الاشتراك أولاً." }, 403, origin);
     }

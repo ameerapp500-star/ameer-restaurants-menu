@@ -333,8 +333,8 @@
             <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجلات تحليلات المنصة للشهر الحالي. أما نقل البيانات والحصة المتبقية فيحتاجان إحصائيات فعلية من مزود الاستضافة وحداً شهرياً معتمداً؛ لا يصح اشتقاقهما من عدد الزيارات.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
               <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>حجم البيانات المنقولة فعلياً إلى زوار الموقع. واجهة GitHub Pages الحالية لا توفر هذا القياس ضمن بيانات المشروع المتاحة.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><div class="traffic-visual-meter"><i data-traffic-meter="visits" style="--traffic-width:0%"></i></div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي من سجلات تحليلات المنصة.</small></article>
-              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><div class="traffic-visual-meter"><i data-traffic-meter="menu-views" style="--traffic-width:0%"></i></div><small>إجمالي مرات مشاهدة منيو المطاعم المسجلة خلال الشهر الحالي.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="visits" style="--traffic-width:0%"></i></div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="menu-views" style="--traffic-width:0%"></i></div><small>إجمالي مرات مشاهدة منيو المطاعم خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending" data-traffic-status="quota">لا يوجد حد مقاس</span></div><div class="traffic-value pending" data-traffic-value="quota">غير قابلة للحساب حالياً</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>تحتاج حداً شهرياً معتمداً وقياساً فعلياً للباندويث؛ لن نعرض حصة متبقية تخمينية.</small></article>
             </div>
             <div class="storage-note">الزيارات ومشاهدات المنيو تُحدّث من سجلات التحليلات شهرياً. الباندويث والحصة المتبقية يظلان غير متاحين إلى أن يتوفر مصدر قياس فعلي وحد شهري موثوق من مزود الاستضافة؛ لا نستخدم تقديرات بديلة.</div>
@@ -729,11 +729,12 @@
       if (views) { views.textContent = totals.views.toLocaleString("en-US"); views.classList.remove("pending"); }
       if (visitStatus) visitStatus.textContent = "قراءة فعلية · هذا الشهر";
       if (viewStatus) viewStatus.textContent = "قراءة فعلية · هذا الشهر";
-      const visualMax=Math.max(totals.visits,totals.views,1);
+      // Activity-only indicators: logarithmic visual scale, never a quota percentage.
       const visitMeter=document.querySelector('[data-traffic-meter="visits"]');
       const viewsMeter=document.querySelector('[data-traffic-meter="menu-views"]');
-      if(visitMeter)visitMeter.style.setProperty("--traffic-width",Math.max(0,totals.visits/visualMax*100).toFixed(1)+"%");
-      if(viewsMeter)viewsMeter.style.setProperty("--traffic-width",Math.max(0,totals.views/visualMax*100).toFixed(1)+"%");
+      const activityWidth=value=>value<=0?0:Math.min(100,18+Math.log10(value+1)*19);
+      if(visitMeter)visitMeter.style.setProperty("--traffic-width",activityWidth(totals.visits).toFixed(1)+"%");
+      if(viewsMeter)viewsMeter.style.setProperty("--traffic-width",activityWidth(totals.views).toFixed(1)+"%");
     }
 
     window.loadStorageUsage = async () => {

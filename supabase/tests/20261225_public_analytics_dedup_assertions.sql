@@ -9,6 +9,7 @@ declare
   v_visitor_id uuid := pg_catalog.gen_random_uuid();
   v_session_id uuid := pg_catalog.gen_random_uuid();
   v_second_session_id uuid := pg_catalog.gen_random_uuid();
+  v_second_visitor_id uuid := pg_catalog.gen_random_uuid();
   v_visits_before bigint := 0;
   v_visits_after bigint := 0;
   v_monthly_visits_before bigint := 0;
@@ -119,8 +120,11 @@ begin
   if public.record_public_menu_view(v_restaurant_id, v_visitor_id, v_session_id) is distinct from false then
     raise exception 'FAIL: repeated menu view in same session was counted';
   end if;
-  if public.record_public_menu_view(v_restaurant_id, v_visitor_id, v_second_session_id) is distinct from true then
-    raise exception 'FAIL: a new session was not counted';
+  if public.record_public_menu_view(v_restaurant_id, v_visitor_id, v_second_session_id) is distinct from false then
+    raise exception 'FAIL: same visitor was counted again in a different session on the same day';
+  end if;
+  if public.record_public_menu_view(v_restaurant_id, v_second_visitor_id, v_second_session_id) is distinct from true then
+    raise exception 'FAIL: a different visitor was not counted';
   end if;
 
   select coalesce(a.visits_count, 0), coalesce(a.menu_views_count, 0)
@@ -132,10 +136,10 @@ begin
     raise exception 'FAIL: monthly visits counter did not increase exactly once';
   end if;
   if v_menu_views_after <> v_menu_views_before + 2 then
-    raise exception 'FAIL: menu views counter did not count once per distinct session';
+    raise exception 'FAIL: menu views counter did not count once per distinct visitor per day';
   end if;
 
-  raise notice 'PASS: daily visit idempotency, per-session menu-view idempotency, counter deltas, and private table grants.';
+  raise notice 'PASS: daily visit idempotency, per-visitor daily menu-view idempotency, counter deltas, and private table grants.';
 end;
 $test$;
 

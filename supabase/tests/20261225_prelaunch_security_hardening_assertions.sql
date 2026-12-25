@@ -28,6 +28,14 @@ begin
     raise exception 'FAIL: anon can still SELECT restaurant_reviews directly';
   end if;
 
+  if not has_table_privilege('anon', 'public.restaurant_reviews', 'INSERT') then
+    raise exception 'FAIL: anonymous review submission privilege was unintentionally removed';
+  end if;
+
+  if not has_table_privilege('authenticated', 'public.restaurant_reviews', 'SELECT') then
+    raise exception 'FAIL: authenticated owner review access privilege was unintentionally removed';
+  end if;
+
   if not has_function_privilege('anon', 'public.get_public_restaurant_reviews(text)', 'EXECUTE') then
     raise exception 'FAIL: anon cannot execute the safe public reviews RPC';
   end if;

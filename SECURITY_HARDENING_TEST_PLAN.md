@@ -46,6 +46,8 @@ Test separately for trial and paid subscriptions. Use a short-lived fixture expi
 | Owner moderates reviews | Allowed | Denied |
 | Owner manages coupons and delivery zones | Allowed | Denied |
 | Owner manages loyalty settings | Allowed | Denied |
+| Owner manages site issue records | Allowed | Denied |
+| Owner deletes menu-media files through Storage API | Allowed | Denied |
 | Owner creates/revokes staff invites | Allowed | Denied |
 | Owner changes staff permissions | Allowed | Denied |
 | Owner deletes menu, staff, branch, or offer records | Allowed | Denied |

@@ -75,6 +75,99 @@ as $function$
     );
 $function$;
 
+-- Access-discovery RPCs must also fail closed for staff after expiry. Owners and
+-- platform administrators retain their separate subscription-management access.
+create or replace function public.get_restaurant_access(p_restaurant_id uuid)
+returns text
+language plpgsql
+stable
+security definer
+set search_path = 'pg_catalog', 'public', 'private'
+as $function$
+declare
+  v_owner uuid;
+  v_role text;
+begin
+  select r.owner_id into v_owner
+  from public.restaurants r
+  where r.id = p_restaurant_id;
+
+  if not found then return null; end if;
+  if v_owner = (select auth.uid()) then return 'owner'; end if;
+  if public.is_super_admin() then return 'super_admin'; end if;
+  if not private.restaurant_subscription_is_active(p_restaurant_id) then return null; end if;
+
+  select s.role into v_role
+  from public.restaurant_staff s
+  where s.restaurant_id = p_restaurant_id
+    and s.user_id = (select auth.uid())
+    and s.is_active;
+
+  return v_role;
+end;
+$function$;
+
+create or replace function public.get_my_restaurant_staff_permissions(p_restaurant_id uuid)
+returns text[]
+language plpgsql
+stable
+security definer
+set search_path = 'pg_catalog', 'public', 'private'
+as $function$
+declare
+  v_sections text[];
+begin
+  if auth.uid() is null then
+    raise exception 'يلزم تسجيل الدخول';
+  end if;
+  if not private.restaurant_subscription_is_active(p_restaurant_id) then
+    raise exception 'اشتراك المطعم غير فعال؛ لا يمكن تحميل صلاحيات الموظفين';
+  end if;
+
+  select coalesce(sp.allowed_sections, private.staff_default_sections(s.role))
+    into v_sections
+  from public.restaurant_staff s
+  left join public.restaurant_staff_permissions sp
+    on sp.staff_id = s.id and sp.restaurant_id = s.restaurant_id
+  where s.restaurant_id = p_restaurant_id
+    and s.user_id = (select auth.uid())
+    and s.is_active;
+
+  if not found then
+    raise exception 'لا توجد عضوية موظف فعالة لهذا المطعم';
+  end if;
+  return coalesce(v_sections, array[]::text[]);
+end;
+$function$;
+
+create or replace function public.get_restaurant_staff_permission_matrix(p_restaurant_id uuid)
+returns table(staff_id uuid, allowed_sections text[], is_custom boolean)
+language plpgsql
+stable
+security definer
+set search_path = 'pg_catalog', 'public', 'private'
+as $function$
+begin
+  if not private.is_restaurant_owner_or_admin(p_restaurant_id) then
+    raise exception 'عرض صلاحيات الموظفين متاح لصاحب المطعم فقط';
+  end if;
+  if not public.is_super_admin() and not private.restaurant_subscription_is_active(p_restaurant_id) then
+    raise exception 'اشتراك المطعم غير فعال؛ لا يمكن إدارة صلاحيات الموظفين';
+  end if;
+
+  return query
+  select
+    s.id,
+    coalesce(sp.allowed_sections, private.staff_default_sections(s.role)),
+    sp.staff_id is not null
+  from public.restaurant_staff s
+  left join public.restaurant_staff_permissions sp
+    on sp.staff_id = s.id and sp.restaurant_id = s.restaurant_id
+  where s.restaurant_id = p_restaurant_id
+  order by s.created_at;
+end;
+$function$;
+
 -- Central guard for owner/staff writes. RLS remains responsible for identity and
 -- per-section permissions; this trigger adds the independent subscription gate.
 create or replace function private.enforce_active_subscription_for_restaurant_write()

@@ -16,6 +16,7 @@ declare
   v_menu_views_before bigint := 0;
   v_menu_views_after bigint := 0;
   v_month date := pg_catalog.date_trunc('month', pg_catalog.now())::date;
+  v_function_config text[];
 begin
   if has_table_privilege('anon', 'private.public_analytics_dedup', 'SELECT')
      or has_table_privilege('authenticated', 'private.public_analytics_dedup', 'SELECT') then
@@ -31,6 +32,36 @@ begin
       and c.relrowsecurity is true
   ) then
     raise exception 'FAIL: analytics deduplication table does not have RLS enabled';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_catalog.pg_index i
+    join pg_catalog.pg_class x on x.oid = i.indexrelid
+    where x.relname = 'public_analytics_dedup_daily_visit_uidx'
+      and i.indisunique
+  ) or not exists (
+    select 1
+    from pg_catalog.pg_index i
+    join pg_catalog.pg_class x on x.oid = i.indexrelid
+    where x.relname = 'public_analytics_dedup_session_view_uidx'
+      and i.indisunique
+  ) then
+    raise exception 'FAIL: unique deduplication indexes are missing';
+  end if;
+
+  select p.proconfig into v_function_config
+  from pg_catalog.pg_proc p
+  where p.oid = 'public.record_public_visit(uuid,uuid)'::regprocedure;
+  if array_position(coalesce(v_function_config, array[]::text[]), 'search_path=""') is null then
+    raise exception 'FAIL: visit RPC does not pin an empty search_path';
+  end if;
+
+  select p.proconfig into v_function_config
+  from pg_catalog.pg_proc p
+  where p.oid = 'public.record_public_menu_view(uuid,uuid,uuid)'::regprocedure;
+  if array_position(coalesce(v_function_config, array[]::text[]), 'search_path=""') is null then
+    raise exception 'FAIL: menu-view RPC does not pin an empty search_path';
   end if;
 
   if not has_function_privilege('anon', 'public.record_public_visit(uuid,uuid)', 'EXECUTE')

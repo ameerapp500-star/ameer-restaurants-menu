@@ -622,23 +622,23 @@
       const level=storageMeterClass(percent),remainingText=remaining>0?formatStorageBytes(remaining):"وصل حد التنبيه";
       return '<article class="storage-kpi storage-capacity-meter"><div class="storage-capacity-headline"><span class="lbl">'+label+'</span><strong>'+percent.toFixed(1)+'%</strong></div><strong class="storage-capacity-value">'+formatStorageBytes(used)+' / '+formatStorageBytes(limit)+'</strong><div class="storage-meter" role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent.toFixed(1)+'"><i class="'+level+'" style="width:'+percent.toFixed(2)+'%"></i></div><span class="storage-capacity-foot">المتبقي حتى حد التنبيه: <strong>'+remainingText+'</strong><br>'+limitDescription+'</span></article>';
     }
+    function storageInfoCard(label, value, detail, status) {
+      return '<article class="storage-kpi storage-capacity-meter"><div class="storage-capacity-headline"><span class="lbl">'+label+'</span><strong>غير محدد</strong></div><strong class="storage-capacity-value">'+value+'</strong><span class="storage-capacity-foot">'+detail+'<br><strong>'+status+'</strong></span></article>';
+    }
     function renderStorageUsage(payload) {
       const g = payload?.global || {};
       const imageLimit = 1024 ** 3;
       const databaseAlertLimit = 500 * 1024 ** 2;
-      const imagePercent = Math.min(100, Number(g.image_bytes || 0) / imageLimit * 100);
-      const dbPercent = Math.min(100, Number(g.database_bytes || 0) / databaseAlertLimit * 100);
-      $("storageGlobal").innerHTML = [
-        { label:"المطاعم المسجلة", value:Number(g.restaurants_count||0).toLocaleString("en"), sub:"كل مساحات المطاعم" },
-        { label:"الصور المخزنة", value:Number(g.image_count||0).toLocaleString("en"), sub:formatStorageBytes(g.image_bytes) },
-        { label:"كل ملفات المنيو", value:formatStorageBytes(g.media_bytes), sub:Number(g.media_objects||0).toLocaleString("en")+" ملف" },
-        { label:"حجم قاعدة البيانات", value:formatStorageBytes(g.database_bytes), sub:"الحجم الفعلي الكامل للمشروع" },
-        { label:"استهلاك الباندويث", value:"غير متصل", sub:"يتطلب ربط مصدر إحصائيات الاستضافة — لا يُستنتج من عدد الزيارات" },
-        { label:"ملفات تحتاج مراجعة", value:formatStorageBytes(g.unassigned_media_bytes), sub:"ملفات لا ترتبط بمعرّف مطعم معروف" }
-      ].map(x=>'<article class="storage-kpi"><span class="lbl">'+x.label+'</span><strong class="num">'+x.value+'</strong><span class="sub">'+x.sub+'</span></article>').join("");
       const imageMeter = storageCapacityCard("استهلاك مساحة الصور",g.image_bytes,imageLimit,"1 GB حد تنبيه داخلي مؤقت، وليس حداً مؤكداً من مزود الاستضافة.");
       const dbMeter = storageCapacityCard("استهلاك قاعدة البيانات",g.database_bytes,databaseAlertLimit,"500 MB حد تنبيه داخلي مؤقت؛ حجم قاعدة البيانات المعروض هو الحجم الفعلي للمشروع.");
-      $("storageGlobal").insertAdjacentHTML("beforeend",imageMeter+dbMeter);
+      const infoCards = [
+        storageInfoCard("المطاعم المسجلة",Number(g.restaurants_count||0).toLocaleString("en"),"إجمالي المطاعم المسجلة في المنصة.","لا يوجد سقف إجمالي معرّف حالياً."),
+        storageInfoCard("الصور المخزنة",Number(g.image_count||0).toLocaleString("en")+" صورة · "+formatStorageBytes(g.image_bytes),"عدد الصور وحجمها الفعلي ضمن Storage.","لا يوجد حد إجمالي موحّد لعدد الصور."),
+        storageInfoCard("كل ملفات المنيو",formatStorageBytes(g.media_bytes),Number(g.media_objects||0).toLocaleString("en")+" ملف مسجل، ويشمل الصور والملفات الأخرى.","لا يوجد سقف إجمالي معرّف حالياً."),
+        storageInfoCard("استهلاك الباندويث","غير متصل","قياس نقل البيانات الفعلي يحتاج ربط مصدر إحصائيات الاستضافة.","مصدر القياس غير مربوط."),
+        storageInfoCard("ملفات تحتاج مراجعة",formatStorageBytes(g.unassigned_media_bytes),"حجم الملفات التي لا ترتبط بمعرّف مطعم معروف.","لا يوجد حد تنبيه معتمد لهذا المؤشر.")
+      ];
+      $("storageGlobal").innerHTML = imageMeter + dbMeter + infoCards.join("");
       const rows = Array.isArray(payload?.restaurants) ? [...payload.restaurants] : [];
       rows.sort((a,b)=>Number(b.media_bytes||0)-Number(a.media_bytes||0));
       $("storageRestaurants").innerHTML = rows.length ? rows.map(r=>{

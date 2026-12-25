@@ -1,10 +1,20 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-function corsHeaders(origin: string) {
-  const allowedOrigins = (Deno.env.get("STAFF_SIGNUP_ALLOWED_ORIGINS") || "https://ameerapp500-star.github.io")
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://ameer-restaurants-menu-test.pages.dev",
+  "https://ameerapp500-star.github.io",
+];
+
+function getAllowedOrigins() {
+  const configured = (Deno.env.get("STAFF_SIGNUP_ALLOWED_ORIGINS") || "")
     .split(",").map(value => value.trim()).filter(Boolean);
+  return new Set([...DEFAULT_ALLOWED_ORIGINS, ...configured]);
+}
+
+function corsHeaders(origin: string) {
+  const allowedOrigins = getAllowedOrigins();
   return {
-    ...(allowedOrigins.includes(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    ...(allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
@@ -19,9 +29,7 @@ async function sha256(value: string) {
 }
 Deno.serve(async req => {
   const origin = req.headers.get("origin") || "";
-  const allowedOrigins = (Deno.env.get("STAFF_SIGNUP_ALLOWED_ORIGINS") || "https://ameerapp500-star.github.io")
-    .split(",").map(value => value.trim()).filter(Boolean);
-  if (!allowedOrigins.includes(origin)) return reply({ error: "Origin not allowed" }, 403, origin);
+  if (!getAllowedOrigins().has(origin)) return reply({ error: "Origin not allowed" }, 403, origin);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405, origin);
   try {

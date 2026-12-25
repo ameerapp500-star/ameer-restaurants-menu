@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - qa/comprehensive-platform-regression-2026-12-25
+      - fix/staff-signup-cloudflare-cors-2026-12-25
       - hosting-trial-cloudflare-isolated-2026-12-25
   pull_request:
     branches:

@@ -24,9 +24,6 @@ create unique index if not exists public_analytics_dedup_session_view_uidx
   on private.public_analytics_dedup (restaurant_id, visitor_id, session_id)
   where event_type = 'menu_view';
 
-create index if not exists public_analytics_dedup_created_at_idx
-  on private.public_analytics_dedup (created_at);
-
 alter table private.public_analytics_dedup enable row level security;
 revoke all on table private.public_analytics_dedup from public, anon, authenticated;
 
@@ -52,7 +49,7 @@ begin
   insert into private.public_analytics_dedup
     (restaurant_id, visitor_id, event_type, visit_date)
   values
-    (p_restaurant_id, p_visitor_id, 'visit', pg_catalog.current_date)
+    (p_restaurant_id, p_visitor_id, 'visit', current_date)
   on conflict (restaurant_id, visitor_id, visit_date)
     where event_type = 'visit'
     do nothing

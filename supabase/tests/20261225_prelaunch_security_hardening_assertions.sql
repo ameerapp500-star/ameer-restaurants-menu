@@ -60,6 +60,21 @@ begin
     raise exception 'FAIL: missing subscription guard triggers: %', array_to_string(v_missing, ', ');
   end if;
 
+  v_definition := pg_get_functiondef('public.get_restaurant_access(uuid)'::regprocedure);
+  if position('restaurant_subscription_is_active' in v_definition) = 0 then
+    raise exception 'FAIL: staff access discovery does not check subscription state';
+  end if;
+
+  v_definition := pg_get_functiondef('public.get_my_restaurant_staff_permissions(uuid)'::regprocedure);
+  if position('restaurant_subscription_is_active' in v_definition) = 0 then
+    raise exception 'FAIL: staff permission RPC does not check subscription state';
+  end if;
+
+  v_definition := pg_get_functiondef('public.get_restaurant_staff_permission_matrix(uuid)'::regprocedure);
+  if position('restaurant_subscription_is_active' in v_definition) = 0 then
+    raise exception 'FAIL: staff permission matrix does not check subscription state';
+  end if;
+
   raise notice 'PASS: review privacy grants, safe RPC shape, internal helper grants, staff subscription gate, and write guard triggers.';
 end;
 $$;

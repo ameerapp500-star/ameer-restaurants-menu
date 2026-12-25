@@ -16,11 +16,11 @@ as $function$
       and s.status = 'active'
       and (
         (
-          s.plan_type = 'trial'
+          coalesce(s.plan_type, 'trial') = 'trial'
           and coalesce(s.trial_ends_at, s.expires_at) > pg_catalog.now()
         )
         or (
-          s.plan_type <> 'trial'
+          coalesce(s.plan_type, 'trial') <> 'trial'
           and s.payment_status = 'paid'
           and s.expires_at > pg_catalog.now()
         )

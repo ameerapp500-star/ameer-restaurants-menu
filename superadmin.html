@@ -674,16 +674,16 @@
           '<div class="storage-stat"><span>حجم الصور</span><strong>'+formatStorageBytes(r.image_bytes)+'</strong>'+storageUsageMeter("مساهمة صور المطعم من سعة Storage المشتركة",r.image_bytes,1024**3,"جزء من حصة المؤسسة المشتركة البالغة 1 GB؛ لا تمثل حصة مستقلة للمطعم.")+'</div>'+
           '<div class="storage-stat"><span>كل ملفات المطعم</span><strong>'+formatStorageBytes(r.media_bytes)+' · '+Number(r.media_count||0)+'</strong>'+storageUsageMeter("مساهمة ملفات المطعم من سعة Storage المشتركة",r.media_bytes,1024**3,"جزء من الحصة المشتركة نفسها؛ مجموع المطاعم هو الذي يستهلكها.")+'</div>'+
           '<div class="storage-stat"><span>بيانات قاعدة البيانات (تقديري)</span><strong>'+formatStorageBytes(dbEstimate)+'</strong></div>'+
-          '<div class="storage-stat"><span>حجم المنيو</span><strong>'+formatStorageBytes(r.menu_bytes)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>بلاغات الدعم</span><strong>'+Number(r.issues_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+
-          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong><div class="storage-meter storage-meter-indeterminate" aria-hidden="true"><i></i></div></div>'+          '</div></div></details>';
+          '<div class="storage-stat"><span>حجم المنيو</span><strong>'+formatStorageBytes(r.menu_bytes)+'</strong>'+storageUsageMeter("مساهمة ملفات المنيو من سعة Storage المشتركة",r.menu_bytes,1024**3,"جزء من حصة المؤسسة المشتركة نفسها البالغة 1 GB.")+'</div>'+
+          '<div class="storage-stat"><span>الطلبات</span><strong>'+Number(r.orders_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الزيارات</span><strong>'+Number(r.visits_count||0).toLocaleString("en")+'</strong></div>'+
+          '<div class="storage-stat"><span>الفروع والموظفون</span><strong>'+Number(r.branches_count||0)+' / '+Number(r.staff_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>بلاغات الدعم</span><strong>'+Number(r.issues_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>التقييمات والعروض</span><strong>'+Number(r.reviews_count||0)+' / '+Number(r.offers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>الكوبونات ومناطق التوصيل</span><strong>'+Number(r.coupons_count||0)+' / '+Number(r.delivery_zones_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>عملاء الولاء</span><strong>'+Number(r.loyalty_customers_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>حركات نقاط الولاء</span><strong>'+Number(r.loyalty_events_count||0)+'</strong></div>'+
+          '<div class="storage-stat"><span>آخر رفع صورة</span><strong>'+lastUpload+'</strong></div>'+          '</div></div></details>';
       }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
       $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
     }

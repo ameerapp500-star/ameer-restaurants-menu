@@ -68,7 +68,7 @@ check("capacity meters calculate from finite limits", () => {
   assert.match(superadmin, /function storageUsageMeter\(/);
   assert.match(superadmin, /function storageCountCapacityMeter\(/);
   assert.match(superadmin, /used\/limit\*100/);
-  assert.match(superadmin, /500\*1024\*1024/);
+  assert.match(superadmin, /500\*1024\*\*2/);
 });
 check("unlimited visits and menu views never claim a quota percentage", () => {
   assert.match(superadmin, /Activity-only indicators: logarithmic visual scale, never a quota percentage/);

@@ -1483,14 +1483,15 @@
       }
       currentRestaurantId = rest.id;
 
-      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes, loyaltyRes] = await Promise.allSettled([
+      const [statusRes, menuRes, hotRes, offersRes, branchesRes, zonesRes, loyaltyRes, closedBannersRes] = await Promise.allSettled([
         supabase.rpc("get_public_restaurant_status", { p_restaurant_id: rest.id }),
         supabase.from("restaurant_menus").select("data").eq("restaurant_id", rest.id).maybeSingle(),
         supabase.rpc("get_public_popular_items", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_restaurant_offers", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_restaurant_branches", { p_restaurant_id: rest.id }),
         supabase.rpc("get_public_delivery_zones", { p_restaurant_id: rest.id }),
-        supabase.rpc("get_public_loyalty_settings", { p_restaurant_id: rest.id })
+        supabase.rpc("get_public_loyalty_settings", { p_restaurant_id: rest.id }),
+        supabase.rpc("get_public_closed_screen_banners", { p_restaurant_id: rest.id })
       ]);
 
       activeOffers = offersRes.status === "fulfilled" && !offersRes.value.error && Array.isArray(offersRes.value.data) ? offersRes.value.data : [];
@@ -1508,8 +1509,7 @@
       if (menuData) applyMenuPayload(menuData);
       // The restaurant record is authoritative for tenant identity; menu JSON/cache may contain an old platform label.
       state.restaurant.name = String(rest.name || state.restaurant.name || "اسم المطعم").trim();
-      const { data: closedBanners, error: closedBannersError } = await supabase.rpc("get_public_closed_screen_banners", { p_restaurant_id: rest.id });
-      state.restaurant.closedScreenBanners = !closedBannersError && Array.isArray(closedBanners) ? closedBanners : [];
+      state.restaurant.closedScreenBanners = closedBannersRes.status === "fulfilled" && !closedBannersRes.value.error && Array.isArray(closedBannersRes.value.data) ? closedBannersRes.value.data : [];
       renderOffersBanner();
 
       menuActive = nextMenuActive;

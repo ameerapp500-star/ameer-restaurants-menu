@@ -18,7 +18,9 @@ declare
     'restaurant_delivery_zones_active_subscription_write_guard',
     'restaurant_loyalty_settings_active_subscription_write_guard',
     'restaurant_staff_invites_active_subscription_write_guard',
-    'restaurant_staff_permissions_active_subscription_write_guard'
+    'restaurant_staff_permissions_active_subscription_write_guard',
+    'site_issues_active_subscription_write_guard',
+    'menu_media_active_subscription_delete_guard'
   ];
   v_missing text[];
 begin
@@ -58,6 +60,11 @@ begin
   );
   if coalesce(cardinality(v_missing), 0) > 0 then
     raise exception 'FAIL: missing subscription guard triggers: %', array_to_string(v_missing, ', ');
+  end if;
+
+  v_definition := pg_get_functiondef('private.enforce_active_subscription_for_menu_media_delete()'::regprocedure);
+  if position('restaurant_subscription_is_active' in v_definition) = 0 then
+    raise exception 'FAIL: Storage delete guard does not check subscription state';
   end if;
 
   v_definition := pg_get_functiondef('public.get_restaurant_access(uuid)'::regprocedure);

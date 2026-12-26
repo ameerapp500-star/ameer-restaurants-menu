@@ -2895,7 +2895,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         const restaurantName=String(restaurantRow?.name||$("cfgName")?.value||state.restaurant?.name||currentRestaurant?.name||"").trim()||"مطعمنا";
         const restaurantSlug=String(restaurantRow?.slug||currentRestaurant?.slug||getSlug()||"").trim();
         if(!restaurantSlug)throw new Error("تعذر تحديد رابط المطعم");
-        const restaurantUrl=new URL("/?r="+encodeURIComponent(restaurantSlug),window.location.origin).href;
+        const restaurantUrl=new URL("/?r="+encodeURIComponent(restaurantSlug),"https://ameer-restaurants-menu-test.pages.dev").href;
         const {error}=await supabase.rpc("request_restaurant_plan",{p_restaurant_id:currentRestaurantId,p_plan_type:plan,p_billing_period:period});
         if(error)throw error;
         const message=["مرحباً، أود الاشتراك في منصة أمير للمطاعم.","اسم المطعم: "+restaurantName,"رابط المطعم: "+restaurantUrl,"الباقة المطلوبة: "+RENEW_LABELS[plan],"المدة: "+(period==="yearly"?"سنوي":"شهري"),"المبلغ: "+formatRenewPrice(amount),"حساب التحويل: "+MASTER_ACCOUNT,"تم تسجيل طلبي في المنصة، والاشتراك يبقى غير مفعل إلى أن تؤكد الإدارة استلام المبلغ."].join("\n");

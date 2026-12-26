@@ -1123,7 +1123,7 @@
         const imageCount=Number(r.image_count||0), imageCap=r.plan_type==="trial"?null:Number(r.plan_image_limit||0), percent=imageCap?Math.min(100,imageCount/imageCap*100):0;
         const published=r.is_published?"منشور":"مسودة / غير منشور";
         const plan=PLAN_LABELS[r.plan_type]||r.plan_type||"غير محدد";
-        const subStatus=({active:"فعال",trial:"تجريبي",suspended:"موقوف",expired:"منتهي",pending:"بانتظار التفعيل"})[r.subscription_status]||r.subscription_status||"غير محدد";
+        const subStatus=({active:"فعال",trial:"تجريبي",suspended:"موقوف",cancelled:"ملغى",expired:"منتهي",pending:"بانتظار التفعيل"})[r.subscription_status]||r.subscription_status||"غير محدد";
         const safeName=escapeApplicationText(r.restaurant_name),safeSlug=escapeApplicationText(r.slug);
         const lastUpload=r.last_upload_at?new Date(r.last_upload_at).toLocaleString("ar-IQ"):"لا يوجد رفع مسجل";
         const dbEstimate=Number(r.estimated_db_bytes||0);
@@ -1731,7 +1731,7 @@
     window.cancelRestaurantSubscription = async (restaurantId) => {
       const target=rows.find(r=>r.id===restaurantId); if(!target)return;
       if(!await window.showPlanConfirm("هل أنت متأكد أنك تريد إلغاء باقة مطعم ("+target.name+")؟ سيصبح الاشتراك منتهياً ولن يتم تجديده تلقائياً.","نعم، ألغِ الباقة","لا"))return;
-      const {error}=await supabase.from("subscriptions").update({status:"expired"}).eq("restaurant_id",restaurantId);
+      const {error}=await supabase.from("subscriptions").update({status:"cancelled"}).eq("restaurant_id",restaurantId);
       if(error){toast("تعذر إلغاء الاشتراك: "+error.message);return;}
       toast("تم إلغاء باقة المطعم"); await loadAll();
     };
@@ -2073,7 +2073,7 @@
               </section>
               <div class="actions restaurant-actions">
                 ${toggleBtn}
-                ${r.plan_type !== "trial" && r.status !== "expired" ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
+                ${r.plan_type !== "trial" && !["expired","cancelled"].includes(r.status) ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
                 <button class="btn accent" onclick="clearRestaurantStorage('${r.id}')">تفريغ ذاكرة التخزين</button>
                 <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
               </div>

@@ -1318,6 +1318,99 @@
       await loadAll();
     };
 
+    let clearStorageCandidates = [];
+
+    window.closeClearStorageModal = () => {
+      $("clearStorageModal")?.classList.remove("open");
+      clearStorageCandidates = [];
+    };
+
+    window.clearRestaurantStorage = async (sourceRestaurantId) => {
+      const source = rows.find(row => row.id === sourceRestaurantId);
+      if (!source) { toast("تعذر تحديد حساب المطعم"); return; }
+
+      let candidates = [source];
+      if (source.owner_id) {
+        const { data, error } = await supabase
+          .from("restaurants")
+          .select("id,name,slug,owner_id")
+          .eq("owner_id", source.owner_id)
+          .order("created_at", { ascending: true });
+        if (error) { toast("تعذر تحميل مطاعم هذا الحساب: " + error.message); return; }
+        candidates = data || [];
+      }
+      if (!candidates.length) { toast("لا توجد مطاعم مرتبطة بهذا الحساب"); return; }
+
+      clearStorageCandidates = candidates;
+      const select = $("clearStorageRestaurantSelect");
+      select.innerHTML = candidates.map(restaurant =>
+        '<option value="' + escapeApplicationText(restaurant.id) + '">' +
+        escapeApplicationText(restaurant.name) + ' — ' + escapeApplicationText(restaurant.slug) +
+        '</option>'
+      ).join("");
+      select.value = source.id;
+      $("clearStorageDescription").textContent = candidates.length > 1
+        ? "هذا الحساب مرتبط بأكثر من مطعم. اختَر المطعم الذي تريد تفريغ بياناته فقط."
+        : "سيتم تفريغ بيانات هذا المطعم فقط.";
+      $("clearStorageModalError").textContent = "";
+      $("clearStorageModal").classList.add("open");
+    };
+
+    window.submitClearRestaurantStorage = async () => {
+      const selectedId = $("clearStorageRestaurantSelect")?.value;
+      const target = clearStorageCandidates.find(item => item.id === selectedId);
+      if (!target) { toast("اختر المطعم أولاً"); return; }
+
+      const confirmed = await window.showPlanConfirm(
+        'تأكيد نهائي: سيتم تفريغ كل بيانات مطعم "' + target.name +
+        '" بما فيها المنيو والطلبات والصور والفروع والموظفون المرتبطون به والاشتراكات والإحصائيات والإعدادات. ' +
+        'سيبقى سجل المطعم وحساب المالك وحسابات المستخدمين محفوظة، ولن تتأثر مطاعم الحساب الأخرى. لا يمكن التراجع عن العملية.',
+        "نعم، فرّغ بيانات المطعم",
+        "لا، إلغاء"
+      );
+      if (!confirmed) return;
+
+      const errorNode = $("clearStorageModalError");
+      errorNode.textContent = "جارٍ تفريغ بيانات المطعم وملفاته والتحقق من اكتمال العملية...";
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const accessToken = sessionData?.session?.access_token;
+        if (sessionError || !accessToken) throw new Error("انتهت جلسة الإدارة؛ سجّل الدخول مجدداً.");
+
+        const response = await fetch(SUPABASE_URL + "/functions/v1/clear-restaurant-storage", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + accessToken,
+            "apikey": SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ restaurant_id: target.id, confirm_name: target.name })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+          throw new Error(result.details || result.error || "تعذر إكمال تفريغ بيانات المطعم.");
+        }
+
+        window.closeClearStorageModal();
+        if (result.storage_cleanup_verified === true) {
+          toast('تم تفريغ بيانات "' + target.name + '" والتحقق من حذف جميع ملفاته. بقي حسابه وبقية المطاعم كما هي.');
+        } else {
+          toast('تم تفريغ بيانات "' + target.name + '" لكن بقيت ملفات لم يكتمل حذفها (' +
+            Number(result.storage_files_remaining || 0) + ').');
+        }
+        try {
+          await loadAll();
+        } catch (refreshError) {
+          console.error("Dashboard refresh after restaurant data clear failed", refreshError);
+          toast("تم التفريغ؛ حدّث الصفحة لتحديث المؤشرات.");
+        }
+      } catch (error) {
+        const message = error?.message || "خطأ غير معروف أثناء التفريغ.";
+        errorNode.textContent = "تعذر إكمال العملية: " + message;
+        toast("تعذر تفريغ بيانات المطعم: " + message);
+      }
+    };
+
     window.deleteRestaurant = async (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId);
       if (!target) return;
@@ -1547,6 +1640,7 @@
               <div class="actions restaurant-actions">
                 ${toggleBtn}
                 ${r.plan_type !== "trial" && r.status !== "expired" ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
+                <button class="btn accent" onclick="clearRestaurantStorage('${r.id}')">تفريغ ذاكرة التخزين</button>
                 <button class="btn danger" onclick="deleteRestaurant('${r.id}')">حذف المطعم</button>
               </div>
             </div>
@@ -1584,5 +1678,19 @@
       showAuthView();
     }
   </script>
+  <div class="modal-backdrop" id="clearStorageModal" role="dialog" aria-modal="true" aria-labelledby="clearStorageTitle">
+    <section class="dialog-card">
+      <h3 id="clearStorageTitle">تفريغ ذاكرة التخزين</h3>
+      <p id="clearStorageDescription" class="meta">اختر المطعم الذي تريد تفريغ بياناته.</p>
+      <label for="clearStorageRestaurantSelect" style="font-weight:900;font-size:12px">المطعم</label>
+      <select id="clearStorageRestaurantSelect"></select>
+      <p class="meta">سيتم مسح المنيو والطلبات والصور والفروع والموظفين المرتبطين والاشتراكات والإحصائيات والإعدادات. سيبقى حساب المالك وحسابات المستخدمين وبقية المطاعم محفوظة.</p>
+      <div class="status" id="clearStorageModalError" role="status"></div>
+      <div class="actions">
+        <button class="btn ghost" type="button" onclick="closeClearStorageModal()">إلغاء</button>
+        <button class="btn accent" type="button" onclick="submitClearRestaurantStorage()">متابعة</button>
+      </div>
+    </section>
+  </div>
 </body>
 </html>

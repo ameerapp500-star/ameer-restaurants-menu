@@ -24,7 +24,9 @@ create index if not exists owner_subscription_notifications_unread_idx
 
 alter table public.owner_subscription_notifications enable row level security;
 revoke all on public.owner_subscription_notifications from anon, authenticated;
-grant select, update on public.owner_subscription_notifications to authenticated;
+grant select on public.owner_subscription_notifications to authenticated;
+grant update (read_at) on public.owner_subscription_notifications to authenticated;
+grant all on public.owner_subscription_notifications to service_role;
 
 drop policy if exists owner_reads_subscription_notifications
   on public.owner_subscription_notifications;

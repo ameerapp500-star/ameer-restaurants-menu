@@ -1134,6 +1134,7 @@ body.owner-menu-open{overflow:hidden}
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = false, toastTimer = null, currentPlanUsage = null, currentSubscriptionPlan = null;
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false, subscriptionCancelled = false, subscriptionExpiryUiApplied = false;
+    let ownerSubscriptionNotifications = [], ownerSubscriptionNotificationTimer = null, ownerSubscriptionNotificationExpiry = null;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessStaffPermissions = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
@@ -1646,7 +1647,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         supabase.from("restaurant_subscription_requests").select("id,request_type,plan_type,billing_period,status,payment_status,requested_at").eq("restaurant_id", rest.id).eq("status", "pending").maybeSingle(),
         refreshPlanUsage(rest.id)
       ]);
-      if (sErr || !sub) setSubscriptionCountdown(null, false);
+      if (sErr || !sub) { ownerSubscriptionNotificationExpiry = null; await loadOwnerSubscriptionNotifications(); setSubscriptionCountdown(null, false); }
       if (sErr) { isSubActive = false; setSub(`تعذر التحقق من الاشتراك: ${sErr.message}`, "warn"); }
       else if (!sub) { currentSubscriptionPlan = null; isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مفعل.`, "warn"); }
       else {
@@ -1661,10 +1662,14 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
           subscriptionTimerId = null;
           const countdownBar = $("subscriptionCountdown");
           if (countdownBar) countdownBar.hidden = true;
+          ownerSubscriptionNotificationExpiry = null; ownerSubscriptionNotifications = [];
           renderOwnerNotifications();
           setSub(`المطعم: ${rest.name} — تم إلغاء الاشتراك. يمكنك تقديم طلب تجديد من قسم الاشتراكات.`, "warn");
         } else {
         const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
+        ownerSubscriptionNotificationExpiry = !isTrial ? targetDate : null;
+        await loadOwnerSubscriptionNotifications();
+        if (!ownerSubscriptionNotificationTimer && currentAccessRole === "owner") ownerSubscriptionNotificationTimer = setInterval(loadOwnerSubscriptionNotifications, 5 * 60 * 1000);
         const daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0;
         const statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid");
         setSubscriptionCountdown(targetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid");
@@ -1709,6 +1714,13 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") { const notice = new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}`, tag: "ameer-order-" + order.id, renotify: true }); notice.onclick = () => { window.focus(); window.switchTab?.("t-orders"); notice.close(); }; } }
     const ownerReadKey=()=>`ameer_owner_notifications_read_${getSlug()}`;
     function getOwnerReadIds(){try{return new Set(JSON.parse(localStorage.getItem(ownerReadKey())||"[]"));}catch{return new Set();}}
+    async function loadOwnerSubscriptionNotifications(){
+      if(currentAccessRole!=="owner"||!currentRestaurantId||!ownerSubscriptionNotificationExpiry){ownerSubscriptionNotifications=[];renderOwnerNotifications();return;}
+      const {data,error}=await supabase.from("owner_subscription_notifications").select("id,event_type,title,detail,created_at,read_at,subscription_expires_at").eq("restaurant_id",currentRestaurantId).eq("subscription_expires_at",ownerSubscriptionNotificationExpiry).order("created_at",{ascending:false}).limit(10);
+      if(error){console.warn("Owner subscription notifications could not be loaded",error.message);return;}
+      ownerSubscriptionNotifications=Array.isArray(data)?data:[];
+      renderOwnerNotifications();
+    }
     function buildOwnerNotifications(){
       const items=[];
       orders.filter(o=>o.status==="pending").forEach(o=>items.push({id:"order:"+o.id,tab:"t-orders",title:"طلب جديد بانتظار التأكيد",detail:`${o.customer_name||"زبون"} · ${fmt(o.total)}`,date:o.created_at}));
@@ -1719,17 +1731,18 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       const subscriptionRemaining=subscriptionEndsAt?subscriptionEndsAt-Date.now():null;
       if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining>0&&subscriptionRemaining<=48*3600000)items.push({id:"subscription:trial-ending",tab:"t-subscriptions",title:"التجربة المجانية على وشك الانتهاء",detail:"باقي يومان أو أقل — اختر باقتك حتى تستمر الخدمة دون انقطاع",date:new Date(subscriptionEndsAt).toISOString()});
       if(subscriptionIsTrial&&subscriptionRemaining!==null&&subscriptionRemaining<=0)items.push({id:"subscription:trial-expired",tab:"t-subscriptions",title:"انتهت الفترة التجريبية المجانية",detail:"اختر باقتك واطلب التفعيل لاستعادة ميزات المطعم",date:new Date(subscriptionEndsAt).toISOString()});
+      ownerSubscriptionNotifications.forEach(n=>items.push({id:"subscription-server:"+n.id,tab:"t-subscriptions",title:n.title,detail:n.detail,date:n.created_at,readAt:n.read_at}));
       return items.sort((a,b)=>(new Date(b.date||0).getTime()||0)-(new Date(a.date||0).getTime()||0)).slice(0,30);
     }
     function renderOwnerNotifications(){
       const list=$("ownerNotificationList"),badge=$("notificationCount");if(!list||!badge)return;
-      const read=getOwnerReadIds(),items=buildOwnerNotifications(),unread=items.filter(x=>!read.has(x.id));
+      const read=getOwnerReadIds(),items=buildOwnerNotifications(),isRead=x=>Boolean(x.readAt)||read.has(x.id),unread=items.filter(x=>!isRead(x));
       badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=unread.length===0;
-      list.innerHTML=items.length?items.map(item=>`<button type="button" class="notification-item ${read.has(item.id)?"":"unread"}" onclick="openOwnerNotification('${escapeHtml(item.tab)}','${escapeHtml(item.id)}')"><span class="notification-dot"></span><span class="notification-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)} · ${item.date?escapeHtml(new Date(item.date).toLocaleString("ar-IQ")):"الآن"}</small></span></button>`).join(""):`<div class="notification-empty">كل شيء هادئ حالياً ✨</div>`;
+      list.innerHTML=items.length?items.map(item=>`<button type="button" class="notification-item ${isRead(item)?"":"unread"}" onclick="openOwnerNotification('${escapeHtml(item.tab)}','${escapeHtml(item.id)}')"><span class="notification-dot"></span><span class="notification-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)} · ${item.date?escapeHtml(new Date(item.date).toLocaleString("ar-IQ")):"الآن"}</small></span></button>`).join(""):`<div class="notification-empty">كل شيء هادئ حالياً ✨</div>`;
     }
-    window.toggleOwnerNotifications=()=>{const panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(!panel||!bell)return;panel.hidden=!panel.hidden;bell.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)renderOwnerNotifications();};
-    window.openOwnerNotification=(tab,id)=>{const read=getOwnerReadIds();read.add(id);localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));$("ownerNotificationPanel").hidden=true;$("notificationBell")?.setAttribute("aria-expanded","false");switchTab(tab);};
-    window.markAllOwnerNotificationsRead=()=>{const read=getOwnerReadIds();buildOwnerNotifications().forEach(x=>read.add(x.id));localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));renderOwnerNotifications();};
+    window.toggleOwnerNotifications=()=>{const panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(!panel||!bell)return;panel.hidden=!panel.hidden;bell.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden){renderOwnerNotifications();loadOwnerSubscriptionNotifications();}};
+    window.openOwnerNotification=async(tab,id)=>{if(id.startsWith("subscription-server:")){const notificationId=id.slice("subscription-server:".length),readAt=new Date().toISOString();const {error}=await supabase.from("owner_subscription_notifications").update({read_at:readAt}).eq("id",notificationId).eq("restaurant_id",currentRestaurantId);if(!error){const item=ownerSubscriptionNotifications.find(n=>n.id===notificationId);if(item)item.read_at=readAt;}}else{const read=getOwnerReadIds();read.add(id);localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));}$("ownerNotificationPanel").hidden=true;$("notificationBell")?.setAttribute("aria-expanded","false");renderOwnerNotifications();switchTab(tab);};
+    window.markAllOwnerNotificationsRead=async()=>{const read=getOwnerReadIds();buildOwnerNotifications().filter(x=>!x.readAt).forEach(x=>{if(!x.id.startsWith("subscription-server:"))read.add(x.id);});localStorage.setItem(ownerReadKey(),JSON.stringify([...read].slice(-300)));if(currentRestaurantId&&ownerSubscriptionNotifications.some(n=>!n.read_at)){const readAt=new Date().toISOString();const {error}=await supabase.from("owner_subscription_notifications").update({read_at:readAt}).eq("restaurant_id",currentRestaurantId).eq("subscription_expires_at",ownerSubscriptionNotificationExpiry).is("read_at",null);if(!error)ownerSubscriptionNotifications.forEach(n=>{n.read_at=readAt;});}renderOwnerNotifications();};
     document.addEventListener("click",event=>{const wrap=document.querySelector(".owner-notification-wrap"),panel=$("ownerNotificationPanel"),bell=$("notificationBell");if(wrap&&panel&&!wrap.contains(event.target)){panel.hidden=true;bell?.setAttribute("aria-expanded","false");}});
     function subscribeOrdersRealtime(restaurantId) { if (ordersChannel) { supabase.removeChannel(ordersChannel); ordersChannel = null; } if (ordersPollTimer) { clearInterval(ordersPollTimer); ordersPollTimer = null; } setRealtimePill(false); ordersChannel = supabase.channel(`orders-${restaurantId}`).on("postgres_changes", { event: "*", schema: "public", table: "restaurant_orders", filter: `restaurant_id=eq.${restaurantId}` }, async (payload) => { const isNew = payload.eventType === "INSERT" && payload.new && !knownOrderIds.has(payload.new.id); await loadOrders({ alertNew: false }); if (isNew) notifyNewOrder(payload.new); }).subscribe((status) => setRealtimePill(status === "SUBSCRIBED")); ordersPollTimer = setInterval(() => { if (currentRestaurantId) loadOrders({ alertNew: true }).catch(() => {}); }, 12000); }
 

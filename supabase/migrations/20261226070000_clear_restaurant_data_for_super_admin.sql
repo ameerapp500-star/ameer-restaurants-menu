@@ -11,9 +11,9 @@ declare
   v_rows bigint := 0;
   v_counts jsonb := '{}'::jsonb;
 begin
-  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
-    raise exception 'service_role_required' using errcode = '42501';
-  end if;
+  -- EXECUTE is revoked from PUBLIC/anon/authenticated and granted only to service_role.
+  -- Do not inspect request.jwt.claim.role here: service-role API keys may not
+  -- populate that legacy claim setting, which would reject legitimate RPC calls.
 
   select * into v_restaurant
   from public.restaurants

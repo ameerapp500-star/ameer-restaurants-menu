@@ -4,9 +4,8 @@ The `cloudflare-bandwidth` Edge Function reads the current month's HTTP response
 
 ## Required Supabase Edge Function secrets
 
-Set these in Supabase Dashboard → Edge Functions → Secrets for project `ndthxabscezowspddxbn`:
+Set this in Supabase Dashboard → Edge Functions → Secrets for project `ndthxabscezowspddxbn`:
 
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 - `CLOUDFLARE_ANALYTICS_API_TOKEN`: a Cloudflare API token scoped to **Account Analytics Read** for the AMEER account.
 
 Do not put the token in GitHub, browser JavaScript, SQL migrations, or chat messages.

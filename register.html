@@ -189,7 +189,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
 </div>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const supabase=createClient("https://ndthxabscezowspddxbn.supabase.co","sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const AUTH_TAB_SCOPE_KEY="ameer-menu-auth-tab-scope-v1";let authTabScope=sessionStorage.getItem(AUTH_TAB_SCOPE_KEY);if(!authTabScope||window.opener){authTabScope=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;sessionStorage.setItem(AUTH_TAB_SCOPE_KEY,authTabScope);}const supabase=createClient("https://ndthxabscezowspddxbn.supabase.co","sb_publishable_CA3_ep5LO_W1pmURXISrTg_pn_GFmqf",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.sessionStorage,storageKey:`ameer-menu-owner-auth-v1-${authTabScope}`}});
 const $=id=>document.getElementById(id);
 const BASE=new URL("./register.html",location.href).href;
 const MASTER_ACCOUNT="7141189832",ADMIN_WA="9647800492739";

@@ -104,7 +104,7 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
  <nav class="ameer-drawer-nav">
   <a class="drawer-home-link" href="./apply.html" data-close-drawer>🏠 الرئيسية</a>
   <details open><summary>📘 دليل التسجيل والانضمام</summary><p>أدخل بيانات المطعم وبيانات الدخول مرة واحدة، ثم أرسل الطلب وانتظر موافقة الإدارة العليا.</p><a href="./register.html#accountPanel" data-close-drawer>الانتقال إلى نموذج التسجيل</a></details>
-  <details><summary>💳 الباقات وتجديد الاشتراك</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 20,000 د.ع شهرياً أو 200,000 سنوياً.</p><p><b>الاحترافية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>المميزة:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./register.html#accountPanel" data-close-drawer>إنشاء طلب انضمام</a></details>
+  <details><summary>💳 الباقات وتجديد الاشتراك</summary><p><b>تجربة مجانية:</b> 7 أيام.</p><p><b>الأساسية:</b> 35,000 د.ع شهرياً أو 350,000 سنوياً.</p><p><b>الاحترافية:</b> 50,000 د.ع شهرياً أو 500,000 سنوياً.</p><p><b>المميزة:</b> 75,000 د.ع شهرياً أو 750,000 سنوياً.</p><small>الاشتراك السنوي بسعر 10 أشهر.</small><a href="./register.html#accountPanel" data-close-drawer>إنشاء طلب انضمام</a></details>
   <details><summary>🧭 كيف تعمل المنصة؟</summary><ol><li>إنشاء حساب وتقديم طلب المطعم.</li><li>مراجعة الإدارة للبيانات والدفع إن وجد.</li><li>بعد الموافقة، الدخول وإعداد المنيو.</li><li>إدارة الطلبات والفريق من لوحة المطعم.</li></ol></details>
   <details><summary>✨ مميزات المنصة</summary><ul><li>صفحة منيو إلكترونية مستقلة ورابط خاص لكل مطعم.</li><li>إضافة الوجبات والأقسام والصور وتنظيمها.</li><li>استقبال طلبات الزبائن ومتابعة حالاتها.</li><li>لوحة خاصة لإدارة بيانات المطعم والمنيو.</li><li>دعوة الموظفين وتحديد صلاحيات الوصول.</li><li>خيارات لتخصيص مظهر المنيو بما يناسب هوية المطعم.</li></ul></details>
   <details><summary>🏛️ عن منصة أمير</summary><p>منصة رقمية متعددة المطاعم، تجمع أدوات عرض المنيو وإدارة الطلبات والعمل اليومي في مكان واحد. لكل مطعم صفحته وبياناته ومساحة إدارته الخاصة، ويُراجع طلب الانضمام قبل تفعيل إدارة المطعم.</p></details>
@@ -157,9 +157,9 @@ body.ameer-menu-open{overflow:hidden}@media(prefers-reduced-motion:reduce){.amee
         <select id="planType" required onchange="updatePlanSelection()">
           <option value="" selected disabled>اختر الباقة — لا يتم تفعيل أي تجربة تلقائياً</option>
           <option value="trial">تجربة مجانية لمدة 7 أيام (بطلب صريح)</option>
-          <option value="basic">الأساسية — 20,000 د.ع شهرياً / 200,000 سنوياً</option>
-          <option value="pro">الاحترافية — 35,000 د.ع شهرياً / 350,000 سنوياً</option>
-          <option value="premium">المميزة — 50,000 د.ع شهرياً / 500,000 سنوياً</option>
+          <option value="basic">الأساسية — 35,000 د.ع شهرياً / 350,000 سنوياً</option>
+          <option value="pro">الاحترافية — 50,000 د.ع شهرياً / 500,000 سنوياً</option>
+          <option value="premium">المميزة — 75,000 د.ع شهرياً / 750,000 سنوياً</option>
         </select>
       </label>
       <label for="billingPeriod" id="billingPeriodLabel" class="hidden">مدة الاشتراك
@@ -194,7 +194,7 @@ const $=id=>document.getElementById(id);
 const BASE=new URL("./register.html",location.href).href;
 const MASTER_ACCOUNT="7141189832",ADMIN_WA="9647800492739";
 const PLAN_LABELS={trial:"التجربة المجانية",basic:"الأساسية",pro:"الاحترافية",premium:"المميزة"};
-function planAmount(plan,period){const prices={basic:{monthly:20000,yearly:200000},pro:{monthly:35000,yearly:350000},premium:{monthly:50000,yearly:500000}};return prices[plan]?.[period]||0;}
+function planAmount(plan,period){const prices={basic:{monthly:35000,yearly:350000},pro:{monthly:50000,yearly:500000},premium:{monthly:75000,yearly:750000}};return prices[plan]?.[period]||0;}
 window.updatePlanSelection=()=>{const plan=$("planType")?.value||"",period=$("billingPeriod")?.value||"",paid=!!plan&&plan!=="trial";$("billingPeriodLabel").classList.toggle("hidden",!paid);$("billingPeriod").required=paid;if(!paid)$("billingPeriod").value="";$("planPaymentBox").classList.toggle("hidden",!paid);if(paid&&period){const amount=planAmount(plan,period);$("planAmount").textContent=amount.toLocaleString("en-US")+" د.ع";$("planPaymentBox").querySelector("div:nth-child(3)").innerHTML='حوّل المبلغ إلى حساب الماستر: <strong>'+MASTER_ACCOUNT+'</strong> · '+(period==="yearly"?"اشتراك سنوي":"اشتراك شهري");}else if(paid){$("planAmount").textContent="اختر مدة الاشتراك لعرض المبلغ";$("planPaymentBox").querySelector("div:nth-child(3)").textContent="";}}; 
 function paymentWhatsappLink(app){const amount=Number(app.requested_amount_iqd||planAmount(app.plan_type,app.billing_period)||0);const message=[ "السلام عليكم، أكملت تحويل اشتراك منصة أمير للمطاعم.", "اسم المطعم: "+(app.business_name||""), "رابط المطعم: "+(app.requested_slug||""), "رقم الطلب: "+(app.id||""), "الباقة: "+(PLAN_LABELS[app.plan_type]||app.plan_type||""), "المدة: "+(app.billing_period==="yearly"?"سنوي":"شهري"), "المبلغ المحوّل: "+amount.toLocaleString("en-US")+" د.ع", "التحويل إلى حساب الماستر: "+MASTER_ACCOUNT, "أرفق صورة إيصال التحويل لتأكيد الاستلام." ].join("\n");return "https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(message);}
 

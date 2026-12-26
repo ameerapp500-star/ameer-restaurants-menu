@@ -356,14 +356,14 @@
           <div class="storage-note">ملاحظة: حجم الصور والملفات محسوب من بيانات الملفات المسجلة في Storage. حجم قاعدة البيانات الكلي رقم فعلي للمشروع، أما الحجم المنسوب لكل مطعم فهو تقديري من سجلاته ولا يمثل قسمة فعلية لمساحة PostgreSQL. الزيارات والطلبات مؤشرات نشاط وليست قياساً للباندويث.</div>
           <div class="storage-capacity" aria-label="مؤشرات الزيارات ونقل البيانات">
             <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
-            <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجلات تحليلات المنصة للشهر الحالي. أما نقل البيانات والحصة المتبقية فيحتاجان إحصائيات فعلية من مزود الاستضافة وحداً شهرياً معتمداً؛ لا يصح اشتقاقهما من عدد الزيارات.</div>
+            <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجلات تحليلات المنصة للشهر الحالي. أما نقل البيانات فيُقرأ من تحليلات Cloudflare الشهرية. وقد تستخدم التحليلات أخذ عينات؛ ولا نعرض حصة متبقية لعدم وجود حد شهري معلن للباندويث في Pages.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
-              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>حجم البيانات المنقولة فعلياً إلى زوار الموقع. واجهة GitHub Pages الحالية لا توفر هذا القياس ضمن بيانات المشروع المتاحة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">جاري القياس</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">جاري قراءة Cloudflare...</div><div class="traffic-visual-meter offline"><i data-traffic-meter="bandwidth" style="--traffic-width:0%"></i></div><small>حجم البيانات المرسلة إلى زوار نطاق المنصة خلال الشهر الحالي حسب تحليلات Cloudflare؛ قد تتضمن البيانات أخذ عينات إحصائية.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="visits" style="--traffic-width:0%"></i></div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="menu-views" style="--traffic-width:0%"></i></div><small>إجمالي مرات مشاهدة منيو المطاعم خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending" data-traffic-status="quota">لا يوجد حد مقاس</span></div><div class="traffic-value pending" data-traffic-value="quota">غير قابلة للحساب حالياً</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>تحتاج حداً شهرياً معتمداً وقياساً فعلياً للباندويث؛ لن نعرض حصة متبقية تخمينية.</small></article>
             </div>
-            <div class="storage-note">الزيارات ومشاهدات المنيو تُحدّث من سجلات التحليلات شهرياً. الباندويث والحصة المتبقية يظلان غير متاحين إلى أن يتوفر مصدر قياس فعلي وحد شهري موثوق من مزود الاستضافة؛ لا نستخدم تقديرات بديلة.</div>
+            <div class="storage-note">الزيارات ومشاهدات المنيو تُحدّث من سجلات التحليلات شهرياً. نقل البيانات يُقرأ من Cloudflare Analytics وقد يتضمن أخذ عينات إحصائية. لا نعرض حصة متبقية لأن Cloudflare Pages لا يعلن حداً شهرياً للباندويث الثابت.</div>
           </div>
           <div class="storage-list-head"><h3>تفاصيل كل مطعم</h3><span id="storageUpdatedAt" class="slug"></span></div>
           <div class="cards" id="storageRestaurants"><div class="card">جاري انتظار القياسات...</div></div>
@@ -654,6 +654,8 @@
 
 
     let storageUsageSnapshot = null;
+    let bandwidthSnapshot = null;
+    let bandwidthReadError = null;
     function formatStorageBytes(value) {
       const bytes = Math.max(0, Number(value) || 0);
       if (bytes < 1024) return bytes + " بايت";
@@ -701,7 +703,7 @@
         storageInfoCard("المطاعم المسجلة",Number(g.restaurants_count||0).toLocaleString("en"),"إجمالي المطاعم المسجلة في المنصة.","لا يوجد سقف إجمالي معرّف حالياً.",g.restaurants_count),
         storageInfoCard("الصور المخزنة",Number(g.image_count||0).toLocaleString("en")+" صورة · "+formatStorageBytes(g.image_bytes),"عدد الصور وحجمها الفعلي ضمن Storage.","لا يوجد حد إجمالي موحّد لعدد الصور.",g.image_count),
         storageInfoCard("كل ملفات المنيو",formatStorageBytes(g.media_bytes),Number(g.media_objects||0).toLocaleString("en")+" ملف مسجل، ويشمل الصور والملفات الأخرى.","لا يوجد سقف إجمالي معرّف حالياً.",g.media_bytes),
-        storageInfoCard("استهلاك الباندويث","غير متصل","قياس نقل البيانات الفعلي يحتاج ربط مصدر إحصائيات الاستضافة.","مصدر القياس غير مربوط.",0,true),
+        storageInfoCard("استهلاك الباندويث",bandwidthSnapshot?formatStorageBytes(bandwidthSnapshot.bytes):(bandwidthReadError?"غير متاح":"جاري القياس..."),"نقل البيانات إلى زوار نطاق المنصة خلال الشهر الحالي.",bandwidthSnapshot?"Cloudflare Analytics · قد تتضمن القراءة أخذ عينات إحصائية.":(bandwidthReadError?"تعذر جلب بيانات Cloudflare.":"بانتظار قراءة المصدر الآمن."),bandwidthSnapshot?.bytes||0,!bandwidthSnapshot),
         storageInfoCard("ملفات تحتاج مراجعة",formatStorageBytes(g.unassigned_media_bytes),"حجم الملفات التي لا ترتبط بمعرّف مطعم معروف.","لا يوجد حد تنبيه معتمد لهذا المؤشر.",g.unassigned_media_bytes)
       ];
       $("storageGlobal").innerHTML = imageMeter + dbMeter + infoCards.join("");
@@ -732,7 +734,36 @@
       }).join(""):"<div class='card'>لا توجد مطاعم لعرضها حالياً.</div>";
       $("storageUpdatedAt").textContent=payload?.generated_at?"آخر تحديث: "+new Date(payload.generated_at).toLocaleString("ar-IQ"):"";
     }
+    async function loadBandwidthMetrics() {
+      const value = document.querySelector('[data-traffic-value="bandwidth"]');
+      const status = document.querySelector('[data-traffic-status="bandwidth"]');
+      const meter = document.querySelector('[data-traffic-meter="bandwidth"]');
+      if (value) { value.textContent = "جاري قراءة Cloudflare..."; value.classList.add("pending"); }
+      if (status) status.textContent = "جاري القياس";
+      const { data, error } = await supabase.functions.invoke("cloudflare-bandwidth");
+      if (error || !data || !Number.isFinite(Number(data.bytes))) {
+        bandwidthSnapshot = null;
+        bandwidthReadError = error?.message || "Invalid analytics response";
+        if (value) value.textContent = "تعذر جلب القياس";
+        if (status) status.textContent = "مصدر القياس غير متاح";
+        if (meter) meter.parentElement?.classList.add("offline");
+      } else {
+        bandwidthSnapshot = data;
+        bandwidthReadError = null;
+        if (value) { value.textContent = formatStorageBytes(data.bytes); value.classList.remove("pending"); }
+        if (status) status.textContent = "Cloudflare · هذا الشهر";
+        if (meter) {
+          meter.parentElement?.classList.remove("offline");
+          const n = Math.max(0, Number(data.bytes) || 0);
+          const width = n <= 0 ? 0 : Math.min(100, 18 + Math.log10(n + 1) * 19);
+          meter.style.setProperty("--traffic-width", width.toFixed(1) + "%");
+        }
+      }
+      if (storageUsageSnapshot) renderStorageUsage(storageUsageSnapshot);
+    }
+
     async function loadTrafficMetrics() {
+      loadBandwidthMetrics();
       const monthStart = currentAnalyticsMonth() + "-01";
       const { data, error } = await supabase.rpc("get_super_admin_monthly_analytics", { p_month: monthStart });
       const visits = document.querySelector('[data-traffic-value="visits"]');

@@ -770,14 +770,14 @@
       } else {
         const bandwidthTotals = (Array.isArray(bandwidthRows) ? bandwidthRows : bandwidthRows ? [bandwidthRows] : []).reduce((sum, row) => ({
           bytes: sum.bytes + Number(row.estimated_transfer_bytes || 0),
-          sessions: sum.sessions + Number(row.sessions_count || 0)
+          sessions: sum.sessions + Number(row.visitor_days_count || 0)
         }), { bytes: 0, sessions: 0 });
         if (bandwidthValue) {
           bandwidthValue.textContent = bandwidthTotals.sessions ? formatStorageBytes(bandwidthTotals.bytes) : "لا توجد قراءة بعد";
           bandwidthValue.classList.toggle("pending", !bandwidthTotals.sessions);
         }
         if (bandwidthStatus) bandwidthStatus.textContent = bandwidthTotals.sessions
-          ? "تقدير جزئي · " + bandwidthTotals.sessions.toLocaleString("en-US") + " جلسة"
+          ? "تقدير جزئي · " + bandwidthTotals.sessions.toLocaleString("en-US") + " زائر/يوم"
           : "بانتظار أول قراءة";
         const bandwidthWidth = bandwidthTotals.bytes <= 0 ? 0 : Math.min(100, 16 + Math.log10(bandwidthTotals.bytes / 1024 + 1) * 11);
         if (bandwidthMeter) bandwidthMeter.style.setProperty("--traffic-width", bandwidthWidth.toFixed(1) + "%");

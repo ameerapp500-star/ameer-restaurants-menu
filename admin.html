@@ -1426,7 +1426,8 @@ body.owner-menu-open{overflow:hidden}
  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
  const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"owner",restaurant_id:currentRestaurantId,subscription:sub.toJSON()}});if(error)throw error;showToast("تم تفعيل إشعارات الطلبات حتى عند إغلاق لوحة المطعم.");
  }catch(e){showToast("تعذر تفعيل إشعارات النظام: "+(e.message||"تحقق من إعدادات الجهاز."));}}
-
+    // Inline onclick handlers live on window; this file's main script is an ES module.
+    window.enableOwnerWebPush = enableOwnerWebPush;
 
     window.openSubscriptionDetails = () => {
       const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');

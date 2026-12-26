@@ -1580,6 +1580,40 @@
                 if (!error) localStorage.setItem(viewKey, "1");
               }
             } catch {}
+          })(),
+          (async () => {
+            try {
+              if (PREVIEW_REQUESTED || PRIVATE_PREVIEW) return;
+              const visitorKey = "ameer_analytics_visitor_v1";
+              const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+              let visitorId = localStorage.getItem(visitorKey);
+              if (!uuidPattern.test(visitorId || "")) {
+                visitorId = window.crypto.randomUUID();
+                localStorage.setItem(visitorKey, visitorId);
+              }
+              const visitDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baghdad", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+              const bandwidthKey = "ameer_bandwidth_estimate_v1_" + RESTAURANT_SLUG + "_" + visitDay;
+              if (localStorage.getItem(bandwidthKey)) return;
+              await new Promise(resolve => setTimeout(resolve, 8000));
+              const seen = new Set();
+              let transferBytes = 0;
+              const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
+              for (const entry of entries) {
+                const size = Number(entry.transferSize || 0);
+                if (!Number.isFinite(size) || size <= 0 || !entry.name || seen.has(entry.name)) continue;
+                seen.add(entry.name);
+                transferBytes += size;
+                if (transferBytes >= 50 * 1024 * 1024) { transferBytes = 50 * 1024 * 1024; break; }
+              }
+              const estimatedBytes = Math.floor(transferBytes);
+              if (estimatedBytes <= 0) return;
+              const { error } = await supabase.rpc("record_public_bandwidth_estimate", {
+                p_restaurant_id: rest.id,
+                p_visitor_id: visitorId,
+                p_estimated_bytes: estimatedBytes
+              });
+              if (!error) localStorage.setItem(bandwidthKey, "1");
+            } catch {}
           })()
         ]);
       }

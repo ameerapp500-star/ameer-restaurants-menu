@@ -640,7 +640,7 @@ body.owner-menu-open{overflow:hidden}
             <button data-owner-only="true" hidden class="btn ghost" id="reloadBtn" type="button" onclick="loadFromCloud()">☁️ تحديث من السحابة</button>
             <a data-owner-only="true" hidden class="btn ghost" id="customerLink" href="./?r=ameer-demo" target="_blank" rel="noopener noreferrer">🌐 فتح موقع الزبائن</a>
             <a data-owner-only="true" hidden class="btn ghost" id="ownerPreviewLink" href="./?r=ameer-demo&amp;preview=1" target="_blank" rel="noopener noreferrer">👁️ معاينة خاصة للمالك</a>
-            <button data-owner-only="true" hidden class="btn ghost" id="soundBtn" type="button" onclick="enableSoundAndPush()">🔔 تفعيل صوت التنبيهات والإشعارات</button>
+            <button data-owner-only="true" hidden class="btn ghost" id="soundBtn" type="button" onclick="enableOwnerWebPush()">🔔 تفعيل إشعارات النظام</button>
             <button class="btn ghost owner-logout-btn" type="button" onclick="logout()">↪ تسجيل الخروج</button>
           </div>
         </div>
@@ -656,7 +656,7 @@ body.owner-menu-open{overflow:hidden}
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
-              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1 — رسالة الهاتف</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableSoundAndPush()">تفعيل إشعارات النظام</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1 — رسالة الهاتف</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableOwnerWebPush()">تفعيل إشعارات النظام</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -1413,9 +1413,10 @@ body.owner-menu-open{overflow:hidden}
     }
 
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
+    restoreSoundPreference();
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     async function enableOwnerWebPush(){
- if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة.");return;}
+ if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("إشعارات النظام غير متاحة في وضع المتصفح الحالي.");return;}
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){showToast("على iPad: افتح مشاركة Safari ثم اختر إضافة إلى الشاشة الرئيسية، وافتح اللوحة من الأيقونة.");return;}
  let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted"){showToast("اسمح بإشعارات النظام من إعدادات الموقع ثم أعد المحاولة.");return;}
@@ -1425,7 +1426,7 @@ body.owner-menu-open{overflow:hidden}
  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
  const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"owner",restaurant_id:currentRestaurantId,subscription:sub.toJSON()}});if(error)throw error;showToast("تم تفعيل إشعارات الطلبات حتى عند إغلاق لوحة المطعم.");
  }catch(e){showToast("تعذر تفعيل إشعارات النظام: "+(e.message||"تحقق من إعدادات الجهاز."));}}
-window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");ensureAudioContext();syncSoundUi();playAlertSound();await enableOwnerWebPush();};
+
 
     window.openSubscriptionDetails = () => {
       const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');
@@ -1638,7 +1639,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     };
 
     async function resolveRestaurantAndSubscription(knownRest = null) {
-      restoreSoundPreference(); syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
+      syncCustomerLink(); const rest = knownRest || await fetchRestaurantRecord();
       if (!rest) { currentRestaurantId = null; currentPlanUsage = null; currentSubscriptionPlan = null; setSubscriptionCountdown(null, false); renderPlanUsage(); isSubActive = false; applyLockUi(); setSub("لم يتم العثور على المطعم أو لا تملك صلاحية الوصول له.", "warn"); return null; }
       currentRestaurantId = rest.id;
       const [, { data: sub, error: sErr }, { data: pendingRequest, error: requestErr }] = await Promise.all([
@@ -1711,7 +1712,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     };
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
-    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); if ("Notification" in window && Notification.permission === "granted") { const notice = new Notification("طلب جديد — AMEER RESTAURANTS", { body: `الزبون: ${custName} | الإجمالي: ${fmt(order.total)}`, tag: "ameer-order-" + order.id, renotify: true }); notice.onclick = () => { window.focus(); window.switchTab?.("t-orders"); notice.close(); }; } }
+    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); }
     const ownerReadKey=()=>`ameer_owner_notifications_read_${getSlug()}`;
     function getOwnerReadIds(){try{return new Set(JSON.parse(localStorage.getItem(ownerReadKey())||"[]"));}catch{return new Set();}}
     async function loadOwnerSubscriptionNotifications(){
@@ -2973,7 +2974,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       window.open("https://api.qrserver.com/v1/create-qr-code/?size=320x320&data="+encodeURIComponent(url.href),"_blank");
     };
 
-    restoreSoundPreference(); syncCustomerLink(); applyPanelTheme(); renderPanelThemes(); renderSiteThemes(); renderDraftSizes();
+    syncCustomerLink(); applyPanelTheme(); renderPanelThemes(); renderSiteThemes(); renderDraftSizes();
     await restoreOrRouteAccess();
   </script>
 <script>
@@ -3005,3 +3006,5 @@ function setAuthRoleTab(role){
 </script>
 </body>
 </html>
+
+

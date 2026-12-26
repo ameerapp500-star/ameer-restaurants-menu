@@ -1136,7 +1136,7 @@ body.owner-menu-open{overflow:hidden}
     let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false, subscriptionCancelled = false, subscriptionExpiryUiApplied = false;
     let ownerSubscriptionNotifications = [], ownerSubscriptionNotificationTimer = null, ownerSubscriptionNotificationExpiry = null;
 
-    let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
+    let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], activeStaffInviteToken = null, businessStaff = [], businessStaffRequests = [], businessStaffPermissions = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
     const STAFF_PERMISSION_TABS = [{id:"t-orders",label:"الطلبات"},{id:"t-kitchen",label:"شاشة المطبخ"},{id:"t-issues",label:"مشاكل الزبائن"},{id:"t-reviews",label:"التقييمات"},{id:"t-reports",label:"التقارير"},{id:"t-branches",label:"الفروع"},{id:"t-delivery",label:"مناطق التوصيل"},{id:"t-coupons",label:"الكوبونات"},{id:"t-loyalty",label:"نقاط الولاء"},{id:"t-offers",label:"العروض والخصومات"},{id:"t-panel-theme",label:"ثيم اللوحة"},{id:"t-site-theme",label:"ثيم الموقع"},{id:"t-info",label:"الهوية والتواصل"},{id:"t-media",label:"الصور والشعار"},{id:"t-colors",label:"ألوان المطعم"},{id:"t-tpl",label:"قوالب الأقسام"},{id:"t-cats",label:"الأقسام وترتيبها"},{id:"t-items",label:"الوجبات والأسعار"}];
     const STAFF_MENU_TABS = ["t-info","t-media","t-colors","t-tpl","t-cats","t-items"];
@@ -1363,19 +1363,14 @@ body.owner-menu-open{overflow:hidden}
       let bin = ""; const bytes = new Uint8Array(buffer); for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return "data:audio/wav;base64," + btoa(bin);
     }
     function syncSoundUi() { if ($("soundBtn")) $("soundBtn").textContent = soundEnabled ? "الصوت مفعّل ✓ (اختبار)" : "تفعيل صوت التنبيهات"; }
-    function ensureAudioContext() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); if (!fallbackAudioEl) { fallbackAudioEl = new Audio(buildChimeWavDataUri()); fallbackAudioEl.preload = "auto"; } return audioCtx; }
+    function ensureAudioContext() { if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); } if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
     const ownerToneKey=()=>`ameer_notification_tone_${getSlug()}`;
     function ownerToneValue(){return localStorage.getItem(ownerToneKey())||"iphone";}
-    const ownerUploadedToneUrl = new URL("assets/sounds/COMCell_Message%201%20(ID%201111)_BigSoundBank.com.wav", document.baseURI).href;
-    let ownerUploadedToneAudio = null;
     function playOwnerUploadedTone(volume = 0.58){
-      try{
-        if(!ownerUploadedToneAudio){ownerUploadedToneAudio=new Audio(ownerUploadedToneUrl);ownerUploadedToneAudio.preload="auto";}
-        ownerUploadedToneAudio.pause();ownerUploadedToneAudio.currentTime=0;ownerUploadedToneAudio.volume=volume;
-        const playback=ownerUploadedToneAudio.play();
-        if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
-        return true;
-      }catch{return false;}
+      const ctx=ensureAudioContext();
+      if(!ctx||ctx.state!=="running")return false;
+      scheduleNotificationTone(ctx,"iphone",Math.min(.12,Math.max(.035,volume*.18)));
+      return true;
     }
     function scheduleNotificationTone(ctx,tone="iphone",volume=0.065){
       if(!ctx||ctx.state!=="running"||tone==="none")return;
@@ -1385,9 +1380,10 @@ body.owner-menu-open{overflow:hidden}
     }
     function playAlertSound(){
       if(!soundEnabled||ownerToneValue()==="none")return;
-      if(ownerToneValue()==="iphone"){if(playOwnerUploadedTone(.58))return;}
-      try{const ctx=ensureAudioContext();if(ctx?.state==="running"){scheduleNotificationTone(ctx,ownerToneValue(),.075);return;}}catch{}
-      try{ensureAudioContext();fallbackAudioEl.currentTime=0;fallbackAudioEl.volume=.22;fallbackAudioEl.play().catch(()=>{});}catch{}
+      try{
+        const ctx=ensureAudioContext();
+        if(ctx?.state==="running")scheduleNotificationTone(ctx,ownerToneValue(),.075);
+      }catch{}
     }
     window.saveOwnerNotificationTone=()=>{const tone=$("ownerNotificationTone")?.value||"iphone";localStorage.setItem(ownerToneKey(),tone);if(tone==="none"){soundEnabled=false;localStorage.setItem(soundStorageKey(),"0");syncSoundUi();}showToast("تم حفظ نغمة الإشعارات");};
     window.previewOwnerNotificationTone=()=>{const tone=$("ownerNotificationTone")?.value||ownerToneValue();if(tone==="none"){showToast("اختر نغمة أولاً لتجربتها");return;}soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");if(tone==="iphone")playOwnerUploadedTone(.68);else{ensureAudioContext();scheduleNotificationTone(audioCtx,tone,.09);}syncSoundUi();showToast("هذه معاينة نغمة الإشعارات");};

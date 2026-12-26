@@ -599,6 +599,25 @@
     #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel .orbit-star,
     #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel .orbit-star,
     #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel .orbit-star{color:inherit}
+
+    /* Classic theme must be visibly distinct from the legacy dark-green hero. */
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#f7f3e9 0%,#eee8d8 58%,#e5ddc8 100%)!important;
+      color:#263326!important;border:1px solid rgba(197,154,91,.38);
+      box-shadow:0 22px 50px rgba(38,51,38,.10);
+    }
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel :where(h1,h2,h3,h4,p,small,strong,em,.welcome-kicker,.welcome-foot){
+      color:#263326!important;text-shadow:none!important;
+    }
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel :where(.welcome-kicker,h1 em){
+      color:#a77b3d!important;
+    }
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel:before{
+      border-color:rgba(85,97,67,.28);box-shadow:0 0 0 34px rgba(85,97,67,.045),0 0 0 70px rgba(85,97,67,.025);
+    }
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel :where(.orbit-core,.orbit-ring,.orbit-star){
+      color:#556143;border-color:rgba(85,97,67,.38);
+    }
   </style>
 </head>
 <body>

@@ -656,7 +656,7 @@ body.owner-menu-open{overflow:hidden}
             </button>
             <section class="notification-panel" id="ownerNotificationPanel" hidden aria-label="الإشعارات">
               <div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" class="notification-read-all" onclick="markAllOwnerNotificationsRead()">تحديد الكل كمقروء</button></div>
-              <div class="notification-sound-settings"><span>إشعارات النظام — يستخدم الهاتف نغمة الإشعار الافتراضية.</span><button type="button" onclick="enableOwnerWebPush()">تفعيل إشعارات النظام</button></div>
+              <div class="notification-sound-settings"><label>نغمة التنبيه<select id="ownerNotificationTone" onchange="saveOwnerNotificationTone()"><option value="iphone">نغمة 1 — رسالة الهاتف</option><option value="message">نغمة 2</option><option value="bell">نغمة 3</option><option value="soft">نغمة 4</option><option value="none">بدون صوت</option></select></label><button type="button" onclick="previewOwnerNotificationTone()">تجربة النغمة</button><button type="button" onclick="enableOwnerWebPush()">تفعيل إشعارات النظام</button></div>
               <div id="ownerNotificationList" class="notification-list"><div class="notification-empty">لا توجد إشعارات حالياً</div></div>
             </section>
           </div>
@@ -1711,7 +1711,7 @@ body.owner-menu-open{overflow:hidden}
     };
 
     function setRealtimePill(connected) { const el = $("realtimeStatus"); if (!el) return; el.textContent = connected ? "متصل لحظياً" : "غير متصل"; el.classList.toggle("off", !connected); }
-    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); }
+    function notifyNewOrder(order) { if (!order?.id || alertedOrderIds.has(order.id)) return; alertedOrderIds.add(order.id); playAlertSound(); const custName = order.customer_name || "زبون"; showToast(`🔔 طلب جديد من ${custName}`); }
     const ownerReadKey=()=>`ameer_owner_notifications_read_${getSlug()}`;
     function getOwnerReadIds(){try{return new Set(JSON.parse(localStorage.getItem(ownerReadKey())||"[]"));}catch{return new Set();}}
     async function loadOwnerSubscriptionNotifications(){

@@ -1133,7 +1133,7 @@ body.owner-menu-open{overflow:hidden}
     const STATUS_WA_HEADER = { pending: "بانتظار التأكيد ⏳", confirmed: "تم تأكيد الطلب ✅", preparing: "قيد التجهيز 👨‍🍳", ready: "جاهز للتسليم/التوصيل 📦", completed: "تم إكمال الطلب بنجاح 🎉", unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️", cancelled: "تم إلغاء الطلب ❌" };
 
     let state = structuredClone(DEFAULT_DATA), pickerTarget = null, currentRestaurant = null, currentRestaurantId = null, currentUserId = null, isSubActive = false, toastTimer = null, currentPlanUsage = null, currentSubscriptionPlan = null;
-    let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false, subscriptionCancelled = false;
+    let subscriptionEndsAt = null, subscriptionIsTrial = false, subscriptionTimerId = null, subscriptionPaymentPending = false, subscriptionCancelled = false, subscriptionExpiryUiApplied = false;
 
     let orders = [], siteIssues = [], reviews = [], ordersChannel = null, ordersPollTimer = null, soundEnabled = false, audioCtx = null, fallbackAudioEl = null, knownOrderIds = new Set(), alertedOrderIds = new Set();
     let authPassedForSlug = null, restoringAccess = false, authListenerAttached = false, currentAccessRole = null, currentStaffPermissions = null, lastAccessResolutionError = null, businessBranches = [], businessStaff = [], businessStaffRequests = [], businessStaffPermissions = [], businessOffers = [], businessCoupons = [], businessDeliveryZones = [], businessLoyaltySettings = null, businessLoyaltyAccounts = [], lastReportRows = [];
@@ -1455,8 +1455,19 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       if (remaining <= 0) {
         bar.hidden = false; bar.className = "subscription-countdown expired"; $("countdownIcon").textContent = "!";
         $("countdownKicker").textContent = subscriptionIsTrial ? "انتهت الفترة التجريبية" : "انتهى الاشتراك";
-        $("countdownValue").textContent = "انتهت الفترة — اختَر باقتك للاستمرار";
-        $("countdownNote").textContent = "بيانات مطعمك محفوظة؛ اضغط لعرض الباقات"; return;
+        $("countdownValue").textContent = "انتهى اشتراكك، جدّد الباقة التي تريدها للاستمرار بالخدمة";
+        $("countdownNote").textContent = "بيانات مطعمك محفوظة؛ يمكنك التجديد من قسم الاشتراكات";
+        if (!subscriptionExpiryUiApplied) {
+          subscriptionExpiryUiApplied = true;
+          if (currentAccessRole === "owner") {
+            isSubActive = false;
+            applyLockUi();
+            applyRoleUi();
+            setSub("انتهى اشتراكك، جدّد الباقة التي تريدها للاستمرار بالخدمة", "warn");
+            if (typeof window.switchTab === "function") window.switchTab("t-subscriptions");
+          }
+        }
+        return;
       }
       const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),seconds=Math.floor((remaining%60000)/1000);
       const pad=n=>String(n).padStart(2,"0");
@@ -1470,6 +1481,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
     }
     function setSubscriptionCountdown(targetDate,isTrial,pending=false){
       subscriptionCancelled=false;
+      subscriptionExpiryUiApplied=false;
       subscriptionEndsAt=targetDate?new Date(targetDate).getTime():null;
       subscriptionIsTrial=!!isTrial;subscriptionPaymentPending=!!pending;
       renderSubscriptionCountdown();

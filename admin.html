@@ -1456,9 +1456,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         bar.hidden = false; bar.className = "subscription-countdown expired"; $("countdownIcon").textContent = "!";
         $("countdownKicker").textContent = subscriptionIsTrial ? "انتهت الفترة التجريبية" : "انتهى الاشتراك";
         $("countdownValue").textContent = "انتهى اشتراكك، جدّد الباقة التي تريدها للاستمرار بالخدمة";
-        $("countdownNote").textContent = new URLSearchParams(location.search).get("testSubscriptionExpiry") === "1"
-          ? "وضع اختبار فقط — لم تتغير بيانات الاشتراك"
-          : "بيانات مطعمك محفوظة؛ يمكنك التجديد من قسم الاشتراكات";
+        $("countdownNote").textContent = "بيانات مطعمك محفوظة؛ يمكنك التجديد من قسم الاشتراكات";
         if (!subscriptionExpiryUiApplied) {
           subscriptionExpiryUiApplied = true;
           if (currentAccessRole === "owner") {
@@ -1667,13 +1665,9 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
           setSub(`المطعم: ${rest.name} — تم إلغاء الاشتراك. يمكنك تقديم طلب تجديد من قسم الاشتراكات.`, "warn");
         } else {
         const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
-        // Safe UI-only test: force an expired date in memory for this owner session.
-        // No subscription row, expiry timestamp, or database state is changed.
-        const testExpiryMode = currentAccessRole === "owner" && new URLSearchParams(location.search).get("testSubscriptionExpiry") === "1";
-        const effectiveTargetDate = testExpiryMode ? new Date(Date.now() - 60000).toISOString() : targetDate;
-        const daysLeft = effectiveTargetDate ? Math.max(0, Math.ceil((new Date(effectiveTargetDate).getTime() - Date.now()) / 86400000)) : 0;
+        const daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0;
         const statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid");
-        setSubscriptionCountdown(effectiveTargetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid");
+        setSubscriptionCountdown(targetDate, isTrial, !isTrial && sub.status === "active" && sub.payment_status !== "paid");
         isSubActive = statusOk && daysLeft > 0;
         const payText = isTrial ? "تجربة مجانية" : (sub.payment_status === "paid" ? "مدفوع" : "بانتظار الدفع");
         const dayWord = daysLeft === 1 ? "يوم" : "أيام";

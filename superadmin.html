@@ -494,6 +494,58 @@
       background:#111d2c!important;color:#edf3fa!important;border-color:var(--border)!important;
     }
 
+
+    /* Theme scope v2: palette is assigned per top-level admin region, never to #storage. */
+    #superApp[data-theme="classic"] .main-stage > :not(#storage){--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 14px 38px rgba(30,38,29,.07)}
+    #superApp[data-theme="midnight"] .main-stage > :not(#storage){--bg:#101722;--surface:#192536;--ink:#edf3fa;--muted:#a6b4c6;--accent:#8caee8;--accent-soft:rgba(140,174,232,.16);--dark:#0d1520;--border:rgba(188,208,235,.13);--shadow:0 16px 42px rgba(0,0,0,.22)}
+    #superApp[data-theme="royal"] .main-stage > :not(#storage){--bg:#f3eff8;--surface:#fff;--ink:#30243c;--muted:#81738e;--accent:#9875b8;--accent-soft:rgba(152,117,184,.15);--dark:#352540;--border:rgba(75,49,91,.12);--shadow:0 14px 38px rgba(67,44,82,.08)}
+    #superApp[data-theme="ocean"] .main-stage > :not(#storage){--bg:#edf5f6;--surface:#fff;--ink:#18343a;--muted:#6d898e;--accent:#258f99;--accent-soft:rgba(37,143,153,.14);--dark:#12363d;--border:rgba(24,82,88,.12);--shadow:0 14px 38px rgba(20,77,83,.08)}
+    #superApp[data-theme="ruby"] .main-stage > :not(#storage){--bg:#f8f0f0;--surface:#fff;--ink:#3b2529;--muted:#92777c;--accent:#b66b78;--accent-soft:rgba(182,107,120,.15);--dark:#45252d;--border:rgba(92,43,54,.12);--shadow:0 14px 38px rgba(92,43,54,.08)}
+    #superApp[data-theme="classic"] .side-rail{background:linear-gradient(165deg,#263326,#19231b 70%,#111a14)}
+    #superApp[data-theme="midnight"] .side-rail{background:linear-gradient(165deg,#1c2b40,#111c2c 72%,#0b1420)}
+    #superApp[data-theme="royal"] .side-rail{background:linear-gradient(165deg,#493456,#30223d 72%,#21172b)}
+    #superApp[data-theme="ocean"] .side-rail{background:linear-gradient(165deg,#1c555c,#123b43 72%,#0c2b32)}
+    #superApp[data-theme="ruby"] .side-rail{background:linear-gradient(165deg,#633640,#472630 72%,#301a22)}
+    #superApp[data-theme] .main-stage > :not(#storage){color:var(--ink);background-color:transparent}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(
+      .panel,.card,.kpi,.toolbar-panel,.applications-panel,.restaurant-info-card,
+      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,.create-accordion,
+      .plan-details,.plan-card,.plan-price-option,.links-box,.created-box,.stats-row,
+      .dialog-card,.plan-pay,.theme-option,.theme-preview-panel,.theme-preview,
+      .super-notification-panel,.super-notification-head,.super-notification-item,
+      .super-sound-settings,.admin-pill,.super-notification-bell
+    ){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important;box-shadow:var(--shadow)}
+    #superApp[data-theme="midnight"] .main-stage > :not(#storage) :where(
+      .panel,.card,.kpi,.toolbar-panel,.applications-panel,.restaurant-info-card,
+      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,.create-accordion,
+      .plan-details,.plan-card,.plan-price-option,.links-box,.created-box,.stats-row,
+      .dialog-card,.plan-pay,.theme-option,.theme-preview-panel,.theme-preview,
+      .super-notification-panel,.super-notification-head,.super-notification-item,
+      .super-sound-settings,.admin-pill,.super-notification-bell
+    ){background:#192536!important;color:#edf3fa!important}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(
+      h1,h2,h3,h4,h5,h6,p,span,div,a,label,strong,b,small,em,i,li,td,th,
+      dt,dd,summary,legend,output,figcaption,.section-kicker,.eyebrow,.slug,
+      .meta,.info-value,.restaurant-plan-mini,.link-lbl,.plan-chip
+    ):not(.badge):not(.status):not(.btn):not(.live-dot){color:var(--ink)!important;text-shadow:none!important}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(
+      .section-note,.section-heading p,.hint,.meta,.slug,.info-sub,.kpi-hint,
+      .plan-features,.plan-foot,.restaurant-plan-mini,.theme-option-copy small,
+      .theme-preview-caption,.field-hint,.form-hint,.muted,.text-muted,.subtle,
+      .super-notification-copy small
+    ){color:var(--muted)!important}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(input,select,textarea,.search-field,.link-url){
+      background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important
+    }
+    #superApp[data-theme] .main-stage > :not(#storage) :where(input,textarea)::placeholder{color:var(--muted)!important;opacity:1}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(.btn.ghost){background:var(--surface)!important;color:var(--ink)!important;border-color:var(--border)!important}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(.btn:not(.ghost),.theme-intro-mark){color:#fff!important}
+    #superApp[data-theme] .main-stage > :not(#storage) .welcome-panel{color:#fff!important}
+    #superApp[data-theme] .main-stage > :not(#storage) .welcome-panel :where(h1,h2,h3,h4,p,small,strong,em,.welcome-kicker,.welcome-foot){color:#fff!important}
+    #superApp[data-theme] .side-rail,#superApp[data-theme] .side-rail *{color:#f7f3e9!important}
+    #superApp[data-theme="midnight"] .main-stage > :not(#storage){color-scheme:dark}
+    #superApp[data-theme] .main-stage > :not(#storage) :where(.badge.ok,.badge.warn,.badge.off,.status,.traffic-pending,.theme-live,.theme-preview-status){color:inherit}
+
 </style>
 </head>
 <body>

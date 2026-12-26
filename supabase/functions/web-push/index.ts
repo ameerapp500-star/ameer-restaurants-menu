@@ -59,6 +59,27 @@ Deno.serve(async(req:Request)=>{
   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");if(!token)return respond({error:"Authentication required"},401);
   const userClient=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:userError}=await userClient.auth.getUser(token);if(userError||!user)return respond({error:"Invalid session"},401);
+  if(body.action==="test-send"){
+   if(body.audience!=="owner"||typeof body.restaurant_id!=="string")return respond({error:"Invalid test target"},400);
+   if(!service)return respond({error:"Server service credential unavailable"},503);
+   if(!publicKey||!privateKey||!subject)return respond({error:"VAPID secrets are not configured"},503);
+   const {data:restaurant,error:restaurantError}=await admin.from("restaurants").select("id,owner_id,name,slug").eq("id",body.restaurant_id).maybeSingle();
+   if(restaurantError||!restaurant)return respond({error:"Restaurant not found"},404);
+   if(restaurant.owner_id!==user.id)return respond({error:"Owner access required"},403);
+   const {data:rows,error:queryError}=await admin.from("web_push_subscriptions").select("endpoint,subscription").eq("audience","owner").eq("restaurant_id",body.restaurant_id).limit(100);
+   if(queryError){console.error("Test push subscriptions query failed",queryError.message);return respond({error:"Could not load push subscriptions"},500);}
+   webpush.setVapidDetails(subject,publicKey,privateKey);
+   const payload=JSON.stringify({
+    title:"[اختبار] تنبيه اشتراك — أمير للمطاعم",
+    body:"هذا إشعار تجريبي للتأكد من وصول Push. لم يتم تغيير اشتراك مطعمك.",
+    url:"https://ameer-restaurants-menu-test.pages.dev/admin.html?r="+encodeURIComponent(restaurant.slug||""),
+    tag:"ameer-subscription-reminder-test-"+body.restaurant_id+"-"+Date.now()
+   });
+   const outcomes=await Promise.allSettled((rows||[]).map(row=>webpush.sendNotification(row.subscription,payload,{TTL:300})));
+   const sent=outcomes.filter(x=>x.status==="fulfilled").length;
+   const failed=outcomes.length-sent;
+   return respond({success:true,sent,failed,registered:outcomes.length});
+  }
   if(body.action==="subscribe"){
    if(!validSubscription(body.subscription))return respond({error:"Invalid push subscription"},400);
    const audience=body.audience;

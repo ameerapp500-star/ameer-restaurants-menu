@@ -653,7 +653,9 @@
     };
 
 
-    let storageUsageSnapshot = null;\n    let bandwidthSnapshot = null;\n    let bandwidthReadError = null;
+    let storageUsageSnapshot = null;
+    let bandwidthSnapshot = null;
+    let bandwidthReadError = null;
     function formatStorageBytes(value) {
       const bytes = Math.max(0, Number(value) || 0);
       if (bytes < 1024) return bytes + " بايت";
@@ -761,6 +763,7 @@
     }
 
     async function loadTrafficMetrics() {
+      loadBandwidthMetrics();
       const monthStart = currentAnalyticsMonth() + "-01";
       const { data, error } = await supabase.rpc("get_super_admin_monthly_analytics", { p_month: monthStart });
       const visits = document.querySelector('[data-traffic-value="visits"]');

@@ -355,14 +355,14 @@
           <div class="storage-note">ملاحظة: حجم الصور والملفات محسوب من بيانات الملفات المسجلة في Storage. حجم قاعدة البيانات الكلي رقم فعلي للمشروع، أما الحجم المنسوب لكل مطعم فهو تقديري من سجلاته ولا يمثل قسمة فعلية لمساحة PostgreSQL. الزيارات والطلبات مؤشرات نشاط وليست قياساً للباندويث.</div>
           <div class="storage-capacity" aria-label="مؤشرات الزيارات ونقل البيانات">
             <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
-            <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجلات تحليلات المنصة للشهر الحالي. أما نقل البيانات والحصة المتبقية فيحتاجان إحصائيات فعلية من مزود الاستضافة وحداً شهرياً معتمداً؛ لا يصح اشتقاقهما من عدد الزيارات.</div>
+            <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو من سجلات المنصة. نقل البيانات تقدير جزئي من أحجام الموارد التي أبلغ عنها المتصفح عند تحميل المنيو؛ قد لا يشمل ملفات الكاش أو المصادر الخارجية التي لا تسمح بقياس الحجم، وليس رقماً رسمياً من Cloudflare. الحصة المتبقية تبقى غير محسوبة لعدم وجود حد شهري موثوق.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
-              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><div class="traffic-visual-meter activity-only" aria-label="مؤشر الباندويث"><i data-traffic-meter="bandwidth" style="--traffic-width:0%"></i></div><small>مؤشر بصري متدرج من الأخضر إلى الأحمر؛ لا يعرض حجماً فعلياً قبل ربط مصدر القياس.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (تقدير المتصفح)</strong><span class="traffic-pending" data-traffic-status="bandwidth">بانتظار أول قراءة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توجد قراءة بعد</div><div class="traffic-visual-meter activity-only" aria-label="مؤشر تقدير نقل البيانات"><i data-traffic-meter="bandwidth" style="--traffic-width:0%"></i></div><small>مجموع أحجام الاستجابة التي أبلغ عنها المتصفح لموارد الصفحة. قراءة جزئية تقديرية وليست قياساً رسمياً لاستهلاك الاستضافة.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="visits" style="--traffic-width:0%"></i></div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="menu-views" style="--traffic-width:0%"></i></div><small>إجمالي مرات مشاهدة منيو المطاعم خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending" data-traffic-status="quota">لا يوجد حد مقاس</span></div><div class="traffic-value pending" data-traffic-value="quota">غير قابلة للحساب حالياً</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>تحتاج حداً شهرياً معتمداً وقياساً فعلياً للباندويث؛ لن نعرض حصة متبقية تخمينية.</small></article>
             </div>
-            <div class="storage-note">الزيارات ومشاهدات المنيو تُحدّث من سجلات التحليلات شهرياً. الباندويث والحصة المتبقية يظلان غير متاحين إلى أن يتوفر مصدر قياس فعلي وحد شهري موثوق من مزود الاستضافة؛ لا نستخدم تقديرات بديلة.</div>
+            <div class="storage-note">تقدير نقل البيانات يبدأ بالتسجيل بعد نشر هذا التحديث، ولا يعيد احتساب الزيارات السابقة. قد يقل عن الاستهلاك الحقيقي بسبب الكاش وقيود قياس بعض المصادر الخارجية. الحصة المتبقية لا تُعرض قبل اعتماد حد شهري رسمي.</div>
           </div>
           <div class="storage-list-head"><h3>تفاصيل كل مطعم</h3><span id="storageUpdatedAt" class="slug"></span></div>
           <div class="cards" id="storageRestaurants"><div class="card">جاري انتظار القياسات...</div></div>
@@ -758,6 +758,30 @@
       const activityWidth=value=>value<=0?0:Math.min(100,18+Math.log10(value+1)*19);
       if(visitMeter)visitMeter.style.setProperty("--traffic-width",activityWidth(totals.visits).toFixed(1)+"%");
       if(viewsMeter)viewsMeter.style.setProperty("--traffic-width",activityWidth(totals.views).toFixed(1)+"%");
+
+      const bandwidthValue = document.querySelector('[data-traffic-value="bandwidth"]');
+      const bandwidthStatus = document.querySelector('[data-traffic-status="bandwidth"]');
+      const bandwidthMeter = document.querySelector('[data-traffic-meter="bandwidth"]');
+      const { data: bandwidthRows, error: bandwidthError } = await supabase.rpc("get_super_admin_monthly_bandwidth", { p_month: monthStart });
+      if (bandwidthError) {
+        if (bandwidthValue) { bandwidthValue.textContent = "تعذرت القراءة"; bandwidthValue.classList.add("pending"); }
+        if (bandwidthStatus) bandwidthStatus.textContent = "تعذر تحميل التقدير";
+        if (bandwidthMeter) bandwidthMeter.style.setProperty("--traffic-width", "0%");
+      } else {
+        const bandwidthTotals = (Array.isArray(bandwidthRows) ? bandwidthRows : bandwidthRows ? [bandwidthRows] : []).reduce((sum, row) => ({
+          bytes: sum.bytes + Number(row.estimated_transfer_bytes || 0),
+          sessions: sum.sessions + Number(row.sessions_count || 0)
+        }), { bytes: 0, sessions: 0 });
+        if (bandwidthValue) {
+          bandwidthValue.textContent = bandwidthTotals.sessions ? formatStorageBytes(bandwidthTotals.bytes) : "لا توجد قراءة بعد";
+          bandwidthValue.classList.toggle("pending", !bandwidthTotals.sessions);
+        }
+        if (bandwidthStatus) bandwidthStatus.textContent = bandwidthTotals.sessions
+          ? "تقدير جزئي · " + bandwidthTotals.sessions.toLocaleString("en-US") + " جلسة"
+          : "بانتظار أول قراءة";
+        const bandwidthWidth = bandwidthTotals.bytes <= 0 ? 0 : Math.min(100, 16 + Math.log10(bandwidthTotals.bytes / 1024 + 1) * 11);
+        if (bandwidthMeter) bandwidthMeter.style.setProperty("--traffic-width", bandwidthWidth.toFixed(1) + "%");
+      }
     }
 
     window.loadStorageUsage = async () => {

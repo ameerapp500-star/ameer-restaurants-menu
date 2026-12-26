@@ -299,6 +299,58 @@
     @media(max-width:650px){.theme-grid{grid-template-columns:1fr}.theme-option{padding:11px}.theme-option[aria-pressed="true"]{padding:10px}.theme-intro{align-items:flex-start;padding:14px}.theme-live{display:none}.theme-preview{height:185px}.theme-preview-content{padding:9px}}
     @media(prefers-reduced-motion:reduce){#themes,.theme-option,.theme-check{animation:none;transition:none}.theme-option:hover{transform:none}}
 
+  
+    /* Complete page theme coverage. The storage section intentionally receives no theme attribute. */
+    body:has(#superApp[data-theme="classic"]){background:#f3f1eb;color:#20251f}
+    body:has(#superApp[data-theme="midnight"]){background:#101722;color:#edf3fa}
+    body:has(#superApp[data-theme="royal"]){background:#f3eff8;color:#30243c}
+    body:has(#superApp[data-theme="ocean"]){background:#edf5f6;color:#18343a}
+    body:has(#superApp[data-theme="ruby"]){background:#f8f0f0;color:#3b2529}
+    #superApp[data-theme="classic"] .main-stage{background:#f3f1eb;color:#20251f}
+    #superApp[data-theme="midnight"] .main-stage{background:#101722;color:#edf3fa}
+    #superApp[data-theme="royal"] .main-stage{background:#f3eff8;color:#30243c}
+    #superApp[data-theme="ocean"] .main-stage{background:#edf5f6;color:#18343a}
+    #superApp[data-theme="ruby"] .main-stage{background:#f8f0f0;color:#3b2529}
+    #superApp [data-admin-theme]{color:var(--ink);color-scheme:light}
+    #superApp [data-admin-theme="midnight"]{color-scheme:dark}
+    #superApp [data-admin-theme] :where(.panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,.restaurant-link-card,.restaurant-stat-card,.renew-plan-card,.create-accordion,.plan-details,.plan-card,.plan-price-option,.links-box,.created-box,.stats-row,.dialog-card,.super-notification-panel,.super-notification-head,.super-notification-item,.super-sound-settings,.theme-intro,.theme-option,.theme-preview-panel,.theme-preview,.plan-pay){background:var(--surface);border-color:var(--border);color:var(--ink)}
+    #superApp [data-admin-theme] :where(.kpi,.plan-card,.plan-price-option,.links-box,.created-box,.stats-row,.search-field,.link-url){background:var(--bg);border-color:var(--border);color:var(--ink)}
+    #superApp [data-admin-theme] :where(h1,h2,h3,h4,h5,p,label,strong,b,small,em,summary,th,td,.section-kicker,.eyebrow,.section-note,.slug,.meta,.hint,.lbl,.info-value,.info-sub,.plan-features,.plan-foot,.restaurant-plan-mini,.link-lbl,.plan-chip,.status,.theme-option-copy,.theme-preview-caption){color:var(--ink)}
+    #superApp [data-admin-theme] :where(.section-heading p,.section-note,.slug,.meta,.hint,.info-sub,.plan-features,.plan-foot,.kpi-hint,.restaurant-plan-mini,.theme-intro p,.theme-option-copy small,.theme-preview-caption){color:var(--muted)}
+    #superApp [data-admin-theme] :where(input,select,textarea,.search-field,.link-url){background:var(--surface);color:var(--ink);border-color:var(--border)}
+    #superApp [data-admin-theme] input::placeholder,#superApp [data-admin-theme] textarea::placeholder{color:var(--muted);opacity:.85}
+    #superApp [data-admin-theme] :where(.btn.ghost,.admin-pill,.super-notification-bell,.super-sound-settings button){background:var(--surface);color:var(--ink);border-color:var(--border)}
+    #superApp [data-admin-theme] :where(.btn:not(.ghost),.theme-intro-mark){color:#fff}
+    #superApp [data-admin-theme] :where(.badge.ok,.badge.warn,.badge.off,.storage-badge){color:inherit}
+    #superApp [data-admin-theme="midnight"] :where(.panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,.restaurant-link-card,.restaurant-stat-card,.renew-plan-card,.create-accordion,.plan-details,.plan-card,.plan-price-option,.links-box,.created-box,.stats-row,.dialog-card,.super-notification-panel,.super-notification-head,.super-notification-item,.super-sound-settings,.theme-intro,.theme-option,.theme-preview-panel,.theme-preview,.plan-pay,.kpi){background:#192536;color:#edf3fa;border-color:var(--border)}
+    #superApp [data-admin-theme="midnight"] :where(.search-field,.link-url,.created-row input,.restaurant-payment-fields input,.restaurant-payment-fields select){background:#111d2c;color:#edf3fa;border-color:var(--border)}
+    #superApp [data-admin-theme="midnight"] :where(h1,h2,h3,h4,h5,p,label,strong,b,small,em,summary,th,td,.section-kicker,.eyebrow,.section-note,.slug,.meta,.hint,.lbl,.info-value,.info-sub,.plan-features,.plan-foot,.restaurant-plan-mini,.link-lbl,.plan-chip,.status,.theme-option-copy,.theme-preview-caption,.kpi .num,.plan-price){color:#edf3fa}
+    #superApp [data-admin-theme="midnight"] :where(.section-heading p,.section-note,.slug,.meta,.hint,.info-sub,.plan-features,.plan-foot,.kpi-hint,.restaurant-plan-mini,.theme-intro p,.theme-option-copy small,.theme-preview-caption){color:#a6b4c6}
+    #superApp [data-admin-theme="midnight"] :where(.btn.ghost,.admin-pill,.super-notification-bell,.super-sound-settings button){background:#192536;color:#edf3fa;border-color:var(--border)}
+    #superApp [data-admin-theme="midnight"] .theme-preview{background:#111d2c}
+    #superApp [data-admin-theme="midnight"] .theme-preview-rail{background:#0d1520}
+    #superApp [data-admin-theme="midnight"] .theme-preview-hero{color:#edf3fa}
+    #superApp [data-admin-theme="midnight"] .plan-card.featured{background:#24334a;border-color:var(--accent)}
+    #superApp [data-admin-theme="midnight"] .plan-pay{background:#111d2c}
+    #superApp [data-admin-theme="midnight"] .welcome-copy p{color:#d0dced}
+    #superApp [data-admin-theme="midnight"] .welcome-kicker{color:#c5d7f1}
+    #superApp [data-admin-theme="midnight"] .welcome-foot{color:#a6b4c6}
+    #superApp [data-admin-theme="midnight"] .rail-nav a{color:#d4deeb}
+    #superApp [data-admin-theme="midnight"] .rail-nav a:hover,#superApp [data-admin-theme="midnight"] .rail-nav a.active{color:#fff}
+    #superApp [data-admin-theme="royal"] .welcome-copy p,#superApp [data-admin-theme="ocean"] .welcome-copy p,#superApp [data-admin-theme="ruby"] .welcome-copy p{color:#f0eaf5}
+    #superApp [data-admin-theme="royal"] .welcome-foot,#superApp [data-admin-theme="ocean"] .welcome-foot,#superApp [data-admin-theme="ruby"] .welcome-foot{color:#e4dce9}
+    #superApp [data-admin-theme] .section-heading h2{color:var(--ink)}
+    #superApp [data-admin-theme] .restaurant-summary::after{background:var(--bg);color:var(--accent)}
+    #superApp [data-admin-theme] .restaurant-card[open]>.restaurant-summary{background:var(--bg)}
+    #superApp [data-admin-theme] .plan-card.featured{background:var(--accent-soft);border-color:var(--accent)}
+    #superApp [data-admin-theme] .plan-pay{background:var(--bg);color:var(--ink)}
+    #superApp [data-admin-theme] .theme-option[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+    #superApp [data-admin-theme] .theme-preview{border-color:var(--border)}
+    #superApp [data-admin-theme] .theme-preview-content{color:var(--ink)}
+    #superApp [data-admin-theme] .theme-preview-heading b{background:var(--accent)}
+    #superApp [data-admin-theme] .theme-preview-kpis i{background:var(--surface);border-color:var(--border)}
+    @media(max-width:720px){#superApp .main-stage{background:transparent}}
+
   </style>
 </head>
 <body>

@@ -248,6 +248,57 @@
     #plans .plan-foot{margin-top:2px;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:#f8f7f2;line-height:1.9}
     @media(max-width:1100px){#plans .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}    @media(max-width:720px){#plans .plans-panel{padding:12px}#plans .plans-grid{grid-template-columns:minmax(0,1fr);gap:12px}#plans .plan-card{padding:16px}#plans .plan-price-option strong{font-size:20px}#plans .plan-card:hover{transform:none}}
 
+  
+    /* Luxury administration refresh and interactive themes. Storage section is deliberately isolated. */
+    #superApp[data-theme="classic"]{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 14px 38px rgba(30,38,29,.07)}
+    #superApp[data-theme="midnight"]{--bg:#101722;--surface:#192536;--ink:#edf3fa;--muted:#a6b4c6;--accent:#8caee8;--accent-soft:rgba(140,174,232,.16);--dark:#0d1520;--border:rgba(188,208,235,.13);--shadow:0 16px 42px rgba(0,0,0,.22)}
+    #superApp[data-theme="royal"]{--bg:#f3eff8;--surface:#fff;--ink:#30243c;--muted:#81738e;--accent:#9875b8;--accent-soft:rgba(152,117,184,.15);--dark:#352540;--border:rgba(75,49,91,.12);--shadow:0 14px 38px rgba(67,44,82,.08)}
+    #superApp[data-theme="ocean"]{--bg:#edf5f6;--surface:#fff;--ink:#18343a;--muted:#6d898e;--accent:#258f99;--accent-soft:rgba(37,143,153,.14);--dark:#12363d;--border:rgba(24,82,88,.12);--shadow:0 14px 38px rgba(20,77,83,.08)}
+    #superApp[data-theme="ruby"]{--bg:#f8f0f0;--surface:#fff;--ink:#3b2529;--muted:#92777c;--accent:#b66b78;--accent-soft:rgba(182,107,120,.15);--dark:#45252d;--border:rgba(92,43,54,.12);--shadow:0 14px 38px rgba(92,43,54,.08)}
+    #superApp[data-theme="midnight"] .side-rail{background:linear-gradient(165deg,#1c2b40,#111c2c 72%,#0b1420)}
+    #superApp[data-theme="royal"] .side-rail{background:linear-gradient(165deg,#493456,#30223d 72%,#21172b)}
+    #superApp[data-theme="ocean"] .side-rail{background:linear-gradient(165deg,#1c555c,#123b43 72%,#0c2b32)}
+    #superApp[data-theme="ruby"] .side-rail{background:linear-gradient(165deg,#633640,#472630 72%,#301a22)}
+    #superApp[data-theme="midnight"] .panel,#superApp[data-theme="midnight"] .toolbar-panel,#superApp[data-theme="midnight"] .applications-panel,#superApp[data-theme="midnight"] .restaurant-info-card,#superApp[data-theme="midnight"] .restaurant-link-card,#superApp[data-theme="midnight"] .restaurant-stat-card,#superApp[data-theme="midnight"] .renew-plan-card,#superApp[data-theme="midnight"] .create-accordion,#superApp[data-theme="midnight"] .plan-details,#superApp[data-theme="midnight"] .super-notification-panel,#superApp[data-theme="midnight"] .super-notification-head,#superApp[data-theme="midnight"] .super-notification-item,#superApp[data-theme="midnight"] .super-sound-settings,#superApp[data-theme="midnight"] .traffic-card{background:var(--surface);color:var(--ink)}
+    #superApp[data-theme="midnight"] input,#superApp[data-theme="midnight"] select,#superApp[data-theme="midnight"] .search-field,#superApp[data-theme="midnight"] .link-url{background:#111d2c;color:var(--ink);border-color:var(--border)}
+    #superApp[data-theme="midnight"] .welcome-panel{background:linear-gradient(112deg,#263b56,#182b43 58%,#304b69)}
+    #superApp[data-theme="midnight"] .kpi .num,#superApp[data-theme="midnight"] .plan-price,#superApp[data-theme="midnight"] .plan-card-top strong,#superApp[data-theme="midnight"] .restaurant-info-card h4,#superApp[data-theme="midnight"] .restaurant-link-card h4,#superApp[data-theme="midnight"] .restaurant-stat-card strong{color:var(--ink)}
+    #superApp[data-theme="midnight"] .plan-card,#superApp[data-theme="midnight"] .plan-price-option{background:#1b2a3d;color:var(--ink)}
+    #superApp[data-theme="royal"] .welcome-panel{background:linear-gradient(112deg,#493456,#30233f 58%,#60466e)}
+    #superApp[data-theme="ocean"] .welcome-panel{background:linear-gradient(112deg,#17464e,#123840 58%,#26727a)}
+    #superApp[data-theme="ruby"] .welcome-panel{background:linear-gradient(112deg,#57303a,#42232d 58%,#754550)}
+    #superApp .section-block:not(#storage) .kpi,#superApp .section-block:not(#storage) .restaurant-card,#superApp .section-block:not(#storage) .theme-option{border-color:var(--border)}
+    #superApp .section-block:not(#storage) .kpi,#superApp .section-block:not(#storage) .restaurant-card{box-shadow:var(--shadow)}
+    #superApp .section-block:not(#storage) .kpi:hover{transform:translateY(-3px)}
+    #storage{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 12px 34px rgba(30,38,29,.055)}
+    #themes{animation:themeSectionIn .42s ease both}
+    @keyframes themeSectionIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .theme-intro{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:12px 0 16px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(115deg,var(--surface),var(--accent-soft));box-shadow:var(--shadow)}
+    .theme-intro-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:16px;background:var(--dark);color:#e9c995;font-size:25px;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+    .theme-intro strong{font-size:15px;font-weight:900}.theme-intro p{font-size:11px;color:var(--muted);margin-top:2px}.theme-live,.theme-preview-status{margin-right:auto;display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;color:var(--ok);white-space:nowrap}.theme-live i,.theme-preview-status i{width:7px;height:7px;border-radius:50%;background:#38a169;box-shadow:0 0 0 4px rgba(56,161,105,.12)}
+    .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .theme-option{display:flex;align-items:center;gap:13px;width:100%;min-width:0;padding:13px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer;box-shadow:var(--shadow);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .theme-option:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(0,0,0,.1)}.theme-option[aria-pressed="true"]{border:2px solid var(--accent);padding:12px;box-shadow:0 0 0 4px var(--accent-soft),var(--shadow)}
+    .theme-swatch{width:74px;height:58px;flex:0 0 74px;padding:7px;border-radius:12px;display:flex;align-items:end;gap:4px;overflow:hidden;background:#263427}
+    .theme-swatch i{height:70%;flex:1;border-radius:5px 5px 2px 2px;background:#fff}.theme-swatch i:nth-child(2){height:92%;background:#c59a5b}.theme-swatch i:nth-child(3){height:52%;background:#7b8c76}
+    .theme-swatch.midnight{background:#101722}.theme-swatch.midnight i{background:#dce8f7}.theme-swatch.midnight i:nth-child(2){background:#8caee8}.theme-swatch.midnight i:nth-child(3){background:#506b8b}
+    .theme-swatch.royal{background:#352540}.theme-swatch.royal i{background:#f4eefa}.theme-swatch.royal i:nth-child(2){background:#b99bd2}.theme-swatch.royal i:nth-child(3){background:#806091}
+    .theme-swatch.ocean{background:#12363d}.theme-swatch.ocean i{background:#e8f7f7}.theme-swatch.ocean i:nth-child(2){background:#58b6b7}.theme-swatch.ocean i:nth-child(3){background:#367982}
+    .theme-swatch.ruby{background:#45252d}.theme-swatch.ruby i{background:#fff0f0}.theme-swatch.ruby i:nth-child(2){background:#d38c96}.theme-swatch.ruby i:nth-child(3){background:#8f4c59}
+    .theme-option-copy{display:grid;gap:3px;min-width:0}.theme-option-copy strong{font-size:12px;font-weight:900}.theme-option-copy small{font-size:10px;color:var(--muted)}
+    .theme-check{width:24px;height:24px;flex:0 0 24px;margin-right:auto;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;opacity:0;transform:scale(.7);transition:.2s}
+    .theme-option[aria-pressed="true"] .theme-check{opacity:1;transform:scale(1)}
+    .theme-preview-panel{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}
+    .theme-preview-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.theme-preview-top>div{display:grid;gap:2px}.theme-preview-top strong{font-size:13px}
+    .theme-preview{height:205px;display:grid;grid-template-columns:54px minmax(0,1fr);overflow:hidden;border:1px solid var(--border);border-radius:15px;background:var(--bg)}
+    .theme-preview-rail{display:flex;flex-direction:column;align-items:center;gap:14px;padding:13px 6px;background:var(--dark)}.theme-preview-rail b{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-size:16px}.theme-preview-rail span{width:24px;height:6px;border-radius:9px;background:rgba(255,255,255,.28)}
+    .theme-preview-content{padding:13px;min-width:0}.theme-preview-heading{display:flex;justify-content:space-between;align-items:center}.theme-preview-heading span{width:85px;height:7px;border-radius:8px;background:var(--muted);opacity:.4}.theme-preview-heading b{width:54px;height:18px;border-radius:9px;background:var(--surface);border:1px solid var(--border)}
+    .theme-preview-hero{height:105px;margin-top:11px;padding:13px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;background:var(--dark);color:#fff}.theme-preview-hero small{font-size:7px;letter-spacing:1px;color:var(--accent)}.theme-preview-hero strong{font-size:clamp(13px,2vw,18px)}.theme-preview-hero i{width:55px;height:4px;border-radius:9px;background:var(--accent)}
+    .theme-preview-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.theme-preview-kpis i{height:23px;border-radius:7px;background:var(--surface);border:1px solid var(--border)}
+    .theme-preview-caption{margin-top:9px;color:var(--muted);font-size:10px;line-height:1.8}.theme-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.theme-actions>span{font-size:10px;color:var(--muted);font-weight:800}
+    @media(max-width:650px){.theme-grid{grid-template-columns:1fr}.theme-option{padding:11px}.theme-option[aria-pressed="true"]{padding:10px}.theme-intro{align-items:flex-start;padding:14px}.theme-live{display:none}.theme-preview{height:185px}.theme-preview-content{padding:9px}}
+    @media(prefers-reduced-motion:reduce){#themes,.theme-option,.theme-check{animation:none;transition:none}.theme-option:hover{transform:none}}
+
   </style>
 </head>
 <body>
@@ -284,6 +335,7 @@
           <a href="#applications"><span>✧</span> طلبات الانضمام</a>
           <a href="#create"><span>＋</span> إضافة مطعم</a>
           <a href="#plans"><span>◇</span> الباقات والأسعار</a>
+          <a href="#themes"><span>✦</span> ثيم اللوحة</a>
         </nav>
         <div class="rail-footer"><span class="live-dot"></span> نظام الإدارة متصل</div>
       </aside>
@@ -401,6 +453,21 @@
             </div>
           </details>
         </section>
+
+        <section class="section-block" id="themes" aria-labelledby="themesTitle">
+          <div class="section-heading"><div><span class="section-kicker">PERSONAL CONTROL</span><h2 id="themesTitle">ثيم اللوحة</h2><p>غيّر أجواء مركز القيادة فوراً. اختيارك يُحفظ ويُطبّق عند كل زيارة.</p></div><span class="section-note">5 تجارب بصرية مختارة</span></div>
+          <div class="theme-intro"><div class="theme-intro-mark">✦</div><div><strong>مساحتك… بطابعك</strong><p>اختر لوحة الألوان التي تناسب ذوقك، وشاهد التغيير مباشرة دون إعادة تحميل الصفحة.</p></div><span class="theme-live"><i></i> معاينة مباشرة</span></div>
+          <div class="theme-grid" id="adminThemeGrid">
+            <button class="theme-option" type="button" data-theme-choice="classic" aria-pressed="true"><span class="theme-swatch classic"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>الهيبة الكلاسيكية</strong><small>عاجي · زيتوني · ذهبي</small></span><span class="theme-check">✓</span></button>
+            <button class="theme-option" type="button" data-theme-choice="midnight" aria-pressed="false"><span class="theme-swatch midnight"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>منتصف الليل</strong><small>فحمي · أزرق ليلي · فضي</small></span><span class="theme-check">✓</span></button>
+            <button class="theme-option" type="button" data-theme-choice="royal" aria-pressed="false"><span class="theme-swatch royal"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>الملكي البنفسجي</strong><small>برقوقي · لافندر · شامبين</small></span><span class="theme-check">✓</span></button>
+            <button class="theme-option" type="button" data-theme-choice="ocean" aria-pressed="false"><span class="theme-swatch ocean"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>المحيط العميق</strong><small>كحلي · تركواز · ثلجي</small></span><span class="theme-check">✓</span></button>
+            <button class="theme-option" type="button" data-theme-choice="ruby" aria-pressed="false"><span class="theme-swatch ruby"><i></i><i></i><i></i></span><span class="theme-option-copy"><strong>الياقوت الدافئ</strong><small>خمري · وردي هادئ · ذهبي</small></span><span class="theme-check">✓</span></button>
+          </div>
+          <div class="theme-preview-panel"><div class="theme-preview-top"><div><span class="section-kicker">LIVE PREVIEW</span><strong>شكل اللوحة بعد الاختيار</strong></div><span class="theme-preview-status"><i></i> نشط الآن</span></div><div class="theme-preview" id="adminThemePreview"><div class="theme-preview-rail"><b>A</b><span></span><span></span><span></span><span></span></div><div class="theme-preview-content"><div class="theme-preview-heading"><span></span><b></b></div><div class="theme-preview-hero"><small>AMEER CONTROL CENTER</small><strong>إدارة تليق بطموحك</strong><i></i></div><div class="theme-preview-kpis"><i></i><i></i><i></i></div></div></div><div class="theme-preview-caption">الثيم يغيّر ألوان واجهة الإدارة فقط، ولا يغيّر البيانات أو الصلاحيات أو وظائف المنصة.</div></div>
+          <div class="theme-actions"><button class="btn ghost" id="resetAdminTheme" type="button">↺ استعادة الثيم الأصلي</button><span id="adminThemeStatus" role="status">الثيم الأصلي مفعّل.</span></div>
+        </section>
+
         <footer class="app-footer"><span>AMEER RESTAURANTS</span><span>منصة واحدة · مطاعم متعددة · إدارة موحّدة</span></footer>
       </main>
     </div>
@@ -423,6 +490,31 @@
     });
 
     const $ = (id) => document.getElementById(id);
+
+    // Persistent visual themes for the super-admin shell. The storage section
+    // keeps its own fixed palette and is intentionally excluded from theme changes.
+    const superThemeKey = "ameer-superadmin-theme-v1";
+    const superThemeChoices = ["classic","midnight","royal","ocean","ruby"];
+    function applySuperTheme(theme, announce=false) {
+      const selected = superThemeChoices.includes(theme) ? theme : "classic";
+      $("superApp")?.setAttribute("data-theme", selected);
+      document.querySelectorAll("[data-theme-choice]").forEach(button => {
+        const active = button.dataset.themeChoice === selected;
+        button.setAttribute("aria-pressed", String(active));
+      });
+      try { localStorage.setItem(superThemeKey, selected); } catch {}
+      const labels = {classic:"الهيبة الكلاسيكية",midnight:"منتصف الليل",royal:"الملكي البنفسجي",ocean:"المحيط العميق",ruby:"الياقوت الدافئ"};
+      if ($("adminThemeStatus")) $("adminThemeStatus").textContent = "الثيم الحالي: " + labels[selected];
+      if (announce && typeof window.showToast === "function") window.showToast("تم تطبيق " + labels[selected]);
+    }
+    document.querySelectorAll("[data-theme-choice]").forEach(button => {
+      button.addEventListener("click", () => applySuperTheme(button.dataset.themeChoice, true));
+    });
+    $("resetAdminTheme")?.addEventListener("click", () => applySuperTheme("classic", true));
+    let savedSuperTheme = "classic";
+    try { savedSuperTheme = localStorage.getItem(superThemeKey) || "classic"; } catch {}
+    applySuperTheme(savedSuperTheme);
+
 
     // Make the management navigation work consistently on desktop and mobile.
     // Native hash scrolling can be swallowed by embedded/mobile webviews, so

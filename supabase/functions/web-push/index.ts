@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 const DEFAULT_ALLOWED_ORIGINS = [
   "https://ameer-restaurants-menu-test.pages.dev",
+  "https://77538e84.ameer-restaurants-menu-test.pages.dev",
   "https://ameerapp500-star.github.io",
 ];
 function getAllowedOrigins() {

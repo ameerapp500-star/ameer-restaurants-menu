@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ACCOUNT_ID = Deno.env.get("CLOUDFLARE_ACCOUNT_ID") ?? "";
+const ACCOUNT_ID = "556eed66a981509c2b05f40f5282a93f";
 const API_TOKEN = Deno.env.get("CLOUDFLARE_ANALYTICS_API_TOKEN") ?? "";
 const SITE_HOST = "ameer-restaurants-menu-test.pages.dev";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";

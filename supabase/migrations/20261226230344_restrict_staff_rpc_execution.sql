@@ -1,0 +1,13 @@
+revoke all on function public.create_restaurant_staff_invite(uuid,text,uuid) from public,anon;
+grant execute on function public.create_restaurant_staff_invite(uuid,text,uuid) to authenticated;
+revoke all on function public.review_restaurant_staff_signup_request(uuid,text,text,uuid) from public,anon;
+grant execute on function public.review_restaurant_staff_signup_request(uuid,text,text,uuid) to authenticated;
+revoke all on function public.update_restaurant_staff_access(uuid,text,uuid,jsonb) from public,anon;
+grant execute on function public.update_restaurant_staff_access(uuid,text,uuid,jsonb) to authenticated;
+revoke all on function public.accept_restaurant_staff_invite(text) from public,anon;
+grant execute on function public.accept_restaurant_staff_invite(text) to authenticated;
+revoke all on function public.submit_my_staff_signup_request(text) from public,anon;
+grant execute on function public.submit_my_staff_signup_request(text) to authenticated;
+revoke all on function public.get_staff_restaurant_report_orders(uuid,timestamptz,timestamptz,integer) from public,anon;
+grant execute on function public.get_staff_restaurant_report_orders(uuid,timestamptz,timestamptz,integer) to authenticated;
+notify pgrst,'reload schema';

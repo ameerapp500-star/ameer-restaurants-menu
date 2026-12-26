@@ -546,7 +546,60 @@
     #superApp[data-theme="midnight"] .main-stage > :not(#storage){color-scheme:dark}
     #superApp[data-theme] .main-stage > :not(#storage) :where(.badge.ok,.badge.warn,.badge.off,.status,.traffic-pending,.theme-live,.theme-preview-status){color:inherit}
 
-</style>
+
+    /* Fix the welcome hero itself: it is a themed top-level region, not a child of one. */
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#263427 0%,#1d2a20 58%,#344333 100%)!important;
+      color:#fff!important;border:1px solid rgba(213,177,119,.22);
+    }
+    #superApp[data-theme="midnight"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#1c2b40 0%,#111c2c 58%,#263d59 100%)!important;
+      color:#edf3fa!important;border:1px solid rgba(188,208,235,.2);
+    }
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#eee7f6 0%,#e4d9ef 58%,#d8c9e7 100%)!important;
+      color:#30243c!important;border:1px solid rgba(116,83,143,.2);
+    }
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#e2f1f2 0%,#d4e9eb 58%,#c4e0e3 100%)!important;
+      color:#18343a!important;border:1px solid rgba(37,143,153,.22);
+    }
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel{
+      background:linear-gradient(112deg,#f5e5e8 0%,#eed9de 58%,#e6cbd2 100%)!important;
+      color:#3b2529!important;border:1px solid rgba(182,107,120,.22);
+    }
+    #superApp[data-theme] .main-stage > #overview.welcome-panel :where(.welcome-kicker,h1,h1 em,p,.welcome-foot){
+      color:inherit!important;text-shadow:none!important;
+    }
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel .welcome-kicker,
+    #superApp[data-theme="classic"] .main-stage > #overview.welcome-panel h1 em{color:#dfbd82!important}
+    #superApp[data-theme="midnight"] .main-stage > #overview.welcome-panel .welcome-kicker,
+    #superApp[data-theme="midnight"] .main-stage > #overview.welcome-panel h1 em{color:#a9c7f4!important}
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel .welcome-kicker,
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel h1 em{color:#805aa1!important}
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel .welcome-kicker,
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel h1 em{color:#167b86!important}
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel .welcome-kicker,
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel h1 em{color:#a64e60!important}
+    #superApp[data-theme] .main-stage > #overview.welcome-panel p{opacity:.88}
+    #superApp[data-theme] .main-stage > #overview.welcome-panel .welcome-foot{opacity:.72}
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel:before,
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel:before,
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel:before{
+      border-color:currentColor;opacity:.12;box-shadow:0 0 0 34px currentColor,0 0 0 70px currentColor;
+    }
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel .orbit-core,
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel .orbit-core,
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel .orbit-core{
+      color:inherit;border-color:currentColor;background:rgba(255,255,255,.28);box-shadow:0 0 40px rgba(0,0,0,.06)
+    }
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel .orbit-ring,
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel .orbit-ring,
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel .orbit-ring{border-color:currentColor;opacity:.2}
+    #superApp[data-theme="royal"] .main-stage > #overview.welcome-panel .orbit-star,
+    #superApp[data-theme="ocean"] .main-stage > #overview.welcome-panel .orbit-star,
+    #superApp[data-theme="ruby"] .main-stage > #overview.welcome-panel .orbit-star{color:inherit}
+  </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>

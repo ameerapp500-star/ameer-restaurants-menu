@@ -179,7 +179,7 @@
     .storage-usage-meter{display:grid;gap:4px;margin-top:2px}
     .storage-usage-meter>small{font-size:10px;color:var(--muted);font-weight:700;line-height:1.5}
     .storage-usage-meter .storage-meter-description{opacity:.85}
-    .traffic-visual-meter{height:9px;margin-top:8px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.18);border:1px solid rgba(100,116,139,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}.traffic-visual-meter i{display:block;height:100%;width:var(--traffic-width,0%);border-radius:inherit;background:linear-gradient(90deg,#22c55e 0%,#84cc16 38%,#eab308 60%,#f97316 80%,#dc2626 100%);box-shadow:0 0 9px rgba(34,197,94,.48);position:relative}.traffic-visual-meter.offline i{background:linear-gradient(90deg,#94a3b8,#cbd5e1);box-shadow:none}.storage-visual-meter{display:grid;gap:4px;margin-top:5px}.storage-visual-track{height:9px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.18);border:1px solid rgba(100,116,139,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}.storage-visual-fill{height:100%;width:var(--visual-width,0%);border-radius:inherit;background:linear-gradient(90deg,#22c55e 0%,#84cc16 38%,#eab308 60%,#f97316 80%,#dc2626 100%);box-shadow:0 0 9px rgba(34,197,94,.48),0 0 17px rgba(34,197,94,.2);position:relative;transition:width .7s ease}.storage-visual-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:storageShimmer 2.8s linear infinite}.storage-visual-meter.offline .storage-visual-fill{background:linear-gradient(90deg,#94a3b8,#cbd5e1);box-shadow:none}.storage-visual-meter.offline .storage-visual-fill:after{display:none}.storage-stat .storage-visual-meter{grid-column:1/-1}.storage-kpi .storage-visual-meter{margin-top:7px}.storage-stat .storage-usage-meter{grid-column:1/-1}
+    .traffic-visual-meter{height:9px;margin-top:8px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.18);border:1px solid rgba(100,116,139,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}.traffic-visual-meter i{display:block;height:100%;width:var(--traffic-width,0%);border-radius:inherit;background:linear-gradient(90deg,#22c55e 0%,#84cc16 38%,#eab308 60%,#f97316 80%,#dc2626 100%);box-shadow:0 0 9px rgba(34,197,94,.48);position:relative}.traffic-visual-meter.offline i{background:linear-gradient(90deg,#94a3b8,#cbd5e1);box-shadow:none}.traffic-visual-meter.bandwidth-glow{height:12px;background:linear-gradient(90deg,rgba(197,154,91,.12),rgba(197,154,91,.24),rgba(197,154,91,.12));border:1px solid rgba(197,154,91,.55);box-shadow:inset 0 1px 3px rgba(0,0,0,.08),0 0 10px rgba(197,154,91,.2),0 0 20px rgba(197,154,91,.12)}.traffic-visual-meter.bandwidth-glow i{width:100%;background:linear-gradient(90deg,#a87939,#c59a5b,#f3d99e,#c59a5b,#a87939);box-shadow:0 0 9px rgba(197,154,91,.8),0 0 18px rgba(197,154,91,.45);overflow:hidden}.traffic-visual-meter.bandwidth-glow i:after{content:"";display:block;height:100%;background:linear-gradient(105deg,transparent 5%,rgba(255,255,255,.95) 48%,transparent 92%);animation:storageShimmer 1.5s linear infinite}.storage-visual-meter{display:grid;gap:4px;margin-top:5px}.storage-visual-track{height:9px;border-radius:99px;overflow:hidden;background:rgba(148,163,184,.18);border:1px solid rgba(100,116,139,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}.storage-visual-fill{height:100%;width:var(--visual-width,0%);border-radius:inherit;background:linear-gradient(90deg,#22c55e 0%,#84cc16 38%,#eab308 60%,#f97316 80%,#dc2626 100%);box-shadow:0 0 9px rgba(34,197,94,.48),0 0 17px rgba(34,197,94,.2);position:relative;transition:width .7s ease}.storage-visual-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.55) 50%,transparent 75%);animation:storageShimmer 2.8s linear infinite}.storage-visual-meter.offline .storage-visual-fill{background:linear-gradient(90deg,#94a3b8,#cbd5e1);box-shadow:none}.storage-visual-meter.offline .storage-visual-fill:after{display:none}.storage-stat .storage-visual-meter{grid-column:1/-1}.storage-kpi .storage-visual-meter{margin-top:7px}.storage-stat .storage-usage-meter{grid-column:1/-1}
     .storage-stat .storage-meter-scaled{height:8px}
     .storage-plan-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800}.storage-badge{font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
     @media(max-width:520px){.storage-global-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storage-kpi{padding:10px}.storage-kpi .num{font-size:17px}.storage-restaurant summary{padding:10px}.storage-restaurant-body{padding:9px}}
@@ -246,8 +246,7 @@
     #plans .plan-pay span{font-size:10px;color:var(--muted);font-weight:800}
     #plans .plan-pay strong{font-size:12px;letter-spacing:.4px;color:#263327;text-align:right}
     #plans .plan-foot{margin-top:2px;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:#f8f7f2;line-height:1.9}
-    @media(max-width:1100px){#plans .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:720px){#plans .plans-panel{padding:12px}#plans .plans-grid{grid-template-columns:minmax(0,1fr);gap:12px}#plans .plan-card{padding:16px}#plans .plan-price-option strong{font-size:20px}#plans .plan-card:hover{transform:none}}
+    @media(max-width:1100px){#plans .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}    @media(max-width:720px){#plans .plans-panel{padding:12px}#plans .plans-grid{grid-template-columns:minmax(0,1fr);gap:12px}#plans .plan-card{padding:16px}#plans .plan-price-option strong{font-size:20px}#plans .plan-card:hover{transform:none}}
 
   </style>
 </head>
@@ -358,7 +357,7 @@
             <div class="storage-capacity-head"><strong>مراقبة الحركة الشهرية</strong><span>هذا الشهر</span></div>
             <div class="traffic-explain"><strong>مصادر القياس:</strong> الزيارات ومشاهدات المنيو تُقرأ الآن من سجلات تحليلات المنصة للشهر الحالي. أما نقل البيانات والحصة المتبقية فيحتاجان إحصائيات فعلية من مزود الاستضافة وحداً شهرياً معتمداً؛ لا يصح اشتقاقهما من عدد الزيارات.</div>
             <div class="traffic-grid" aria-label="مؤشرات نقل البيانات والزيارات">
-              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>حجم البيانات المنقولة فعلياً إلى زوار الموقع. واجهة GitHub Pages الحالية لا توفر هذا القياس ضمن بيانات المشروع المتاحة.</small></article>
+              <article class="traffic-card"><div class="traffic-card-head"><strong>نقل البيانات (Bandwidth)</strong><span class="traffic-pending" data-traffic-status="bandwidth">غير متاح من الاستضافة</span></div><div class="traffic-value pending" data-traffic-value="bandwidth">لا توفر GitHub Pages قراءة هنا</div><div class="traffic-visual-meter bandwidth-glow" aria-label="مؤشر ضوئي قيد تجهيز القياس"><i></i></div><small>مؤشر ضوئي لحالة تجهيز قياس الباندويث التقديري؛ لا يمثل حالياً حجماً منقولاً أو نسبة استهلاك فعلية.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>زيارات المنصة</strong><span class="traffic-pending" data-traffic-status="visits">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="visits">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="visits" style="--traffic-width:0%"></i></div><small>إجمالي الزيارات المسجلة خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>مشاهدات منيو المطاعم</strong><span class="traffic-pending" data-traffic-status="menu-views">هذا الشهر</span></div><div class="traffic-value" data-traffic-value="menu-views">0</div><div class="traffic-visual-meter activity-only"><i data-traffic-meter="menu-views" style="--traffic-width:0%"></i></div><small>إجمالي مرات مشاهدة منيو المطاعم خلال الشهر الحالي. مؤشر نشاط بصري فقط؛ لا يوجد حد أقصى أو نسبة استهلاك.</small></article>
               <article class="traffic-card"><div class="traffic-card-head"><strong>الحصة المتبقية</strong><span class="traffic-pending" data-traffic-status="quota">لا يوجد حد مقاس</span></div><div class="traffic-value pending" data-traffic-value="quota">غير قابلة للحساب حالياً</div><div class="traffic-visual-meter offline"><i style="--traffic-width:0%"></i></div><small>تحتاج حداً شهرياً معتمداً وقياساً فعلياً للباندويث؛ لن نعرض حصة متبقية تخمينية.</small></article>
@@ -495,8 +494,7 @@
     }
 
     function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
+      const t = $("toast");      t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
@@ -744,8 +742,7 @@
         if (views) { views.textContent = "تعذرت القراءة"; views.classList.add("pending"); }
         if (visitStatus) visitStatus.textContent = "خطأ في مصدر التحليلات";
         if (viewStatus) viewStatus.textContent = "خطأ في مصدر التحليلات";
-        return;
-      }
+        return;      }
       const rows = Array.isArray(data) ? data : data ? [data] : [];
       const totals = rows.reduce((sum, row) => ({
         visits: sum.visits + Number(row.visits_count || 0),
@@ -993,8 +990,7 @@
     let superNotificationAudio=null;
     const superToneKey="ameer_superadmin_notification_tone_v1";
     function superToneValue(){return localStorage.getItem(superToneKey)||"iphone";}
-    const superUploadedToneUrl = new URL("assets/sounds/COMCell_Message%201%20(ID%201111)_BigSoundBank.com.wav", document.baseURI).href;
-    let superUploadedToneAudio = null;
+    const superUploadedToneUrl = new URL("assets/sounds/COMCell_Message%201%20(ID%201111)_BigSoundBank.com.wav", document.baseURI).href;    let superUploadedToneAudio = null;
     function playSuperUploadedTone(volume=.58){
       try{if(!superUploadedToneAudio){superUploadedToneAudio=new Audio(superUploadedToneUrl);superUploadedToneAudio.preload="auto";}superUploadedToneAudio.pause();superUploadedToneAudio.currentTime=0;superUploadedToneAudio.volume=volume;const playback=superUploadedToneAudio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});return true;}catch{return false;}
     }
@@ -1242,8 +1238,7 @@
 
 
     window.showPlanConfirm = (message, yesLabel = "نعم", noLabel = "لا") => new Promise(resolve => {
-      let layer = document.getElementById("planConfirmLayer");
-      if (!layer) {
+      let layer = document.getElementById("planConfirmLayer");      if (!layer) {
         layer = document.createElement("div"); layer.id = "planConfirmLayer";
         layer.innerHTML = '<div role="dialog" aria-modal="true" style="width:100%;max-width:420px;background:var(--surface,#fff);color:var(--ink,#171412);border:1px solid var(--border,rgba(0,0,0,.1));border-radius:20px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.24)"><div style="font-size:22px;margin-bottom:8px">⚠️</div><h3 style="font-size:17px;margin-bottom:8px">تأكيد العملية</h3><p id="planConfirmMessage" style="font-size:13px;color:var(--muted);font-weight:700;line-height:1.8;margin-bottom:18px"></p><div class="actions"><button type="button" class="btn ok" id="planConfirmYes">نعم</button><button type="button" class="btn ghost" id="planConfirmNo">لا</button></div></div>';
         layer.style.cssText = "display:none;position:fixed;inset:0;z-index:10000;background:rgba(18,16,14,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px";
@@ -1491,8 +1486,7 @@
     };
 
     window.savePaymentNote = async (restaurantId) => {
-      const target = rows.find(r => r.id === restaurantId), request = target?.pendingRequest;
-      if (!target || !request || request.request_type !== "paid") {
+      const target = rows.find(r => r.id === restaurantId), request = target?.pendingRequest;      if (!target || !request || request.request_type !== "paid") {
         toast("لا يوجد طلب باقة مدفوعة بانتظار التحصيل لهذا المطعم.");
         return;
       }

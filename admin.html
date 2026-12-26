@@ -1637,6 +1637,11 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
       else if (!sub) { currentSubscriptionPlan = null; isSubActive = false; setSub(`المطعم: ${rest.name} — لا يوجد اشتراك مفعل.`, "warn"); }
       else {
         currentSubscriptionPlan = sub.plan_type || null;
+        if (sub.status === "cancelled") {
+          isSubActive = false;
+          setSubscriptionCountdown(null, false);
+          setSub(`المطعم: ${rest.name} — تم إلغاء الاشتراك. يمكنك تقديم طلب تجديد من قسم الاشتراكات.`, "warn");
+        } else {
         const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;
         const daysLeft = targetDate ? Math.max(0, Math.ceil((new Date(targetDate).getTime() - Date.now()) / 86400000)) : 0;
         const statusOk = sub.status === "active" && (isTrial || sub.payment_status === "paid");
@@ -1647,6 +1652,7 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         if (!isSubActive) setSub(`المطعم: ${rest.name} — الاشتراك غير فعال أو بانتظار تأكيد الدفع (${payText}).`, "warn");
         else if (daysLeft <= 7) setSub(`تنبيه: اشتراك ${rest.name} ينتهي خلال ${daysLeft} ${dayWord} (${PLAN_LABELS[sub.plan_type] || sub.plan_type}).`, "soon");
         else setSub(`المطعم: ${rest.name} | الباقة: ${PLAN_LABELS[sub.plan_type] || sub.plan_type} | فعال (متبقي ${daysLeft} ${dayWord}) | ${payText}`, "ok");
+        }
       }
       if (!requestErr && pendingRequest) {
         const requestLabel = pendingRequest.request_type === "trial" ? "طلب تجربة مجانية لمدة 7 أيام" : "طلب باقة " + (PLAN_LABELS[pendingRequest.plan_type] || pendingRequest.plan_type) + (pendingRequest.billing_period === "yearly" ? " سنوية" : " شهرية");

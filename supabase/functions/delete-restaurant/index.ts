@@ -121,8 +121,9 @@ async function removeStoragePrefixWithVerification(
     verified,
     initialFileCount,
     remainingFileCount: remaining.length,
-    deletedFileCount: Math.max(0, initialFileCount - remaining.length),
-    error: lastError,
+    // Never report objects as deleted when the final storage listing failed.
+    deletedFileCount: verified ? Math.max(0, initialFileCount - remaining.length) : null,
+    error: lastError
   };
 }
 

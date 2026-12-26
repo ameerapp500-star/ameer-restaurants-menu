@@ -309,7 +309,7 @@ jobs:
           assert "granted.tab<>all(array['t-kitchen','t-reports','t-offers','t-coupons']::text[])" in staff_permissions, "Basic plan section limits must be enforced by RLS"
           assert "drop policy if exists restaurant_staff_permissions_staff_read_own" in staff_permissions and "create policy restaurant_staff_permissions_staff_read_own" not in staff_permissions, "Staff permission rows must be exposed only through scoped RPCs"
           assert "create policy restaurant_staff_permissions_owner_update on public.restaurant_staff_permissions for update" in staff_permissions and "create policy restaurant_staff_permissions_owner_delete" not in staff_permissions, "Permission records cannot be accidentally deleted and reset to broad defaults"
-          assert "grant execute on function private.staff_can_read_report_orders(uuid,uuid) to authenticated" in staff_permissions, "Report RLS helper must be executable by authenticated staff"
+          assert "grant execute on function public.get_staff_restaurant_report_orders(uuid,timestamptz,timestamptz,integer) to authenticated" in staff_reports, "Report RPC must be executable by authenticated staff"
           assert "if 't-kitchen'=any(v_allowed) and not 't-orders'=any(v_allowed)" in staff_permissions, "Report-only staff must be assignable without order-edit access"
           assert "private.staff_can_access_order(restaurant_id,branch_id,array['manager','order_manager'])" in staff_permissions, "Order managers must have the same order deletion grant"
           assert "using(private.staff_can_read_report_orders(restaurant_id,id))" in staff_permissions, "Report branch visibility must respect assigned branch"

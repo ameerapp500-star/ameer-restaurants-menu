@@ -71,6 +71,61 @@ async function collectStorageFiles(admin: ReturnType<typeof createClient>, root:
   return files;
 }
 
+async function removeStoragePrefixWithVerification(
+  admin: ReturnType<typeof createClient>,
+  root: string,
+  initialFileCount: number,
+) {
+  let remaining: string[] = [];
+  let lastError = "";
+  let verified = false;
+
+  // Re-list and retry remaining objects; do not assume a successful batch
+  // means the entire restaurant prefix has been removed.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      remaining = await collectStorageFiles(admin, root);
+    } catch (error) {
+      lastError = String(error);
+      break;
+    }
+
+    if (remaining.length === 0) {
+      verified = true;
+      break;
+    }
+
+    let batchFailed = false;
+    for (let index = 0; index < remaining.length; index += 100) {
+      const batch = remaining.slice(index, index + 100);
+      const { error } = await admin.storage.from("menu-media").remove(batch);
+      if (error) {
+        lastError = error.message;
+        batchFailed = true;
+        break;
+      }
+    }
+    if (batchFailed && attempt === 2) break;
+  }
+
+  if (!verified) {
+    try {
+      remaining = await collectStorageFiles(admin, root);
+      verified = remaining.length === 0;
+    } catch (error) {
+      lastError = String(error);
+    }
+  }
+
+  return {
+    verified,
+    initialFileCount,
+    remainingFileCount: remaining.length,
+    deletedFileCount: Math.max(0, initialFileCount - remaining.length),
+    error: lastError,
+  };
+}
+
 Deno.serve(async req => {
   const origin = req.headers.get("origin") || "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
@@ -163,15 +218,16 @@ Deno.serve(async req => {
     }
 
     const warnings: string[] = [];
-    let storageDeleted = 0;
-    for (let index = 0; index < storageFiles.length; index += 100) {
-      const batch = storageFiles.slice(index, index + 100);
-      const { error } = await admin.storage.from("menu-media").remove(batch);
-      if (error) {
-        warnings.push("storage_cleanup_incomplete: " + error.message);
-        break;
-      }
-      storageDeleted += batch.length;
+    const storageCleanup = await removeStoragePrefixWithVerification(
+      admin,
+      "restaurants/" + restaurant.slug,
+      storageFiles.length,
+    );
+    if (!storageCleanup.verified) {
+      warnings.push(
+        "storage_cleanup_incomplete" +
+        (storageCleanup.error ? ": " + storageCleanup.error : ""),
+      );
     }
 
     const candidateIds = Array.isArray(deletion?.candidate_user_ids)
@@ -194,8 +250,11 @@ Deno.serve(async req => {
       accounts_deleted: accountsDeleted,
       accounts_preserved: Number(deletion?.preserved_account_count || 0),
       accounts_failed: accountFailures.length,
-      storage_files_deleted: storageDeleted,
-      storage_files_found: storageFiles.length,
+      storage_files_deleted: storageCleanup.deletedFileCount,
+      storage_files_found: storageCleanup.initialFileCount,
+      storage_files_remaining: storageCleanup.remainingFileCount,
+      storage_cleanup_verified: storageCleanup.verified,
+      cleanup_complete: storageCleanup.verified && accountFailures.length === 0,
       warnings,
     }, 200, origin);
   } catch (error) {

@@ -19,7 +19,7 @@ function response(body: unknown, status: number, origin: string | null) {
   if (origin && /^https:\/\/(?:[a-z0-9-]+\.)?ameer-restaurants-menu-test\.pages\.dev$/i.test(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
   }
-  return new Response(JSON.stringify(body), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
 Deno.serve(async (req: Request) => {

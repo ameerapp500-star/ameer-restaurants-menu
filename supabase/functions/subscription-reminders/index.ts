@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await admin
       .from("subscriptions")
       .select("id,restaurant_id,plan_type,status,payment_status,expires_at,restaurants!inner(name,slug)")
-      .eq("status", "active")
+      .in("status", ["active", "expired"])
       .eq("payment_status", "paid")
       .neq("plan_type", "trial")
       .not("expires_at", "is", null)

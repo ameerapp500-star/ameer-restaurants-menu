@@ -2,7 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const projectUrl = Deno.env.get("SUPABASE_URL")!;
-const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+let secretKeys: Record<string, string> = {};
+try { secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch {}
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || secretKeys.service_role || "";
 const admin = createClient(projectUrl, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });

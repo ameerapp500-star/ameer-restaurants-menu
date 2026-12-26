@@ -102,7 +102,9 @@ begin
   get diagnostics v_rows = row_count;
   v_counts := v_counts || jsonb_build_object('subscriptions', v_rows);
 
-  delete from public.restaurant_applications where requested_slug = v_restaurant.slug;
+  delete from public.restaurant_applications
+  where requested_slug = v_restaurant.slug
+    and user_id = v_restaurant.owner_id;
   get diagnostics v_rows = row_count;
   v_counts := v_counts || jsonb_build_object('restaurant_applications', v_rows);
 

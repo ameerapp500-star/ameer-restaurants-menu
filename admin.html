@@ -1413,6 +1413,7 @@ body.owner-menu-open{overflow:hidden}
     }
 
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
+    restoreSoundPreference();
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     async function enableOwnerWebPush(){
  if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("إشعارات النظام غير متاحة في وضع المتصفح الحالي.");return;}

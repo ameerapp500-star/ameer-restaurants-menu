@@ -19,3 +19,13 @@ Cloudflare account/host bandwidth, Supabase project egress, database size, and l
 ## Account behavior
 
 Deleting one restaurant preserves an owner or staff account that still has relationships with another restaurant or a platform-admin role. An account is eligible for deletion only when the protected deletion RPC finds no remaining supported relationships.
+
+## Separate restaurant data clearing
+
+The super-admin dashboard provides a separate **تفريغ ذاكرة التخزين** action. When started from a restaurant card, it loads every restaurant owned by the same owner account and asks the administrator to choose the exact restaurant before the final confirmation.
+
+The protected `clear_restaurant_data_for_super_admin(uuid)` RPC removes only that tenant's menu, orders, reviews, branches, staff memberships and invitations, subscriptions and subscription requests, coupons, delivery zones, offers, loyalty data, issue reports, push subscriptions, application records for its slug, analytics, deduplication/rate-limit rows, and related media under `menu-media/restaurants/<slug>`.
+
+The restaurant row remains registered but is unpublished; the owner Auth account, staff Auth identities, and all other restaurants remain untouched. Staff memberships and restaurant-scoped push subscriptions are removed. Subscription/payment state for the selected restaurant is cleared and must be set up again before reopening it. Storage cleanup is re-listed and verified; the UI reports any remaining files rather than claiming full completion.
+
+This action is distinct from temporary suspension and permanent restaurant deletion. It is not run against production as part of this pull request.

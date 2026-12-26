@@ -1639,7 +1639,12 @@ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(sound
         currentSubscriptionPlan = sub.plan_type || null;
         if (sub.status === "cancelled") {
           isSubActive = false;
-          setSubscriptionCountdown(null, false);
+          subscriptionEndsAt = null;
+          subscriptionPaymentPending = false;
+          if (subscriptionTimerId) clearInterval(subscriptionTimerId);
+          const countdownBar = $("subscriptionCountdown");
+          if (countdownBar) countdownBar.hidden = true;
+          renderOwnerNotifications();
           setSub(`المطعم: ${rest.name} — تم إلغاء الاشتراك. يمكنك تقديم طلب تجديد من قسم الاشتراكات.`, "warn");
         } else {
         const isTrial = sub.plan_type === "trial", targetDate = isTrial ? (sub.trial_ends_at || sub.expires_at) : sub.expires_at;

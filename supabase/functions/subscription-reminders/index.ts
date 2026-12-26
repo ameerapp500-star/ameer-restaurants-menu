@@ -123,21 +123,28 @@ Deno.serve(async (req: Request) => {
           results.created++;
         }
 
-        const { error: pushError } = await admin.rpc("dispatch_ameer_web_push", {
-          p_audience: "owner",
-          p_restaurant_id: raw.restaurant_id,
-          p_payload: {
-            title: event.title + " — " + restaurantName,
-            body: event.detail,
-            url: "https://ameer-restaurants-menu-test.pages.dev/admin.html?r=" +
-              encodeURIComponent(raw.restaurants?.slug || ""),
-            tag: "ameer-subscription-" + event.type + "-" + raw.restaurant_id + "-" +
-              expiresAt.getTime(),
+        const pushResponse = await fetch(projectUrl + "/functions/v1/web-push", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-ameer-push-hook": expectedHook,
           },
+          body: JSON.stringify({
+            audience: "owner",
+            restaurant_id: raw.restaurant_id,
+            payload: {
+              title: event.title + " — " + restaurantName,
+              body: event.detail,
+              url: "https://ameer-restaurants-menu-test.pages.dev/admin.html?r=" +
+                encodeURIComponent(raw.restaurants?.slug || ""),
+              tag: "ameer-subscription-" + event.type + "-" + raw.restaurant_id + "-" +
+                expiresAt.getTime(),
+            },
+          }),
         });
 
-        if (pushError) {
-          console.error("Could not dispatch subscription push", pushError.message);
+        if (!pushResponse.ok) {
+          console.error("Could not dispatch subscription push", pushResponse.status);
           results.errors++;
           continue;
         }

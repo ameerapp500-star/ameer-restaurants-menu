@@ -1369,9 +1369,15 @@
       closeDeleteModal();
       let message = `تم حذف المطعم "${target.name}" نهائياً، وحذف ${deletionResult.accounts_deleted || 0} حساباً مخصصاً له.`;
       if (deletionResult.accounts_preserved) message += ` تم الحفاظ على ${deletionResult.accounts_preserved} حساباً لارتباطه بمطعم آخر.`;
-      if (deletionResult.accounts_failed || (deletionResult.warnings || []).length) {
-        message += ` تنبيه: ${deletionResult.accounts_failed || 0} حساب لم يُحذف، وتم حذف ${deletionResult.storage_files_deleted || 0} من ${deletionResult.storage_files_found || 0} ملفاً.`;
-        console.warn("Restaurant deletion warnings", deletionResult);
+      if (deletionResult.accounts_failed || (deletionResult.warnings || []).length || deletionResult.cleanup_complete === false) {
+        const remainingFiles = Number(deletionResult.storage_files_remaining || 0);
+        message += ` تنبيه: ${deletionResult.accounts_failed || 0} حساب لم يُحذف، وتم التحقق من حذف ${deletionResult.storage_files_deleted || 0} من ${deletionResult.storage_files_found || 0} ملفاً.`;
+        if (remainingFiles > 0 || deletionResult.storage_cleanup_verified === false) {
+          message += ` بقي ${remainingFiles} ملفاً أو تعذر التحقق من اكتمال تنظيف التخزين؛ راجع مؤشر الملفات التي تحتاج مراجعة.`;
+        }
+        console.warn("Restaurant deletion cleanup needs attention", deletionResult);
+      } else {
+        message += " تم التحقق من اكتمال تنظيف ملفات المطعم.";
       }
       if (errorNode) errorNode.textContent = "";
       toast(message);

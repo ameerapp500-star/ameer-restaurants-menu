@@ -208,9 +208,19 @@ async function loadMyStaffStatus(){
 async function loadMyApplications(){
  const {data,error}=await supabase.from("restaurant_applications")
   .select("id,business_name,requested_slug,status,review_note,created_at,plan_type,billing_period,payment_status,requested_amount_iqd")
-  .eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(5);
+  .eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(20);
  if(error){status("applicationStatus","تعذر جلب حالة الطلب: "+error.message,"error");return;}
- $("myApplications").innerHTML=(data||[]).map(x=>{
+ // An approved application is not proof that a restaurant still exists.
+ // Cross-check the authenticated owner's actual restaurant rows before
+ // showing storefront/admin links or displaying the approval as active.
+ const {data:ownedRestaurants,error:restaurantsError}=await supabase
+  .from("restaurants").select("slug").eq("owner_id",session.user.id);
+ if(restaurantsError){status("applicationStatus","تعذر التحقق من المطاعم المرتبطة بالحساب: "+restaurantsError.message,"error");return;}
+ const activeSlugs=new Set((ownedRestaurants||[]).map(r=>String(r.slug||"").toLowerCase()));
+ const visibleApplications=(data||[])
+  .filter(x=>x.status!=="approved"||activeSlugs.has(String(x.requested_slug||"").toLowerCase()))
+  .slice(0,5);
+ $("myApplications").innerHTML=visibleApplications.map(x=>{
   const slug=encodeURIComponent(x.requested_slug);
   const plan=x.plan_type?(PLAN_LABELS[x.plan_type]||x.plan_type):"لم يكتمل اختيار الباقة";
   const period=x.plan_type==="trial"?"7 أيام":(x.billing_period==="yearly"?"سنوي":"شهري");

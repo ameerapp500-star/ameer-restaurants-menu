@@ -1415,20 +1415,21 @@ body.owner-menu-open{overflow:hidden}
     function restoreSoundPreference() { soundEnabled = localStorage.getItem(soundStorageKey()) === "1"; if (soundEnabled) ensureAudioContext(); syncSoundUi(); if($("ownerNotificationTone"))$("ownerNotificationTone").value=ownerToneValue(); }
     document.addEventListener("pointerdown", () => { if (soundEnabled) ensureAudioContext(); }, { passive: true });
     async function enableOwnerWebPush(){
- if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window)){showToast("تم تفعيل صوت التنبيهات داخل لوحة الإدارة. إشعارات النظام غير متاحة في وضع المتصفح الحالي؛ سيعمل الصوت أثناء فتح اللوحة.");return;}
- const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){showToast("على iPad: افتح مشاركة Safari ثم اختر إضافة إلى الشاشة الرئيسية، وافتح اللوحة من الأيقونة.");return;}
- let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted"){showToast("اسمح بإشعارات النظام من إعدادات الموقع ثم أعد المحاولة.");return;}
- let pushStage="التحقق من جلسة الدخول";
+ let pushStage="فحص دعم إشعارات النظام";
  try{
- const {data:{session}}=await supabase.auth.getSession();if(!session||!currentRestaurantId)throw new Error("سجّل الدخول إلى المطعم أولاً.");
+ if(!("serviceWorker"in navigator)||!("PushManager"in window)||!("Notification"in window))throw new Error("المتصفح الحالي لا يدعم إشعارات Push.");
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true))throw new Error("على iPad افتح مشاركة Safari واختر إضافة إلى الشاشة الرئيسية ثم افتح اللوحة من الأيقونة.");
+ pushStage="طلب صلاحية الإشعارات";let permission=Notification.permission;if(permission==="default")permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("صلاحية إشعارات النظام غير ممنوحة؛ اسمح للموقع بالإشعارات ثم أعد المحاولة.");
+ pushStage="التحقق من جلسة الدخول";const {data:{session}}=await supabase.auth.getSession();if(!session||!currentRestaurantId)throw new Error("سجّل الدخول إلى المطعم أولاً.");
  pushStage="تسجيل Service Worker";await navigator.serviceWorker.register("./sw.js",{scope:"./"});const reg=await navigator.serviceWorker.ready;
  pushStage="الاتصال بخادم مفتاح VAPID";const kr=await fetch(SUPABASE_URL+"/functions/v1/web-push",{headers:{apikey:SUPABASE_ANON_KEY}});if(!kr.ok)throw new Error("تعذر جلب مفتاح الإشعارات (HTTP "+kr.status+").");const kd=await kr.json();if(!kd.publicKey)throw new Error("مفتاح VAPID العام غير مهيأ.");
  pushStage="تحويل مفتاح VAPID";const v=kd.publicKey,pad=v+"=".repeat((4-v.length%4)%4),raw=atob(pad.replace(/-/g,"+").replace(/_/g,"/")),key=Uint8Array.from(raw,c=>c.charCodeAt(0));
  pushStage="إنشاء اشتراك Push داخل Chrome";let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
- pushStage="حفظ اشتراك Push في الخادم";const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"owner",restaurant_id:currentRestaurantId,subscription:sub.toJSON()}});if(error)throw error;showToast("تم تفعيل إشعارات الطلبات حتى عند إغلاق لوحة المطعم.");
- }catch(e){const diagnostic={stage:pushStage,name:e?.name||"UnknownError",message:e?.message||String(e),permission:Notification.permission,online:navigator.onLine,ua:navigator.userAgent};console.error("[AMEER_PUSH_DIAGNOSTIC]",diagnostic,e);showToast("فشل الإشعار — المرحلة: "+pushStage+" — النوع: "+diagnostic.name+" — "+diagnostic.message);}}
-window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");ensureAudioContext();syncSoundUi();playAlertSound();await enableOwnerWebPush();};
+ pushStage="حفظ اشتراك Push في الخادم";const {error}=await supabase.functions.invoke("web-push",{body:{action:"subscribe",audience:"owner",restaurant_id:currentRestaurantId,subscription:sub.toJSON()}});if(error)throw error;
+ showToast("تم تسجيل اشتراك Push لدى الخادم. لم يتم تأكيد وصول إشعار للهاتف بعد؛ اضغط «إرسال Push تجريبي» لاختبار الوصول.");
+ }catch(e){const diagnostic={stage:pushStage,name:e?.name||"UnknownError",message:e?.message||String(e),permission:("Notification"in window)?Notification.permission:"unsupported",online:navigator.onLine,ua:navigator.userAgent};console.error("[AMEER_PUSH_DIAGNOSTIC]",diagnostic,e);showToast("فشل تفعيل Push — المرحلة: "+pushStage+" — النوع: "+diagnostic.name+" — "+diagnostic.message);}}
+ window.enableSoundAndPush=async()=>{soundEnabled=true;localStorage.setItem(soundStorageKey(),"1");ensureAudioContext();syncSoundUi();playAlertSound();await enableOwnerWebPush();};
 
     window.openSubscriptionDetails = () => {
       const tabButton = document.querySelector('.tab-btn[data-tab="t-subscriptions"]');

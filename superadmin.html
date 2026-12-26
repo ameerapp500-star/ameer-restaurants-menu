@@ -250,27 +250,27 @@
 
   
     /* Luxury administration refresh and interactive themes. Storage section is deliberately isolated. */
-    #superApp[data-theme="classic"]{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 14px 38px rgba(30,38,29,.07)}
-    #superApp[data-theme="midnight"]{--bg:#101722;--surface:#192536;--ink:#edf3fa;--muted:#a6b4c6;--accent:#8caee8;--accent-soft:rgba(140,174,232,.16);--dark:#0d1520;--border:rgba(188,208,235,.13);--shadow:0 16px 42px rgba(0,0,0,.22)}
-    #superApp[data-theme="royal"]{--bg:#f3eff8;--surface:#fff;--ink:#30243c;--muted:#81738e;--accent:#9875b8;--accent-soft:rgba(152,117,184,.15);--dark:#352540;--border:rgba(75,49,91,.12);--shadow:0 14px 38px rgba(67,44,82,.08)}
-    #superApp[data-theme="ocean"]{--bg:#edf5f6;--surface:#fff;--ink:#18343a;--muted:#6d898e;--accent:#258f99;--accent-soft:rgba(37,143,153,.14);--dark:#12363d;--border:rgba(24,82,88,.12);--shadow:0 14px 38px rgba(20,77,83,.08)}
-    #superApp[data-theme="ruby"]{--bg:#f8f0f0;--surface:#fff;--ink:#3b2529;--muted:#92777c;--accent:#b66b78;--accent-soft:rgba(182,107,120,.15);--dark:#45252d;--border:rgba(92,43,54,.12);--shadow:0 14px 38px rgba(92,43,54,.08)}
-    #superApp[data-theme="midnight"] .side-rail{background:linear-gradient(165deg,#1c2b40,#111c2c 72%,#0b1420)}
-    #superApp[data-theme="royal"] .side-rail{background:linear-gradient(165deg,#493456,#30223d 72%,#21172b)}
-    #superApp[data-theme="ocean"] .side-rail{background:linear-gradient(165deg,#1c555c,#123b43 72%,#0c2b32)}
-    #superApp[data-theme="ruby"] .side-rail{background:linear-gradient(165deg,#633640,#472630 72%,#301a22)}
-    #superApp[data-theme="midnight"] .panel,#superApp[data-theme="midnight"] .toolbar-panel,#superApp[data-theme="midnight"] .applications-panel,#superApp[data-theme="midnight"] .restaurant-info-card,#superApp[data-theme="midnight"] .restaurant-link-card,#superApp[data-theme="midnight"] .restaurant-stat-card,#superApp[data-theme="midnight"] .renew-plan-card,#superApp[data-theme="midnight"] .create-accordion,#superApp[data-theme="midnight"] .plan-details,#superApp[data-theme="midnight"] .super-notification-panel,#superApp[data-theme="midnight"] .super-notification-head,#superApp[data-theme="midnight"] .super-notification-item,#superApp[data-theme="midnight"] .super-sound-settings{background:var(--surface);color:var(--ink)}
-    #superApp[data-theme="midnight"] input,#superApp[data-theme="midnight"] select,#superApp[data-theme="midnight"] .search-field,#superApp[data-theme="midnight"] .link-url{background:#111d2c;color:var(--ink);border-color:var(--border)}
-    #superApp[data-theme="midnight"] .welcome-panel{background:linear-gradient(112deg,#263b56,#182b43 58%,#304b69)}
-    #superApp[data-theme="midnight"] .kpi .num,#superApp[data-theme="midnight"] .plan-price,#superApp[data-theme="midnight"] .plan-card-top strong,#superApp[data-theme="midnight"] .restaurant-info-card h4,#superApp[data-theme="midnight"] .restaurant-link-card h4,#superApp[data-theme="midnight"] .restaurant-stat-card strong{color:var(--ink)}
-    #superApp[data-theme="midnight"] .plan-card,#superApp[data-theme="midnight"] .plan-price-option{background:#1b2a3d;color:var(--ink)}
-    #superApp[data-theme="royal"] .welcome-panel{background:linear-gradient(112deg,#493456,#30233f 58%,#60466e)}
-    #superApp[data-theme="ocean"] .welcome-panel{background:linear-gradient(112deg,#17464e,#123840 58%,#26727a)}
-    #superApp[data-theme="ruby"] .welcome-panel{background:linear-gradient(112deg,#57303a,#42232d 58%,#754550)}
+    #superApp [data-admin-theme="classic"]{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 14px 38px rgba(30,38,29,.07)}
+    #superApp [data-admin-theme="midnight"]{--bg:#101722;--surface:#192536;--ink:#edf3fa;--muted:#a6b4c6;--accent:#8caee8;--accent-soft:rgba(140,174,232,.16);--dark:#0d1520;--border:rgba(188,208,235,.13);--shadow:0 16px 42px rgba(0,0,0,.22)}
+    #superApp [data-admin-theme="royal"]{--bg:#f3eff8;--surface:#fff;--ink:#30243c;--muted:#81738e;--accent:#9875b8;--accent-soft:rgba(152,117,184,.15);--dark:#352540;--border:rgba(75,49,91,.12);--shadow:0 14px 38px rgba(67,44,82,.08)}
+    #superApp [data-admin-theme="ocean"]{--bg:#edf5f6;--surface:#fff;--ink:#18343a;--muted:#6d898e;--accent:#258f99;--accent-soft:rgba(37,143,153,.14);--dark:#12363d;--border:rgba(24,82,88,.12);--shadow:0 14px 38px rgba(20,77,83,.08)}
+    #superApp [data-admin-theme="ruby"]{--bg:#f8f0f0;--surface:#fff;--ink:#3b2529;--muted:#92777c;--accent:#b66b78;--accent-soft:rgba(182,107,120,.15);--dark:#45252d;--border:rgba(92,43,54,.12);--shadow:0 14px 38px rgba(92,43,54,.08)}
+
+                        #superApp .side-rail[data-admin-theme="midnight"]{background:linear-gradient(165deg,#1c2b40,#111c2c 72%,#0b1420)}
+    #superApp .side-rail[data-admin-theme="royal"]{background:linear-gradient(165deg,#493456,#30223d 72%,#21172b)}
+    #superApp .side-rail[data-admin-theme="ocean"]{background:linear-gradient(165deg,#1c555c,#123b43 72%,#0c2b32)}
+    #superApp .side-rail[data-admin-theme="ruby"]{background:linear-gradient(165deg,#633640,#472630 72%,#301a22)}
+    #superApp [data-admin-theme="midnight"] .panel,#superApp [data-admin-theme="midnight"] .toolbar-panel,#superApp [data-admin-theme="midnight"] .applications-panel,#superApp [data-admin-theme="midnight"] .restaurant-info-card,#superApp [data-admin-theme="midnight"] .restaurant-link-card,#superApp [data-admin-theme="midnight"] .restaurant-stat-card,#superApp [data-admin-theme="midnight"] .renew-plan-card,#superApp [data-admin-theme="midnight"] .create-accordion,#superApp [data-admin-theme="midnight"] .plan-details,#superApp [data-admin-theme="midnight"] .super-notification-panel,#superApp [data-admin-theme="midnight"] .super-notification-head,#superApp [data-admin-theme="midnight"] .super-notification-item,#superApp [data-admin-theme="midnight"] .super-sound-settings{background:var(--surface);color:var(--ink)}
+    #superApp [data-admin-theme="midnight"] input,#superApp [data-admin-theme="midnight"] select,#superApp [data-admin-theme="midnight"] .search-field,#superApp [data-admin-theme="midnight"] .link-url{background:#111d2c;color:var(--ink);border-color:var(--border)}
+    #superApp [data-admin-theme="midnight"] .welcome-panel{background:linear-gradient(112deg,#263b56,#182b43 58%,#304b69)}
+    #superApp [data-admin-theme="midnight"] .kpi .num,#superApp [data-admin-theme="midnight"] .plan-price,#superApp [data-admin-theme="midnight"] .plan-card-top strong,#superApp [data-admin-theme="midnight"] .restaurant-info-card h4,#superApp [data-admin-theme="midnight"] .restaurant-link-card h4,#superApp [data-admin-theme="midnight"] .restaurant-stat-card strong{color:var(--ink)}
+    #superApp [data-admin-theme="midnight"] .plan-card,#superApp [data-admin-theme="midnight"] .plan-price-option{background:#1b2a3d;color:var(--ink)}
+    #superApp [data-admin-theme="royal"] .welcome-panel{background:linear-gradient(112deg,#493456,#30233f 58%,#60466e)}
+    #superApp [data-admin-theme="ocean"] .welcome-panel{background:linear-gradient(112deg,#17464e,#123840 58%,#26727a)}
+    #superApp [data-admin-theme="ruby"] .welcome-panel{background:linear-gradient(112deg,#57303a,#42232d 58%,#754550)}
     #superApp .section-block:not(#storage) .kpi,#superApp .section-block:not(#storage) .restaurant-card,#superApp .section-block:not(#storage) .theme-option{border-color:var(--border)}
     #superApp .section-block:not(#storage) .kpi,#superApp .section-block:not(#storage) .restaurant-card{box-shadow:var(--shadow)}
     #superApp .section-block:not(#storage) .kpi:hover{transform:translateY(-3px)}
-    #storage{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 12px 34px rgba(30,38,29,.055)}
     #themes{animation:themeSectionIn .42s ease both}
     @keyframes themeSectionIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
     .theme-intro{display:flex;align-items:center;gap:14px;padding:18px 20px;margin:12px 0 16px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(115deg,var(--surface),var(--accent-soft));box-shadow:var(--shadow)}
@@ -498,6 +498,9 @@
     function applySuperTheme(theme, announce=false) {
       const selected = superThemeChoices.includes(theme) ? theme : "classic";
       $("superApp")?.setAttribute("data-theme", selected);
+      document.querySelectorAll(".main-stage > .section-block, .main-stage > .welcome-panel, .main-stage > .topbar, .main-stage > .app-footer, .side-rail").forEach(element => {
+        if (element.id !== "storage") element.setAttribute("data-admin-theme", selected);
+      });
       document.querySelectorAll("[data-theme-choice]").forEach(button => {
         const active = button.dataset.themeChoice === selected;
         button.setAttribute("aria-pressed", String(active));

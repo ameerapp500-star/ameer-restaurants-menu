@@ -10,6 +10,15 @@ function safeUrl(value, fallback = BASE) {
   }
 }
 
+function safeNotificationImage(value, fallback = APP_ICON) {
+  try {
+    const url = new URL(value || fallback, self.location.origin);
+    return url.protocol === "https:" ? url.href : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
 self.addEventListener("push", event => {
   let payload = {};
   try {
@@ -21,38 +30,29 @@ self.addEventListener("push", event => {
   const title = String(payload.title || "أمير للمطاعم");
   const body = String(payload.body || "لديك إشعار جديد.");
   const targetUrl = safeUrl(payload.url || BASE);
-  const icon = safeUrl(payload.icon || APP_ICON);
-  const badge = safeUrl(payload.badge || APP_ICON);
-  const image = payload.image ? safeUrl(payload.image, "") : undefined;
+  const icon = safeNotificationImage(payload.icon);
+  const image = payload.image ? safeNotificationImage(payload.image, "") : undefined;
 
-  // Leave notifications ungrouped unless the sender explicitly supplies a tag,
-  // so separate updates remain visible like normal social-app notifications.
+  // Keep the card simple and let Android/Chrome use the device's normal
+  // notification sound and vibration settings. The restaurant logo is the
+  // notification image; the app badge remains the platform-wide brand mark.
   const options = {
     body,
     icon,
-    badge,
+    badge: APP_ICON,
     dir: "rtl",
     lang: "ar",
     timestamp: Number(payload.timestamp) || Date.now(),
     tag: payload.tag ? String(payload.tag) : undefined,
     renotify: Boolean(payload.tag && payload.renotify),
     requireInteraction: false,
-    vibrate: [120, 60, 120],
     data: {
       url: targetUrl,
       notificationId: payload.id || null
-    },
-    actions: [
-      { action: "open", title: "فتح الإشعار" }
-    ]
+    }
   };
 
   if (image) options.image = image;
-  if (payload.silent === true) {
-    options.silent = true;
-    delete options.vibrate;
-  }
-
   event.waitUntil(self.registration.showNotification(title, options));
 });
 

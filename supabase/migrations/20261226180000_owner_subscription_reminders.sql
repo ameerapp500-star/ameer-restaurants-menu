@@ -61,9 +61,6 @@ create policy owner_marks_subscription_notifications_read
     )
   );
 
-grant execute on function public.dispatch_ameer_web_push(text, uuid, jsonb)
-  to service_role;
-
 select cron.schedule(
   'ameer-subscription-reminders',
   '0 * * * *',

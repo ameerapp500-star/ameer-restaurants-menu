@@ -418,7 +418,83 @@
     #superApp [data-admin-theme="midnight"]:not(#storage) :where(input,select,textarea,.search-field,.link-url){
       background:#111d2c!important;color:#edf3fa!important;border-color:var(--border)!important}
 
-  </style>
+  
+    /* Theme inheritance correction: stop legacy per-component text colors from
+       overriding the selected admin palette. Storage is intentionally untouched. */
+    #superApp [data-admin-theme]:not(#storage){
+      color:var(--ink)!important;
+      background-color:var(--bg);
+    }
+    #superApp [data-admin-theme]:not(#storage) :where(
+      h1,h2,h3,h4,h5,h6,p,span,div,a,label,strong,b,small,em,i,
+      li,td,th,dt,dd,summary,legend,output,figcaption
+    ):not(.badge):not(.status):not(.storage-badge):not(.traffic-pending)
+     :not(.theme-live):not(.theme-preview-status):not(.btn){
+      color:var(--ink)!important;
+      text-shadow:none!important;
+    }
+    #superApp [data-admin-theme]:not(#storage) :where(
+      .section-note,.section-heading p,.hint,.meta,.slug,.info-sub,
+      .kpi-hint,.plan-features,.plan-foot,.restaurant-plan-mini,
+      .theme-option-copy small,.theme-preview-caption,.field-hint,
+      .form-hint,.muted,.text-muted,.subtle
+    ){color:var(--muted)!important}
+    #superApp [data-admin-theme]:not(#storage) :where(
+      .panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,
+      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,
+      .create-accordion,.plan-details,.plan-card,.plan-price-option,
+      .links-box,.created-box,.stats-row,.dialog-card,.plan-pay,
+      .theme-option,.theme-preview-panel,.theme-preview
+    ){background-color:var(--surface);color:var(--ink)!important}
+    #superApp [data-admin-theme]:not(#storage) :where(input,select,textarea){
+      background:var(--surface)!important;color:var(--ink)!important;
+      border-color:var(--border)!important;
+    }
+    #superApp [data-admin-theme]:not(#storage) :where(.btn:not(.ghost)){
+      color:#fff!important;
+    }
+    #superApp [data-admin-theme]:not(#storage) :where(.btn.ghost){
+      color:var(--ink)!important;background:var(--surface)!important;
+    }
+    #superApp [data-admin-theme]:not(#storage) .badge *,
+    #superApp [data-admin-theme]:not(#storage) .status *,
+    #superApp [data-admin-theme]:not(#storage) .storage-badge *,
+    #superApp [data-admin-theme]:not(#storage) .traffic-pending *,
+    #superApp [data-admin-theme]:not(#storage) .theme-live *,
+    #superApp [data-admin-theme]:not(#storage) .theme-preview-status *{
+      color:inherit!important;
+    }
+    #superApp [data-admin-theme]:not(#storage) .welcome-panel,
+    #superApp [data-admin-theme]:not(#storage) .welcome-panel *,
+    #superApp [data-admin-theme]:not(#storage) .side-rail,
+    #superApp [data-admin-theme]:not(#storage) .side-rail *{
+      color:#fff!important;
+    }
+    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
+      .panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,
+      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,
+      .create-accordion,.plan-details,.plan-card,.plan-price-option,
+      .links-box,.created-box,.stats-row,.dialog-card,.plan-pay,
+      .theme-option,.theme-preview-panel,.theme-preview
+    ){background-color:#192536!important;color:#edf3fa!important}
+    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
+      h1,h2,h3,h4,h5,h6,p,span,div,a,label,strong,b,small,em,li,td,th,
+      dt,dd,summary,legend,output,figcaption
+    ):not(.badge):not(.status):not(.storage-badge):not(.traffic-pending)
+     :not(.theme-live):not(.theme-preview-status):not(.btn){
+      color:#edf3fa!important;
+    }
+    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
+      .section-note,.section-heading p,.hint,.meta,.slug,.info-sub,
+      .kpi-hint,.plan-features,.plan-foot,.restaurant-plan-mini,
+      .theme-option-copy small,.theme-preview-caption,.field-hint,
+      .form-hint,.muted,.text-muted,.subtle
+    ){color:#a6b4c6!important}
+    #superApp [data-admin-theme="midnight"]:not(#storage) :where(input,select,textarea){
+      background:#111d2c!important;color:#edf3fa!important;border-color:var(--border)!important;
+    }
+
+</style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
@@ -1928,78 +2004,3 @@
   </div>
 </body>
 </html>
-
-    /* Theme inheritance correction: stop legacy per-component text colors from
-       overriding the selected admin palette. Storage is intentionally untouched. */
-    #superApp [data-admin-theme]:not(#storage){
-      color:var(--ink)!important;
-      background-color:var(--bg);
-    }
-    #superApp [data-admin-theme]:not(#storage) :where(
-      h1,h2,h3,h4,h5,h6,p,span,div,a,label,strong,b,small,em,i,
-      li,td,th,dt,dd,summary,legend,output,figcaption
-    ):not(.badge):not(.status):not(.storage-badge):not(.traffic-pending)
-     :not(.theme-live):not(.theme-preview-status):not(.btn){
-      color:var(--ink)!important;
-      text-shadow:none!important;
-    }
-    #superApp [data-admin-theme]:not(#storage) :where(
-      .section-note,.section-heading p,.hint,.meta,.slug,.info-sub,
-      .kpi-hint,.plan-features,.plan-foot,.restaurant-plan-mini,
-      .theme-option-copy small,.theme-preview-caption,.field-hint,
-      .form-hint,.muted,.text-muted,.subtle
-    ){color:var(--muted)!important}
-    #superApp [data-admin-theme]:not(#storage) :where(
-      .panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,
-      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,
-      .create-accordion,.plan-details,.plan-card,.plan-price-option,
-      .links-box,.created-box,.stats-row,.dialog-card,.plan-pay,
-      .theme-option,.theme-preview-panel,.theme-preview
-    ){background-color:var(--surface);color:var(--ink)!important}
-    #superApp [data-admin-theme]:not(#storage) :where(input,select,textarea){
-      background:var(--surface)!important;color:var(--ink)!important;
-      border-color:var(--border)!important;
-    }
-    #superApp [data-admin-theme]:not(#storage) :where(.btn:not(.ghost)){
-      color:#fff!important;
-    }
-    #superApp [data-admin-theme]:not(#storage) :where(.btn.ghost){
-      color:var(--ink)!important;background:var(--surface)!important;
-    }
-    #superApp [data-admin-theme]:not(#storage) .badge *,
-    #superApp [data-admin-theme]:not(#storage) .status *,
-    #superApp [data-admin-theme]:not(#storage) .storage-badge *,
-    #superApp [data-admin-theme]:not(#storage) .traffic-pending *,
-    #superApp [data-admin-theme]:not(#storage) .theme-live *,
-    #superApp [data-admin-theme]:not(#storage) .theme-preview-status *{
-      color:inherit!important;
-    }
-    #superApp [data-admin-theme]:not(#storage) .welcome-panel,
-    #superApp [data-admin-theme]:not(#storage) .welcome-panel *,
-    #superApp [data-admin-theme]:not(#storage) .side-rail,
-    #superApp [data-admin-theme]:not(#storage) .side-rail *{
-      color:#fff!important;
-    }
-    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
-      .panel,.card,.toolbar-panel,.applications-panel,.restaurant-info-card,
-      .restaurant-link-card,.restaurant-stat-card,.renew-plan-card,
-      .create-accordion,.plan-details,.plan-card,.plan-price-option,
-      .links-box,.created-box,.stats-row,.dialog-card,.plan-pay,
-      .theme-option,.theme-preview-panel,.theme-preview
-    ){background-color:#192536!important;color:#edf3fa!important}
-    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
-      h1,h2,h3,h4,h5,h6,p,span,div,a,label,strong,b,small,em,li,td,th,
-      dt,dd,summary,legend,output,figcaption
-    ):not(.badge):not(.status):not(.storage-badge):not(.traffic-pending)
-     :not(.theme-live):not(.theme-preview-status):not(.btn){
-      color:#edf3fa!important;
-    }
-    #superApp [data-admin-theme="midnight"]:not(#storage) :where(
-      .section-note,.section-heading p,.hint,.meta,.slug,.info-sub,
-      .kpi-hint,.plan-features,.plan-foot,.restaurant-plan-mini,
-      .theme-option-copy small,.theme-preview-caption,.field-hint,
-      .form-hint,.muted,.text-muted,.subtle
-    ){color:#a6b4c6!important}
-    #superApp [data-admin-theme="midnight"]:not(#storage) :where(input,select,textarea){
-      background:#111d2c!important;color:#edf3fa!important;border-color:var(--border)!important;
-    }

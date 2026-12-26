@@ -36,7 +36,7 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+  const { data: userData, error: userError } = await supabase.auth.getUser(authorization.slice(7));
   if (userError || !userData.user) return response({ error: "Unauthorized" }, 401, origin);
 
   const { data: isAdmin, error: adminError } = await supabase.rpc("is_super_admin");

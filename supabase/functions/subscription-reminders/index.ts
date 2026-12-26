@@ -135,8 +135,8 @@ Deno.serve(async (req: Request) => {
             audience: "owner",
             restaurant_id: raw.restaurant_id,
             payload: {
-              title: event.title + " — " + restaurantName,
-              body: event.detail,
+              title: restaurantName,
+              body: event.title + ". " + event.detail,
               url: "https://ameer-restaurants-menu-test.pages.dev/admin.html?r=" +
                 encodeURIComponent(raw.restaurants?.slug || ""),
               tag: "ameer-subscription-" + event.type + "-" + raw.restaurant_id + "-" +

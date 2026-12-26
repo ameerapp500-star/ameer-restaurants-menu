@@ -4,7 +4,7 @@ create table if not exists private.restaurant_monthly_bandwidth_estimates (
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
   month_start date not null,
   estimated_transfer_bytes bigint not null default 0 check (estimated_transfer_bytes >= 0),
-  sessions_count bigint not null default 0 check (sessions_count >= 0),
+  visitor_days_count bigint not null default 0 check (visitor_days_count >= 0),
   updated_at timestamptz not null default now(),
   primary key (restaurant_id, month_start)
 );
@@ -57,7 +57,7 @@ begin
   end if;
 
   insert into private.restaurant_monthly_bandwidth_estimates
-    (restaurant_id, month_start, estimated_transfer_bytes, sessions_count, updated_at)
+    (restaurant_id, month_start, estimated_transfer_bytes, visitor_days_count, updated_at)
   values
     (p_restaurant_id, v_month, p_estimated_bytes, 1, now())
   on conflict (restaurant_id, month_start) do update
@@ -65,9 +65,9 @@ begin
           9223372036854775807::numeric,
           private.restaurant_monthly_bandwidth_estimates.estimated_transfer_bytes::numeric + excluded.estimated_transfer_bytes::numeric
         )::bigint,
-        sessions_count = least(
+        visitor_days_count = least(
           9223372036854775807::numeric,
-          private.restaurant_monthly_bandwidth_estimates.sessions_count::numeric + 1
+          private.restaurant_monthly_bandwidth_estimates.visitor_days_count::numeric + 1
         )::bigint,
         updated_at = now();
 
@@ -81,7 +81,7 @@ grant execute on function public.record_public_bandwidth_estimate(uuid, uuid, bi
 create or replace function public.get_super_admin_monthly_bandwidth(
   p_month date default date_trunc('month', now())::date
 )
-returns table (restaurant_id uuid, estimated_transfer_bytes bigint, sessions_count bigint)
+returns table (restaurant_id uuid, estimated_transfer_bytes bigint, visitor_days_count bigint)
 language plpgsql
 security definer
 set search_path = ''
@@ -92,7 +92,7 @@ begin
   end if;
 
   return query
-    select b.restaurant_id, b.estimated_transfer_bytes, b.sessions_count
+    select b.restaurant_id, b.estimated_transfer_bytes, b.visitor_days_count
     from private.restaurant_monthly_bandwidth_estimates b
     where b.month_start = date_trunc('month', p_month)::date
     order by b.restaurant_id;

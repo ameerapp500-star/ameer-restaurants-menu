@@ -50,7 +50,16 @@ begin
     nullif(v_headers->>'x-real-ip','')
   );
 
-  -- Do not use a shared fallback bucket if the gateway supplies no client IP.
+  -- Reports must have the gateway-provided client IP. Never fall back to a
+  -- client-controlled header or a shared bucket for site_issues.
+  if tg_table_name = 'site_issues'
+     and nullif(v_headers->>'cf-connecting-ip','') is null then
+    raise exception using
+      errcode = 'P0001',
+      message = 'تعذر التحقق من اتصالك لإرسال البلاغ. حاول مرة أخرى.';
+  end if;
+
+  -- Preserve the existing order/review behavior if no IP is available.
   if v_ip is null or new.restaurant_id is null then
     return new;
   end if;

@@ -45,9 +45,10 @@ begin
 
   select pg_get_functiondef('private.enforce_closed_banner_storage_access()'::regprocedure)
     into v_storage_definition;
-  if position('v_plan' in v_storage_definition) = 0
-     or position('v_owner' in v_storage_definition) = 0 then
-    raise exception 'FAIL: closed-banner storage authorization guard is missing';
+  if position('v_plan is distinct from ''premium''' in v_storage_definition) = 0
+     or position('v_plan is distinct from ''trial''' in v_storage_definition) = 0
+     or position('v_payment_status is distinct from ''paid''' in v_storage_definition) = 0 then
+    raise exception 'FAIL: closed-banner storage entitlement guard is missing';
   end if;
 
   raise notice 'PASS: unchanged banner configuration can accompany menu/theme saves; banner edits and uploads remain entitlement-guarded.';

@@ -1923,6 +1923,8 @@
       }
     };
 
+    window.superAdminResetStaffPassword=async(restaurantId)=>{const email=$("superStaffEmail_"+restaurantId)?.value.trim().toLowerCase();if(!email){toast("أدخل بريد الموظف أولاً.");return;}if(!await window.showPlanConfirm("سيتم إنشاء كلمة مرور مؤقتة جديدة لهذا الموظف دون إرسال بريد. متابعة؟","نعم، أعد التعيين","إلغاء"))return;const {data,error}=await supabase.functions.invoke("staff-account-admin",{body:{action:"reset_password",restaurant_id:restaurantId,email}});if(error||!data?.success){toast("تعذرت إعادة التعيين: "+(data?.error||error?.message||"خطأ غير معروف"));return;}window.prompt("كلمة المرور المؤقتة — سلّمها للموظف بأمان:",data.temporary_password);};
+
     window.savePaymentNote = async (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId), request = target?.pendingRequest;      if (!target || !request || request.request_type !== "paid") {
         toast("لا يوجد طلب باقة مدفوعة بانتظار التحصيل لهذا المطعم.");
@@ -2071,7 +2073,7 @@
                 </div>
                 <div class="renew-plan-grid">${renewalCards}</div>
               </section>
-              <div class="actions restaurant-actions">
+              <div class="actions restaurant-actions"><div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center"><input id="superStaffEmail_${r.id}" type="email" autocomplete="off" placeholder="بريد الموظف لإعادة تعيين كلمة مروره" style="flex:1;min-width:210px"><button class="btn ghost" type="button" onclick="superAdminResetStaffPassword('${r.id}')">إعادة تعيين كلمة مرور موظف</button></div>
                 ${toggleBtn}
                 ${r.plan_type !== "trial" && !["expired","cancelled"].includes(r.status) ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
                 <button class="btn accent" onclick="clearRestaurantStorage('${r.id}')">تفريغ ذاكرة التخزين</button>

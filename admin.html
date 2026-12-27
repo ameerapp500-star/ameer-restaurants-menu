@@ -2103,8 +2103,8 @@ body.owner-menu-open{overflow:hidden}
         : role==="menu_editor" ? (Array.isArray(currentStaffPermissions) ? currentStaffPermissions : []) : [];
       if(role==="owner"&&plan!=="trial"&&plan!=="premium"){
         const ownerPlanTabs={
-          basic:["t-subscriptions","t-orders","t-issues","t-reviews","t-panel-theme","t-seasonal","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-staff-permissions","t-branches","t-delivery","t-loyalty"],
-          pro:["t-subscriptions","t-orders","t-kitchen","t-issues","t-reviews","t-reports","t-panel-theme","t-seasonal","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-staff-permissions","t-branches","t-delivery","t-offers","t-coupons","t-loyalty"]
+          basic:["t-subscriptions","t-orders","t-issues","t-passwords","t-reviews","t-panel-theme","t-seasonal","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-staff-permissions","t-branches","t-delivery","t-loyalty"],
+          pro:["t-subscriptions","t-orders","t-kitchen","t-issues","t-passwords","t-reviews","t-reports","t-panel-theme","t-seasonal","t-site-theme","t-info","t-media","t-colors","t-tpl","t-cats","t-items","t-staff","t-staff-permissions","t-branches","t-delivery","t-offers","t-coupons","t-loyalty"]
         };
         allowed=ownerPlanTabs[plan]||ownerPlanTabs.basic;
       }else if(plan==="basic"&&role!=="super_admin"){

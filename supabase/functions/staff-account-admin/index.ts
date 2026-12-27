@@ -30,7 +30,7 @@ Deno.serve(async req => {
     const publicKey = readKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY") || readKey("SUPABASE_PUBLISHABLE_KEY");
     const secretKey = readKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !publicKey || !secretKey) return reply({ error: "server_configuration_missing" }, 500, origin);
-    const token = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
     if (!token) return reply({ error: "authentication_required" }, 401, origin);
     const callerClient = createClient(url, publicKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: authData, error: authError } = await callerClient.auth.getUser(token);

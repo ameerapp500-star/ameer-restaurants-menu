@@ -1,3 +1,0 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Header verification</title><body><pre id="result">Checking response headers…</pre><script>
-(async()=>{try{const r=await fetch("/",{cache:"no-store"});const names=["x-content-type-options","x-frame-options","referrer-policy"];const out={status:r.status,headers:Object.fromEntries(names.map(n=>[n,r.headers.get(n)]))};document.getElementById("result").textContent=JSON.stringify(out,null,2);}catch(e){document.getElementById("result").textContent=String(e);}})();
-</script></body></html>

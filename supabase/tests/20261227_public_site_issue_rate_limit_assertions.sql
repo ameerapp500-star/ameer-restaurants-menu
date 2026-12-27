@@ -28,6 +28,11 @@ begin
     raise exception 'FAIL: rate-limit function does not handle site issues';
   end if;
 
+  if position('cf-connecting-ip' in v_definition) = 0
+     or position('تعذر التحقق من اتصالك لإرسال البلاغ' in v_definition) = 0 then
+    raise exception 'FAIL: site issue rate limit does not fail closed without gateway client IP';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conrelid = 'private.public_submission_rate_limits'::regclass
@@ -42,6 +47,6 @@ begin
     raise exception 'FAIL: client roles can read private rate-limit records';
   end if;
 
-  raise notice 'PASS: site issue rate limit is installed, private, and preserves the existing push notification trigger.';
+  raise notice 'PASS: site issue rate limit is installed, private, fails closed without gateway IP, and preserves the existing push notification trigger.';
 end;
 $$;

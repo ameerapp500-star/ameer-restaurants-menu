@@ -134,6 +134,15 @@
     .live-pill.off { background: rgba(180,83,9,0.14); color: var(--warn); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
+
+.password-target-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.password-target-card{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:13px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer}
+.password-target-card.selected{border:2px solid var(--accent);padding:12px;background:var(--accent-soft)}
+.password-target-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px}
+.password-target-copy{display:grid;gap:2px}.password-target-copy strong{font-size:13px}.password-target-copy small{font-size:10px;color:var(--muted)}
+.password-form-card{margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:17px;background:var(--bg)}
+.password-form-status{min-height:22px;margin-top:8px;color:var(--accent);font-size:12px;font-weight:800}
+
     .order-card { border: var(--card-border); background: var(--bg); border-radius: calc(var(--radius) * 0.8); padding: 14px; margin-bottom: 10px; }
     .order-card.pending { border-right: 5px solid var(--warn); }
     .order-card.preparing { border-right: 5px solid var(--info); }
@@ -615,6 +624,7 @@ body.owner-menu-open{overflow:hidden}
           <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
           <button class="tab-btn" data-tab="t-staff-permissions" data-owner-only="true" hidden onclick="switchTab('t-staff-permissions')">إدارة صلاحيات الموظفين</button>
+          <button class="tab-btn" data-tab="t-passwords" data-owner-only="true" hidden onclick="switchTab('t-passwords')">إدارة كلمات المرور 🔐</button>
           <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
 
           <div class="rail-nav-group-label">التسويق وبرامج الزبائن</div>
@@ -785,6 +795,12 @@ body.owner-menu-open{overflow:hidden}
           <div class="sec-head"><div><h3>إدارة صلاحيات الموظفين</h3><div class="hint">حدد لكل موظف الأقسام التي يستطيع فتحها وإدارتها. الأقسام الحساسة تبقى لصاحب المطعم فقط.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
           <div class="hint" style="margin:8px 0 12px">كل علامة صح تمنح الموظف عرض القسم وإدارة محتواه. عند حفظ التخصيص تصبح هذه القائمة هي الصلاحيات الفعلية بدلاً من القالب الافتراضي للدور.</div>
           <div id="staffPermissionsList"><p class="hint">جاري تحميل الموظفين والصلاحيات...</p></div>
+        </div>
+
+        <div class="tab-pane" id="t-passwords" data-owner-only="true" hidden>
+          <div class="sec-head"><div><h3>إدارة كلمات المرور</h3><div class="hint">اختر الموظف من البطاقة ثم عيّن كلمة مرور جديدة مباشرة دون بريد أو رابط.</div></div><button class="btn ghost" type="button" onclick="loadBusinessTools()">تحديث الموظفين</button></div>
+          <div id="ownerPasswordTargets" class="password-target-grid"><p class="hint">جاري تحميل الموظفين...</p></div>
+          <div id="ownerPasswordForm" hidden class="password-form-card"><h4 id="ownerPasswordTargetTitle">تعيين كلمة مرور جديدة</h4><div class="form-grid"><label>كلمة المرور الجديدة<input id="ownerPasswordNew" type="password" minlength="8" autocomplete="new-password"></label><label>تأكيد كلمة المرور<input id="ownerPasswordConfirm" type="password" minlength="8" autocomplete="new-password"></label></div><div class="actions"><button class="btn accent" type="button" onclick="saveOwnerStaffPassword()">حفظ كلمة المرور</button></div><div id="ownerPasswordStatus" class="password-form-status"></div></div>
         </div>
         <div class="tab-pane" id="t-loyalty" hidden>
           <div class="sec-head"><div><h3>نظام نقاط الولاء</h3><div class="hint">الزبون يجمع نقاطاً بعد اكتمال الطلب، وإذا أُلغي طلب مكتمل تُعكس نقاطه تلقائياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>

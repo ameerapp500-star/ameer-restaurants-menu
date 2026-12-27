@@ -21,11 +21,12 @@ begin
 
   -- A menu/theme save rewrites the complete JSON document. If the banner
   -- configuration itself is unchanged, do not treat that write as a banner edit.
-  if tg_op = 'UPDATE'
-     and (new.data #> '{restaurant,closedScreenBanners}')
-         is not distinct from
-         (old.data #> '{restaurant,closedScreenBanners}') then
-    return new;
+  if tg_op = 'UPDATE' then
+    if (new.data #> '{restaurant,closedScreenBanners}')
+       is not distinct from
+       (old.data #> '{restaurant,closedScreenBanners}') then
+      return new;
+    end if;
   end if;
 
   v_banners := coalesce(new.data #> '{restaurant,closedScreenBanners}', '[]'::jsonb);

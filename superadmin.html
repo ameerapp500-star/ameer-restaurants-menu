@@ -250,6 +250,18 @@
 
   
     /* Luxury administration refresh and interactive themes. Storage section is deliberately isolated. */
+
+    .password-manager-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin:14px 0}
+    .password-manager-card{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;padding:14px;border:1px solid var(--border);border-radius:17px;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer;box-shadow:var(--shadow)}
+    .password-manager-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+    .password-manager-card.selected{border:2px solid var(--accent);padding:13px;background:var(--accent-soft)}
+    .password-manager-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:21px}
+    .password-manager-copy{display:grid;gap:3px;min-width:0}.password-manager-copy strong{font-size:13px}.password-manager-copy small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+    .password-manager-stage{margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+    .password-manager-stage h3{font-size:15px;margin-bottom:5px}.password-manager-stage .hint{margin-bottom:10px}
+    .password-manager-status{min-height:22px;margin-top:9px;color:var(--accent);font-size:12px;font-weight:900}
+    @media(max-width:650px){.password-manager-grid{grid-template-columns:1fr}.password-manager-card{min-height:76px}}
+
     #superApp [data-admin-theme="classic"]{--bg:#f3f1eb;--surface:#fff;--ink:#20251f;--muted:#778075;--accent:#c59a5b;--accent-soft:rgba(197,154,91,.15);--dark:#20291f;--border:rgba(32,41,31,.09);--shadow:0 14px 38px rgba(30,38,29,.07)}
     #superApp [data-admin-theme="midnight"]{--bg:#101722;--surface:#192536;--ink:#edf3fa;--muted:#a6b4c6;--accent:#8caee8;--accent-soft:rgba(140,174,232,.16);--dark:#0d1520;--border:rgba(188,208,235,.13);--shadow:0 16px 42px rgba(0,0,0,.22)}
     #superApp [data-admin-theme="royal"]{--bg:#f3eff8;--surface:#fff;--ink:#30243c;--muted:#81738e;--accent:#9875b8;--accent-soft:rgba(152,117,184,.15);--dark:#352540;--border:rgba(75,49,91,.12);--shadow:0 14px 38px rgba(67,44,82,.08)}
@@ -649,6 +661,7 @@
         <nav class="rail-nav" aria-label="التنقل الرئيسي">
           <a class="active" href="#overview"><span>◈</span> نظرة عامة</a>
           <a href="#restaurants"><span>▦</span> المطاعم والاشتراكات</a>
+          <a href="#passwords"><span>♙</span> إدارة كلمات المرور</a>
           <a href="#monthlyAnalytics"><span>↗</span> التحليلات الشهرية</a>
           <a href="#storage"><span>▤</span> مراقبة التخزين والاستهلاك</a>
           <a href="#applications"><span>✧</span> طلبات الانضمام</a>
@@ -716,6 +729,18 @@
           <div class="panel pager" id="pagerBar"><div class="slug" id="pagerInfo">الصفحة 1</div><div class="actions"><button class="btn ghost" id="prevPageBtn" onclick="changePage(-1)">السابق</button><button class="btn ghost" id="nextPageBtn" onclick="changePage(1)">التالي</button></div></div>
         </section>
 
+
+        <section class="section-block" id="passwords" aria-labelledby="passwordsTitle">
+          <div class="section-heading"><div><span class="section-kicker">الأمان والحسابات</span><h2 id="passwordsTitle">إدارة كلمات المرور</h2><p>اختر حسابك، أو صاحب مطعم، أو موظفاً تابعاً لمطعم محدد. التغيير مباشر دون إرسال بريد أو رابط.</p></div><button class="btn ghost" type="button" onclick="loadPasswordAccounts()">↻ تحديث الحسابات</button></div>
+          <div class="password-manager-grid" id="passwordAccountTypes">
+            <button type="button" class="password-manager-card" data-password-type="self"><span class="password-manager-icon">♙</span><span class="password-manager-copy"><strong>حسابي — الإدارة العليا</strong><small>تغيير كلمة مرور الحساب الحالي</small></span></button>
+            <button type="button" class="password-manager-card" data-password-type="owner"><span class="password-manager-icon">▣</span><span class="password-manager-copy"><strong>صاحب مطعم</strong><small>اختر المطعم ثم حساب صاحبه</small></span></button>
+            <button type="button" class="password-manager-card" data-password-type="staff"><span class="password-manager-icon">♧</span><span class="password-manager-copy"><strong>موظف</strong><small>اختر المطعم ثم الموظف</small></span></button>
+          </div>
+          <div id="passwordAccountPicker" class="password-manager-grid"></div>
+          <div id="passwordManagerStage" class="password-manager-stage" hidden></div>
+          <div id="passwordManagerStatus" class="password-manager-status" role="status" aria-live="polite"></div>
+        </section>
         <section class="section-block" id="storage" aria-labelledby="storageTitle">
           <div class="section-heading">
             <div><span class="section-kicker">مراقبة الموارد</span><h2 id="storageTitle">ذاكرة تخزين المطاعم والاستهلاك</h2><p>تفاصيل الصور والملفات والبيانات لكل مطعم، مع مؤشرات مبكرة للاستهلاك.</p></div>
@@ -1027,6 +1052,7 @@
           syncPreviewLinks();
         }
         await loadAll(silentRefresh);
+        await loadPasswordAccounts();
         await loadMonthlyAnalytics();
         await refreshSuperNotifications();
       } finally {
@@ -1923,7 +1949,70 @@
       }
     };
 
-    window.superAdminResetStaffPassword=async(restaurantId)=>{const email=$("superStaffEmail_"+restaurantId)?.value.trim().toLowerCase();if(!email){toast("أدخل بريد الموظف أولاً.");return;}if(!await window.showPlanConfirm("سيتم إنشاء كلمة مرور مؤقتة جديدة لهذا الموظف دون إرسال بريد. متابعة؟","نعم، أعد التعيين","إلغاء"))return;const {data,error}=await supabase.functions.invoke("staff-account-admin",{body:{action:"reset_password",restaurant_id:restaurantId,email}});if(error||!data?.success){toast("تعذرت إعادة التعيين: "+(data?.error||error?.message||"خطأ غير معروف"));return;}window.prompt("كلمة المرور المؤقتة — سلّمها للموظف بأمان:",data.temporary_password);};
+
+
+
+    let passwordAccountRows = [], superPasswordType = "", superPasswordRestaurantId = "", superPasswordStaffId = "";
+    window.loadPasswordAccounts = async () => {
+      const status = $("passwordManagerStatus"); if (status) status.textContent = "جاري تحميل المطاعم والحسابات...";
+      const { data, error } = await supabase.functions.invoke("staff-account-admin", { body: { action: "list_accounts" } });
+      if (error || !data?.success) { if (status) status.textContent = "تعذر تحميل الحسابات: " + (data?.error || error?.message || "خطأ غير معروف"); return; }
+      passwordAccountRows = Array.isArray(data.restaurants) ? data.restaurants : [];
+      renderSuperPasswordManager();
+      if (status) status.textContent = "تم تحميل " + passwordAccountRows.length + " مطعماً. اختر نوع الحساب للمتابعة.";
+    };
+    window.setSuperPasswordType = type => { superPasswordType = type; superPasswordRestaurantId = ""; superPasswordStaffId = ""; renderSuperPasswordManager(); };
+    window.selectSuperPasswordRestaurant = id => { superPasswordRestaurantId = id; superPasswordStaffId = ""; renderSuperPasswordManager(); };
+    window.selectSuperPasswordStaff = id => { superPasswordStaffId = id; renderSuperPasswordManager(); };
+    function passwordManagerCard(title, sub, icon, id, selected) {
+      return '<button type="button" class="password-manager-card ' + (selected ? "selected" : "") + '" data-password-pick="' + id + '"><span class="password-manager-icon">' + icon + '</span><span class="password-manager-copy"><strong>' + escapeApplicationText(title) + '</strong><small>' + escapeApplicationText(sub) + '</small></span></button>';
+    }
+    function superPasswordForm(targetTitle, targetType) {
+      return '<div class="password-manager-stage"><h3>تعيين كلمة مرور جديدة</h3><p class="hint">' + escapeApplicationText(targetTitle) + '</p><div class="form-grid"><label>كلمة المرور الجديدة<input id="superPasswordNew" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف على الأقل"></label><label>تأكيد كلمة المرور<input id="superPasswordConfirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور"></label></div><div class="actions" style="margin-top:12px"><button class="btn accent" type="button" id="saveSuperPasswordBtn">حفظ كلمة المرور</button></div></div>';
+    }
+    window.renderSuperPasswordManager = () => {
+      const typeHost = $("passwordAccountTypes"), picker = $("passwordAccountPicker"), stage = $("passwordManagerStage"); if (!typeHost || !picker || !stage) return;
+      typeHost.querySelectorAll("[data-password-type]").forEach(card => { const chosen = card.dataset.passwordType === superPasswordType; card.classList.toggle("selected", chosen); card.setAttribute("aria-pressed", String(chosen)); });
+      picker.innerHTML = ""; stage.hidden = !superPasswordType; stage.innerHTML = "";
+      if (!superPasswordType) return;
+      if (superPasswordType === "self") { stage.hidden = false; stage.innerHTML = superPasswordForm("سيتم تغيير كلمة مرور حساب الإدارة العليا الذي سجلت الدخول به.", "self"); }
+      else {
+        picker.innerHTML = passwordAccountRows.map(r => passwordManagerCard(r.name, r.slug || "مطعم", "▣", r.id, r.id === superPasswordRestaurantId)).join("");
+        const restaurant = passwordAccountRows.find(r => r.id === superPasswordRestaurantId);
+        if (restaurant && superPasswordType === "owner") { stage.hidden = false; stage.innerHTML = superPasswordForm("صاحب المطعم: " + (restaurant.owner_email || "البريد غير متوفر") + " · " + restaurant.name, "owner"); }
+        if (restaurant && superPasswordType === "staff") {
+          picker.innerHTML += restaurant.staff.map(s => passwordManagerCard(s.email || "موظف", restaurant.name + " · " + (s.is_active ? "فعال" : "متوقف"), "♧", s.id, s.id === superPasswordStaffId)).join("");
+          const staff = restaurant.staff.find(s => s.id === superPasswordStaffId);
+          if (staff) { stage.hidden = false; stage.innerHTML = superPasswordForm("الموظف: " + (staff.email || "بدون بريد") + " · " + restaurant.name, "staff"); }
+        }
+      }
+      picker.querySelectorAll("[data-password-pick]").forEach(card => card.addEventListener("click", () => {
+        const id = card.dataset.passwordPick;
+        if (superPasswordType === "staff" && superPasswordRestaurantId) {
+          const restaurant = passwordAccountRows.find(r => r.id === superPasswordRestaurantId);
+          if (restaurant?.staff.some(s => s.id === id)) selectSuperPasswordStaff(id); else selectSuperPasswordRestaurant(id);
+        } else selectSuperPasswordRestaurant(id);
+      }));
+      const save = $("saveSuperPasswordBtn"); if (save) save.addEventListener("click", () => saveSuperPassword(superPasswordType));
+    };
+    window.saveSuperPassword = async type => {
+      const password = $("superPasswordNew")?.value || "", confirmation = $("superPasswordConfirm")?.value || "", status = $("passwordManagerStatus");
+      if (password.length < 8 || password.length > 72) { status.textContent = "كلمة المرور يجب أن تكون بين 8 و72 حرفاً."; return; }
+      if (password !== confirmation) { status.textContent = "كلمتا المرور غير متطابقتين."; return; }
+      if (type !== "self" && !superPasswordRestaurantId) { status.textContent = "اختر المطعم أولاً."; return; }
+      if (type === "staff" && !superPasswordStaffId) { status.textContent = "اختر الموظف أولاً."; return; }
+      const target = type === "self" ? "حساب الإدارة العليا" : type === "owner" ? "صاحب المطعم المحدد" : "الموظف المحدد";
+      if (!await window.showPlanConfirm("سيتم تغيير كلمة مرور " + target + " مباشرة دون إرسال بريد. هل تريد المتابعة؟", "نعم، احفظ كلمة المرور", "إلغاء")) return;
+      status.textContent = "جارٍ تغيير كلمة المرور بأمان...";
+      const body = { action: "reset_password", target_type: type, password };
+      if (type !== "self") body.restaurant_id = superPasswordRestaurantId;
+      if (type === "staff") body.staff_id = superPasswordStaffId;
+      const { data, error } = await supabase.functions.invoke("staff-account-admin", { body });
+      if (error || !data?.success) { status.textContent = "تعذر تغيير كلمة المرور: " + (data?.error || error?.message || "خطأ غير معروف"); return; }
+      $("superPasswordNew").value = ""; $("superPasswordConfirm").value = "";
+      status.textContent = "تم تغيير كلمة المرور بنجاح. سلّمها لصاحب الحساب بطريقة آمنة."; toast("تم تغيير كلمة المرور بنجاح.");
+    };
+    $("passwordAccountTypes")?.querySelectorAll("[data-password-type]").forEach(card => card.addEventListener("click", () => setSuperPasswordType(card.dataset.passwordType)));
 
     window.savePaymentNote = async (restaurantId) => {
       const target = rows.find(r => r.id === restaurantId), request = target?.pendingRequest;      if (!target || !request || request.request_type !== "paid") {
@@ -2073,7 +2162,7 @@
                 </div>
                 <div class="renew-plan-grid">${renewalCards}</div>
               </section>
-              <div class="actions restaurant-actions"><div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center"><input id="superStaffEmail_${r.id}" type="email" autocomplete="off" placeholder="بريد الموظف لإعادة تعيين كلمة مروره" style="flex:1;min-width:210px"><button class="btn ghost" type="button" onclick="superAdminResetStaffPassword('${r.id}')">إعادة تعيين كلمة مرور موظف</button></div>
+              <div class="actions restaurant-actions">
                 ${toggleBtn}
                 ${r.plan_type !== "trial" && !["expired","cancelled"].includes(r.status) ? `<button class="btn danger" onclick="cancelRestaurantSubscription('${r.id}')">إلغاء الاشتراك</button>` : ""}
                 <button class="btn accent" onclick="clearRestaurantStorage('${r.id}')">تفريغ ذاكرة التخزين</button>

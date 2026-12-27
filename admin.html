@@ -134,6 +134,15 @@
     .live-pill.off { background: rgba(180,83,9,0.14); color: var(--warn); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .status { font-weight: 800; color: var(--accent); font-size: 13px; margin-top: 8px; min-height: 20px; word-break: break-word; }
+
+.password-target-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.password-target-card{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:13px;border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--ink);text-align:right;cursor:pointer}
+.password-target-card.selected{border:2px solid var(--accent);padding:12px;background:var(--accent-soft)}
+.password-target-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px}
+.password-target-copy{display:grid;gap:2px}.password-target-copy strong{font-size:13px}.password-target-copy small{font-size:10px;color:var(--muted)}
+.password-form-card{margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:17px;background:var(--bg)}
+.password-form-status{min-height:22px;margin-top:8px;color:var(--accent);font-size:12px;font-weight:800}
+
     .order-card { border: var(--card-border); background: var(--bg); border-radius: calc(var(--radius) * 0.8); padding: 14px; margin-bottom: 10px; }
     .order-card.pending { border-right: 5px solid var(--warn); }
     .order-card.preparing { border-right: 5px solid var(--info); }
@@ -615,6 +624,7 @@ body.owner-menu-open{overflow:hidden}
           <button class="tab-btn" data-tab="t-branches" onclick="switchTab('t-branches')">الفروع</button>
           <button class="tab-btn" data-tab="t-staff" onclick="switchTab('t-staff')">الموظفون</button>
           <button class="tab-btn" data-tab="t-staff-permissions" data-owner-only="true" hidden onclick="switchTab('t-staff-permissions')">إدارة صلاحيات الموظفين</button>
+          <button class="tab-btn" data-tab="t-passwords" data-owner-only="true" hidden onclick="switchTab('t-passwords')">إدارة كلمات المرور 🔐</button>
           <button class="tab-btn" data-tab="t-delivery" onclick="switchTab('t-delivery')">مناطق التوصيل 🚚</button>
 
           <div class="rail-nav-group-label">التسويق وبرامج الزبائن</div>
@@ -785,6 +795,12 @@ body.owner-menu-open{overflow:hidden}
           <div class="sec-head"><div><h3>إدارة صلاحيات الموظفين</h3><div class="hint">حدد لكل موظف الأقسام التي يستطيع فتحها وإدارتها. الأقسام الحساسة تبقى لصاحب المطعم فقط.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
           <div class="hint" style="margin:8px 0 12px">كل علامة صح تمنح الموظف عرض القسم وإدارة محتواه. عند حفظ التخصيص تصبح هذه القائمة هي الصلاحيات الفعلية بدلاً من القالب الافتراضي للدور.</div>
           <div id="staffPermissionsList"><p class="hint">جاري تحميل الموظفين والصلاحيات...</p></div>
+        </div>
+
+        <div class="tab-pane" id="t-passwords" data-owner-only="true" hidden>
+          <div class="sec-head"><div><h3>إدارة كلمات المرور</h3><div class="hint">اختر الموظف من البطاقة ثم عيّن كلمة مرور جديدة مباشرة دون بريد أو رابط.</div></div><button class="btn ghost" type="button" onclick="loadBusinessTools()">تحديث الموظفين</button></div>
+          <div id="ownerPasswordTargets" class="password-target-grid"><p class="hint">جاري تحميل الموظفين...</p></div>
+          <div id="ownerPasswordForm" hidden class="password-form-card"><h4 id="ownerPasswordTargetTitle">تعيين كلمة مرور جديدة</h4><div class="form-grid"><label>كلمة المرور الجديدة<input id="ownerPasswordNew" type="password" minlength="8" autocomplete="new-password"></label><label>تأكيد كلمة المرور<input id="ownerPasswordConfirm" type="password" minlength="8" autocomplete="new-password"></label></div><div class="actions"><button class="btn accent" type="button" onclick="saveOwnerStaffPassword()">حفظ كلمة المرور</button></div><div id="ownerPasswordStatus" class="password-form-status"></div></div>
         </div>
         <div class="tab-pane" id="t-loyalty" hidden>
           <div class="sec-head"><div><h3>نظام نقاط الولاء</h3><div class="hint">الزبون يجمع نقاطاً بعد اكتمال الطلب، وإذا أُلغي طلب مكتمل تُعكس نقاطه تلقائياً.</div></div><button class="btn ghost" onclick="loadBusinessTools()">تحديث</button></div>
@@ -2192,8 +2208,9 @@ body.owner-menu-open{overflow:hidden}
       }).join(""):"<p class='hint'>لا توجد طلبات موظفين جديدة.</p>";
       renderOwnerNotifications();
       const branchAddBtn=document.querySelector('#t-branches button[onclick="addRestaurantBranch()"]');if(branchAddBtn)branchAddBtn.disabled=!["premium","trial"].includes(planName());
-      $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${s.branch_scope==="main"?"الفرع الرئيسي فقط":s.branch_scope==="specific"?(businessBranches.find(b=>b.id===s.branch_id)?.name||"فرع محدد"):"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button><button class="btn ghost" onclick="resetStaffPassword('${s.id}')">إعادة تعيين كلمة المرور</button><button class="btn danger" onclick="deleteStaffPermanently('${s.id}')">حذف نهائي</button></div><div class="form-grid" style="margin-top:8px"><label>القالب الأساسي<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}">${scopeOptions(s.branch_scope||(s.branch_id?"specific":"all"),s.branch_id)}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ القالب والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
+      $("staffList").innerHTML=businessStaff.length?businessStaff.map(s=>`<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row" style="justify-content:space-between;margin-top:0"><div><strong>${escapeHtml(s.email||"حساب موظف")}</strong><div class="hint">${s.is_active?"فعال":"متوقف"} · ${s.branch_scope==="main"?"الفرع الرئيسي فقط":s.branch_scope==="specific"?(businessBranches.find(b=>b.id===s.branch_id)?.name||"فرع محدد"):"كل الفروع"}</div></div><button class="btn ghost" onclick="toggleStaff('${s.id}',${!s.is_active})">${s.is_active?"إيقاف":"إعادة تفعيل"}</button><button class="btn danger" onclick="deleteStaffPermanently('${s.id}')">حذف نهائي</button></div><div class="form-grid" style="margin-top:8px"><label>القالب الأساسي<select id="staffRole_${s.id}"><option value="order_manager" ${s.role==="order_manager"?"selected":""}>إدارة الطلبات</option><option value="menu_editor" ${s.role==="menu_editor"?"selected":""}>إدارة المنيو والصور</option><option value="manager" ${s.role==="manager"?"selected":""}>مدير شامل</option></select></label><label>نطاق الفروع<select id="staffBranch_${s.id}">${scopeOptions(s.branch_scope||(s.branch_id?"specific":"all"),s.branch_id)}</select></label></div><div class="actions" style="margin-top:8px"><button class="btn accent" onclick="updateStaffAssignment('${s.id}')">حفظ القالب والفرع</button></div></div>`).join(""):"<p class='hint'>لم تتم إضافة موظفين.</p>";
       renderStaffPermissionCards();
+      renderOwnerPasswordTargets();
       $("offersList").innerHTML=businessOffers.length?businessOffers.map(o=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(o.title)+'</strong><div class="hint">'+(o.discount_type==="percent"?o.discount_value+"%":fmt(o.discount_value))+' · '+(o.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleOffer(\''+o.id+'\','+(!o.is_active)+')">'+(o.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantOffer(\''+o.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantOffer(\''+o.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد عروض مسجلة.</p>";
       $("deliveryZonesList").innerHTML=businessDeliveryZones.length?businessDeliveryZones.map(z=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong>'+escapeHtml(z.name)+'</strong><div class="hint">الأجرة: '+fmt(z.fee)+' · مجاني من: '+(Number(z.free_delivery_threshold||0)>0?fmt(z.free_delivery_threshold):"غير مفعّل")+' · '+(z.is_active?"فعال":"متوقف")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleDeliveryZone(\''+z.id+'\','+(!z.is_active)+')">'+(z.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editDeliveryZone(\''+z.id+'\')">تعديل</button><button class="btn danger" onclick="deleteDeliveryZone(\''+z.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لم تتم إضافة مناطق توصيل. ستُستخدم الأجرة الافتراضية من إعدادات المطعم.</p>";
       $("couponsList").innerHTML=businessCoupons.length?businessCoupons.map(c=>'<div class="application" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0"><div class="row"><div><strong style="letter-spacing:1px">'+escapeHtml(c.code)+'</strong><div class="hint">'+(c.discount_type==="percent"?Number(c.discount_value)+"%":fmt(c.discount_value))+' · الاستخدام '+Number(c.usage_count||0)+' / '+(c.usage_limit==null?"غير محدود":Number(c.usage_limit))+' · '+(c.is_active?"فعال":"متوقف")+'</div><div class="hint">الحد الأدنى: '+fmt(c.minimum_order_total||0)+(c.max_discount? ' · أقصى خصم: '+fmt(c.max_discount):"")+'</div></div><div class="actions"><button class="btn ghost" onclick="toggleRestaurantCoupon(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?"إيقاف":"تفعيل")+'</button><button class="btn ghost" onclick="editRestaurantCoupon(\''+c.id+'\')">تعديل</button><button class="btn danger" onclick="deleteRestaurantCoupon(\''+c.id+'\')">حذف</button></div></div></div>').join(""):"<p class='hint'>لا توجد كوبونات حالياً.</p>";
@@ -2280,6 +2297,37 @@ body.owner-menu-open{overflow:hidden}
       ["branchName","branchSlug","branchPhone","branchAddress","branchWhatsapp"].forEach(id=>$(id).value="");await loadBusinessTools();await refreshPlanUsage();showToast("تمت إضافة الفرع");
     };
     window.toggleBranch=async(id,active)=>{const {error}=await supabase.from("restaurant_branches").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();};
+
+    let selectedOwnerPasswordStaffId = "";
+    window.renderOwnerPasswordTargets = () => {
+      const host = $("ownerPasswordTargets"); if (!host) return;
+      if (currentAccessRole !== "owner") { host.innerHTML = "<p class='hint'>إدارة كلمات المرور متاحة لصاحب المطعم فقط.</p>"; return; }
+      if (!businessStaff.length) { host.innerHTML = "<p class='hint'>لا يوجد موظفون مرتبطون بهذا المطعم حالياً.</p>"; $("ownerPasswordForm").hidden = true; selectedOwnerPasswordStaffId = ""; return; }
+      if (!businessStaff.some(s => s.id === selectedOwnerPasswordStaffId)) selectedOwnerPasswordStaffId = "";
+      host.innerHTML = businessStaff.map(s => '<button type="button" data-password-staff="' + s.id + '" class="password-target-card ' + (s.id === selectedOwnerPasswordStaffId ? "selected" : "") + '"><span class="password-target-icon">♙</span><span class="password-target-copy"><strong>' + escapeHtml(s.email || "موظف") + '</strong><small>' + (s.is_active ? "موظف فعال" : "عضوية متوقفة") + ' · اختر لإعادة تعيين كلمة المرور</small></span></button>').join("");
+      host.querySelectorAll("[data-password-staff]").forEach(button => button.addEventListener("click", () => window.selectOwnerPasswordStaff(button.dataset.passwordStaff)));
+      $("ownerPasswordForm").hidden = !selectedOwnerPasswordStaffId;
+      const selected = businessStaff.find(s => s.id === selectedOwnerPasswordStaffId);
+      if (selected) $("ownerPasswordTargetTitle").textContent = "كلمة مرور جديدة للموظف: " + (selected.email || "الموظف المحدد");
+    };
+    window.selectOwnerPasswordStaff = id => {
+      selectedOwnerPasswordStaffId = id;
+      $("ownerPasswordNew").value = ""; $("ownerPasswordConfirm").value = ""; $("ownerPasswordStatus").textContent = "";
+      renderOwnerPasswordTargets();
+    };
+    window.saveOwnerStaffPassword = async () => {
+      if (currentAccessRole !== "owner" || !currentRestaurantId || !selectedOwnerPasswordStaffId) return;
+      const password = $("ownerPasswordNew").value, confirmation = $("ownerPasswordConfirm").value, status = $("ownerPasswordStatus");
+      if (password.length < 8 || password.length > 72) { status.textContent = "كلمة المرور يجب أن تكون بين 8 و72 حرفاً."; return; }
+      if (password !== confirmation) { status.textContent = "كلمتا المرور غير متطابقتين."; return; }
+      if (!confirm("تأكيد تغيير كلمة مرور الموظف المحدد؟ سيتم تطبيقها مباشرة.")) return;
+      status.textContent = "جارٍ حفظ كلمة المرور بأمان...";
+      const { data, error } = await supabase.functions.invoke("staff-account-admin", { body: { action: "reset_password", target_type: "staff", restaurant_id: currentRestaurantId, staff_id: selectedOwnerPasswordStaffId, password } });
+      if (error || !data?.success) { status.textContent = "تعذر تغيير كلمة المرور: " + (data?.error || error?.message || "خطأ غير معروف"); return; }
+      $("ownerPasswordNew").value = ""; $("ownerPasswordConfirm").value = "";
+      status.textContent = "تم تغيير كلمة المرور مباشرة. سلّمها للموظف بأمان."; showToast("تم تغيير كلمة مرور الموظف بنجاح.");
+    };
+
     window.createStaffInvite=async()=>{
       if(!currentRestaurantId||currentAccessRole!=="owner"){showToast("إنشاء دعوات الموظفين متاح لصاحب المطعم فقط");return;}
       const button=$("createStaffInviteBtn"),status=$("staffInviteStatus");if(button)button.disabled=true;if(status)status.textContent="جاري إنشاء دعوة آمنة...";
@@ -2301,7 +2349,6 @@ body.owner-menu-open{overflow:hidden}
     window.reviewStaffSignupRequest=async(id,decision)=>{const role=$("staffReqRole_"+id)?.value||"order_manager",parsed=parseStaffScopeValue($("staffReqScope_"+id)?.value||"all");if(decision==="approve"&&role==="menu_editor"&&planName()==="basic"){parsed.scope="all";parsed.branchId=null;}if(decision==="approve"&&role==="menu_editor"&&parsed.scope!=="all"){showToast("إدارة المنيو مشتركة على مستوى المطعم؛ اختر كل الفروع.");return;}const {error}=await supabase.rpc("review_restaurant_staff_signup_request",{p_request_id:id,p_decision:decision,p_role:decision==="approve"?role:null,p_branch_scope:decision==="approve"?parsed.scope:null,p_branch_id:decision==="approve"?parsed.branchId:null});if(error){showToast("تعذرت مراجعة الطلب: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();showToast(decision==="approve"?"تمت الموافقة وتفعيل صلاحية الموظف":"تم رفض طلب الموظف");};
     window.toggleStaff=async(id,active)=>{const {error}=await supabase.from("restaurant_staff").update({is_active:active}).eq("id",id).eq("restaurant_id",currentRestaurantId);if(error){showToast("تعذر التحديث: "+error.message);return;}await loadBusinessTools();await refreshPlanUsage();};
     window.deleteStaffPermanently=async(id)=>{if(currentAccessRole!=="owner"||!currentRestaurantId)return;if(!confirm("تأكيد الحذف النهائي؟ ستُحذف عضوية الموظف وصلاحياته وطلبه في هذا المطعم. إذا كان مرتبطاً بمطعم آخر سيبقى حسابه هناك."))return;const {data,error}=await supabase.functions.invoke("staff-account-admin",{body:{action:"delete_staff",restaurant_id:currentRestaurantId,staff_id:id}});if(error||!data?.success){showToast("تعذر حذف الموظف: "+(data?.error||error?.message||"خطأ غير معروف"));return;}await loadBusinessTools();await refreshPlanUsage();showToast(data.account_deleted?"تم حذف الموظف وحسابه نهائياً":"تم حذف ارتباط الموظف بهذا المطعم مع الحفاظ على حسابه الآخر");};
-    window.resetStaffPassword=async(id)=>{if(currentAccessRole!=="owner"||!currentRestaurantId)return;if(!confirm("سيتم إنشاء كلمة مرور مؤقتة جديدة دون إرسال بريد. متابعة؟"))return;const {data,error}=await supabase.functions.invoke("staff-account-admin",{body:{action:"reset_password",restaurant_id:currentRestaurantId,staff_id:id}});if(error||!data?.success){showToast("تعذرت إعادة التعيين: "+(data?.error||error?.message||"خطأ غير معروف"));return;}window.prompt("كلمة المرور المؤقتة — انسخها وسلّمها للموظف بأمان:",data.temporary_password);};
     window.changeOwnPassword=async()=>{const password=prompt("أدخل كلمة المرور الجديدة (8 أحرف على الأقل):");if(password===null)return;if(password.length<8){showToast("كلمة المرور يجب ألا تقل عن 8 أحرف");return;}const {error}=await supabase.auth.updateUser({password});if(error){showToast("تعذر تغيير كلمة المرور: "+error.message);return;}showToast("تم تغيير كلمة المرور بنجاح دون إرسال بريد إلكتروني");};
     const STAFF_PERMISSION_SECTIONS = [
       ["t-orders","الطلبات"],["t-kitchen","شاشة المطبخ"],["t-issues","مشاكل الزبائن"],["t-reviews","التقييمات"],["t-reports","التقارير"],

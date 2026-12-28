@@ -2323,7 +2323,15 @@ body.owner-menu-open{overflow:hidden}
       if (!confirm("تأكيد تغيير كلمة مرور الموظف المحدد؟ سيتم تطبيقها مباشرة.")) return;
       status.textContent = "جارٍ حفظ كلمة المرور بأمان...";
       const { data, error } = await supabase.functions.invoke("staff-account-admin", { body: { action: "reset_password", target_type: "staff", restaurant_id: currentRestaurantId, staff_id: selectedOwnerPasswordStaffId, password } });
-      if (error || !data?.success) { status.textContent = "تعذر تغيير كلمة المرور: " + (data?.error || error?.message || "خطأ غير معروف"); return; }
+      if (error || !data?.success) {
+        let serverMessage = data?.details || data?.error || "";
+        if (error?.context && typeof error.context.clone === "function") {
+          const responseBody = await error.context.clone().json().catch(() => null);
+          serverMessage = responseBody?.details || responseBody?.error || serverMessage;
+        }
+        status.textContent = "تعذر تغيير كلمة المرور: " + (serverMessage || error?.message || "خطأ غير معروف");
+        return;
+      }
       $("ownerPasswordNew").value = ""; $("ownerPasswordConfirm").value = "";
       status.textContent = "تم تغيير كلمة المرور مباشرة. سلّمها للموظف بأمان."; showToast("تم تغيير كلمة مرور الموظف بنجاح.");
     };

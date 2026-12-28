@@ -81,7 +81,7 @@ Deno.serve(async req => {
           const staffId = String(body?.staff_id || "");
           if (!uuidPattern.test(staffId)) return reply({ error: "invalid_staff_id" }, 400, origin);
           const { data: staff, error: staffError } = await admin.from("restaurant_staff").select("id,user_id").eq("id", staffId).eq("restaurant_id", restaurantId).maybeSingle();
-          if (staffError) return reply({ error: "staff_lookup_failed" }, 500, origin);
+          if (staffError) return reply({ error: "staff_lookup_failed", details: staffError.message, code: staffError.code || null }, 500, origin);
           if (!staff) return reply({ error: "staff_member_not_found_in_restaurant" }, 404, origin);
           targetUserId = staff.user_id;
         } else return reply({ error: "invalid_target_type" }, 400, origin);

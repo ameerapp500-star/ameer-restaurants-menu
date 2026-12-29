@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>try{if(localStorage.getItem("ameer_menu_language")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch{}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -1360,7 +1361,7 @@
           $("logoFrame").innerHTML = `<img src="${escapeHtml(nextLogo)}" alt="شعار" decoding="async" onerror="this.parentElement.textContent=uiLang==='en'?'R':'م'">`;
         }
       } else {
-        $("logoFrame").textContent = (r.name || "م").trim().slice(0, 1);
+        const restaurantInitial = String(r.name || "").trim().slice(0, 1); $("logoFrame").textContent = uiLang === "en" && /[\u0600-\u06FF]/.test(restaurantInitial) ? "R" : (restaurantInitial || (uiLang === "en" ? "R" : "م"));
       }
     }
     function renderChipStrip() { if (!menuActive) { $("chipStrip").innerHTML = ""; return; } const cats = buildEffectiveCategories().filter(isCategoryOrderable), hasPopular = state.items.some(i => isItemHot(i) && isItemOrderable(i)); $("chipStrip").innerHTML = [`<button class="chip ${!activeCatId ? "active" : ""}" onclick="showCategories()">الكل</button>`, ...(hasPopular ? [`<button class="chip" onclick="showPopular()">الأكثر طلباً 🔥</button>`] : []), ...cats.map(c => `<button class="chip ${String(c.id) === String(activeCatId) ? "active" : ""}" onclick="openCategory('${escapeJsAttr(c.id)}')">${escapeHtml(c.name)}</button>`)].join(""); }

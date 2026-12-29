@@ -1128,8 +1128,12 @@
     function fmt(n) { const currency = state.restaurant.currency || "د.ع"; const displayCurrency = uiLang === "en" && currency === "د.ع" ? "IQD" : currency; return `${Number(n || 0).toLocaleString("en-US")} ${escapeHtml(displayCurrency)}`; }
     function levenshtein(a, b) { const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) dp[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); return dp[m][n]; }
     function transliterateArabic(value) {
+      const raw = String(value || "").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
+      const common = { "مطعم النور":"Restaurant Al Noor","مطعم الأمير":"Prince Restaurant","مطعم الامير":"Prince Restaurant","مطعم":"Restaurant","النور":"Al Noor","منيو":"Menu","حمص":"Hummus","حمص بطحينة":"Hummus with Tahini","بطاطا":"Fries","مندي":"Mandi","كباب":"Kebab","شاورما":"Shawarma","دجاج":"Chicken","لحم":"Meat","رز":"Rice","برياني":"Biryani","سلطة":"Salad","مقبلات":"Appetizers","حلويات":"Desserts","عصير":"Juice","عصائر":"Juices","مشروب":"Drink","مشروبات":"Drinks","سمك":"Fish","بيتزا":"Pizza","برغر":"Burger","برجر":"Burger","كولا":"Cola","بيبسي":"Pepsi","شاي":"Tea","قهوة":"Coffee","فلافل":"Falafel","كبة":"Kibbeh","تبولة":"Tabbouleh","فتوش":"Fattoush","لبن":"Yogurt","لبنة":"Labneh","صغير":"Small","وسط":"Medium","كبير":"Large","عائلي":"Family size","نصف حبة":"Half chicken","حبة كاملة":"Whole chicken" };
+      let translated = raw;
+      Object.keys(common).sort((a,b)=>b.length-a.length).forEach(key => { translated = translated.split(key).join(common[key]); });
       const map = { "ا":"a","أ":"a","إ":"i","آ":"aa","ء":"'","ؤ":"w","ئ":"y","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"dh","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"'","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"w","ي":"y","ى":"a","ة":"a","ـ":"","َ":"","ً":"","ُ":"","ٌ":"","ِ":"","ٍ":"","ْ":"","ّ":"","ٰ":"","پ":"p","چ":"ch","ڤ":"v","گ":"g","ک":"k","ژ":"zh","٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9" };
-      return String(value || "").replace(/[\u064B-\u065F\u0670]/g,"").split("").map(ch => map[ch] ?? ch).join("").replace(/\s+/g," ").trim();
+      return translated.split("").map(ch => map[ch] ?? ch).join("").replace(/\s+/g," ").trim();
     }
     function englishMenuText(value, englishValue, fallback = "") {
       const raw = String(value ?? "").trim();

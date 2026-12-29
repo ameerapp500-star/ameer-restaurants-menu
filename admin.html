@@ -175,7 +175,7 @@
     .size-builder-title strong { font-size:14px; }
     .size-builder-title small { color:var(--muted); font-size:11px; font-weight:700; }
     .size-section-label { color:var(--muted); font-size:11px; font-weight:900; margin-bottom:6px; }
-    .size-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(105px,135px) auto; gap: 8px; align-items: center; padding:8px; background:var(--surface); border:1px solid var(--border); border-radius:13px; }
+    .size-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(115px,150px) auto; gap: 8px; align-items: center; padding:8px; background:var(--surface); border:1px solid var(--border); border-radius:13px; }
     .size-row input { min-width:0; }
     .size-row .size-name { font-size:12.5px; font-weight:900; }
     .size-row .size-price { direction:ltr; text-align:right; font-weight:800; }
@@ -185,7 +185,7 @@
     .preset-chip:hover { border-color:var(--accent); color:var(--accent); }
     .preset-chip.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px var(--accent-soft); }
     .size-selected-count { display:inline-flex; align-items:center; border-radius:999px; padding:3px 9px; background:var(--accent-soft); color:var(--accent); font-size:10.5px; font-weight:900; }
-    @media(max-width:520px) { .size-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(85px,30%) auto; gap:5px; padding:6px; } .size-row input { padding:9px 8px; font-size:12px; } .size-row-remove { min-width:32px; padding:6px; } }
+    @media(max-width:520px) { .size-row { grid-template-columns:minmax(0,1fr) minmax(105px,42%) auto; gap:5px; padding:6px; } .size-row input { padding:9px 8px; font-size:12px; } .size-row-remove { min-width:32px; padding:6px; } }
     .warn-list { background: rgba(180,83,9,0.08); border: 1px solid rgba(180,83,9,0.28); border-radius: calc(var(--radius) * 0.65); padding: 10px 12px; font-size: 12.5px; font-weight: 800; color: var(--warn); display: grid; gap: 4px; max-height: 220px; overflow: auto; }
     .toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 80; background: var(--dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; transition: transform 0.25s ease; pointer-events: none; }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -859,7 +859,7 @@ body.owner-menu-open{overflow:hidden}
 
         <div class="tab-pane" id="t-info" hidden>
           <div class="form-grid">
-            <input id="cfgName" placeholder="اسم المطعم"><input id="cfgNameEn" placeholder="Restaurant name in English (optional)"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgSubEn" placeholder="Short description in English (optional)"><input id="cfgPhone" placeholder="رقم الاتصال">
+            <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgPhone" placeholder="رقم الاتصال">
             <input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
             <input id="cfgHours" type="hidden"><div class="hours-editor form-grid"><label>ساعة الفتح<input id="cfgOpenHour" type="text" inputmode="numeric" maxlength="2" placeholder="٩"></label><label>الفترة<select id="cfgOpenPeriod"><option value="ص">صباحاً (ص)</option><option value="م">مساءً (م)</option></select></label><label>ساعة الإغلاق<input id="cfgCloseHour" type="text" inputmode="numeric" maxlength="2" placeholder="١١"></label><label>الفترة<select id="cfgClosePeriod"><option value="ص">صباحاً (ص)</option><option value="م" selected>مساءً (م)</option></select></label></div><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
             <select id="cfgOrdering"><option value="true">تفعيل السلة والطلب</option><option value="false">منيو عرض فقط</option></select>
@@ -942,7 +942,7 @@ body.owner-menu-open{overflow:hidden}
 
         <div class="tab-pane" id="t-cats" hidden>
           <div class="form-grid">
-            <input id="catName" placeholder="اسم القسم (مثال: مقبلات، مندي، كباب)"><input id="catNameEn" placeholder="اسم القسم بالإنجليزية (اختياري)">
+            <input id="catName" placeholder="اسم القسم (مثال: مقبلات، مندي، كباب)">
             <div class="picker-row"><input id="catImg" placeholder="رابط أو صورة القسم (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('cat')">المعرض</button></div>
             <select id="catSoon"><option value="false">متاح الآن</option><option value="true">قريباً</option></select>
             <button class="btn" data-lock="1" onclick="addCategory()">إضافة قسم</button>
@@ -954,12 +954,12 @@ body.owner-menu-open{overflow:hidden}
         <div class="tab-pane" id="t-items" hidden>
           <div class="form-grid">
             <select id="itemCat" onchange="onItemCatChange()"></select>
-            <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)"><input id="itemNameEn" placeholder="اسم الوجبة بالإنجليزية (اختياري)">
+            <input id="itemName" placeholder="اسم الوجبة (مثال: حمص بطحينة أو مندي)">
             <select id="itemPricingMode" onchange="onPricingModeChange()"><option value="base">سعر أساسي واحد</option><option value="sizes">أسعار حسب الأحجام</option><option value="both">سعر أساسي + أحجام</option></select>
             <div id="itemBasePriceWrap"><input id="itemPrice" type="number" min="1" required inputmode="numeric" placeholder="السعر الأساسي (د.ع)"></div>
             <select id="itemTag"><option value="">بدون وسم</option><option value="الأكثر طلباً">الأكثر طلباً</option><option value="حار">حار</option><option value="جديد">جديد</option></select>
             <div class="picker-row"><input id="itemImg" placeholder="رابط أو صورة الوجبة (اختياري)"><button type="button" class="btn ghost" data-lock="1" onclick="pickImage('item')">المعرض</button></div>
-            <input id="itemDesc" placeholder="وصف مختصر"><input id="itemDescEn" placeholder="وصف الوجبة بالإنجليزية (اختياري)">
+            <input id="itemDesc" placeholder="وصف مختصر">
           </div>
 
           <details class="size-builder" id="draftSizeDetails" hidden>
@@ -1535,7 +1535,7 @@ body.owner-menu-open{overflow:hidden}
     }
     function normalizeVariants(v) {
       if (!Array.isArray(v)) return [];
-      return v.map(x => ({ label: String(x?.label || "").trim(), label_en: String(x?.label_en || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label);
+      return v.map(x => ({ label: String(x?.label || "").trim(), price: Math.max(0, Number(x?.price || 0)) })).filter(x => x.label);
     }
 
     function findZeroPriceWarnings() {
@@ -1603,7 +1603,6 @@ body.owner-menu-open{overflow:hidden}
       box.innerHTML = draftSizes.map((row, i) => `
         <div class="size-row">
           <input class="size-name" type="text" aria-label="اسم الحجم" placeholder="اسم الحجم" value="${escapeHtml(row.label)}" oninput="updateDraftSize(${i}, 'label', this.value)" />
-          <input class="size-name" type="text" aria-label="اسم الحجم بالإنجليزية" placeholder="Size name in English (optional)" value="${escapeHtml(row.label_en || "")}" oninput="updateDraftSize(${i}, 'label_en', this.value)" />
           <input class="size-price" type="number" min="0" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateDraftSize(${i}, 'price', this.value)" />
           <button type="button" class="btn danger size-row-remove" aria-label="حذف الحجم" onclick="removeDraftSize(${i})">✕</button>
         </div>
@@ -2573,7 +2572,7 @@ body.owner-menu-open{overflow:hidden}
     function buildHoursEditorValue(){const read=prefix=>{const raw=normalizeClockDigits($(prefix+"Hour")?.value),hour=Number(raw),period=$(prefix+"Period")?.value;if(!/^\d{1,2}$/.test(raw)||hour<1||hour>12||!["ص","م"].includes(period))return null;const h24=(hour%12)+(period==="م"?12:0),minute=Math.max(0,Math.min(59,Number($(prefix+"Hour")?.dataset.minute)||0));return String(h24).padStart(2,"0")+":"+String(minute).padStart(2,"0");};const start=read("cfgOpen"),end=read("cfgClose");return start&&end?start+" - "+end:null;}
     function fillConfigForm() {
       const r = state.restaurant;
-      $("cfgName").value = r.name || ""; $("cfgNameEn").value = r.name_en || ""; $("cfgSub").value = r.subtitle || ""; $("cfgSubEn").value = r.subtitle_en || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; setHoursEditorFromValue(r.hours || "09:00 - 23:00"); $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
+      $("cfgName").value = r.name || ""; $("cfgSub").value = r.subtitle || ""; $("cfgPhone").value = r.phone || ""; $("cfgWa").value = r.whatsapp || ""; $("cfgMap").value = r.mapUrl || ""; $("cfgCurrency").value = r.currency || "د.ع"; $("cfgHours").value = r.hours || ""; setHoursEditorFromValue(r.hours || "09:00 - 23:00"); $("cfgDeliveryFee").value = Number(r.deliveryFee || 0); if ($("cfgWaFooter")) $("cfgWaFooter").value = r.waFooter || "شكراً لاختياركم مطعمنا 🤍"; $("cfgOrdering").value = String(r.orderingEnabled !== false); $("cfgAutoHot").value = String(r.autoHotEnabled !== false);
       const hotCatSel = $("cfgAutoHotCat"); if (hotCatSel) { hotCatSel.innerHTML = `<option value="">نطاق HOT: كل الأقسام</option>` + state.categories.map(c => `<option value="${escapeHtml(c.id)}">نطاق HOT: ${escapeHtml(c.name)}</option>`).join(""); hotCatSel.value = r.autoHotCategoryId || ""; }
       $("cfgHero").value = r.heroImage || ""; $("cfgLogo").value = r.logoImage || ""; $("cfgIg").value = r.instagram || ""; $("cfgTt").value = r.tiktok || ""; $("cfgFb").value = r.facebook || ""; $("cfgColor").value = r.accent || "#b47b2b";
       if ($("cfgSeasonalYear")) $("cfgSeasonalYear").value = String(r.seasonalYear || "2027");
@@ -2650,7 +2649,7 @@ body.owner-menu-open{overflow:hidden}
        const normalizedHours=buildHoursEditorValue();
        if(!normalizedHours){showToast("أدخل ساعة صحيحة من ١ إلى ١٢ واختر ص أو م لوقت الفتح والإغلاق.");return;}
        state.restaurant = {
-        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, name_en: $("cfgNameEn").value.trim(), subtitle: $("cfgSub").value.trim(), subtitle_en: $("cfgSubEn").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: normalizedHours, deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
+        ...state.restaurant, name: $("cfgName").value.trim() || state.restaurant.name, subtitle: $("cfgSub").value.trim(), phone: $("cfgPhone").value.trim(), whatsapp: $("cfgWa").value.trim(), mapUrl: $("cfgMap").value.trim(), currency: $("cfgCurrency").value.trim() || "د.ع", hours: normalizedHours, deliveryFee: Math.max(0, Number($("cfgDeliveryFee")?.value || 0)), waFooter: ($("cfgWaFooter")?.value || "").trim() || "شكراً لاختياركم مطعمنا 🤍", orderingEnabled: $("cfgOrdering").value === "true", autoHotEnabled: $("cfgAutoHot")?.value !== "false", autoHotCategoryId: $("cfgAutoHotCat")?.value || "", instagram: $("cfgIg").value.trim(), tiktok: $("cfgTt").value.trim(), facebook: $("cfgFb").value.trim(), heroImage: $("cfgHero").value.trim() || state.restaurant.heroImage, logoImage: $("cfgLogo").value.trim(), accent: $("cfgColor").value || state.restaurant.accent, siteTheme: state.restaurant.siteTheme || "linen-luxury", seasonalTheme: state.restaurant.seasonalTheme || "none",
         seasonalMusicName: SEASONAL_THEMES.find(t => t.id === (state.restaurant.seasonalTheme || "none"))?.musicLabel || "",
         seasonalYear: String($("cfgSeasonalYear")?.value || state.restaurant.seasonalYear || "2027").trim() || "2027",
         seasonalSoundEnabled: $("cfgSeasonalSound")?.value !== "false",
@@ -2777,7 +2776,7 @@ body.owner-menu-open{overflow:hidden}
     window.pickImage = (target) => { if (!isSubActive) return; pickerTarget = target; $("galleryInput").value = ""; $("galleryInput").click(); };
     window.handleGalleryFile = (e) => { const file = e.target.files?.[0]; if (!file || !pickerTarget) return; if (file.size > MAX_UPLOAD_BYTES) { pickerTarget = null; showToast("حجم الصورة كبير جداً (الحد الأقصى 10MB)"); return; } const target = pickerTarget, reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = target === "logo" ? 320 : 720, scale = Math.min(1, maxW / (img.width || maxW)), canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round((img.width || maxW) * scale)); canvas.height = Math.max(1, Math.round((img.height || maxW) * scale)); const ctx = canvas.getContext("2d"); if (!ctx) { pickerTarget = null; showToast("تعذر معالجة الصورة"); return; } ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const { dataUrl: compressed, mime, ext, format } = compressCanvasWithWebpFallback(canvas, 0.72, 0.70), origKb = Math.max(1, Math.round((file.size || 0) / 1024)), blob = dataUrlToBlob(compressed, mime), compKb = Math.max(1, Math.round(blob.size / 1024)); try { showToast("جاري رفع الصورة إلى التخزين..."); const storageTarget = target === "editImage" ? "item" : target; const publicUrl = await uploadImageToStorage(blob, ext, storageTarget); setImageTargetValue(target, publicUrl); showToast(`تم رفع الصورة (${format}) إلى Storage: ${origKb}KB ← ${compKb}KB`); } catch (err) { showToast(`تعذر رفع الصورة: ${err?.message || "خطأ غير معروف"} — لم تُحفظ الصورة`); } finally { pickerTarget = null; } }; img.onerror = () => { pickerTarget = null; showToast("تعذر قراءة ملف الصورة"); }; img.src = reader.result; }; reader.onerror = () => { pickerTarget = null; showToast("تعذر فتح الملف"); }; reader.readAsDataURL(file); };
 
-    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; const initialAvailability = $("catSoon").value === "true" ? "coming_soon" : "available"; const newCat = { id: "cat_" + Date.now(), name, name_en: $("catNameEn").value.trim(), image: $("catImg").value.trim(), availability: initialAvailability, comingSoon: initialAvailability === "coming_soon", hotBadge: false }; state.categories.push(newCat); stickyCategoryId = newCat.id; $("catName").value = ""; $("catNameEn").value = ""; $("catImg").value = ""; renderAdmin(); };
+    window.addCategory = () => { const name = $("catName").value.trim(); if (!name) return; const initialAvailability = $("catSoon").value === "true" ? "coming_soon" : "available"; const newCat = { id: "cat_" + Date.now(), name, image: $("catImg").value.trim(), availability: initialAvailability, comingSoon: initialAvailability === "coming_soon", hotBadge: false }; state.categories.push(newCat); stickyCategoryId = newCat.id; $("catName").value = ""; $("catImg").value = ""; renderAdmin(); };
     window.moveCategory = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= state.categories.length) return; [state.categories[idx], state.categories[t]] = [state.categories[t], state.categories[idx]]; renderAdmin(); };
     window.toggleCatHot = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; c.hotBadge = !c.hotBadge; renderAdmin(); };
     window.deleteCategory = (id) => { const cat = state.categories.find(c => c.id === id); if (!cat) return; if (!confirm(`حذف قسم "${cat.name}" وكل وجباته؟`)) return; state.categories = state.categories.filter(c => c.id !== id); state.items = state.items.filter(i => i.categoryId !== id); if (stickyCategoryId === id) stickyCategoryId = state.categories[0]?.id || ""; renderAdmin(); };
@@ -2800,8 +2799,8 @@ body.owner-menu-open{overflow:hidden}
       if (pricingMode!=="base" && !variants.length) { showToast("أضف حجماً واحداً على الأقل وحدد سعره"); $("draftSizeDetails").open=true; return; }
       if (variants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم مضاف"); return; }
       const finalPrice = pricingMode==="sizes" ? 0 : Math.round(rawPrice);
-      state.items.push({ id: Date.now(), categoryId: chosenCatId, name, name_en: $("itemNameEn").value.trim(), price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), desc_en: $("itemDescEn").value.trim(), available: true, availability: "available" });
-      $("itemName").value = ""; $("itemNameEn").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; $("itemDescEn").value = ""; if($("itemPricingMode"))$("itemPricingMode").value="base"; onPricingModeChange();
+      state.items.push({ id: Date.now(), categoryId: chosenCatId, name, price: finalPrice, variants, tag: $("itemTag").value, hotPin: false, image: $("itemImg").value.trim(), desc: $("itemDesc").value.trim(), available: true, availability: "available" });
+      $("itemName").value = ""; $("itemPrice").value = ""; $("itemImg").value = ""; $("itemDesc").value = ""; if($("itemPricingMode"))$("itemPricingMode").value="base"; onPricingModeChange();
       draftSizes = [];
       activeSizeKeys.clear();
       renderDraftSizes(); renderAdmin();
@@ -2815,16 +2814,14 @@ body.owner-menu-open{overflow:hidden}
     window.deleteItem = (id) => { state.items = state.items.filter(x => x.id !== id); renderAdmin(); };
     function categoryAvailability(c) { const value = c?.availability || (c?.comingSoon ? "coming_soon" : "available"); return ["available", "coming_soon", "sold_out", "unavailable"].includes(value) ? value : "available"; }
     function categoryAvailabilityLabel(value) { return ({ available: "متاح الآن", coming_soon: "يتوفر قريباً", sold_out: "نفد حالياً", unavailable: "غير متوفر حالياً" })[value] || "متاح الآن"; }
-    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; const current = categoryAvailability(c); openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }, { id: "nameEn", label: "اسم القسم بالإنجليزية (اختياري)", value: c.name_en || "" }, { id: "image", label: "رابط أو صورة القسم", value: c.image || "" }, { id: "availability", label: "حالة القسم للزبائن", type: "select", value: current, options: [{ value: "available", label: "متاح الآن" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "sold_out", label: "نفد حالياً" }, { value: "unavailable", label: "غير متوفر حالياً" }] }], vals => { c.name = vals.name.trim() || c.name; c.name_en = String(vals.nameEn || "").trim(); c.image = (vals.image || "").trim(); c.availability = ["available", "coming_soon", "sold_out", "unavailable"].includes(vals.availability) ? vals.availability : "available"; c.comingSoon = c.availability === "coming_soon"; renderAdmin(); showToast("حالة القسم: " + categoryAvailabilityLabel(c.availability)); }); };
+    window.editCategory = (id) => { const c = state.categories.find(x => x.id === id); if (!c) return; const current = categoryAvailability(c); openEditModal("تعديل القسم", [{ id: "name", label: "اسم القسم", value: c.name }, { id: "image", label: "رابط أو صورة القسم", value: c.image || "" }, { id: "availability", label: "حالة القسم للزبائن", type: "select", value: current, options: [{ value: "available", label: "متاح الآن" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "sold_out", label: "نفد حالياً" }, { value: "unavailable", label: "غير متوفر حالياً" }] }], vals => { c.name = vals.name.trim() || c.name; c.image = (vals.image || "").trim(); c.availability = ["available", "coming_soon", "sold_out", "unavailable"].includes(vals.availability) ? vals.availability : "available"; c.comingSoon = c.availability === "coming_soon"; renderAdmin(); showToast("حالة القسم: " + categoryAvailabilityLabel(c.availability)); }); };
     window.editItem = (id) => {
       const it = state.items.find(x => x.id === id); if (!it) return;
       openEditModal("تعديل الوجبة", [
         { id: "name", label: "اسم الوجبة", value: it.name },
-        { id: "nameEn", label: "اسم الوجبة بالإنجليزية (اختياري)", value: it.name_en || "" },
         { id: "pricingMode", label: "طريقة التسعير", type: "select", value: normalizeVariants(it.variants).length ? (Number(it.price||0)>0?"both":"sizes") : "base", options: [{value:"base",label:"سعر أساسي واحد"},{value:"sizes",label:"أسعار حسب الأحجام"},{value:"both",label:"سعر أساسي + أحجام"}] },
         { id: "price", label: "السعر الأساسي للوجبة", type: "number", value: it.price || "" },
         { id: "desc", label: "وصف الوجبة", value: it.desc || "" },
-        { id: "descEn", label: "وصف الوجبة بالإنجليزية (اختياري)", value: it.desc_en || "" },
         { id: "image", label: "صورة الوجبة", type: "image", value: it.image || "" },
         { id: "availability", label: "حالة الوجبة", type: "select", value: itemAvailability(it), options: [{ value: "available", label: "متوفر" }, { value: "coming_soon", label: "يتوفر قريباً" }, { value: "unavailable", label: "غير متوفر" }] },
         { id: "sizes", label: "الأحجام الإضافية (اختياري)", type: "sizes", value: normalizeVariants(it.variants) }
@@ -2838,14 +2835,12 @@ body.owner-menu-open{overflow:hidden}
         if(pricingMode!=="base"&&!nextVariants.length){showToast("أضف حجماً واحداً على الأقل وحدد سعره");$("ef_pricingMode")?.focus();return;}
         if(nextVariants.some(v => !Number.isFinite(v.price) || v.price <= 0)) { showToast("يرجى تحديد سعر صحيح لكل حجم"); return; }
         it.name = vals.name.trim() || it.name;
-        it.name_en = String(vals.nameEn || "").trim();
         it.variants = nextVariants;
         it.availability = ["available","coming_soon","unavailable"].includes(vals.availability) ? vals.availability : "available";
         it.available = it.availability === "available";
         it.price = Math.round(basePrice);
         it.image = (vals.image || "").trim();
         it.desc = vals.desc.trim();
-        it.desc_en = String(vals.descEn || "").trim();
         renderAdmin();
         return true;
       });
@@ -2854,9 +2849,9 @@ body.owner-menu-open{overflow:hidden}
       const box = $("editSizeRows"); if (!box) return;
       const details = $("editSizeDetails");
       if (details) details.open = editDraftSizes.length > 0;
-      box.innerHTML = editDraftSizes.length ? editDraftSizes.map((row, i) => `<div class="size-row"><input class="size-name" type="text" aria-label="اسم الحجم" placeholder="مثلاً: صغير" value="${escapeHtml(row.label)}" oninput="updateEditSize(${i}, 'label', this.value)"><input class="size-name" type="text" aria-label="اسم الحجم بالإنجليزية" placeholder="Size name in English (optional)" value="${escapeHtml(row.label_en || "")}" oninput="updateEditSize(${i}, 'label_en', this.value)"><input class="size-price" type="number" min="1" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateEditSize(${i}, 'price', this.value)"><button type="button" class="btn danger size-row-remove" onclick="removeEditSize(${i})" aria-label="حذف الحجم">✕</button></div>`).join("") : `<div class="hint">لا توجد أحجام إضافية. ستبقى الوجبة بسعرها الأساسي.</div>`;
+      box.innerHTML = editDraftSizes.length ? editDraftSizes.map((row, i) => `<div class="size-row"><input class="size-name" type="text" aria-label="اسم الحجم" placeholder="مثلاً: صغير" value="${escapeHtml(row.label)}" oninput="updateEditSize(${i}, 'label', this.value)"><input class="size-price" type="number" min="1" inputmode="numeric" aria-label="سعر الحجم" placeholder="السعر بالدينار" value="${escapeHtml(row.price)}" oninput="updateEditSize(${i}, 'price', this.value)"><button type="button" class="btn danger size-row-remove" onclick="removeEditSize(${i})" aria-label="حذف الحجم">✕</button></div>`).join("") : `<div class="hint">لا توجد أحجام إضافية. ستبقى الوجبة بسعرها الأساسي.</div>`;
     }
-    window.addEditSizeRow = () => { if ($("editSizeDetails")) $("editSizeDetails").open = true; editDraftSizes.push({ label: "", label_en: "", price: "" }); renderEditSizeRows(); };
+    window.addEditSizeRow = () => { if ($("editSizeDetails")) $("editSizeDetails").open = true; editDraftSizes.push({ label: "", price: "" }); renderEditSizeRows(); };
     window.updateEditSize = (i, key, value) => { if (editDraftSizes[i]) editDraftSizes[i][key] = value; };
     window.removeEditSize = (i) => { editDraftSizes.splice(i, 1); renderEditSizeRows(); };
     window.syncEditPricingMode = () => {
@@ -2871,7 +2866,7 @@ body.owner-menu-open{overflow:hidden}
       $("editFields").innerHTML = fields.map(f => {
         let control;
         if (f.type === "sizes") {
-          editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, label_en: v.label_en || "", price: String(v.price ?? "") }));
+          editDraftSizes = normalizeVariants(f.value).map(v => ({ label: v.label, price: String(v.price ?? "") }));
           control = `<details class="size-builder" id="editSizeDetails" style="margin-top:8px"><summary class="size-builder-head" style="cursor:pointer;list-style:none"><div class="size-builder-title"><strong>+ إضافة أحجام للوجبة (اختياري)</strong><small>حدد سعراً لكل حجم؛ ويمكنك اختيار سعر أساسي أيضاً من طريقة التسعير.</small></div><span class="meal-admin-chevron">⌄</span></summary><div class="size-builder-content"><div style="margin:8px 0"><button type="button" class="btn ghost" onclick="addEditSizeRow()">+ إضافة حجم</button></div><div id="editSizeRows"></div></div></details>`;
         } else if (f.type === "select") {
           control = `<select id="ef_${f.id}" style="margin-top:4px" ${f.id==="pricingMode"?"onchange=\"syncEditPricingMode()\"":""}>${(f.options || []).map(o => `<option value="${escapeHtml(String(o.value))}" ${String(o.value) === String(f.value) ? "selected" : ""}>${escapeHtml(o.label)}</option>`).join("")}</select>`;

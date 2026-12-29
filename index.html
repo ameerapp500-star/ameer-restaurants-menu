@@ -796,7 +796,7 @@
           let partiallyTranslated = raw;
           Object.keys(dictionary).sort((a,b) => b.length-a.length).forEach(key => {
             if (key.length < 3 || !partiallyTranslated.includes(key)) return;
-            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\        const translated = dictionary[trimmed] || translateDynamicMenuText(trimmed);
+            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\        const translated = dictionary[trimmed] || translateDynamicMenuText(trimmed);");
         if (translated) textNode.nodeValue = raw.replace(trimmed, translated);
         else if (uiLang === "en") {");
             const pattern = new RegExp("(^|[\\s|—·])"+escaped+"(?=$|[\\s|—·])", "g");

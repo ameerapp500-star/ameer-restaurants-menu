@@ -37,6 +37,41 @@ class MainActivity : Activity() {
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    super.onPageFinished(view, url)
+                    if (url.startsWith("https://$allowedHost/")) {
+                        val appOnlyTheme = """
+                            (function() {
+                              if (document.getElementById('ameer-android-app-theme')) return;
+                              var s = document.createElement('style');
+                              s.id = 'ameer-android-app-theme';
+                              s.textContent = `
+                                :root {
+                                  --bg:#0b0b0a !important; --surface:#171715 !important;
+                                  --ink:#f4efe4 !important; --muted:#aaa394 !important;
+                                  --accent:#d6ad63 !important; --border:rgba(214,173,99,.2) !important;
+                                }
+                                html,body { background:#0b0b0a !important; color:#f4efe4 !important; }
+                                .side-rail { background:linear-gradient(165deg,#171512,#090909) !important; border-color:rgba(214,173,99,.2) !important; }
+                                .brand-mark,.kpi-icon { background:linear-gradient(145deg,#302516,#15120d) !important; color:#f0cc86 !important; border-color:#c99a4e !important; }
+                                .rail-nav a.active,.rail-nav a:hover { background:rgba(214,173,99,.14) !important; color:#fff !important; }
+                                .welcome-panel { background:radial-gradient(circle at 80% 20%,rgba(214,173,99,.16),transparent 30%),linear-gradient(115deg,#1b1915,#0d0d0c) !important; border:1px solid rgba(214,173,99,.25) !important; }
+                                .welcome-copy h1 em,.eyebrow,.section-kicker { color:#e3bd78 !important; }
+                                .panel,.card,.kpi,.restaurant-card,.applications-panel,.toolbar-panel,.plan-card,.dialog-card,.create-accordion,.plan-details,.super-notification-panel {
+                                  background:#171715 !important; color:#f4efe4 !important; border-color:rgba(214,173,99,.18) !important;
+                                }
+                                input,select,textarea,.search-field { background:#10100f !important; color:#f4efe4 !important; border-color:rgba(214,173,99,.25) !important; }
+                                .btn,.btn.accent { background:linear-gradient(135deg,#e4c47f,#ad7d3d) !important; color:#17120a !important; border:0 !important; }
+                                .btn.ghost { background:#25231e !important; color:#ead9b7 !important; border:1px solid rgba(214,173,99,.25) !important; }
+                                .app-footer { color:#a99d88 !important; border-color:rgba(214,173,99,.16) !important; }
+                              `;
+                              document.head.appendChild(s);
+                            })();
+                        """.trimIndent()
+                        view.evaluateJavascript(appOnlyTheme, null)
+                    }
+                }
+
                 override fun shouldOverrideUrlLoading(
                     view: WebView,
                     request: WebResourceRequest

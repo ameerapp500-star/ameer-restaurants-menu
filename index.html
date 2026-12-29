@@ -446,6 +446,7 @@
         </div>
       </div>
       <div class="brand-tagline">مساحة رقمية تليق بمذاقك</div>
+      <div class="brand-credit" style="margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.62;text-align:center;direction:ltr">Designed by Ameer for Restaurants</div>
     </footer>
   </main>
 
@@ -750,12 +751,67 @@
 
     window.openDrawer = () => $("drawerBackdrop")?.classList.add("open");
     window.closeDrawer = () => $("drawerBackdrop")?.classList.remove("open");
-    window.setUiLang = (lang) => {
-      uiLang = lang === "en" ? "en" : "ar"; document.documentElement.lang = uiLang; document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
-      $("langEnBtn")?.classList.toggle("active", uiLang === "en"); $("langArBtn")?.classList.toggle("active", uiLang === "ar");
-      const t = uiLang === "en" ? { drawerTitle: "Menu", drawerSub: "Quick links", map: "Directions", call: "Call", rate: "Rate Us", issue: "Report an Issue", share: "Share Menu", download: "Download Menu PDF", ratingTitle: "Rating", phone: "Phone", name: "Name", comment: "Comment (required)", submit: "Send", searchPh: "Search dish, category, or typo...", back: "All Categories", cats: "Categories" } : { drawerTitle: "القائمة", drawerSub: "روابط سريعة", map: "الطريق إلينا", call: "اتصال", rate: "تقييم المطعم", issue: "واجهتك مشكلة؟", share: "مشاركة المنيو", download: "تحميل المنيو PDF", ratingTitle: "التقييم", phone: "الرقم", name: "الاسم", comment: "التعليق (إجباري)", submit: "إرسال", searchPh: "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...", back: "كل الأقسام", cats: "الأقسام" };
-      if ($("drawerTitle")) $("drawerTitle").textContent = t.drawerTitle; if ($("drawerSub")) $("drawerSub").textContent = t.drawerSub; if ($("drawerMapLabel")) $("drawerMapLabel").textContent = t.map; if ($("drawerCallLabel")) $("drawerCallLabel").textContent = t.call; if ($("drawerRateLabel")) $("drawerRateLabel").textContent = t.rate; if ($("drawerIssueLabel")) $("drawerIssueLabel").textContent = t.issue; if ($("drawerShareLabel")) $("drawerShareLabel").textContent = t.share; if ($("drawerDownloadLabel")) $("drawerDownloadLabel").textContent = t.download; if ($("ratingTitle")) $("ratingTitle").textContent = t.ratingTitle; if ($("ratePhoneLabel")) $("ratePhoneLabel").textContent = t.phone; if ($("rateNameLabel")) $("rateNameLabel").textContent = t.name; if ($("rateCommentLabel")) $("rateCommentLabel").textContent = t.comment; if ($("rateSubmitBtn")) $("rateSubmitBtn").textContent = t.submit; if ($("searchInput")) $("searchInput").placeholder = t.searchPh; if ($("backBtn")) $("backBtn").textContent = t.back; if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = t.cats;
+    const MENU_UI_TRANSLATIONS = {
+      "جاري تحميل المنيو...":"Loading menu...","تجربة مذاق عصرية":"A modern taste experience","مفتوح الآن":"Open now","⭐ قيّمنا أولاً":"⭐ Rate us","🎵 إيقاف الموسيقى":"🎵 Turn music off","🎵 تشغيل الموسيقى":"🎵 Turn music on","تعديل الطلب":"Edit order","اتصال":"Call","واتساب":"WhatsApp","الموقع":"Location","فيسبوك":"Facebook","إنستغرام":"Instagram","تيك توك":"TikTok","تطبيق":"Apply","الأقسام":"Categories","كل الأقسام":"All categories","مساحة رقمية تليق بمذاقك":"A digital space worthy of your taste","القائمة":"Menu","روابط سريعة":"Quick links","العربية":"Arabic","الطريق إلينا":"Directions","تقييم المطعم":"Rate the restaurant","واجهتك مشكلة؟":"Having a problem?","مشاركة المنيو":"Share menu","تحميل مباشر (مثل الموقع)":"Download website copy","تحميل المنيو PDF":"Download menu PDF","التقييم":"Rating","الرقم":"Phone","الاسم":"Name","التعليق (إجباري)":"Comment (required)","إرسال":"Send","إبلاغ عن مشكلة":"Report a problem","نوع المشكلة":"Problem type","مشكلة في السلة أو إرسال الطلب":"Cart or order submission problem","الصور لا تظهر أو بطيئة":"Images are missing or slow","خطأ في الأسعار أو الأقسام":"Incorrect prices or categories","مشكلة أخرى":"Other problem","وصف المشكلة (إجباري)":"Describe the problem (required)","إرسال البلاغ":"Submit report","تأكيد":"Confirm","إلغاء":"Cancel","سلة الطلب":"Your cart","إغلاق":"Close","توصيل":"Delivery","استلام":"Pickup","طاولة":"Dine-in","بيانات التوصيل":"Delivery details","رقم اعتيادي (078...)":"Local number (078...)","مع رمز الدولة (+964 / أجنبي)":"With country code (+964 / international)","منطقة التوصيل":"Delivery area","اختر منطقة التوصيل":"Choose delivery area","اختر الفرع":"Choose branch","أكمل وجبتك: أضف مشروب أو بطاطا":"Complete your meal: add a drink or fries","+ إضافة":"+ Add","إرسال الطلب عبر واتساب":"Send order via WhatsApp","إلغاء الطلب السابق وتحديث الجديد":"Cancel previous order and update","تفريغ":"Clear cart","⭐ قيّمنا أولاً":"⭐ Rate us","لا توجد تعليقات منشورة بعد.":"No reviews published yet.","المفضلة":"Favorites","زبون":"Customer","اختر عدد النجوم أولاً":"Choose a star rating first","اكتب تعليقك قبل الإرسال":"Write your comment before sending","تم استلام تقييمك، وسيظهر بعد مراجعة الإدارة.":"Your review was received and will appear after moderation.","شكراً لتقييمك!":"Thank you for your review!","اكتب وصف المشكلة أولاً":"Describe the problem first","تم إرسال البلاغ للإدارة بنجاح":"Your report was sent successfully","تعذر إرسال البلاغ حالياً":"Unable to send the report right now","لا توجد وجبات مطابقة.":"No matching dishes found.","قريباً":"Coming soon","غير متوفر":"Unavailable","متاح الآن":"Available now","نفد":"Sold out","تم نسخ رابط المنيو":"Menu link copied","تعذر نسخ الرابط تلقائياً":"Could not copy the link automatically","المنيو غير جاهز للتحميل حالياً":"The menu is not ready to download","جاري تجهيز نسخة مطابقة من الموقع...":"Preparing a copy of the website...","تم تنزيل نسخة الموقع كاملة":"Website copy downloaded","اسمح بفتح النوافذ المنبثقة لتحميل PDF":"Allow pop-ups to download the PDF","جاري تجهيز نسخة PDF بتصميم الموقع...":"Preparing the menu PDF...","اختر حفظ كـ PDF من خيارات الطباعة":"Choose Save as PDF in print options","تم تجهيز المنيو بنفس تصميم الموقع؛ اختر حفظ كـ PDF":"The menu is ready; choose Save as PDF","بانتظار تأكيد المطعم ⏳":"Waiting for restaurant confirmation ⏳","قيد التجهيز 👨‍🍳":"Being prepared 👨‍🍳","جاهز للتسليم أو التوصيل 📦":"Ready for pickup or delivery 📦","مكتمل بنجاح 🎉":"Completed successfully 🎉","بعض الأصناف غير متوفرة حالياً ⚠️":"Some items are currently unavailable ⚠️","ملغى ❌":"Cancelled ❌","أُضيف إلى المفضلة":"Added to favorites","أُزيل من المفضلة":"Removed from favorites","إرسال كطلب جديد عبر واتساب":"Send as a new WhatsApp order","يرجى إدخال الاسم ورقم الهاتف والعنوان للتوصيل":"Enter your name, phone number, and delivery address","يرجى اختيار منطقة التوصيل":"Please choose a delivery area","أضف وجبات إلى السلة أولاً":"Add items to your cart first","هذا الصنف غير متاح للطلب حالياً":"This item is currently unavailable","المطعم مغلق حالياً ولا يمكن إضافة أصناف للسلة":"The restaurant is currently closed; items cannot be added","المطعم مغلق حالياً، لا يمكن إرسال طلب جديد":"The restaurant is currently closed; new orders cannot be sent","تم إرسال الطلب وتسجيله بنجاح":"Your order was sent and saved successfully","تم إيقاف موسيقى الثيم":"Theme music stopped","لا توجد تعليقات منشورة بعد.":"No reviews published yet.","المجموع الفرعي":"Subtotal","خصم الكوبون":"Coupon discount","أجرة التوصيل":"Delivery fee","الإجمالي":"Total","السلة فارغة":"Your cart is empty","حسب الطلب / 0":"Market price / 0","تنبيه: يوجد صنف سعره 0":"Notice: an item has a price of 0","المطعم مغلق حالياً ولا يمكن إكمال الطلب":"The restaurant is currently closed; the order cannot be completed","يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟":"Your cart contains an item with a zero or missing price. Continue and send the order?","توجد أصناف في السلة لم تعد متاحة. احذفها ثم أعد المحاولة.":"Some cart items are no longer available. Remove them and try again." 
+    };
+    const MENU_UI_TRANSLATIONS_REVERSE = Object.fromEntries(Object.entries(MENU_UI_TRANSLATIONS).map(([ar, en]) => [en, ar]));
+    function translateMenuNode(node) {
+      const dictionary = uiLang === "en" ? MENU_UI_TRANSLATIONS : MENU_UI_TRANSLATIONS_REVERSE;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      textNodes.forEach(textNode => {
+        const raw = textNode.nodeValue, trimmed = raw.trim();
+        if (!trimmed) return;
+        const translated = dictionary[trimmed];
+        if (translated) textNode.nodeValue = raw.replace(trimmed, translated);
+        else if (uiLang === "en") {
+          const statusMatch = trimmed.match(/^حالة طلب رقم (.+?): (.+)$/);
+          if (statusMatch) textNode.nodeValue = raw.replace(trimmed, "Order #"+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS[statusMatch[2]] || statusMatch[2]));
+          const confirmedMatch = trimmed.match(/^مؤكد — التوصيل خلال (.+) دقيقة ✅$/);
+          if (confirmedMatch) textNode.nodeValue = raw.replace(trimmed, "Confirmed — delivery in "+confirmedMatch[1]+" minutes ✅");
+        } else {
+          const statusMatch = trimmed.match(/^Order #(.+?): (.+)$/);
+          if (statusMatch) textNode.nodeValue = raw.replace(trimmed, "حالة طلب رقم "+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS_REVERSE[statusMatch[2]] || statusMatch[2]));
+          const confirmedMatch = trimmed.match(/^Confirmed — delivery in (.+) minutes ✅$/);
+          if (confirmedMatch) textNode.nodeValue = raw.replace(trimmed, "مؤكد — التوصيل خلال "+confirmedMatch[1]+" دقيقة ✅");
+        }
+      });
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        node.querySelectorAll("input,textarea,button,a,[title],[aria-label]").forEach(el => {
+          ["placeholder","title","aria-label"].forEach(attr => {
+            const value = el.getAttribute(attr);
+            if (value && dictionary[value]) el.setAttribute(attr, dictionary[value]);
+          });
+        });
+      }
+    }
+    function applyMenuLanguage() {
+      translateMenuNode(document.body);
+      if ($("searchInput")) $("searchInput").placeholder = uiLang === "en" ? "Search dish, category, or typo..." : "ابحث عن وجبة، قسم، أو حتى بكتابة تقريبية...";
+      if ($("backBtn")) $("backBtn").textContent = uiLang === "en" ? "All categories" : "كل الأقسام";
+      if (!activeCatId && !favOnlyView && $("sectionTitle")) $("sectionTitle").textContent = uiLang === "en" ? "Categories" : "الأقسام";
       renderRatingSummary();
+    }
+    let menuLanguageObserver = null;
+    function observeMenuLanguageChanges() {
+      if (menuLanguageObserver || !document.body) return;
+      menuLanguageObserver = new MutationObserver(records => {
+        records.forEach(record => {
+          if (record.type === "characterData") translateMenuNode(record.target.parentElement || document.body);
+          record.addedNodes?.forEach(node => { if (node.nodeType === Node.ELEMENT_NODE) translateMenuNode(node); else if (node.nodeType === Node.TEXT_NODE && node.parentElement) translateMenuNode(node.parentElement); });
+        });
+      });
+      menuLanguageObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    window.setUiLang = (lang) => {
+      uiLang = lang === "en" ? "en" : "ar";
+      document.documentElement.lang = uiLang;
+      document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
+      $("langEnBtn")?.classList.toggle("active", uiLang === "en");
+      $("langArBtn")?.classList.toggle("active", uiLang === "ar");
+      applyMenuLanguage();
+      observeMenuLanguageChanges();
     };
 
     function renderRatingSummary() {
@@ -1116,6 +1172,15 @@
     function renderOrderStatusBannerRow(ord) {
       const banner = $("orderStatusBanner"); if (!banner) return;
       if (!ord) { banner.classList.remove("show"); return; }
+      // Once the restaurant accepts the order, remove only the customer's tracking UI.
+      // The database order and the restaurant dashboard remain untouched.
+      if (String(ord.status || "").toLowerCase() === "confirmed") {
+        banner.classList.remove("show");
+        activeEditOrderCode = "";
+        try { localStorage.removeItem(ACTIVE_ORDER_KEY); } catch {}
+        syncEditModeButtons();
+        return;
+      }
       const map = {
         pending: "بانتظار تأكيد المطعم ⏳",
         preparing: "قيد التجهيز 👨‍🍳",
@@ -1125,7 +1190,10 @@
         unavailable: "بعض الأصناف غير متوفرة حالياً ⚠️",
         cancelled: "ملغى ❌"
       };
-      $("orderStatusText").textContent = `حالة طلب رقم ${ord.order_code || activeEditOrderCode}: ${map[ord.status] || ord.status}`;
+      const statusText = map[ord.status] || ord.status;
+      $("orderStatusText").textContent = uiLang === "en"
+        ? (ord.status === "confirmed" ? `Confirmed — delivery in ${Number(ord.eta_minutes || 30)} minutes ✅` : `Order #${ord.order_code || activeEditOrderCode}: ${MENU_UI_TRANSLATIONS[statusText] || statusText}`)
+        : `حالة طلب رقم ${ord.order_code || activeEditOrderCode}: ${statusText}`;
       banner.classList.add("show");
     }
 

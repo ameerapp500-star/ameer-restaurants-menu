@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.widget.Toast
+import android.webkit.JavascriptInterface
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -24,6 +26,7 @@ class MainActivity : Activity() {
         window.decorView.systemUiVisibility = 0
 
         webView = WebView(this).apply {
+            addJavascriptInterface(AndroidNotificationBridge(this@MainActivity), "AmeerAndroid")
             setBackgroundColor(Color.rgb(11, 11, 10))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -69,6 +72,20 @@ class MainActivity : Activity() {
                             })();
                         """.trimIndent()
                         view.evaluateJavascript(appOnlyTheme, null)
+                        view.evaluateJavascript(
+                            """
+                            (function() {
+                              window.enableSuperSystemNotifications = function() {
+                                if (window.AmeerAndroid && window.AmeerAndroid.enableNotifications) {
+                                  window.AmeerAndroid.enableNotifications();
+                                } else if (typeof toast === "function") {
+                                  toast("إشعارات التطبيق غير متاحة حالياً.");
+                                }
+                              };
+                            })();
+                            """.trimIndent(),
+                            null
+                        )
                     }
                 }
 
@@ -103,6 +120,28 @@ class MainActivity : Activity() {
         }
         if (savedInstanceState == null) webView.loadUrl(dashboardUrl)
         else webView.restoreState(savedInstanceState)
+    }
+
+    internal fun enableAppNotifications() {
+        SuperadminNotificationWorker.schedule(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                7301
+            )
+            Toast.makeText(this, "اسمح بإشعارات AMEER من نافذة النظام.", Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, "تم تفعيل فحص إشعارات الإدارة العليا داخل التطبيق.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    class AndroidNotificationBridge(private val activity: MainActivity) {
+        @JavascriptInterface
+        fun enableNotifications() {
+            activity.runOnUiThread { activity.enableAppNotifications() }
+        }
     }
 
     override fun onBackPressed() {

@@ -762,6 +762,7 @@
       if (uiLang === "en") {
         let m;
         if ((m=value.match(/^نتائج البحث \((\d+)\)$/))) return "Search results ("+m[1]+")";
+        if ((m=value.match(/^(\\d+) صنف$/))) return m[1]+" items";
         if ((m=value.match(/^⭐ (.+) \((\d+) تقييم\)$/))) return "⭐ "+m[1]+" ("+m[2]+" reviews)";
         if ((m=value.match(/^تقييم جديد — (.+)$/))) return "New review — "+m[1];
         if ((m=value.match(/^تم طلب تشغيل موسيقى (.+) 🎵$/))) return "Music playback requested: "+m[1]+" 🎵";
@@ -1349,7 +1350,7 @@
     function setSocial(el, url) { if (!el) return false; const safe = safeUrl(url, ""); el.classList.toggle("show", Boolean(safe)); if (safe) el.href = safe; return Boolean(safe); }
     function renderRestaurant() {
       const r = state.restaurant, waDigits = toIntlWhatsapp(r.whatsapp || r.phone), telHref = `tel:${String(r.phone || "").replace(/[^+\d]/g, "")}`, mapHref = safeUrl(r.mapUrl, "https://maps.google.com");
-      document.title = r.name || "اسم المطعم"; const footerName = document.querySelector(".brand-footer .brand-text .top"), footerSub = document.querySelector(".brand-footer .brand-text .sub"), footerMark = document.querySelector(".brand-footer .brand-mark"); if (footerName) footerName.textContent = r.name || "اسم المطعم"; if (footerSub) footerSub.textContent = ""; if (footerMark) footerMark.textContent = (r.name || "م").trim().slice(0, 1); $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
+      document.title = r.name || "اسم المطعم"; const footerName = document.querySelector(".brand-footer .brand-text .top"), footerSub = document.querySelector(".brand-footer .brand-text .sub"), footerMark = document.querySelector(".brand-footer .brand-mark"); if (footerName) footerName.textContent = r.name || "اسم المطعم"; if (footerSub) footerSub.textContent = ""; if (footerMark) { const initial = String(r.name || "").trim().slice(0, 1); footerMark.textContent = uiLang === "en" && /[\u0600-\u06FF]/.test(initial) ? "R" : (initial || (uiLang === "en" ? "R" : "م")); } $("rName").textContent = r.name || "اسم المطعم"; $("rSub").textContent = r.subtitle || "";
       const nextHero = safeUrl(r.heroImage, FALLBACK_IMG);
       if ($("coverImg").getAttribute("src") !== nextHero) { $("coverImg").setAttribute("fetchpriority", "high"); $("coverImg").src = nextHero; }
       $("callLink").href = telHref; $("waLink").href = waDigits ? `https://wa.me/${waDigits}` : "#"; $("mapLink").href = mapHref; if ($("drawerMapLink")) $("drawerMapLink").href = mapHref; if ($("drawerCallLink")) $("drawerCallLink").href = telHref;

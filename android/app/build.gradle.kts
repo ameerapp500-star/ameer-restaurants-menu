@@ -1,0 +1,24 @@
+plugins { id("com.android.application") }
+
+android {
+    namespace = "com.ameer.restaurants.superadmin"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.ameer.restaurants.superadmin"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+}

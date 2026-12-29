@@ -1491,7 +1491,7 @@
       if(orderMode==="توصيل"&&activeDeliveryZones.length&&!getSelectedDeliveryZone()){showToast("يرجى اختيار منطقة التوصيل");return;}
 
       if (hasZeroPrice) {
-        const okZero = await openConfirmModal("تنبيه سعر صفري", "يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟");
+        const okZero = await openConfirmModal(uiLang==="en"?"Zero-price warning":"تنبيه سعر صفري", uiLang==="en"?"Your cart contains an item with a price of 0 or no price set. Do you want to continue and send the order?":"يوجد في السلة صنف سعره 0 أو غير محدد. هل تريد المتابعة وإرسال الطلب؟");
         if (!okZero) return;
       }
 

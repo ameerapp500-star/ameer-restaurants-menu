@@ -901,7 +901,7 @@
       if (currentRestaurantId) { try { const { error } = await supabase.from("restaurant_reviews").insert({ restaurant_id: currentRestaurantId, rating: ratingStars, customer_name: name, customer_phone: phone || null, comment, is_approved: false }); if (!error) savedInDb = true; } catch {} }
       if ($("rateComment")) $("rateComment").value = ""; closeRatingModal(); await loadReviews();
       if (savedInDb) showToast("تم استلام تقييمك، وسيظهر بعد مراجعة الإدارة.");
-      else { const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars); const msg = `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`; if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); showToast("شكراً لتقييمك!"); }
+      else { const waDigits = toIntlWhatsapp(state.restaurant.whatsapp || state.restaurant.phone); const starsText = "★".repeat(ratingStars) + "☆".repeat(5 - ratingStars); const msg = uiLang==="en" ? `New review — ${englishMenuText(state.restaurant.name,state.restaurant.name_en,"Restaurant")}\nRating: ${starsText} (${ratingStars}/5)\nName: ${name}${phone ? `\nPhone: ${phone}` : ""}\nComment: ${comment}` : `تقييم جديد — ${state.restaurant.name}\nالتقييم: ${starsText} (${ratingStars}/5)\nالاسم: ${name}${phone ? `\nالرقم: ${phone}` : ""}\nالتعليق: ${comment}`; if (waDigits) window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); showToast("شكراً لتقييمك!"); }
       if (btn) btn.disabled = false;
     };
 
@@ -1211,11 +1211,11 @@
       document.documentElement.style.setProperty("--accent-soft", hexToRgba(cfg.accent, 0.14));
       if ($("seasonalText")) $("seasonalText").textContent = `${cfg.label} ${year}`;
       const selectedTrack = state.restaurant.seasonalMusicTracks?.[themeKey];
-      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${selectedTrack?.title || state.restaurant.seasonalMusicName || cfg.musicName}`;
+      if ($("seasonalMusicPill")) $("seasonalMusicPill").textContent = `🎵 ${englishMenuText(selectedTrack?.title || state.restaurant.seasonalMusicName || cfg.musicName,selectedTrack?.title_en || state.restaurant.seasonalMusicName_en,"Music")}`;
       const credit = $("seasonalMusicCredit");
       if (credit) {
         if (selectedTrack?.artist && selectedTrack?.licenseUrl) {
-          credit.textContent = `الموسيقى: ${selectedTrack.artist} · ${selectedTrack.license || "Creative Commons"}`;
+          credit.textContent = uiLang==="en" ? `Music: ${englishMenuText(selectedTrack.artist,selectedTrack.artist_en,"Artist")} · ${selectedTrack.license || "Creative Commons"}` : `الموسيقى: ${selectedTrack.artist} · ${selectedTrack.license || "Creative Commons"}`;
           credit.href = selectedTrack.licenseUrl;
           credit.title = `تفاصيل المقطوعة: ${selectedTrack.url || ""}`;
         } else {

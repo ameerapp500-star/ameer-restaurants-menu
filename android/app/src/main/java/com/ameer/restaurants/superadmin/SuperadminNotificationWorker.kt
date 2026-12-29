@@ -244,7 +244,7 @@ class SuperadminNotificationWorker(
             .notify(id.hashCode(), notification)
     }
 
-    private class JsBridge(private val callback: (String) -> Unit) {
+    class JsBridge(private val callback: (String) -> Unit) {
         @JavascriptInterface
         fun onResult(value: String) {
             callback(value)

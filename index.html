@@ -798,7 +798,7 @@
       while (walker.nextNode()) textNodes.push(walker.currentNode);
       textNodes.forEach(textNode => {
         const raw = textNode.nodeValue, trimmed = raw.trim();
-        if (!trimmed) return;
+        if (!trimmed || textNode.parentElement?.closest("script,style,textarea,input,[data-no-translate]")) return;
         const translated = dictionary[trimmed] || translateDynamicMenuText(trimmed);
         if (translated) {
           let translatedText = raw.replace(trimmed, translated);
@@ -830,7 +830,7 @@
       });
       if (node.nodeType === Node.ELEMENT_NODE) {
         (node.matches?.("input,textarea,button,a,[title],[aria-label]") ? [node] : []).concat([...node.querySelectorAll("input,textarea,button,a,[title],[aria-label]")]).forEach(el => {
-          ["placeholder","title","aria-label","value","alt"].forEach(attr => {
+          ["placeholder","title","aria-label","alt"].forEach(attr => {
             const value = el.getAttribute(attr);
             if (value && dictionary[value]) el.setAttribute(attr, dictionary[value]);
           });

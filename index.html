@@ -962,7 +962,7 @@
     window.toggleSeasonalSound = () => {
       const nextMuted = !isSeasonalMuted(); localStorage.setItem(SEASONAL_MUTE_KEY, nextMuted ? "1" : "0");
       if (nextMuted) { stopSeasonalMusic(); showToast("تم إيقاف موسيقى الثيم"); }
-      else { startSeasonalMusicLoop(true); showToast(`تم طلب تشغيل موسيقى ${selectedSeasonalTrack()?.title || "الثيم"} 🎵`); }
+      else { startSeasonalMusicLoop(true); const track=selectedSeasonalTrack(); showToast(uiLang==="en" ? "Music playback requested for "+englishMenuText(track?.title || "الثيم",track?.title_en,"the selected track")+" 🎵" : `تم طلب تشغيل موسيقى ${track?.title || "الثيم"} 🎵`); }
     };
     ["pointerdown", "touchstart", "click"].forEach((ev) => {
       document.addEventListener(ev, (event) => {

@@ -791,29 +791,26 @@
         const raw = textNode.nodeValue, trimmed = raw.trim();
         if (!trimmed) return;
         const translated = dictionary[trimmed] || translateDynamicMenuText(trimmed);
-        if (translated) textNode.nodeValue = raw.replace(trimmed, translated);
-        else {
-          let partiallyTranslated = raw;
-          Object.keys(dictionary).sort((a,b) => b.length-a.length).forEach(key => {
-            if (key.length < 3 || !partiallyTranslated.includes(key)) return;
-            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\        const translated = dictionary[trimmed] || translateDynamicMenuText(trimmed);");
-        if (translated) textNode.nodeValue = raw.replace(trimmed, translated);
-        else if (uiLang === "en") {");
-            const pattern = new RegExp("(^|[\\s|—·])"+escaped+"(?=$|[\\s|—·])", "g");
-            partiallyTranslated = partiallyTranslated.replace(pattern, (match, prefix) => prefix + dictionary[key]);
-          });
-          if (partiallyTranslated !== raw) textNode.nodeValue = partiallyTranslated;
+        if (translated) {
+          textNode.nodeValue = raw.replace(trimmed, translated);
+          return;
         }
+        let partial = raw;
+        Object.keys(dictionary).filter(key => key.endsWith(":") || key === "د.ع").sort((a,b) => b.length-a.length).forEach(key => {
+          if (partial.includes(key)) partial = partial.split(key).join(dictionary[key]);
+        });
+        if (partial !== raw) textNode.nodeValue = partial;
+        const current = textNode.nodeValue.trim();
         if (uiLang === "en") {
-          const statusMatch = trimmed.match(/^حالة طلب رقم (.+?): (.+)$/);
-          if (statusMatch) textNode.nodeValue = raw.replace(trimmed, "Order #"+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS[statusMatch[2]] || statusMatch[2]));
-          const confirmedMatch = trimmed.match(/^مؤكد — التوصيل خلال (.+) دقيقة ✅$/);
-          if (confirmedMatch) textNode.nodeValue = raw.replace(trimmed, "Confirmed — delivery in "+confirmedMatch[1]+" minutes ✅");
+          const statusMatch = current.match(/^حالة طلب رقم (.+?): (.+)$/);
+          if (statusMatch) textNode.nodeValue = textNode.nodeValue.replace(current, "Order #"+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS[statusMatch[2]] || statusMatch[2]));
+          const confirmedMatch = current.match(/^مؤكد — التوصيل خلال (.+) دقيقة ✅$/);
+          if (confirmedMatch) textNode.nodeValue = textNode.nodeValue.replace(current, "Confirmed — delivery in "+confirmedMatch[1]+" minutes ✅");
         } else {
-          const statusMatch = trimmed.match(/^Order #(.+?): (.+)$/);
-          if (statusMatch) textNode.nodeValue = raw.replace(trimmed, "حالة طلب رقم "+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS_REVERSE[statusMatch[2]] || statusMatch[2]));
-          const confirmedMatch = trimmed.match(/^Confirmed — delivery in (.+) minutes ✅$/);
-          if (confirmedMatch) textNode.nodeValue = raw.replace(trimmed, "مؤكد — التوصيل خلال "+confirmedMatch[1]+" دقيقة ✅");
+          const statusMatch = current.match(/^Order #(.+?): (.+)$/);
+          if (statusMatch) textNode.nodeValue = textNode.nodeValue.replace(current, "حالة طلب رقم "+statusMatch[1]+": "+(MENU_UI_TRANSLATIONS_REVERSE[statusMatch[2]] || statusMatch[2]));
+          const confirmedMatch = current.match(/^Confirmed — delivery in (.+) minutes ✅$/);
+          if (confirmedMatch) textNode.nodeValue = textNode.nodeValue.replace(current, "مؤكد — التوصيل خلال "+confirmedMatch[1]+" دقيقة ✅");
         }
       });
       if (node.nodeType === Node.ELEMENT_NODE) {

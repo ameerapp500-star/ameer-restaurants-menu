@@ -859,6 +859,7 @@
       menuLanguageObserver = new MutationObserver(records => {
         records.forEach(record => {
           if (record.type === "characterData") translateMenuNode(record.target.parentElement || document.body);
+          if (record.type === "attributes" && record.target) translateMenuNode(record.target);
           record.addedNodes?.forEach(node => { if (node.nodeType === Node.ELEMENT_NODE) translateMenuNode(node); else if (node.nodeType === Node.TEXT_NODE && node.parentElement) translateMenuNode(node.parentElement); });
         });
       });

@@ -667,7 +667,7 @@
     let state = structuredClone(DEFAULT_DATA);
     const cart = {}, selectedVariantIdx = {};
     const TABLE_NUMBER = String(new URLSearchParams(location.search).get("table") || "").trim().slice(0,12).replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g,"");
-    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = "ar", activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null, activeLoyaltyConfig = null;
+    let favorites = new Set(), favOnlyView = false, ratingStars = 0, reviewsCache = [], uiLang = (() => { try { return localStorage.getItem("ameer_menu_language") === "en" ? "en" : "ar"; } catch { return "ar"; } })(), activeOffers = [], activeBranches = [], selectedBranchId = null, activeDeliveryZones = [], selectedDeliveryZoneId = null, appliedCoupon = null, activeLoyaltyConfig = null;
     let activeCatId = null, currentRestaurantId = null, orderMode = "توصيل", phoneTab = "local", confirmResolver = null, menuActive = true, toastTimer = null, lastRenderedRows = [];
     let autoHotItemIds = new Set(), virtualCategories = [], isSendingOrder = false, orderStatusChannel = null;
     const loggedAutoErrors = new Set();
@@ -850,6 +850,7 @@
     }
     window.setUiLang = (lang) => {
       uiLang = lang === "en" ? "en" : "ar";
+      try { localStorage.setItem("ameer_menu_language", uiLang); } catch {}
       document.documentElement.lang = uiLang;
       document.documentElement.dir = uiLang === "en" ? "ltr" : "rtl";
       $("langEnBtn")?.classList.toggle("active", uiLang === "en");
@@ -1732,7 +1733,7 @@
       await checkTrackedOrderStatus(); subscribeTrackedOrderRealtime(); await loadReviews();
     }
 
-    setupAutoErrorTracking(); setUiLang("ar"); loadFavorites(); syncEditModeButtons(); setOrderMode(orderMode); await loadCloudMenu();
+    setupAutoErrorTracking(); setUiLang(uiLang); loadFavorites(); syncEditModeButtons(); setOrderMode(orderMode); await loadCloudMenu();
   </script>
 </body>
 </html>

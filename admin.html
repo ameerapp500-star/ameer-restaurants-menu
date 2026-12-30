@@ -326,6 +326,44 @@
     .owner-app-shell .tab-pane .actions{gap:7px}
     .owner-app-shell .tab-pane .hint{line-height:1.75}
     .owner-app-shell .tab-pane .btn{min-height:36px}
+
+    /* Identity & contact tab: layout-only compact grid; preserve all controls and behavior. */
+    #t-info > .form-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; align-items:start; }
+    #t-info > .form-grid > input:nth-child(1),
+    #t-info > .form-grid > input:nth-child(2),
+    #t-info > .form-grid > input:nth-child(3),
+    #t-info > .form-grid > input:nth-child(4) { grid-column:span 3; }
+    #t-info > .form-grid > input:nth-child(5) { grid-column:span 4; }
+    #t-info > .form-grid > input:nth-child(6) { grid-column:span 2; }
+    #t-info > .form-grid > #cfgHours { display:none; }
+    #t-info > .form-grid > .hours-editor { grid-column:1 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:0; }
+    #t-info > .form-grid > #cfgDeliveryFee,
+    #t-info > .form-grid > #cfgWaFooter { grid-column:span 3; }
+    #t-info > .form-grid > #cfgOrdering,
+    #t-info > .form-grid > #cfgAutoHot,
+    #t-info > .form-grid > #cfgAutoHotCat,
+    #t-info > .form-grid > #cfgIg,
+    #t-info > .form-grid > #cfgTt,
+    #t-info > .form-grid > #cfgFb { grid-column:span 2; }
+    @media(max-width:760px) {
+      #t-info > .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      #t-info > .form-grid > input:nth-child(1),
+      #t-info > .form-grid > input:nth-child(2),
+      #t-info > .form-grid > input:nth-child(3),
+      #t-info > .form-grid > input:nth-child(4),
+      #t-info > .form-grid > input:nth-child(5),
+      #t-info > .form-grid > input:nth-child(6),
+      #t-info > .form-grid > #cfgDeliveryFee,
+      #t-info > .form-grid > #cfgWaFooter { grid-column:span 1; }
+      #t-info > .form-grid > .hours-editor { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #t-info > .form-grid > #cfgOrdering,
+      #t-info > .form-grid > #cfgAutoHot,
+      #t-info > .form-grid > #cfgAutoHotCat,
+      #t-info > .form-grid > #cfgIg,
+      #t-info > .form-grid > #cfgTt,
+      #t-info > .form-grid > #cfgFb { grid-column:span 1; }
+    }
+
     @media(max-width:560px){.owner-app-shell .tab-pane{border-radius:17px}.owner-app-shell .tab-pane .sec-head{align-items:flex-start}.owner-app-shell .tab-pane .form-grid{gap:9px}}
 
 

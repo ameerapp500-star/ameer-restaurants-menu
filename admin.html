@@ -327,41 +327,31 @@
     .owner-app-shell .tab-pane .hint{line-height:1.75}
     .owner-app-shell .tab-pane .btn{min-height:36px}
 
-    /* Identity & contact tab: layout-only compact grid; preserve all controls and behavior. */
-    #t-info > .form-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; align-items:start; }
-    #t-info > .form-grid > input:nth-child(1),
-    #t-info > .form-grid > input:nth-child(2),
-    #t-info > .form-grid > input:nth-child(3),
-    #t-info > .form-grid > input:nth-child(4) { grid-column:span 3; }
-    #t-info > .form-grid > input:nth-child(5) { grid-column:span 4; }
-    #t-info > .form-grid > input:nth-child(6) { grid-column:span 2; }
-    #t-info > .form-grid > #cfgHours { display:none; }
-    #t-info > .form-grid > .hours-editor { grid-column:1 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:0; }
-    #t-info > .form-grid > #cfgDeliveryFee,
-    #t-info > .form-grid > #cfgWaFooter { grid-column:span 3; }
-    #t-info > .form-grid > #cfgOrdering,
-    #t-info > .form-grid > #cfgAutoHot,
-    #t-info > .form-grid > #cfgAutoHotCat,
-    #t-info > .form-grid > #cfgIg,
-    #t-info > .form-grid > #cfgTt,
-    #t-info > .form-grid > #cfgFb { grid-column:span 2; }
+    /* Identity & contact: visual grouping only; all original control IDs and actions stay intact. */
+    #t-info .identity-layout { display:grid; gap:13px; }
+    #t-info .identity-group { min-width:0; padding:15px; border:1px solid var(--border); border-radius:17px; background:linear-gradient(145deg,var(--surface),var(--bg)); box-shadow:0 5px 18px rgba(18,16,14,.035); }
+    #t-info .identity-group-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    #t-info .identity-group-icon { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:12px; background:var(--accent-soft); font-size:18px; }
+    #t-info .identity-group-head h4 { color:var(--ink); font-size:13px; font-weight:900; }
+    #t-info .identity-group-head p { margin-top:2px; color:var(--muted); font-size:10.5px; font-weight:700; }
+    #t-info .identity-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:center; }
+    #t-info .identity-fields-main { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    #t-info .identity-hours { grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:0; }
+    #t-info .identity-hours label { display:grid; gap:5px; min-width:0; color:var(--muted); font-size:11px; font-weight:800; }
+    #t-info .identity-delivery { margin-top:10px; }
+    #t-info #cfgHours { display:none; }
+    #t-info .identity-actions { margin-top:13px; padding:12px; border:1px solid var(--border); border-radius:15px; background:var(--bg); }
     @media(max-width:760px) {
-      #t-info > .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-      #t-info > .form-grid > input:nth-child(1),
-      #t-info > .form-grid > input:nth-child(2),
-      #t-info > .form-grid > input:nth-child(3),
-      #t-info > .form-grid > input:nth-child(4),
-      #t-info > .form-grid > input:nth-child(5),
-      #t-info > .form-grid > input:nth-child(6),
-      #t-info > .form-grid > #cfgDeliveryFee,
-      #t-info > .form-grid > #cfgWaFooter { grid-column:span 1; }
-      #t-info > .form-grid > .hours-editor { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      #t-info > .form-grid > #cfgOrdering,
-      #t-info > .form-grid > #cfgAutoHot,
-      #t-info > .form-grid > #cfgAutoHotCat,
-      #t-info > .form-grid > #cfgIg,
-      #t-info > .form-grid > #cfgTt,
-      #t-info > .form-grid > #cfgFb { grid-column:span 1; }
+      #t-info .identity-group { padding:12px; border-radius:15px; }
+      #t-info .identity-fields-main { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #t-info .identity-hours { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #t-info .identity-fields { grid-template-columns:1fr; }
+      #t-info .identity-actions { display:grid; grid-template-columns:1fr 1fr; }
+      #t-info .identity-actions .btn { min-height:42px; }
+    }
+    @media(max-width:380px) {
+      #t-info .identity-fields-main { grid-template-columns:1fr; }
+      #t-info .identity-actions { grid-template-columns:1fr; }
     }
 
     @media(max-width:560px){.owner-app-shell .tab-pane{border-radius:17px}.owner-app-shell .tab-pane .sec-head{align-items:flex-start}.owner-app-shell .tab-pane .form-grid{gap:9px}}
@@ -896,17 +886,41 @@ body.owner-menu-open{overflow:hidden}
         </div>
 
         <div class="tab-pane" id="t-info" hidden>
-          <div class="form-grid">
-            <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgPhone" placeholder="رقم الاتصال">
-            <input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
-            <input id="cfgHours" type="hidden"><div class="hours-editor form-grid"><label>ساعة الفتح<input id="cfgOpenHour" type="text" inputmode="numeric" maxlength="2" placeholder="٩"></label><label>الفترة<select id="cfgOpenPeriod"><option value="ص">صباحاً (ص)</option><option value="م">مساءً (م)</option></select></label><label>ساعة الإغلاق<input id="cfgCloseHour" type="text" inputmode="numeric" maxlength="2" placeholder="١١"></label><label>الفترة<select id="cfgClosePeriod"><option value="ص">صباحاً (ص)</option><option value="م" selected>مساءً (م)</option></select></label></div><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
-            <select id="cfgOrdering"><option value="true">تفعيل السلة والطلب</option><option value="false">منيو عرض فقط</option></select>
-            <select id="cfgAutoHot"><option value="true">HOT التلقائي: تشغيل (الأكثر طلباً)</option><option value="false">HOT التلقائي: إيقاف</option></select>
-            <select id="cfgAutoHotCat"><option value="">نطاق HOT: كل الأقسام</option></select>
-            <input id="cfgIg" placeholder="رابط إنستغرام"><input id="cfgTt" placeholder="رابط تيك توك"><input id="cfgFb" placeholder="رابط فيسبوك">
+          <div class="identity-layout">
+            <section class="identity-group">
+              <div class="identity-group-head"><span class="identity-group-icon">🏷️</span><div><h4>بيانات المطعم</h4><p>الاسم والوصف والعملة</p></div></div>
+              <div class="identity-fields identity-fields-main">
+                <input id="cfgName" placeholder="اسم المطعم"><input id="cfgSub" placeholder="الوصف المختصر"><input id="cfgCurrency" placeholder="العملة (د.ع / $)">
+              </div>
+            </section>
+            <section class="identity-group">
+              <div class="identity-group-head"><span class="identity-group-icon">📍</span><div><h4>التواصل والموقع</h4><p>أرقام الاتصال وروابط المطعم</p></div></div>
+              <div class="identity-fields">
+                <input id="cfgPhone" placeholder="رقم الاتصال"><input id="cfgWa" placeholder="واتساب دولي (96477...)"><input id="cfgMap" placeholder="رابط الخريطة"><input id="cfgWaFooter" placeholder="عبارة ختام واتساب (الافتراضي: شكراً لاختياركم مطعمنا 🤍)">
+              </div>
+            </section>
+            <section class="identity-group">
+              <div class="identity-group-head"><span class="identity-group-icon">🕒</span><div><h4>ساعات العمل والتوصيل</h4><p>مواعيد الفتح والإغلاق وأجرة التوصيل</p></div></div>
+              <input id="cfgHours" type="hidden">
+              <div class="hours-editor identity-fields identity-hours"><label>ساعة الفتح<input id="cfgOpenHour" type="text" inputmode="numeric" maxlength="2" placeholder="٩"></label><label>الفترة<select id="cfgOpenPeriod"><option value="ص">صباحاً (ص)</option><option value="م">مساءً (م)</option></select></label><label>ساعة الإغلاق<input id="cfgCloseHour" type="text" inputmode="numeric" maxlength="2" placeholder="١١"></label><label>الفترة<select id="cfgClosePeriod"><option value="ص">صباحاً (ص)</option><option value="م" selected>مساءً (م)</option></select></label></div>
+              <div class="identity-fields identity-delivery"><input id="cfgDeliveryFee" type="number" placeholder="أجرة التوصيل (اختياري، 0 للذاتي)"></div>
+            </section>
+            <section class="identity-group">
+              <div class="identity-group-head"><span class="identity-group-icon">⚙️</span><div><h4>إعدادات الطلب وHOT</h4><p>التحكم بالسلة والوسم التلقائي</p></div></div>
+              <div class="identity-fields">
+                <select id="cfgOrdering"><option value="true">تفعيل السلة والطلب</option><option value="false">منيو عرض فقط</option></select>
+                <select id="cfgAutoHot"><option value="true">HOT التلقائي: تشغيل (الأكثر طلباً)</option><option value="false">HOT التلقائي: إيقاف</option></select>
+                <select id="cfgAutoHotCat"><option value="">نطاق HOT: كل الأقسام</option></select>
+              </div>
+            </section>
+            <section class="identity-group">
+              <div class="identity-group-head"><span class="identity-group-icon">🌐</span><div><h4>حسابات التواصل الاجتماعي</h4><p>روابط صفحات المطعم</p></div></div>
+              <div class="identity-fields">
+                <input id="cfgIg" placeholder="رابط إنستغرام"><input id="cfgTt" placeholder="رابط تيك توك"><input id="cfgFb" placeholder="رابط فيسبوك">
+              </div>
+            </section>
           </div>
-          
-          <div class="actions" style="margin-top:12px">
+          <div class="actions identity-actions">
             <button class="btn accent" data-lock="1" onclick="saveConfig()">حفظ ونشر الهوية</button>
             <button class="btn ghost" onclick="copyMenuLink()">نسخ رابط المنيو</button>
             <button class="btn ghost" onclick="showQrModal()">QR للطباعة</button>
